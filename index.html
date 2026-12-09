@@ -572,6 +572,21 @@ body.multi-on .select-btn{display:grid}
 .tpl.min-card .prev{background:linear-gradient(180deg,#1c1c24,#13131a)}
 .tpl.quran-card .prev{background:linear-gradient(180deg,#1d3a4a,#0d2233 60%,#081826)}
 .tpl.clone-card .prev{background:radial-gradient(100% 120% at 50% 0%,#123a5c,#0a1420 70%)}
+/* ===== Clash VFX looks: har card apne effect jaisa dikhe ===== */
+.tpl.clash-card{border-color:#4a2c1e}
+.tpl.clash-card .prev{background:radial-gradient(110% 120% at 50% 0%,#33231c,#100c0a 72%)}
+.tpl.clash-card[data-fx="crt"] .prev{background:repeating-linear-gradient(0deg,rgba(57,255,106,.14) 0 2px,transparent 2px 6px),radial-gradient(110% 120% at 50% 0%,#12351f,#07130b 72%)}
+.tpl.clash-card[data-fx="burn"] .prev{background:radial-gradient(90% 130% at 100% 0%,rgba(255,150,40,.85),rgba(255,90,0,.25) 45%,transparent 70%),linear-gradient(180deg,#2b1608,#120a06)}
+.tpl.clash-card[data-fx="electric"] .prev{background:radial-gradient(90% 120% at 50% 20%,rgba(56,225,255,.4),transparent 60%),linear-gradient(180deg,#0a1e3d,#060b18)}
+.tpl.clash-card[data-fx="burst"] .prev{background:repeating-conic-gradient(from -12deg at 50% 55%,rgba(255,214,10,.34) 0 7deg,transparent 7deg 18deg),radial-gradient(80% 100% at 50% 55%,#4a2c05,#140d04 75%)}
+.tpl.clash-card[data-fx="punch"] .prev{background:linear-gradient(90deg,#000 0 12px,transparent 12px calc(100% - 12px),#000 calc(100% - 12px)),radial-gradient(110% 120% at 50% 0%,#2e2a22,#100f0c 72%)}
+.tpl.clash-card[data-fx="fire"] .prev{background:radial-gradient(100% 90% at 50% 115%,rgba(255,90,0,.9),rgba(255,49,49,.35) 48%,transparent 72%),linear-gradient(180deg,#1c0d08,#0d0705)}
+.tpl.clash-card[data-fx="smoke"] .prev{background:radial-gradient(70% 90% at 25% 80%,rgba(203,213,225,.4),transparent 65%),radial-gradient(70% 90% at 78% 65%,rgba(148,163,184,.34),transparent 65%),linear-gradient(180deg,#23272e,#101216)}
+.tpl.clash-card[data-fx="money"] .prev{background:radial-gradient(90% 120% at 50% 0%,rgba(46,230,107,.34),transparent 62%),linear-gradient(180deg,#0c2b18,#06130b)}
+.tpl.clash-card[data-fx="glitch"] .prev{background:linear-gradient(0deg,transparent 58%,rgba(0,229,255,.4) 58% 63%,transparent 63% 72%,rgba(255,46,166,.42) 72% 77%,transparent 77%),linear-gradient(180deg,#1b1030,#0a0716)}
+.tpl.clash-card[data-fx="title"] .prev{background:linear-gradient(180deg,#26221c,#12100d)}
+.tpl.clash-card[data-fx="neon"] .prev{background:radial-gradient(90% 120% at 50% 40%,rgba(255,79,216,.34),transparent 62%),linear-gradient(180deg,#200a26,#0d0512)}
+.tpl.clash-card[data-fx="impact"] .prev{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,49,49,.3) 0 5deg,transparent 5deg 16deg),radial-gradient(80% 100% at 50% 55%,#3d0d0d,#120505 75%)}
 .styles-cta{width:100%;min-height:56px;border-radius:15px;font-size:16px;font-weight:900;
   border:2px solid var(--accent);background:#1a220e;color:var(--text);
   display:flex;align-items:center;justify-content:center;gap:10px}
@@ -665,6 +680,90 @@ body.ss-open .stage.a11{max-height:36dvh;width:min(100%,36dvh)}
   body.ss-open .stage.a916{max-height:31dvh;width:min(100%,calc(31dvh * 9 / 16))}
   body.ss-open .stage.a11{max-height:31dvh;width:min(100%,31dvh)}
 }
+
+/* ===== Professional finish: saaf hierarchy, kam shor, bare touch targets ===== */
+:root{--bg:#09090d;--panel:#12121a;--panel2:#1a1a25;--line:#262635;--text:#f6f6f9;--muted:#a2a2b5}
+body{letter-spacing:-.01em}
+.toolbar{padding:12px 18px;background:rgba(9,9,13,.9);backdrop-filter:blur(16px)}
+.logo-dot{border-radius:9px}
+.project-name{font-size:16px;letter-spacing:-.02em}
+.pill{padding:9px 15px;transition:border-color .15s,background .15s}
+.pill:hover{border-color:#3d3d52}
+.layout{max-width:1320px;padding:22px;gap:24px}
+.panel,.stage-wrap{scroll-margin-top:84px}
+.stage-wrap{border-radius:24px;padding:16px}
+.panel{border-radius:22px;padding:22px;margin-bottom:22px}
+.panel h2{font-size:20px;letter-spacing:-.02em;margin-bottom:6px}
+.panel .sub{font-size:14.5px;line-height:1.6;margin-bottom:16px}
+.btn{border-radius:999px;padding:11px 18px;transition:border-color .15s,background .15s}
+.btn:hover{border-color:#3d3d52}
+.btn.primary:hover{border-color:var(--accent)}
+.drop{border-radius:18px}
+.tpl{border-width:1px;border-radius:18px;transition:border-color .15s}
+.tpl:hover{border-color:#45455e}
+.tpl.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tpl .meta{background:#15151f}
+.seg{border-radius:999px}
+.seg button{border-radius:999px}
+select,input[type=text],input[type=password],textarea{border-radius:12px}
+footer{max-width:1320px}
+@media(max-width:760px){
+  .layout{padding:12px;gap:16px}
+  .panel{padding:17px 15px;border-radius:19px;margin-bottom:16px}
+  .panel h2{font-size:18px}
+  .toolbar{padding:9px 12px}
+  .project-name{min-width:92px}
+  #topHistory{font-size:0;width:46px;padding:9px 0;text-align:center}
+  #topHistory::before{content:"\25F7";font-size:17px}
+  .stage.a916{max-height:39dvh;width:min(100%,calc(39dvh * 9 / 16))}
+  .stage.a11{max-height:39dvh;width:min(100%,39dvh)}
+  #contrastHint,.add-ref-hint{display:none}
+  .styles-cta{min-height:50px}
+}
+/* ===== Clash VFX: top-level section, tab ke peeche nahi ===== */
+.clash-panel{border-color:#4a2c1e}
+.clash-badge{background:var(--accent2);color:#fff;font-size:11px;font-weight:900;letter-spacing:.07em;
+  padding:6px 11px;border-radius:999px;flex:none}
+.clash-count{margin-left:auto;background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+  font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;white-space:nowrap}
+.fx-head{margin:22px 0 10px;font-size:15px;font-weight:800;letter-spacing:-.01em;
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fx-head small{color:var(--muted);font-weight:600;font-size:12.5px}
+.fx-chips{display:flex;flex-wrap:wrap;gap:8px}
+.fx-chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;
+  padding:10px 15px;font-weight:700;font-size:13.5px;color:var(--muted);min-height:44px;
+  display:inline-flex;align-items:center;gap:8px;transition:border-color .15s,color .15s,background .15s}
+.fx-chip:hover{border-color:#45455e;color:var(--text)}
+.fx-chip.on{background:var(--text);color:#111;border-color:var(--text)}
+.fx-chip .dot{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.25)}
+.fx-vol{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.fx-vol label{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.fx-vol input[type=range]{flex:1;min-width:140px;accent-color:var(--accent2);height:40px}
+.fx-vol b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+/* naye title looks ke card backgrounds */
+.tpl.clash-card[data-fx="gold"] .prev{background:radial-gradient(90% 120% at 50% 0%,rgba(212,175,55,.4),transparent 62%),linear-gradient(180deg,#241c08,#100c04)}
+.tpl.clash-card[data-fx="error"] .prev{background:linear-gradient(0deg,transparent 30%,rgba(255,49,49,.35) 30% 38%,transparent 38% 62%,rgba(255,49,49,.3) 62% 70%,transparent 70%),linear-gradient(180deg,#2b0d0d,#120505)}
+.tpl.clash-card[data-fx="water"] .prev{background:radial-gradient(120% 90% at 50% 125%,rgba(56,189,248,.75),transparent 65%),linear-gradient(180deg,#082f49,#04121f)}
+.tpl.clash-card[data-fx="vhs"] .prev{background:repeating-linear-gradient(0deg,rgba(125,211,252,.13) 0 2px,transparent 2px 7px),linear-gradient(180deg,#172554,#070b1d)}
+.tpl.clash-card[data-fx="rainbow"] .prev{background:linear-gradient(100deg,rgba(255,49,49,.35),rgba(255,214,10,.3),rgba(46,230,107,.3),rgba(56,189,248,.35),rgba(179,136,255,.35)),linear-gradient(180deg,#17131f,#0b0912)}
+.tpl.clash-card[data-fx="smooth"] .prev{background:linear-gradient(180deg,#23232f,#121218)}
+.tpl.clash-card[data-fx="old"] .prev{background:radial-gradient(90% 120% at 50% 40%,rgba(217,180,120,.32),transparent 65%),linear-gradient(180deg,#2a2013,#14100a)}
+.tpl.clash-card[data-fx="principal"] .prev{background:linear-gradient(180deg,#1e293b,#0b1120)}
+.tpl.clash-card[data-fx="striking"] .prev{background:repeating-linear-gradient(115deg,rgba(255,92,57,.28) 0 10px,transparent 10px 26px),linear-gradient(180deg,#221410,#0f0906)}
+.tpl.clash-card[data-fx="clean"] .prev{background:linear-gradient(180deg,#1c1c26,#101017)}
+.tpl.clash-card[data-fx="selected"] .prev{background:linear-gradient(180deg,#172554,#0a1226)}
+.tpl.clash-card[data-fx="aesthetic"] .prev{background:radial-gradient(90% 120% at 50% 0%,rgba(245,201,196,.3),transparent 62%),linear-gradient(180deg,#241a1e,#120d10)}
+/* ===== Admin ===== */
+.admin-sheet{width:min(640px,100%)}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.admin-stat{border:1px solid var(--line);background:var(--panel2);border-radius:16px;padding:14px}
+.admin-stat b{display:block;font-size:24px;font-weight:900;letter-spacing:-.02em}
+.admin-stat span{color:var(--muted);font-size:12.5px;font-weight:700}
+.admin-actions{display:grid;gap:10px;margin-top:14px}
+.admin-actions .btn{min-height:52px}
+.admin-pin-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.admin-pin-row input{flex:1;min-width:180px;min-height:52px}
+.admin-pin-row .btn{min-height:52px}
 </style>
 </head>
 <body>
@@ -677,6 +776,7 @@ body.ss-open .stage.a11{max-height:36dvh;width:min(100%,36dvh)}
   <button class="pill" id="topNew">+ New</button>
   <button class="pill" id="topClone">Clone a creator</button>
   <button class="pill" id="topSample">Try sample</button>
+  <button class="pill" id="topAdmin">Admin</button>
   <button class="pill primary" id="topExport">Export</button>
 </div>
 
@@ -738,6 +838,37 @@ body.ss-open .stage.a11{max-height:36dvh;width:min(100%,36dvh)}
 
   <!-- CONTROLS -->
   <section>
+
+    <div class="panel clash-panel" id="clashStep">
+      <h2><span class="clash-badge">CLASH VFX</span> Effects, titles, LUTs <span class="clash-count" id="clashCount"></span></h2>
+      <p class="sub">Pack ki main categories yahin hain — titles, effects, transitions, presets, LUTs, backgrounds, textures, glow aur SFX, sab tool ke andar bane hue. Style tap karo, preview aur export dono mein chalega.</p>
+      <div class="tpl-grid" id="clashGrid"></div>
+
+      <h3 class="fx-head">Transitions <small>har caption change par</small></h3>
+      <div class="fx-chips" id="transChips" role="group" aria-label="Caption transitions"></div>
+
+      <h3 class="fx-head">Presets <small>ek tap mein poora look — style + LUT + texture + SFX</small></h3>
+      <div class="fx-chips" id="presetChips" role="group" aria-label="Clash VFX presets"></div>
+
+      <h3 class="fx-head">LUT colour grades <small>poori video ka rang, ek tap mein</small></h3>
+      <div class="fx-chips" id="lutChips" role="group" aria-label="LUT colour grades"></div>
+
+      <h3 class="fx-head">Backgrounds <small>animated fondo — video par halki parat, sample par poora background</small></h3>
+      <div class="fx-chips" id="bgChips" role="group" aria-label="Animated backgrounds"></div>
+
+      <h3 class="fx-head">Texture &amp; glow <small>film grain, dust, vignette, scratches, subject glow</small></h3>
+      <div class="fx-chips" id="texChips" role="group" aria-label="Texture overlays"></div>
+
+      <h3 class="fx-head">Sound effects <small>har caption change par — preview aur export dono mein</small></h3>
+      <div class="fx-chips" id="sfxChips" role="group" aria-label="Sound effects"></div>
+      <div class="fx-vol">
+        <label for="sfxVol">SFX volume</label>
+        <input type="range" id="sfxVol" min="0" max="100" value="50" aria-label="Sound effect volume">
+        <b id="sfxVolVal">50%</b>
+      </div>
+      <div class="status" id="clashStatus"></div>
+    </div>
+
     <div class="panel" id="step1">
       <h2><span class="step-num">1</span> Video upload karo</h2>
       <p class="sub">Apni video daalo — AI har lafz sun kar uski exact timing ke saath captions likhega. <b>ElevenLabs Scribe</b> fast aur zyada accurate hai (sirf video ki awaz ki chhoti file ElevenLabs ko jati hai, poori video upload nahi hoti — is liye fast hai); <b>free Whisper</b> phone ke andar chalta hai, video kahin nahi jati, aur model video chunte hi peeche tayyar hona shuru ho jata hai.</p>
@@ -793,7 +924,7 @@ body.ss-open .stage.a11{max-height:36dvh;width:min(100%,36dvh)}
 
     <div class="panel" id="step2">
       <h2><span class="step-num">2</span> Caption style chuno</h2>
-      <p class="sub">74 creator styles — <b>Gulshaan Special</b> minimalist signature style sab se oopar, phir <b>Quran Gulshaan</b> aur <b>Creator Blue</b> exact clones, phir <b>12 naye minimalist designs</b> (saaf, naram, classy), viral/popular aur <b>Duo Combo</b>. Style par tap karo to preview mein foran lag jayega — ya neeche wale <b>Styles</b> button se preview dekhte dekhte badlo, scroll ke liye bhagna nahi padega.</p>
+      <p class="sub">101 styles — <b>Gulshaan Special</b>, <b>Quran Gulshaan</b>, <b>Creator Blue</b>, minimalist, viral, <b>Duo Combo</b> aur <b>Clash VFX</b> (oopar wale section mein bhi). Style tap karo, preview mein foran lag jayega.</p>
       <div class="multi-row">
         <div class="multi-txt">
           <strong>Multi style</strong>
@@ -807,8 +938,9 @@ body.ss-open .stage.a11{max-height:36dvh;width:min(100%,36dvh)}
       <div class="tpl-tools">
         <div class="seg" id="tplFilter">
           <button data-f="popular" class="on">Most Popular</button>
+          <button data-f="clash">Clash VFX</button>
           <button data-f="duo">Duo Combo</button>
-          <button data-f="all">All 74</button>
+          <button data-f="all">All 101</button>
         </div>
         <input type="text" id="tplSearch" placeholder="Style search karo…" aria-label="Search styles">
       </div>
@@ -1150,6 +1282,7 @@ body.ss-open .stage.a11{max-height:36dvh;width:min(100%,36dvh)}
 
 <nav class="mobile-nav" aria-label="Mobile navigation">
   <button id="navPreview"><span>▶</span>Preview</button>
+  <button id="navClash"><span style="color:#ff5c39;font-size:15px;font-weight:900">VFX</span>Clash</button>
   <button id="navStyles" aria-expanded="false"><span class="aa">Aa</span>Styles</button>
   <button id="navHistory"><span>◷</span>History</button>
   <button id="navCaptions"><span>☰</span>Captions</button>
@@ -1172,8 +1305,9 @@ body.ss-open .stage.a11{max-height:36dvh;width:min(100%,36dvh)}
     <div class="ss-tools" id="ssTools">
       <div class="seg" id="ssFilter">
         <button data-f="popular" class="on">Popular</button>
+        <button data-f="clash">Clash VFX</button>
         <button data-f="duo">Duo</button>
-        <button data-f="all">All 74</button>
+        <button data-f="all">All 101</button>
       </div>
       <input type="text" id="ssSearch" placeholder="Style search karo…" aria-label="Search styles">
       <button type="button" class="ss-search-btn" id="ssSearchBtn" aria-label="Style search karo" aria-expanded="false">
@@ -1228,6 +1362,45 @@ body.ss-open .stage.a11{max-height:36dvh;width:min(100%,36dvh)}
       <input type="range" id="gradeBrightness" min="-50" max="50" value="0" aria-label="Video brightness kam ya zyada karo">
       <b id="gradeBrightnessVal">0</b></label>
     <p class="gs-status" id="gradeStatus">Reference image upload karo — video ke rang foran usi jaise ho jayenge, export mein bhi yehi grade jayega.</p>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="adminModal" role="dialog" aria-label="Admin">
+  <div class="sheet admin-sheet">
+    <div class="sheet-head">
+      <div><h3>Admin</h3><p id="adminSub">Is device ka admin — projects, exports aur settings yahan se sambhalo.</p></div>
+      <div class="spacer"></div>
+      <button class="sheet-close" id="adminClose" aria-label="Admin band karo">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="adminLogin">
+        <p class="status" style="margin-top:0" id="adminLoginText"></p>
+        <div class="admin-pin-row">
+          <input type="password" id="adminPin" inputmode="numeric" autocomplete="off"
+            placeholder="Admin PIN" aria-label="Admin PIN">
+          <button class="btn primary" id="adminLoginBtn">Login</button>
+        </div>
+        <div class="status" id="adminLoginStatus"></div>
+      </div>
+      <div id="adminDash" hidden>
+        <div class="admin-stats">
+          <div class="admin-stat"><b id="admProjects">–</b><span>Projects (is device par)</span></div>
+          <div class="admin-stat"><b id="admExports">–</b><span>Exports (is device par)</span></div>
+          <div class="admin-stat"><b id="admStyles">–</b><span>Saved styles</span></div>
+          <div class="admin-stat"><b id="admStorage">–</b><span>Storage istemal</span></div>
+        </div>
+        <div class="status" id="adminDashStatus"></div>
+        <div class="admin-actions">
+          <button class="btn" id="admOpenHistory">Projects / History kholo</button>
+          <button class="btn" id="admBackup">Settings backup download karo (JSON)</button>
+          <button class="btn" id="admResetFx">Clash VFX overlays reset karo</button>
+          <button class="btn" id="admChangePin">Admin PIN badlo</button>
+          <button class="btn danger" id="admLogout">Logout</button>
+        </div>
+        <p class="note">Ye admin sirf is device ka hai. Online users, traffic aur sab ke liye login ke liye server wala version chahiye hoga — wo alag step hai.</p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1338,7 +1511,38 @@ var TEMPLATES=[
 {n:"Breaking Duo",f:"Archivo",w:900,f2:"Anton",dm:"first",duo:1,c:"#ffffff",a:"#ffe600",anim:"slide",lay:"duo",g:5,s:.85,up:1,bar:"#c8102e",sample:["BREAKING","news now"]},
 {n:"Event Duo",f:"Montserrat",w:800,f2:"Pacifico",dm:"hook",duo:1,c:"#ffffff",a:"#ff4fd8",anim:"bounce",lay:"duo",g:5,s:.9,up:1,sample:["LIVE","tonight"]},
 {n:"Launch Duo",f:"Space Grotesk",w:700,f2:"Titan One",dm:"hook",duo:1,c:"#ffffff",a:"#2ee66b",anim:"pop",lay:"duo",g:5,s:.92,up:1,sample:["NEW","launch"]},
-{n:"Script Hook Duo",f:"Inter",w:800,f2:"Pacifico",dm:"hook",duo:1,c:"#ffffff",a:"#ff5c8a",anim:"pop",lay:"duo",g:5,s:.88,low:1,sample:["watch this","magic"]}
+{n:"Script Hook Duo",f:"Inter",w:800,f2:"Pacifico",dm:"hook",duo:1,c:"#ffffff",a:"#ff5c8a",anim:"pop",lay:"duo",g:5,s:.88,low:1,sample:["watch this","magic"]},
+/* --- Clash VFX looks: pack wale categories, tool ke andar bane hue
+   animated effects (preview + export dono mein chalte hain) --- */
+{n:"Clash VFX CRT",f:"Space Grotesk",w:700,c:"#eaffea",a:"#39ff6a",anim:"pop",g:3,s:.95,up:1,glow:1,clash:1,fx:"crt",sample:["RETRO","CRT LOOK"]},
+{n:"Clash VFX Film Burn",f:"Anton",c:"#fff3e0",a:"#ff7a00",grad:["#ffe29a","#ff5a00"],anim:"stacked",lay:"stacked",g:4,s:1.02,up:1,glow:1,clash:1,fx:"burn",sample:["film","BURN"]},
+{n:"Clash VFX Electric",f:"Archivo",w:900,c:"#ffffff",a:"#38e1ff",grad:["#bffcff","#2563eb"],anim:"glow",g:3,s:.98,up:1,italic:1,glow:1,clash:1,fx:"electric",sample:["ELECTRIC","SHOCK"]},
+{n:"Clash VFX Burst",f:"Titan One",c:"#fff7cc",a:"#ffd60a",anim:"bounce",g:3,s:1,up:1,glow:1,clash:1,fx:"burst",sample:["LIGHT","BURST"]},
+{n:"Clash VFX Punch Hole",f:"Bebas Neue",c:"#ffffff",a:"#ffd60a",anim:"slide",lay:"twoline",l1s:.8,l2s:1.1,g:5,s:1.05,up:1,clash:1,fx:"punch",sample:["FILM","PUNCH HOLE"]},
+{n:"Clash VFX Fire",f:"Anton",c:"#ffe9d6",a:"#ff5a00",grad:["#ffd60a","#ff3131"],anim:"stacked",lay:"stacked",g:3,s:1.08,up:1,glow:1,clash:1,fx:"fire",sample:["on","FIRE"]},
+{n:"Clash VFX Smoke",f:"Archivo",w:800,c:"#f2f2f2",a:"#cbd5e1",anim:"fade",g:4,s:.92,up:1,clash:1,fx:"smoke",sample:["SMOKE","DRIFT"]},
+{n:"Clash VFX Money",f:"Archivo",w:900,c:"#ffffff",a:"#2ee66b",anim:"box",g:3,s:.95,up:1,clash:1,fx:"money",sample:["MONEY","RAIN"]},
+{n:"Clash VFX Glitch",f:"Archivo",w:900,c:"#ffffff",a:"#ff2ea6",grad:["#00e5ff","#ff2ea6"],anim:"slide",g:3,s:.98,up:1,italic:1,glow:1,clash:1,fx:"glitch",sample:["GLITCH","MODE"]},
+{n:"Clash VFX Title Pro",f:"Anton",f2:"Playfair Display",dm:"small",c:"#d8cfbe",a:"#ffffff",anim:"fade",lay:"stacked",g:4,s:1.05,up:1,ul:"#ff5c39",clash:1,fx:"title",sample:["Clash VFX","TITLE PRO"]},
+{n:"Clash VFX Neon Title",f:"Montserrat",w:900,c:"#ffe6f7",a:"#ff4fd8",anim:"glow",g:3,s:.95,up:1,italic:1,glow:1,clash:1,fx:"neon",sample:["NEON","TITLE"]},
+{n:"Clash VFX Impact Title",f:"Archivo Black",c:"#ffffff",a:"#ff3131",anim:"box",g:3,s:1,up:1,clash:1,fx:"impact",sample:["IMPACT","TITLE"]},
+/* --- titles pack wale baaki looks: Gold, Error, Water, VHS, Rainbow,
+   Smooth, OLD, Principal, Striking, Clean, Selected, Aesthetic --- */
+{n:"Clash VFX Gold Text",f:"Playfair Display",w:700,c:"#f7e7b4",a:"#d4af37",grad:["#fff3c4","#b8860b"],anim:"fade",lay:"stacked",g:4,s:1,up:1,glow:1,clash:1,fx:"gold",sample:["pure","GOLD"]},
+{n:"Clash VFX Error",f:"Space Grotesk",w:700,c:"#ffffff",a:"#ff3131",anim:"slide",g:3,s:.95,up:1,clash:1,fx:"error",sample:["ERROR","404"]},
+{n:"Clash VFX Water",f:"Montserrat",w:800,c:"#e0f2fe",a:"#38bdf8",grad:["#bae6fd","#0369a1"],anim:"wave",g:3,s:.98,up:1,clash:1,fx:"water",sample:["deep","WATER"]},
+{n:"Clash VFX VHS",f:"Space Grotesk",w:700,c:"#e0f2fe",a:"#7dd3fc",anim:"slide",g:3,s:.95,up:1,clash:1,fx:"vhs",sample:["PLAY","VHS 1987"]},
+{n:"Clash VFX Rainbow",f:"Archivo",w:900,c:"#ffffff",a:"#ff4fd8",grad:["#ffd60a","#ff3131"],anim:"pop",g:3,s:1,up:1,glow:1,clash:1,fx:"rainbow",sample:["RAINBOW","TEXT"]},
+{n:"Clash VFX Smooth Up",f:"Inter",w:800,c:"#ffffff",a:"#c8f542",anim:"rise",g:4,s:.92,up:1,clash:1,fx:"smooth",sample:["SMOOTH","UP"]},
+{n:"Clash VFX Smooth Opacity",f:"Inter",w:700,c:"#f4f4f8",a:"#ffffff",anim:"fade",g:4,s:.88,low:1,clash:1,fx:"smooth",sample:["soft","opacity"]},
+{n:"Clash VFX OLD",f:"Playfair Display",w:700,c:"#e8dcc3",a:"#d9b478",anim:"fade",g:4,s:.95,up:1,italic:1,clash:1,fx:"old",sample:["the","OLD FILM"]},
+{n:"Clash VFX Principal",f:"Archivo",w:900,c:"#ffffff",a:"#38bdf8",anim:"pop",lay:"stacked",g:4,s:1.02,up:1,clash:1,fx:"principal",sample:["the","PRINCIPAL"]},
+{n:"Clash VFX Striking",f:"Anton",c:"#ffffff",a:"#ff5c39",anim:"slide",g:3,s:1.05,up:1,italic:1,clash:1,fx:"striking",sample:["STRIKING","LOOK"]},
+{n:"Clash VFX Aesthetic",f:"Playfair Display",w:700,c:"#f5efe6",a:"#f2c9c4",anim:"fade",g:4,s:.9,low:1,italic:1,clash:1,fx:"aesthetic",sample:["aesthetic","striking"]},
+{n:"Clash VFX Clean Blue",f:"Inter",w:800,c:"#ffffff",a:"#38bdf8",anim:"fade",g:4,s:.9,up:1,clash:1,fx:"clean",sample:["CLEAN","BLUE"]},
+{n:"Clash VFX Clean Green",f:"Inter",w:800,c:"#ffffff",a:"#2ee66b",anim:"fade",g:4,s:.9,up:1,clash:1,fx:"clean",sample:["CLEAN","GREEN"]},
+{n:"Clash VFX Clean Orange",f:"Inter",w:800,c:"#ffffff",a:"#ff7a00",anim:"fade",g:4,s:.9,up:1,clash:1,fx:"clean",sample:["CLEAN","ORANGE"]},
+{n:"Clash VFX Text Selected",f:"Inter",w:800,c:"#ffffff",a:"#ffffff",anim:"pop",g:3,s:.92,up:1,boxBg:"#2563eb",clash:1,fx:"selected",sample:["TEXT","SELECTED"]}
 ];
 var KEYWORDS="stop watch secret never always money free viral hook mistake truth finally first best worst how why love hate win grow sales business success million followers views subscribers comment share follow subscribe link bio now today warning shocking impossible ruko dekho suno zaroor lazmi paisa paise kamai kamana seekho ghalti sach jhoot khaas naya tareeqa";
 var state={
@@ -1350,7 +1554,10 @@ var state={
   animSpeed:1, wordsPerLine:5, timingOffset:0, strokeWidth:1, popIntensity:1, contrast:false,
   /* Color Match: poori VIDEO ka grade (captions ke rang nahi badalte) */
   grade:{ref:null,palette:[],thumb:"",intensity:.8,brightness:0,src:null,srcFor:"",rev:0,sampling:false},
-  quranRef:"65'3", quranSurah:"SURAH AT-TALAQ", quranFooter:"QURAN WITH GULSHAAN", quranCycle:true
+  quranRef:"65'3", quranSurah:"SURAH AT-TALAQ", quranFooter:"QURAN WITH GULSHAAN", quranCycle:true,
+  /* Clash VFX overlays: background, texture, glow + sound effects */
+  clashBg:"none", clashTex:"none", clashGlow:false, clashTrans:"none",
+  sfx:{on:false,type:"whoosh",vol:.5}
 };
 function demoWords(){
   var txt="Stop scrolling this one caption style will make your videos impossible to ignore watch every single word pop";
@@ -1451,6 +1658,23 @@ function autoBoxBg(bg){
   var lum=c?(.2126*c[0]+.7152*c[1]+.0722*c[2])/255:1;
   return lum>.45?"#111111":"#ffffff";
 }
+/* Aakhri sahi video frame ki copy: seek/buffer ke doran jab video ka
+   frame tayyar na ho to yahi dikhta hai. Asal video lagi ho to sample
+   wala purple silhouette background KABHI nahi aana chahiye — pehle
+   readyState girte hi wahi demo background export mein bake ho jata tha. */
+var lastVideoFrame=null,lastVideoFrameFile=null,lastVideoFrameW=0,lastVideoFrameH=0;
+function rememberVideoFrame(W,H){
+  try{
+    if(!lastVideoFrame)lastVideoFrame=document.createElement("canvas");
+    var cw=Math.max(2,Math.round(W/2)),ch=Math.max(2,Math.round(H/2));
+    if(lastVideoFrame.width!==cw||lastVideoFrame.height!==ch){
+      lastVideoFrame.width=cw;lastVideoFrame.height=ch;
+    }
+    lastVideoFrame.getContext("2d").drawImage(cv,0,0,cw,ch);
+    lastVideoFrameFile=state.videoFile;
+    lastVideoFrameW=W;lastVideoFrameH=H;
+  }catch(e){}
+}
 function drawBackground(t){
   var W=cv.width,H=cv.height;
   if(state.green){
@@ -1462,14 +1686,29 @@ function drawBackground(t){
     }
     ctx.fillStyle=state.screenBg;ctx.fillRect(0,0,W,H);return;
   }
-  if(state.hasVideo&&video.readyState>=2){
-    var vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(W/vw,H/vh);
-    var dw=vw*scale,dh=vh*scale;
-    /* Color Match / Brightness sirf video par lagta hai — captions
-       iske baad alag se bante hain, unke rang bilkul nahi badalte */
-    if(gradeActive()&&drawGradedVideo((W-dw)/2,(H-dh)/2,dw,dh))return;
-    ctx.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);
+  if(state.hasVideo){
+    if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
+      var vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(W/vw,H/vh);
+      var dw=vw*scale,dh=vh*scale;
+      /* Color Match / Brightness sirf video par lagta hai — captions
+         iske baad alag se bante hain, unke rang bilkul nahi badalte */
+      if(!(gradeActive()&&drawGradedVideo((W-dw)/2,(H-dh)/2,dw,dh)))
+        ctx.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);
+      rememberVideoFrame(W,H);
+      return;
+    }
+    /* frame abhi tayyar nahi (seek chal raha hai): aakhri sahi frame
+       rakho, wo bhi na ho to kaala — demo background kabhi nahi */
+    if(lastVideoFrame&&lastVideoFrameFile===state.videoFile&&
+       lastVideoFrameW===W&&lastVideoFrameH===H)
+      ctx.drawImage(lastVideoFrame,0,0,W,H);
+    else{ctx.fillStyle="#000";ctx.fillRect(0,0,W,H)}
     return;
+  }
+  if(!state.demo){
+    /* video lagi hi nahi aur sample bhi nahi (maslan project khula,
+       video dobara daalni hai) — purple silhouette yahan bhi nahi */
+    ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);return;
   }
   var grad=ctx.createLinearGradient(0,0,W,H);
   grad.addColorStop(0,"#23233d");grad.addColorStop(.55,"#3b1d4e");grad.addColorStop(1,"#0f2b33");
@@ -1973,7 +2212,8 @@ function drawWord(it,t){
       var part=txt.slice(0,Math.max(0,it.revealChars));
       ctx.strokeText(part,-it.w/(2*(it.scaleX||1)),0);
       ctx.fillText(part,-it.w/(2*(it.scaleX||1)),0);
-      ctx.restore();return;
+  
+    ctx.restore();return;
     }
     ctx.strokeText(txt,0,0);
   }else if(it.revealChars!=null&&it.revealChars<txt.length){
@@ -2391,7 +2631,601 @@ function totalDuration(){
   var last=state.words.length?state.words[state.words.length-1].end:0;
   return Math.max(last+.6,1);
 }
-function render(t){ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle="#000";ctx.fillRect(0,0,cv.width,cv.height);drawBackground(t);drawCaptions(t)}
+/* ===== Clash VFX effects =====
+   Har look ka effect yahin canvas par banta hai — preview aur export
+   aik hi render() use karte hain, is liye jo preview mein dikhega wahi
+   exported video mein jayega. Sab kuch time se deterministic hai
+   (Math.random nahi), taake export ke frame preview jaise hi hon.
+   Green-screen mode mein effect band rehta hai, warna chroma kharab
+   ho jayega. */
+function fxRand(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+var clashScanPat=null;
+function drawClashFx(tRaw,layer){
+  var tpl=state.template;
+  if(!tpl.clash||!tpl.fx||state.green)return;
+  var fx=tpl.fx,t=tRaw-(state.timingOffset||0);
+  var W=cv.width,H=cv.height,u=state.aspect==="16:9"?W*.56:W;
+  var cx=W/2,cy=H*state.posY;
+  var gs=groups(),grp=null,gi=0;
+  for(var i=0;i<gs.length;i++){
+    if(t>=gs[i].start-.04&&t<=gs[i].end+.35){grp=gs[i];gi=i;break}
+  }
+  var groupAge=grp?t-grp.start:99;
+  var wordAge=99,wordIdx=0;
+  state.words.forEach(function(w,wi){
+    if(w.start<=t&&t-w.start<wordAge){wordAge=t-w.start;wordIdx=wi}
+  });
+  ctx.save();
+  if(layer==="under"){
+    if(fx==="burst"&&groupAge>=0&&groupAge<.75){
+      var bp=clamp(groupAge/.75,0,1),bR=u*(.18+.62*bp),bA=(1-bp)*.4;
+      for(var bi=0;bi<18;bi++){
+        var ba=(bi/18)*Math.PI*2+gi*.7;
+        ctx.fillStyle=bi%2?"rgba(255,122,0,"+bA+")":"rgba(255,214,10,"+bA+")";
+        ctx.beginPath();ctx.moveTo(cx,cy);
+        ctx.arc(cx,cy,bR,ba,ba+Math.PI/18);ctx.closePath();ctx.fill();
+      }
+      for(var bj=0;bj<36;bj++){
+        var bang=fxRand(bj*3+gi*91)*Math.PI*2;
+        var bd=u*(.1+.55*bp)*(.5+fxRand(bj+gi*57));
+        ctx.fillStyle="rgba(255,220,120,"+((1-bp)*.9)+")";
+        ctx.beginPath();
+        ctx.arc(cx+Math.cos(bang)*bd,cy+Math.sin(bang)*bd*.72,
+          Math.max(2,u*.006*(1-bp)+1),0,7);ctx.fill();
+      }
+    }
+    else if(fx==="impact"&&wordAge<.55){
+      for(var ri=0;ri<2;ri++){
+        var rp=clamp((wordAge-ri*.12)/.45,0,1);
+        if(rp<=0)continue;
+        ctx.strokeStyle="rgba(255,49,49,"+((1-rp)*.75)+")";
+        ctx.lineWidth=Math.max(2,u*.008*(1-rp));
+        ctx.beginPath();
+        ctx.ellipse(cx,cy,u*(.12+.5*rp),u*(.07+.3*rp),0,0,7);ctx.stroke();
+      }
+      for(var si=0;si<16;si++){
+        var sa=(si/16)*Math.PI*2+wordIdx;
+        var s0=u*.2,s1=u*(.2+.16*clamp(wordAge/.3,0,1));
+        ctx.strokeStyle="rgba(255,255,255,"+(.55*(1-clamp(wordAge/.55,0,1)))+")";
+        ctx.lineWidth=Math.max(2,u*.005);
+        ctx.beginPath();
+        ctx.moveTo(cx+Math.cos(sa)*s0,cy+Math.sin(sa)*s0*.62);
+        ctx.lineTo(cx+Math.cos(sa)*s1,cy+Math.sin(sa)*s1*.62);ctx.stroke();
+      }
+    }
+    else if(fx==="electric"){
+      var ep=wordAge<.4?1-wordAge/.4:.35;
+      var eg=ctx.createRadialGradient(cx,cy,0,cx,cy,u*.55);
+      eg.addColorStop(0,"rgba(56,225,255,"+(.2*ep)+")");
+      eg.addColorStop(1,"rgba(56,225,255,0)");
+      ctx.fillStyle=eg;ctx.fillRect(0,0,W,H);
+    }
+    else if(fx==="fire"){
+      var fg=ctx.createLinearGradient(0,H*.62,0,H);
+      fg.addColorStop(0,"rgba(255,90,0,0)");
+      fg.addColorStop(1,"rgba(255,90,0,.34)");
+      ctx.fillStyle=fg;ctx.fillRect(0,H*.62,W,H*.38);
+      for(var fi=0;fi<42;fi++){
+        var fprog=(t*(.14+fxRand(fi*7)*.12)+fxRand(fi*13))%1;
+        var fxpos=fxRand(fi*29)*W+Math.sin(t*3+fi)*u*.02;
+        var fy=H-fprog*H*.42;
+        var fr=u*(.018+.05*(1-fprog))*(.7+fxRand(fi*3)*.7);
+        ctx.fillStyle=fprog<.35?"rgba(255,214,10,"+((1-fprog)*.8)+")"
+          :fprog<.7?"rgba(255,122,0,"+((1-fprog)*.75)+")"
+          :"rgba(255,49,49,"+((1-fprog)*.65)+")";
+        ctx.beginPath();ctx.ellipse(fxpos,fy,fr,fr*1.9,0,0,7);ctx.fill();
+      }
+    }
+    else if(fx==="smoke"){
+      for(var mi=0;mi<18;mi++){
+        var mprog=(t*(.03+fxRand(mi*11)*.025)+fxRand(mi*17))%1;
+        var mx=fxRand(mi*23)*W+Math.sin(t*.4+mi*2)*u*.05;
+        var my=H*(1.02-mprog*.95);
+        var mr=u*(.1+mprog*.17);
+        var mg=ctx.createRadialGradient(mx,my,0,mx,my,mr);
+        mg.addColorStop(0,"rgba(203,213,225,"+(.13*(1-mprog*.5))+")");
+        mg.addColorStop(1,"rgba(203,213,225,0)");
+        ctx.fillStyle=mg;
+        ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.fill();
+      }
+    }
+    else if(fx==="money"){
+      for(var ni=0;ni<22;ni++){
+        var nprog=(t*(.05+fxRand(ni*7)*.05)+fxRand(ni*19))%1;
+        var nx=fxRand(ni*31)*W+Math.sin(t*1.6+ni*2.4)*u*.035;
+        var ny=-H*.08+nprog*H*1.16;
+        var nw=u*(.07+fxRand(ni*5)*.05),nh=nw*.48;
+        ctx.save();ctx.translate(nx,ny);
+        ctx.rotate(Math.sin(t*2+ni*1.7)*.55);
+        ctx.fillStyle="rgba(22,101,52,.92)";
+        roundRect(-nw/2,-nh/2,nw,nh,nh*.18);ctx.fill();
+        ctx.strokeStyle="rgba(134,239,172,.9)";
+        ctx.lineWidth=Math.max(1.5,u*.003);
+        roundRect(-nw/2+nh*.14,-nh/2+nh*.14,nw-nh*.28,nh-nh*.28,nh*.12);ctx.stroke();
+        ctx.fillStyle="#dcfce7";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.font="800 "+(nh*.62)+"px Archivo,Inter,sans-serif";
+        ctx.fillText("$",0,nh*.03);
+        ctx.restore();
+      }
+    }
+    else if(fx==="neon"){
+      var np=.6+.4*Math.sin(t*4);
+      var ng=ctx.createRadialGradient(cx,cy,0,cx,cy,u*.6);
+      ng.addColorStop(0,"rgba(255,79,216,"+(.17*np)+")");
+      ng.addColorStop(.6,"rgba(56,225,255,"+(.07*np)+")");
+      ng.addColorStop(1,"rgba(255,79,216,0)");
+      ctx.fillStyle=ng;ctx.fillRect(0,0,W,H);
+    }
+    else if(fx==="gold"||fx==="aesthetic"){
+      var gcol=fx==="gold"?"212,175,55":"242,201,196";
+      var gg=ctx.createRadialGradient(cx,cy,0,cx,cy,u*.58);
+      gg.addColorStop(0,"rgba("+gcol+","+(.2+.07*Math.sin(t*2.2))+")");
+      gg.addColorStop(1,"rgba("+gcol+",0)");
+      ctx.fillStyle=gg;ctx.fillRect(0,0,W,H);
+      for(var gi3=0;gi3<16;gi3++){
+        var gprog=(t*(.06+fxRand(gi3*7)*.05)+fxRand(gi3*13))%1;
+        ctx.fillStyle="rgba("+gcol+","+(.75*(1-gprog))+")";
+        ctx.beginPath();
+        ctx.arc(fxRand(gi3*29)*W,H*(1-gprog),Math.max(1.6,u*.0045),0,7);ctx.fill();
+      }
+    }
+    else if(fx==="water"){
+      for(var wi=0;wi<3;wi++){
+        ctx.fillStyle="rgba(56,189,248,"+(.1+wi*.07)+")";
+        ctx.beginPath();ctx.moveTo(0,H);
+        for(var wx=0;wx<=W;wx+=Math.max(18,W/36)){
+          ctx.lineTo(wx,H*(.86+wi*.045)+Math.sin(wx/W*7+t*(1.4+wi*.5)+wi*2)*u*.018);
+        }
+        ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+      }
+      for(var wj=0;wj<18;wj++){
+        var wprog=(t*(.05+fxRand(wj*7)*.06)+fxRand(wj*17))%1;
+        ctx.strokeStyle="rgba(186,230,253,"+(.55*(1-wprog))+")";
+        ctx.lineWidth=Math.max(1.4,u*.003);
+        ctx.beginPath();
+        ctx.arc(fxRand(wj*23)*W,H*(1-wprog*.8),u*(.008+fxRand(wj*5)*.014),0,7);ctx.stroke();
+      }
+    }
+    else if(fx==="rainbow"){
+      var hues=["255,49,49","255,150,20","255,214,10","46,230,107","56,189,248","179,136,255"];
+      for(var hi2=0;hi2<hues.length;hi2++){
+        var hxp=((hi2/hues.length+t*.045)%1)*W*1.3-W*.15;
+        var hg=ctx.createRadialGradient(hxp,cy,0,hxp,cy,u*.34);
+        hg.addColorStop(0,"rgba("+hues[hi2]+",.16)");
+        hg.addColorStop(1,"rgba("+hues[hi2]+",0)");
+        ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
+      }
+    }
+    else if(fx==="error"&&wordAge<.3){
+      ctx.fillStyle="rgba(255,49,49,"+(.1*(1-wordAge/.3))+")";
+      ctx.fillRect(0,0,W,H);
+    }
+    else if(fx==="smooth"||fx==="clean"||fx==="principal"||fx==="selected"){
+      var scol=hexRgb(state.accent)||[255,255,255];
+      var sg=ctx.createRadialGradient(cx,cy,0,cx,cy,u*.52);
+      sg.addColorStop(0,"rgba("+scol[0]+","+scol[1]+","+scol[2]+",.13)");
+      sg.addColorStop(1,"rgba("+scol[0]+","+scol[1]+","+scol[2]+",0)");
+      ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+    }
+    ctx.restore();return;
+  }
+  /* ---- over layer: captions ke oopar wala hissa ---- */
+  if(fx==="crt"){
+    if(!clashScanPat){
+      var pc=document.createElement("canvas");pc.width=6;pc.height=6;
+      var pctx=pc.getContext("2d");
+      pctx.fillStyle="rgba(0,0,0,.22)";pctx.fillRect(0,0,6,2);
+      clashScanPat=ctx.createPattern(pc,"repeat");
+    }
+    ctx.fillStyle=clashScanPat;ctx.fillRect(0,0,W,H);
+    var rollY=((t*.1)%1.25-.12)*H;
+    var rg2=ctx.createLinearGradient(0,rollY-H*.07,0,rollY+H*.07);
+    rg2.addColorStop(0,"rgba(180,255,200,0)");
+    rg2.addColorStop(.5,"rgba(180,255,200,.09)");
+    rg2.addColorStop(1,"rgba(180,255,200,0)");
+    ctx.fillStyle=rg2;ctx.fillRect(0,rollY-H*.07,W,H*.14);
+    var frame=Math.floor(t*12);
+    for(var ci=0;ci<90;ci++){
+      ctx.fillStyle="rgba(220,255,225,"+(.05+fxRand(ci+frame*131)*.12)+")";
+      ctx.fillRect(fxRand(ci*3+frame*17)*W,fxRand(ci*7+frame*29)*H,
+        2+fxRand(ci+frame)*3,2);
+    }
+    var vg=ctx.createRadialGradient(cx,H/2,Math.min(W,H)*.42,cx,H/2,Math.max(W,H)*.78);
+    vg.addColorStop(0,"rgba(0,20,0,0)");vg.addColorStop(1,"rgba(0,20,0,.42)");
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  }
+  else if(fx==="burn"){
+    var pulse=groupAge>=0&&groupAge<.6?(1-groupAge/.6)*.22:0;
+    var flick=.1+.05*Math.sin(t*7.3)+.04*Math.sin(t*13.7)+pulse;
+    var leaks=[[W,0],[0,H],[W*.15,0]];
+    leaks.forEach(function(L,li){
+      var lr=u*(.75+li*.18);
+      var lg=ctx.createRadialGradient(L[0],L[1],0,L[0],L[1],lr);
+      lg.addColorStop(0,"rgba(255,190,80,"+clamp(flick+.22,0,.55)+")");
+      lg.addColorStop(.45,"rgba(255,110,20,"+clamp(flick,0,.4)+")");
+      lg.addColorStop(1,"rgba(255,80,0,0)");
+      ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+    });
+    ctx.fillStyle="rgba(255,140,40,"+clamp(flick*.4,0,.16)+")";
+    ctx.fillRect(0,0,W,H);
+  }
+  else if(fx==="electric"&&(wordAge<.3||(groupAge>=0&&groupAge<.4))){
+    var eSeed=Math.floor(t*18)+wordIdx*37;
+    function bolt(x1,y1,x2,y2,seed){
+      var pts=[[x1,y1]];
+      for(var bi2=1;bi2<7;bi2++){
+        var bf=bi2/7;
+        pts.push([x1+(x2-x1)*bf+(fxRand(seed+bi2*13)-.5)*u*.09,
+                  y1+(y2-y1)*bf+(fxRand(seed+bi2*29)-.5)*u*.09]);
+      }
+      pts.push([x2,y2]);
+      ctx.lineJoin="round";ctx.lineCap="round";
+      ctx.shadowColor="#38e1ff";ctx.shadowBlur=Math.min(u*.03,26);
+      ctx.strokeStyle="rgba(56,225,255,.95)";
+      ctx.lineWidth=Math.max(2.5,u*.008);
+      ctx.beginPath();pts.forEach(function(p,pi){
+        if(pi===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1])});ctx.stroke();
+      ctx.shadowBlur=0;ctx.strokeStyle="#ffffff";
+      ctx.lineWidth=Math.max(1.2,u*.0032);
+      ctx.beginPath();pts.forEach(function(p,pi){
+        if(pi===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1])});ctx.stroke();
+    }
+    bolt(W*.04,cy-u*.34,cx-u*.16,cy-u*.05,eSeed);
+    bolt(W*.96,cy-u*.3,cx+u*.17,cy-u*.02,eSeed+101);
+    bolt(cx+u*.3,cy+u*.36,cx+u*.1,cy+u*.08,eSeed+202);
+    for(var ei=0;ei<18;ei++){
+      var ea=fxRand(ei*7+eSeed)*Math.PI*2;
+      var ed=u*(.14+fxRand(ei*11+eSeed)*.3);
+      ctx.fillStyle="rgba(190,250,255,.95)";
+      ctx.beginPath();
+      ctx.arc(cx+Math.cos(ea)*ed,cy+Math.sin(ea)*ed*.66,
+        Math.max(1.6,u*.004),0,7);ctx.fill();
+    }
+  }
+  else if(fx==="punch"){
+    var barW=Math.min(W,H)*.062;
+    ctx.fillStyle="rgba(0,0,0,.85)";
+    ctx.fillRect(0,0,barW,H);ctx.fillRect(W-barW,0,barW,H);
+    var spacing=H/14,off=(t*H*.018)%spacing;
+    ctx.fillStyle="rgba(255,255,255,.88)";
+    for(var py=-spacing+off;py<H+spacing;py+=spacing){
+      roundRect(barW*.24,py,barW*.52,spacing*.44,barW*.1);ctx.fill();
+      roundRect(W-barW*.76,py,barW*.52,spacing*.44,barW*.1);ctx.fill();
+    }
+    ctx.strokeStyle="rgba(255,214,10,.75)";
+    ctx.lineWidth=Math.max(2,u*.004);
+    ctx.beginPath();
+    ctx.moveTo(barW,H*.045);ctx.lineTo(W-barW,H*.045);
+    ctx.moveTo(barW,H*.955);ctx.lineTo(W-barW,H*.955);ctx.stroke();
+  }
+  else if(fx==="glitch"){
+    var gcyc=Math.floor(t*2.4),gfrac=(t*2.4)%1;
+    var gOn=wordAge<.16||(fxRand(gcyc+gi*7)>.42&&gfrac<.2);
+    if(gOn){
+      var gSeed=gcyc*101+wordIdx*17+Math.floor(t*24);
+      for(var gi2=0;gi2<9;gi2++){
+        var gy=cy+(fxRand(gSeed+gi2*13)-.5)*u*.62;
+        var gh=u*(.012+fxRand(gSeed+gi2*7)*.05);
+        var gx=(fxRand(gSeed+gi2*19)-.5)*u*.14;
+        ctx.fillStyle=gi2%2?"rgba(255,46,166,.4)":"rgba(0,229,255,.4)";
+        ctx.fillRect(gx,gy,W,gh);
+      }
+      for(var gj=0;gj<14;gj++){
+        ctx.fillStyle=gj%2?"rgba(255,46,166,.75)":"rgba(0,229,255,.75)";
+        ctx.fillRect(fxRand(gSeed+gj*23)*W,
+          cy+(fxRand(gSeed+gj*31)-.5)*u*.7,
+          u*(.03+fxRand(gSeed+gj)*.09),u*.014);
+      }
+    }
+  }
+  else if(fx==="title"){
+    var tx0=W*.07,tx1=W*.93,ty0=cy-u*.17,ty1=cy+u*.17,tl=u*.07;
+    ctx.strokeStyle="rgba(255,92,57,.92)";
+    ctx.lineWidth=Math.max(2.5,u*.007);ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(tx0,ty0+tl);ctx.lineTo(tx0,ty0);ctx.lineTo(tx0+tl,ty0);
+    ctx.moveTo(tx1-tl,ty0);ctx.lineTo(tx1,ty0);ctx.lineTo(tx1,ty0+tl);
+    ctx.moveTo(tx1,ty1-tl);ctx.lineTo(tx1,ty1);ctx.lineTo(tx1-tl,ty1);
+    ctx.moveTo(tx0+tl,ty1);ctx.lineTo(tx0,ty1);ctx.lineTo(tx0,ty1-tl);
+    ctx.stroke();
+    var tp=clamp(groupAge/.5,0,1);
+    if(tp>0){
+      ctx.fillStyle="#ff5c39";
+      ctx.fillRect(cx-u*.3*tp,ty1+u*.035,u*.6*tp,Math.max(3,u*.009));
+    }
+  }
+  else if(fx==="neon"){
+    var nAlpha=fxRand(Math.floor(t*9))>.93?.25:.62+.3*Math.sin(t*4);
+    ctx.strokeStyle="rgba(255,79,216,"+clamp(nAlpha,0,1)+")";
+    ctx.lineWidth=Math.max(2,u*.005);
+    ctx.shadowColor="#ff4fd8";ctx.shadowBlur=Math.min(u*.028,24);
+    roundRect(W*.06,cy-u*.15,W*.88,u*.3,u*.045);ctx.stroke();
+    ctx.shadowColor="#38e1ff";
+    ctx.strokeStyle="rgba(56,225,255,"+clamp(nAlpha*.7,0,1)+")";
+    roundRect(W*.075,cy-u*.135,W*.85,u*.27,u*.04);ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+
+  else if(fx==="impact"&&wordAge<.13){
+    ctx.fillStyle="rgba(255,255,255,"+(.13*(1-wordAge/.13))+")";
+    ctx.fillRect(0,0,W,H);
+  }
+  else if(fx==="gold"){
+    var shine=((t*.35)%1.6-.3)*W;
+    var shg=ctx.createLinearGradient(shine-u*.22,0,shine+u*.22,0);
+    shg.addColorStop(0,"rgba(255,243,196,0)");
+    shg.addColorStop(.5,"rgba(255,243,196,.14)");
+    shg.addColorStop(1,"rgba(255,243,196,0)");
+    ctx.fillStyle=shg;ctx.fillRect(0,0,W,H);
+  }
+  else if(fx==="error"){
+    var eSeed2=Math.floor(t*16)+wordIdx*31;
+    for(var ei2=0;ei2<6;ei2++){
+      ctx.fillStyle=ei2%2?"rgba(255,49,49,.4)":"rgba(255,255,255,.28)";
+      ctx.fillRect((fxRand(eSeed2+ei2*13)-.5)*u*.12,
+        cy+(fxRand(eSeed2+ei2*7)-.5)*u*.5,W,u*(.012+fxRand(eSeed2+ei2)*.035));
+    }
+    ctx.fillStyle="rgba(255,49,49,.9)";
+    ctx.fillRect(W*.06,cy-u*.19,W*.88,Math.max(3,u*.008));
+    ctx.fillRect(W*.06,cy+u*.19,W*.88,Math.max(3,u*.008));
+  }
+  else if(fx==="vhs"){
+    var trackY=((t*.16)%1.2-.1)*H;
+    ctx.fillStyle="rgba(186,230,253,.12)";ctx.fillRect(0,trackY,W,H*.045);
+    ctx.fillStyle="rgba(255,46,166,.1)";ctx.fillRect(0,trackY+H*.05,W,H*.012);
+    ctx.fillStyle="rgba(255,255,255,.85)";
+    ctx.font="700 "+Math.max(15,u*.032)+"px 'Space Grotesk',Archivo,sans-serif";
+    ctx.textAlign="left";ctx.textBaseline="top";
+    ctx.fillText("▶ PLAY",W*.055,H*.045);
+    ctx.textAlign="right";
+    ctx.fillText("SP 0:0"+Math.floor(t%10)+":"+String(Math.floor((t%1)*60)).padStart(2,"0"),W*.945,H*.045);
+    var vframe=Math.floor(t*12);
+    for(var vi2=0;vi2<50;vi2++){
+      ctx.fillStyle="rgba(220,240,255,"+(.04+fxRand(vi2+vframe*97)*.1)+")";
+      ctx.fillRect(fxRand(vi2*3+vframe*17)*W,fxRand(vi2*7+vframe*23)*H,3,2);
+    }
+  }
+  else if(fx==="old"){
+    ctx.fillStyle="rgba(180,130,60,.1)";ctx.fillRect(0,0,W,H);
+    var oframe=Math.floor(t*10);
+    ctx.strokeStyle="rgba(240,225,190,.2)";ctx.lineWidth=Math.max(1.2,u*.0025);
+    for(var oi=0;oi<6;oi++){
+      var ox2=fxRand(oi*37+oframe*11)*W;
+      ctx.beginPath();ctx.moveTo(ox2,0);
+      ctx.lineTo(ox2+(fxRand(oi+oframe)-.5)*u*.02,H);ctx.stroke();
+    }
+    var ovg=ctx.createRadialGradient(cx,H/2,Math.min(W,H)*.4,cx,H/2,Math.max(W,H)*.8);
+    ovg.addColorStop(0,"rgba(30,20,5,0)");ovg.addColorStop(1,"rgba(30,20,5,.5)");
+    ctx.fillStyle=ovg;ctx.fillRect(0,0,W,H);
+  }
+  else if(fx==="striking"&&groupAge>=0&&groupAge<.6){
+    var stp=clamp(groupAge/.6,0,1);
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(-.32);
+    ctx.fillStyle="rgba(255,92,57,"+(.5*(1-stp))+")";
+    ctx.fillRect(-u*.62,-u*.155+u*.31*stp,u*1.24,Math.max(3,u*.014));
+    ctx.restore();
+  }
+  else if(fx==="clean"||fx==="principal"||fx==="smooth"){
+    var ccol=hexRgb(state.accent)||[255,255,255];
+    var cp=clamp(groupAge/.45,0,1);
+    if(cp>0){
+      ctx.fillStyle="rgba("+ccol[0]+","+ccol[1]+","+ccol[2]+",.95)";
+      var cw2=u*(fx==="principal"?.66:.44)*cp;
+      ctx.fillRect(cx-cw2/2,cy+u*.145,cw2,Math.max(3,u*(fx==="principal"?.016:.009)));
+    }
+  }
+  else if(fx==="selected"){
+    if(Math.floor(t*1.8)%2===0){
+      ctx.fillStyle="rgba(255,255,255,.95)";
+      ctx.fillRect(cx+u*.34,cy-u*.1,Math.max(3,u*.008),u*.2);
+    }
+  }
+  ctx.restore();
+}
+
+/* ===== Clash VFX overlays: Fondos (backgrounds), Texturas, Personas Glow =====
+   Style se alag chalte hain — koi bhi caption style ho, ye oopar/neeche
+   parat ki tarah lagte hain. Preview aur export aik hi render() hai.
+   Green-screen mein band, warna chroma kharab ho jayega. */
+var CLASH_BGS={
+  sunset:[[255,122,0],[255,49,49],[124,58,237]],
+  ocean:[[8,47,73],[2,132,199],[45,212,191]],
+  neon:[[76,29,149],[219,39,119],[8,145,178]],
+  studio:[[38,38,48],[16,16,22],[5,5,8]]
+};
+function drawClashBackdrop(t){
+  if(state.green||!state.clashBg||state.clashBg==="none")return;
+  var cols=CLASH_BGS[state.clashBg];if(!cols)return;
+  var W=cv.width,H=cv.height;
+  var shift=Math.sin(t*.35)*W*.18;
+  var g=ctx.createLinearGradient(shift,0,W-shift,H);
+  var a=state.hasVideo?.17:1;
+  cols.forEach(function(c,i){
+    g.addColorStop(i/(cols.length-1),
+      "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")")});
+  ctx.save();ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(state.hasVideo){
+    var c0=cols[1];
+    var g2=ctx.createLinearGradient(0,H*.55,0,H);
+    g2.addColorStop(0,"rgba("+c0[0]+","+c0[1]+","+c0[2]+",0)");
+    g2.addColorStop(1,"rgba("+c0[0]+","+c0[1]+","+c0[2]+",.26)");
+    ctx.fillStyle=g2;ctx.fillRect(0,H*.55,W,H*.45);
+  }
+  ctx.restore();
+}
+function drawClashGlow(t){
+  if(state.green||!state.clashGlow)return;
+  var W=cv.width,H=cv.height,u=state.aspect==="16:9"?W*.56:W;
+  var cx=W/2,cy=H*.44,pulse=.85+.15*Math.sin(t*2.4);
+  var col=hexRgb(state.accent)||[255,255,255];
+  ctx.save();
+  var g=ctx.createRadialGradient(cx,cy,0,cx,cy,u*.72*pulse);
+  g.addColorStop(0,"rgba(255,255,255,.2)");
+  g.addColorStop(.45,"rgba("+col[0]+","+col[1]+","+col[2]+",.14)");
+  g.addColorStop(1,"rgba("+col[0]+","+col[1]+","+col[2]+",0)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(255,255,255,.28)";
+  ctx.lineWidth=Math.max(2,u*.006);
+  ctx.shadowColor="rgba("+col[0]+","+col[1]+","+col[2]+",.9)";
+  ctx.shadowBlur=Math.min(u*.04,34);
+  ctx.beginPath();ctx.ellipse(cx,cy,u*.34,u*.46,0,0,7);ctx.stroke();
+  ctx.restore();
+}
+function drawClashTransition(tRaw){
+  if(state.green||!state.clashTrans||state.clashTrans==="none")return;
+  var t=tRaw-(state.timingOffset||0);
+  var W=cv.width,H=cv.height,u=state.aspect==="16:9"?W*.56:W;
+  var gs=groups(),age=99;
+  for(var i=0;i<gs.length;i++){
+    if(t>=gs[i].start-.04&&t<=gs[i].end+.35){age=t-gs[i].start;break}
+  }
+  if(age<0||age>=.38)return;
+  var p=clamp(age/.38,0,1),cx=W/2,cy=H*state.posY;
+  ctx.save();
+  if(state.clashTrans==="flash"){
+    ctx.fillStyle="rgba(255,255,255,"+(.32*(1-p))+")";ctx.fillRect(0,0,W,H);
+  }else if(state.clashTrans==="burnflash"){
+    var g=ctx.createRadialGradient(W,0,0,W,0,u*1.1);
+    g.addColorStop(0,"rgba(255,190,80,"+(.55*(1-p))+")");
+    g.addColorStop(.5,"rgba(255,110,20,"+(.3*(1-p))+")");
+    g.addColorStop(1,"rgba(255,80,0,0)");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }else if(state.clashTrans==="wipe"){
+    var col=hexRgb(state.accent)||[255,92,57];
+    var x=-W*.25+p*W*1.5;
+    var wg=ctx.createLinearGradient(x-W*.22,0,x+W*.22,0);
+    wg.addColorStop(0,"rgba("+col[0]+","+col[1]+","+col[2]+",0)");
+    wg.addColorStop(.5,"rgba("+col[0]+","+col[1]+","+col[2]+",.4)");
+    wg.addColorStop(1,"rgba("+col[0]+","+col[1]+","+col[2]+",0)");
+    ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);
+  }else if(state.clashTrans==="glitchcut"){
+    var seed=Math.floor(t*30);
+    for(var j=0;j<8;j++){
+      ctx.fillStyle=j%2?"rgba(255,46,166,"+(.35*(1-p))+")"
+        :"rgba(0,229,255,"+(.35*(1-p))+")";
+      ctx.fillRect((fxRand(seed+j*13)-.5)*u*.14,
+        cy+(fxRand(seed+j*7)-.5)*u*.6,W,u*(.014+fxRand(seed+j)*.04));
+    }
+  }else if(state.clashTrans==="zoompunch"){
+    ctx.strokeStyle="rgba(255,255,255,"+(.6*(1-p))+")";
+    ctx.lineWidth=Math.max(2,u*.01*(1-p));
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,u*(.14+.55*p),u*(.09+.34*p),0,0,7);ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,"+(.12*(1-p))+")";ctx.fillRect(0,0,W,H);
+  }
+  ctx.restore();
+}
+function drawClashTexture(t){
+  if(state.green||!state.clashTex||state.clashTex==="none")return;
+  var W=cv.width,H=cv.height,u=state.aspect==="16:9"?W*.56:W;
+  ctx.save();
+  if(state.clashTex==="grain"){
+    var frame=Math.floor(t*24);
+    for(var i=0;i<260;i++){
+      var v=fxRand(i*3+frame*131);
+      ctx.fillStyle=v>.5?"rgba(255,255,255,"+(.05+v*.1)+")"
+        :"rgba(0,0,0,"+(.06+v*.12)+")";
+      ctx.fillRect(fxRand(i*7+frame*17)*W,fxRand(i*11+frame*29)*H,
+        2+fxRand(i+frame)*3,2);
+    }
+  }else if(state.clashTex==="dust"){
+    for(var j=0;j<44;j++){
+      var prog=(t*(.02+fxRand(j*7)*.03)+fxRand(j*13))%1;
+      ctx.fillStyle="rgba(255,244,214,"+(.5*(1-prog))+")";
+      ctx.beginPath();
+      ctx.arc(fxRand(j*23)*W+Math.sin(t*.7+j*2)*u*.03,H*(1-prog),
+        Math.max(1.4,u*(.003+fxRand(j*5)*.006)),0,7);ctx.fill();
+    }
+  }else if(state.clashTex==="vignette"){
+    var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.36,W/2,H/2,Math.max(W,H)*.78);
+    vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  }else if(state.clashTex==="scratches"){
+    var sframe=Math.floor(t*12);
+    ctx.strokeStyle="rgba(255,255,255,.16)";
+    ctx.lineWidth=Math.max(1.2,u*.0025);
+    for(var k=0;k<8;k++){
+      var sx=fxRand(k*41+sframe*7)*W;
+      ctx.beginPath();ctx.moveTo(sx,0);
+      ctx.lineTo(sx+(fxRand(k+sframe)-.5)*u*.025,H);ctx.stroke();
+    }
+    for(var m=0;m<26;m++){
+      ctx.fillStyle="rgba(255,255,255,"+(.05+fxRand(m+sframe*53)*.12)+")";
+      ctx.fillRect(fxRand(m*3+sframe*19)*W,fxRand(m*7+sframe*31)*H,3,2);
+    }
+  }
+  ctx.restore();
+}
+/* ===== Clash VFX sound effects: code se bane, koi file nahi =====
+   Whoosh / impact / riser / pop har caption group ke shuru par.
+   Preview mein live bajte hain, export mein awaz ke saath mix hote hain. */
+function scheduleSfx(actx,dest,when,type,vol){
+  try{
+    var v=Math.max(0,Math.min(1,vol==null?.5:vol))*.55;
+    if(v<=0)return;
+    var master=actx.createGain();master.gain.value=v;master.connect(dest);
+    function noise(dur){
+      var len=Math.max(1,Math.round(actx.sampleRate*dur));
+      var buf=actx.createBuffer(1,len,actx.sampleRate);
+      var d=buf.getChannelData(0);
+      for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+      var src=actx.createBufferSource();src.buffer=buf;return src;
+    }
+    function env(node,t0,peak,dur){
+      node.gain.setValueAtTime(0.0001,t0);
+      node.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t0+dur*.35);
+      node.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    }
+    if(type==="impact"){
+      var o=actx.createOscillator(),og=actx.createGain();
+      o.type="sine";
+      o.frequency.setValueAtTime(165,when);
+      o.frequency.exponentialRampToValueAtTime(44,when+.34);
+      env(og,when,.95,.38);o.connect(og);og.connect(master);
+      o.start(when);o.stop(when+.42);
+      var n=noise(.22),nf=actx.createBiquadFilter(),ng=actx.createGain();
+      nf.type="lowpass";nf.frequency.value=420;
+      env(ng,when,.5,.22);n.connect(nf);nf.connect(ng);ng.connect(master);
+      n.start(when);n.stop(when+.26);
+    }else if(type==="pop"){
+      var p=actx.createOscillator(),pg=actx.createGain();
+      p.type="sine";
+      p.frequency.setValueAtTime(540,when);
+      p.frequency.exponentialRampToValueAtTime(175,when+.11);
+      env(pg,when,.8,.13);p.connect(pg);pg.connect(master);
+      p.start(when);p.stop(when+.16);
+    }else{
+      var dur=type==="riser"?.52:.36;
+      var src=noise(dur+.05),f=actx.createBiquadFilter(),g2=actx.createGain();
+      f.type="bandpass";f.Q.value=1.1;
+      f.frequency.setValueAtTime(type==="riser"?280:420,when);
+      f.frequency.exponentialRampToValueAtTime(type==="riser"?4200:2500,when+dur);
+      env(g2,when,.75,dur);
+      src.connect(f);f.connect(g2);g2.connect(master);
+      src.start(when);src.stop(when+dur+.08);
+      if(type==="riser"){
+        var r=actx.createOscillator(),rg=actx.createGain();
+        r.type="sine";
+        r.frequency.setValueAtTime(190,when);
+        r.frequency.exponentialRampToValueAtTime(760,when+dur);
+        env(rg,when,.16,dur);r.connect(rg);rg.connect(master);
+        r.start(when);r.stop(when+dur+.05);
+      }
+    }
+  }catch(e){}
+}
+var sfxPreviewCtx=null;
+function playSfxPreview(type){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!sfxPreviewCtx)sfxPreviewCtx=new AC();
+    if(sfxPreviewCtx.state==="suspended")sfxPreviewCtx.resume();
+    scheduleSfx(sfxPreviewCtx,sfxPreviewCtx.destination,
+      sfxPreviewCtx.currentTime+.01,type||state.sfx.type,state.sfx.vol);
+  }catch(e){}
+}
+function render(t){ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle="#000";ctx.fillRect(0,0,cv.width,cv.height);drawBackground(t);drawClashBackdrop(t);drawClashGlow(t);drawClashFx(t,"under");drawCaptions(t);drawClashFx(t,"over");drawClashTransition(t);drawClashTexture(t)}
 var loopLastKey="",loopLastScrub=-1,loopLastLbl="";
 function loop(ts){
   var dt=state.lastTs?Math.min(.05,(ts-state.lastTs)/1000):0;state.lastTs=ts;
@@ -2404,12 +3238,24 @@ function loop(ts){
     if(state.demoT>totalDuration())state.demoT=0;
   }
   var t=currentTime();
+  /* SFX: caption group badle to awaz — sirf play ke doran, export mein nahi */
+  if(state.playing&&state.sfx&&state.sfx.on&&!state.exporting){
+    var sfxGs=groups(),sfxGi=-1;
+    for(var sfxI=0;sfxI<sfxGs.length;sfxI++){
+      if(t>=sfxGs[sfxI].start-.02&&t<=sfxGs[sfxI].end+.3){sfxGi=sfxI;break}
+    }
+    if(sfxGi>=0&&sfxGi!==window.acsSfxGroup){
+      window.acsSfxGroup=sfxGi;
+      playSfxPreview(state.sfx.type);
+    }
+  } else if(!state.playing){window.acsSfxGroup=-1}
   /* paused ho aur kuch badla na ho to wahi frame dobara na banao */
   var key=t.toFixed(3)+"|"+state.template.n+"|"+state.sizeMul+"|"+
     state.posY+"|"+state.color+"|"+state.accent+"|"+state.font+"|"+state.font2+"|"+
     state.mode+"|"+state.green+"|"+state.aspect+"|"+(window.acsWordsVersion||0)+"|"+
     state.quranRef+"|"+state.quranSurah+"|"+state.quranFooter+"|"+state.strokeWidth+"|"+
-    state.contrast+"|"+state.stroke+"|"+state.shadow+"|"+state.grade.rev;
+    state.contrast+"|"+state.stroke+"|"+state.shadow+"|"+state.grade.rev+"|"+
+    state.clashBg+"|"+state.clashTex+"|"+state.clashGlow+"|"+state.clashTrans;
   if(state.playing||key!==loopLastKey){
     loopLastKey=key;
     render(t);
@@ -2481,7 +3327,7 @@ function applyTemplate(tpl,announce){
   if(typeof syncCloneControls==="function")syncCloneControls();
   persistLastStyle();
   $("nowTemplate").innerHTML="Style: <b style='color:var(--text)'>"+tpl.n+"</b>"+
-    (tpl.sig?" · minimalist signature style":tpl.quran?" · Quran clone — upar/neeche wali lines preview ke neeche se edit karo":tpl.clone?" · creator clone":tpl.pop?" · most popular":tpl.duo?" · duo combo":"")+" · "+(state.mode==="important"?"Important":"Full")+" captions";
+    (tpl.sig?" · minimalist signature style":tpl.quran?" · Quran clone — upar/neeche wali lines preview ke neeche se edit karo":tpl.clone?" · creator clone":tpl.clash?" · Clash VFX look — effect preview aur export dono mein chalega":tpl.pop?" · most popular":tpl.duo?" · duo combo":"")+" · "+(state.mode==="important"?"Important":"Full")+" captions";
   if(announce&&state.demo&&!state.playing)togglePlay(true);
 }
 function buildTemplates(){
@@ -2490,9 +3336,11 @@ function buildTemplates(){
   var q=$("tplSearch").value.trim().toLowerCase();
   TEMPLATES.forEach(function(tpl){
     if(filter==="popular"&&!tpl.pop)return;
+    if(filter==="clash"&&!tpl.clash)return;
     if(filter==="duo"&&!tpl.duo)return;
     if(q&&tpl.n.toLowerCase().indexOf(q)<0)return;
-    var b=document.createElement("div");b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.min?" min-card":"");b.dataset.name=tpl.n;
+    var b=document.createElement("div");b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.clash?" clash-card":tpl.min?" min-card":"");b.dataset.name=tpl.n;
+    if(tpl.fx)b.dataset.fx=tpl.fx;
     if(tpl===state.template)b.classList.add("on");
     var mainBtn=document.createElement("button");mainBtn.className="tpl-main";mainBtn.type="button";
     mainBtn.setAttribute("aria-label",tpl.n+" style lagao");
@@ -2538,6 +3386,7 @@ function buildTemplates(){
     else if(tpl.quran){var hotQ=document.createElement("span");hotQ.className="hot";hotQ.style.background="#FB3238";hotQ.textContent="QURAN CLONE";meta.appendChild(hotQ)}
     else if(tpl.clone){var hotC=document.createElement("span");hotC.className="hot";hotC.style.background="#10C9F8";hotC.textContent="CLONE";meta.appendChild(hotC)}
     else if(tpl.min){var hotM=document.createElement("span");hotM.className="hot";hotM.style.background="#ede6da";hotM.style.color="#222";hotM.textContent="NEW · MINIMAL";meta.appendChild(hotM)}
+    else if(tpl.clash){var hotX=document.createElement("span");hotX.className="hot";hotX.style.background="#ff5c39";hotX.textContent="CLASH VFX";meta.appendChild(hotX)}
     else if(tpl.pop){var hot=document.createElement("span");hot.className="hot";hot.textContent="POPULAR";meta.appendChild(hot)}
     else if(tpl.duo){var hot2=document.createElement("span");hot2.className="hot";hot2.textContent="DUO";meta.appendChild(hot2)}
     mainBtn.appendChild(prev);
@@ -3580,7 +4429,17 @@ async function exportVideo(green,bgColor){
         " second · tab khula aur screen on rakho.";
     },250);
     seekTo(0);
-    await new Promise(function(r){setTimeout(r,180)});
+    /* recording tab shuru karo jab pehla asal frame tayyar ho — warna
+       shuru ke frames mein ghalat background record ho sakta hai */
+    if(state.hasVideo&&!green){
+      var waitStart=Date.now();
+      while(Date.now()-waitStart<3000&&
+            (video.seeking||video.readyState<2||!video.videoWidth))
+        await new Promise(function(r){setTimeout(r,30)});
+    }else{
+      await new Promise(function(r){setTimeout(r,180)});
+    }
+    started=Date.now();
     rec.start(250);togglePlay(true);
     await new Promise(function(resolve){
       var check=setInterval(function(){
@@ -8147,22 +9006,52 @@ function acsCaptionsVisible(){
   }
   return false;
 }
-async function acsDecodeAudio(dur){
+async function acsDecodeAudio(dur,includeOriginal){
   /* burn-in ke liye asal awaz file se nikaal kar 48 kHz stereo karo;
-     na ho sake to null (silent AAC track lagega) */
+     Clash SFX on ho to har caption group ke shuru par mix kar do.
+     Asal awaz chahiye ho aur decode na ho sake to null — purana
+     ffmpeg wala rasta chalega, awaz kabhi chup-chaap nahi udegi. */
   try{
-    if(!state.videoFile)return null;
+    var sfxOn=!!(state.sfx&&state.sfx.on);
+    if(!includeOriginal&&!sfxOn)return null;
+    if(includeOriginal&&!state.videoFile)return null;
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC||!window.OfflineAudioContext)return null;
-    var tmp=new AC();
-    var buf=await tmp.decodeAudioData(await state.videoFile.arrayBuffer());
-    try{tmp.close()}catch(e){}
+    var buf=null;
+    if(includeOriginal){
+      var tmp=new AC();
+      buf=await tmp.decodeAudioData(await state.videoFile.arrayBuffer());
+      try{tmp.close()}catch(e){}
+    }
     var len=Math.max(1,Math.round(dur*48000));
     var off=new OfflineAudioContext(2,len,48000);
-    var src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start(0);
+    if(buf){
+      var src=off.createBufferSource();src.buffer=buf;
+      src.connect(off.destination);src.start(0);
+    }
+    if(sfxOn&&typeof scheduleSfx==="function"&&typeof groups==="function"){
+      groups().forEach(function(g){
+        if(g.start<dur)scheduleSfx(off,off.destination,
+          Math.max(0,g.start),state.sfx.type,state.sfx.vol);
+      });
+    }
     var out=await off.startRendering();
     return[out.getChannelData(0),out.getChannelData(1)];
   }catch(e){return null}
+}
+function acsWavBlob(channels){
+  /* mixed awaz ko WAV bana kar ffmpeg mux ko do (AAC encoder na ho tab) */
+  var n=channels[0].length,buf=new ArrayBuffer(44+n*4),v=new DataView(buf);
+  function wstr(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}
+  wstr(0,"RIFF");v.setUint32(4,36+n*4,true);wstr(8,"WAVEfmt ");
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+  v.setUint32(24,48000,true);v.setUint32(28,48000*4,true);
+  v.setUint16(32,4,true);v.setUint16(36,"data");v.setUint32(40,n*4,true);
+  for(var i=0;i<n;i++)for(var ch=0;ch<2;ch++){
+    var x=Math.max(-1,Math.min(1,channels[ch][i]));
+    v.setInt16(44+(i*2+ch)*2,Math.round(x*32767),true);
+  }
+  return new Blob([buf],{type:"audio/wav"});
 }
 window.acsWebCodecsExport=async function(opts){
   var green=!!opts.green,dur=Math.max(0.5,opts.dur||totalDuration());
@@ -8211,7 +9100,8 @@ window.acsWebCodecsExport=async function(opts){
   /* awaz sirf tab decode karo jab AAC encoder asal mein maujood ho;
      warna neeche original file se AAC mux hoga. Decode fail ho jaye
      to bhi silent track chup-chaap nahi lagana — mux wala rasta lo */
-  var audioBuf=(aCfg&&wantOriginal)?await acsDecodeAudio(dur):null;
+  var sfxOn=!!(state.sfx&&state.sfx.on);
+  var audioBuf=(wantOriginal||sfxOn)?await acsDecodeAudio(dur,wantOriginal):null;
   if(aCfg&&wantOriginal&&!audioBuf)aCfg=null;
   var muxer=new window.Mp4Muxer.Muxer({
     target:new window.Mp4Muxer.ArrayBufferTarget(),
@@ -8283,29 +9173,54 @@ window.acsWebCodecsExport=async function(opts){
           acsSleep(2500)]);
       }
     }
-    var seekTimeouts=0;
+    /* Har frame se pehle asal video frame ka intezaar lazmi hai. Pehle
+       seek 400ms (phir 130ms) mein timeout ho jata tha aur frame tayyar
+       hue baghair render ho jata tha — readyState gira hua hota tha, is
+       liye exported video ke beech mein sample wala purple silhouette
+       background aa jata tha. Ab frame milne tak rukte hain; frame na
+       mile to ghalat background bake karne ke bajaye export doosray
+       tareeqay par chala jata hai. */
+    async function waitVideoFrame(targetT){
+      var deadline=Date.now()+4000,seekDone=false;
+      function onSeeked(){seekDone=true}
+      video.addEventListener("seeked",onSeeked);
+      try{
+        while(Date.now()<deadline){
+          var ready=!video.seeking&&video.readyState>=2&&!!video.videoWidth;
+          /* seek mukammal ho jaye to wahi frame qabool hai, chahe source
+             video ke fps ki wajah se waqt thora idhar udhar ho */
+          if(ready&&(seekDone||Math.abs(video.currentTime-targetT)<=0.02))
+            return true;
+          if(!video.seeking&&!seekDone&&
+             (Math.abs(video.currentTime-targetT)>0.02||video.readyState<2)){
+            try{video.currentTime=targetT}catch(e){return false}
+          }
+          await acsSleep(12);
+        }
+        return !video.seeking&&video.readyState>=2&&!!video.videoWidth;
+      }finally{
+        video.removeEventListener("seeked",onSeeked);
+      }
+    }
+    var lastProgAt=0;
     for(var i=0;i<totalFrames;i++){
       var target=i/fps;
-      if(state.hasVideo&&!green&&video.readyState>=2){
+      if(state.hasVideo&&!green){
         var seekToT=Math.min(target,Math.max(0,dur-0.02));
-        if(Math.abs(video.currentTime-seekToT)>0.002){
-          var seekedOk=await new Promise(function(resolve){
-            var done=false;
-            function fin(ok){if(!done){done=true;
-              video.removeEventListener("seeked",onSeek);resolve(ok)}}
-            function onSeek(){fin(true)}
-            video.addEventListener("seeked",onSeek);
-            try{video.currentTime=seekToT}catch(e){fin(false);return}
-            setTimeout(function(){fin(false)},
-              seekTimeouts>20?130:400);
-          });
-          if(!seekedOk)seekTimeouts++;
+        var frameOk=await waitVideoFrame(seekToT);
+        if(!frameOk){
+          /* aik dafa dobara seek karke dekho, phir bhi na mile to ruk jao */
+          try{video.currentTime=seekToT}catch(e){}
+          frameOk=await waitVideoFrame(seekToT);
         }
+        if(!frameOk)
+          throw new Error("video ka frame export ke doran nahi mila");
       }
       render(target);
       encodeFrame(Math.round(i*1000000/fps));
       encodeAudioUntil((i+1)/fps);
-      if(i%10===9||i===totalFrames-1){
+      if(i%10===9||i===totalFrames-1||Date.now()-lastProgAt>1000){
+        lastProgAt=Date.now();
         onProgress((i+1)/totalFrames,green
           ?"Green-screen MP4 ban raha hai — smooth frame-by-frame…"
           :"Smooth MP4 ban raha hai — frame-by-frame, lag ke baghair…");
@@ -8336,7 +9251,8 @@ window.acsWebCodecsExport=async function(opts){
         :"Audio track (AAC) MP4 mein joda ja raha hai… pehli dafa converter download hoga, thora time lagega");
       try{
         var muxed=await window.acsAddAacAudio(blob,
-          wantOriginal?state.videoFile:null,dur,function(){});
+          audioBuf?acsWavBlob(audioBuf):(wantOriginal?state.videoFile:null),
+          dur,function(){});
         blob=muxed.blob;audioKind=muxed.audioKind;
       }catch(muxErr){
         throw new Error("MP4 mein audio track nahi jod saka ("+
@@ -8490,6 +9406,7 @@ function ssBadge(tpl,meta){
   else if(tpl.quran){hot.style.background="#FB3238";hot.textContent="QURAN CLONE"}
   else if(tpl.clone){hot.style.background="#10C9F8";hot.textContent="CLONE"}
   else if(tpl.min){hot.style.background="#ede6da";hot.style.color="#222";hot.textContent="NEW · MINIMAL"}
+  else if(tpl.clash){hot.style.background="#ff5c39";hot.textContent="CLASH VFX"}
   else if(tpl.pop){hot.textContent="POPULAR"}
   else if(tpl.duo){hot.textContent="DUO"}
   else return;
@@ -8497,8 +9414,9 @@ function ssBadge(tpl,meta){
 }
 function ssCard(tpl){
   var b=document.createElement("div");
-  b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.min?" min-card":"");
+  b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.clash?" clash-card":tpl.min?" min-card":"");
   b.dataset.name=tpl.n;
+  if(tpl.fx)b.dataset.fx=tpl.fx;
   var mainBtn=document.createElement("button");mainBtn.className="tpl-main";mainBtn.type="button";
   mainBtn.setAttribute("aria-label",tpl.n+" style lagao");
   var prev=document.createElement("div");prev.className="prev";
@@ -8555,6 +9473,7 @@ function buildStyleSheet(){
   grid.innerHTML="";
   TEMPLATES.forEach(function(tpl){
     if(ssFilter==="popular"&&!tpl.pop)return;
+    if(ssFilter==="clash"&&!tpl.clash)return;
     if(ssFilter==="duo"&&!tpl.duo)return;
     if(q&&tpl.n.toLowerCase().indexOf(q)<0)return;
     grid.appendChild(ssCard(tpl));
@@ -8737,6 +9656,377 @@ buildStyleSheet=function(){ssPrevBuildSheet();requestAnimationFrame(updateSsScro
 buildStyleSheet();
 paintStyleSheet();
 requestAnimationFrame(updateSsScroll);
+</script>
+
+<script>
+"use strict";
+/* ===== Clash VFX section wiring + device admin ===== */
+(function(){
+  var LS_FX="acs_clash_fx_v1";
+  function clashStatus(html){var el=$("clashStatus");if(el)el.innerHTML=html}
+  function persistFx(){
+    try{lsSet(LS_FX,JSON.stringify({bg:state.clashBg,tex:state.clashTex,
+      glow:state.clashGlow,trans:state.clashTrans,sfx:state.sfx}))}catch(e){}
+  }
+  try{
+    var savedFx=JSON.parse(lsGet(LS_FX)||"null");
+    if(savedFx){
+      if(savedFx.bg)state.clashBg=savedFx.bg;
+      if(savedFx.tex)state.clashTex=savedFx.tex;
+      state.clashGlow=!!savedFx.glow;
+      if(savedFx.trans)state.clashTrans=savedFx.trans;
+      if(savedFx.sfx)state.sfx={on:!!savedFx.sfx.on,
+        type:savedFx.sfx.type||"whoosh",
+        vol:typeof savedFx.sfx.vol==="number"?clamp(savedFx.sfx.vol,0,1):.5};
+    }
+  }catch(e){}
+
+  /* --- saare Clash styles, top-level grid mein --- */
+  var clashTpls=TEMPLATES.filter(function(t){return t.clash});
+  $("clashCount").textContent=clashTpls.length+" styles · LUTs · SFX";
+  var grid=$("clashGrid");
+  clashTpls.forEach(function(tpl){
+    var b=document.createElement("div");
+    b.className="tpl clash-card"+(tpl===state.template?" on":"");
+    b.dataset.name=tpl.n;if(tpl.fx)b.dataset.fx=tpl.fx;
+    var main=document.createElement("button");
+    main.className="tpl-main";main.type="button";
+    main.setAttribute("aria-label",tpl.n+" style lagao");
+    var prev=document.createElement("div");prev.className="prev";
+    var t=document.createElement("div");t.className="t";
+    var s1=document.createElement("span");s1.textContent=tpl.sample[0];
+    s1.style.display="block";s1.style.fontSize="15px";s1.style.lineHeight="1.15";
+    s1.style.fontFamily="'"+(tpl.dm==="small"?tpl.f2:tpl.f)+"',sans-serif";
+    s1.style.color=tpl.c;
+    var s2=document.createElement("span");s2.textContent=tpl.sample[1];
+    s2.style.display="block";s2.style.lineHeight="1.05";
+    s2.style.fontSize=(tpl.sample[1].length>11?19:tpl.sample[1].length>8?23:27)+"px";
+    s2.style.fontFamily="'"+tpl.f+"',sans-serif";
+    s2.style.fontWeight=String(tpl.w||FONT_W[tpl.f]||800);
+    if(tpl.italic)s2.style.fontStyle="italic";
+    if(tpl.grad){
+      s2.style.background="linear-gradient(180deg,"+tpl.grad[0]+","+tpl.grad[1]+")";
+      s2.style.webkitBackgroundClip="text";s2.style.backgroundClip="text";
+      s2.style.color="transparent";
+    }else s2.style.color=tpl.a;
+    if(tpl.boxBg){t.style.background=tpl.boxBg;t.style.padding="6px 10px";t.style.borderRadius="8px"}
+    else t.style.textShadow=tpl.glow?("0 0 14px "+tpl.a):"0 2px 10px rgba(0,0,0,.65)";
+    t.appendChild(s1);t.appendChild(s2);prev.appendChild(t);main.appendChild(prev);
+    var meta=document.createElement("div");meta.className="meta";
+    var nm=document.createElement("span");nm.className="tpl-name";
+    nm.textContent=tpl.n.replace("Clash VFX ","");
+    var hot=document.createElement("span");hot.className="hot";
+    hot.style.background="#ff5c39";hot.textContent="CLASH VFX";
+    meta.appendChild(nm);meta.appendChild(hot);
+    b.appendChild(main);b.appendChild(meta);
+    main.addEventListener("click",function(){
+      applyTemplate(tpl,true);
+      clashStatus("<b>"+tpl.n+"</b> lag gaya — preview mein dekho, export mein bhi yehi effect jayega.");
+      document.querySelector(".stage-wrap").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    grid.appendChild(b);
+  });
+
+  /* --- chips banane wala helper --- */
+  function buildChips(boxId,items,isOn,onPick){
+    var box=$(boxId);box.innerHTML="";
+    items.forEach(function(it){
+      var b=document.createElement("button");
+      b.type="button";b.className="fx-chip"+(isOn(it)?" on":"");
+      b.setAttribute("aria-pressed",isOn(it)?"true":"false");
+      if(it.dot){
+        var d=document.createElement("span");d.className="dot";
+        d.style.background=it.dot;b.appendChild(d);
+      }
+      b.appendChild(document.createTextNode(it.label));
+      b.addEventListener("click",function(){onPick(it)});
+      box.appendChild(b);
+    });
+  }
+
+  /* --- LUT presets: grade engine par named looks --- */
+  var LUTS=[
+    {id:"none",label:"No LUT",dot:"linear-gradient(135deg,#888,#444)"},
+    {id:"teal-orange",label:"Teal & Orange",dot:"linear-gradient(135deg,#0e7490,#f97316)",
+      mean:[.52,.44,.36],std:[.26,.22,.2],palette:["rgb(14,116,144)","rgb(249,115,22)","rgb(30,41,59)","rgb(254,215,170)"]},
+    {id:"vintage",label:"Vintage",dot:"linear-gradient(135deg,#d9b478,#7c5a2e)",
+      mean:[.55,.46,.34],std:[.2,.18,.15],palette:["rgb(217,180,120)","rgb(124,90,46)","rgb(240,225,190)","rgb(60,44,24)"]},
+    {id:"noir",label:"Noir",dot:"linear-gradient(135deg,#f4f4f5,#09090b)",
+      mean:[.42,.42,.43],std:[.3,.3,.3],palette:["rgb(244,244,245)","rgb(82,82,91)","rgb(24,24,27)","rgb(9,9,11)"]},
+    {id:"warm",label:"Warm",dot:"linear-gradient(135deg,#fbbf24,#dc2626)",
+      mean:[.56,.44,.32],std:[.23,.2,.17],palette:["rgb(251,191,36)","rgb(220,38,38)","rgb(254,243,199)","rgb(120,53,15)"]},
+    {id:"cool",label:"Cool",dot:"linear-gradient(135deg,#7dd3fc,#1d4ed8)",
+      mean:[.38,.45,.56],std:[.19,.21,.24],palette:["rgb(125,211,252)","rgb(29,78,216)","rgb(224,242,254)","rgb(30,58,138)"]},
+    {id:"vivid",label:"Vivid",dot:"linear-gradient(135deg,#22c55e,#eab308,#ef4444)",
+      mean:[.47,.46,.44],std:[.3,.29,.28],palette:["rgb(34,197,94)","rgb(234,179,8)","rgb(239,68,68)","rgb(59,130,246)"]},
+    {id:"fade",label:"Fade",dot:"linear-gradient(135deg,#e7e5e4,#a8a29e)",
+      mean:[.55,.53,.5],std:[.14,.13,.12],palette:["rgb(231,229,228)","rgb(168,162,158)","rgb(245,245,244)","rgb(120,113,108)"]}
+  ];
+  var activeLut="none";
+  function lutThumb(lut){
+    var c=document.createElement("canvas");c.width=120;c.height=80;
+    var x=c.getContext("2d");
+    var g=x.createLinearGradient(0,0,120,80);
+    (lut.palette||["#888","#444"]).forEach(function(col,i,arr){
+      g.addColorStop(arr.length>1?i/(arr.length-1):0,col)});
+    x.fillStyle=g;x.fillRect(0,0,120,80);
+    try{return c.toDataURL("image/jpeg",.85)}catch(e){return ""}
+  }
+  function applyLut(it,quiet){
+    activeLut=it.id;paintLuts();
+    if(it.id==="none"){
+      var g=state.grade;
+      g.ref=null;g.palette=[];g.thumb="";
+      gradeBump();gradePaint();gradePersist();
+      if(!quiet)clashStatus("LUT hat gaya — video apne asal rangon mein hai.");
+      return;
+    }
+    state.grade.intensity=.7;
+    gradeApplyReference({mean:it.mean,std:it.std,palette:it.palette},
+      lutThumb(it),"LUT "+it.label);
+    if(!quiet)clashStatus("<b>LUT "+it.label+"</b> lag gaya — poori video ka rang badal gaya, captions waisi ki waisi. Intensity Color Match se kam-zyada kar sakte ho.");
+  }
+  function paintLuts(){
+    buildChips("lutChips",LUTS,function(it){return it.id===activeLut},
+      function(it){applyLut(it)});
+  }
+  paintLuts();
+
+  /* --- transitions --- */
+  var TRANS=[{id:"none",label:"No transition"},
+    {id:"flash",label:"Flash"},{id:"burnflash",label:"Film Burn"},
+    {id:"wipe",label:"Light Wipe"},{id:"glitchcut",label:"Glitch Cut"},
+    {id:"zoompunch",label:"Zoom Punch"}];
+  function paintTrans(){
+    buildChips("transChips",TRANS,function(it){return state.clashTrans===it.id},
+      function(it){
+        state.clashTrans=it.id;persistFx();paintTrans();
+        clashStatus(it.id==="none"?"Transition band ho gaya."
+          :"<b>"+it.label+" transition</b> lag gaya — har caption change par chalega, export mein bhi.");
+      });
+  }
+  paintTrans();
+
+  /* --- presets: ek tap mein poora look --- */
+  var PRESETS=[
+    {id:"cinematic",label:"Cinematic",style:"Clash VFX Film Burn",lut:"vintage",
+      tex:"grain",bg:"none",glow:false,trans:"burnflash",sfx:null},
+    {id:"viral",label:"Viral Punch",style:"Clash VFX Impact Title",lut:"vivid",
+      tex:"none",bg:"none",glow:false,trans:"zoompunch",sfx:"impact"},
+    {id:"retro",label:"Retro VHS",style:"Clash VFX VHS",lut:"fade",
+      tex:"scratches",bg:"none",glow:false,trans:"glitchcut",sfx:null},
+    {id:"money",label:"Money Rain",style:"Clash VFX Money",lut:"teal-orange",
+      tex:"none",bg:"none",glow:true,trans:"flash",sfx:"pop"},
+    {id:"cleanpro",label:"Clean Pro",style:"Clash VFX Principal",lut:"none",
+      tex:"vignette",bg:"studio",glow:false,trans:"wipe",sfx:"whoosh"},
+    {id:"neon",label:"Neon Night",style:"Clash VFX Neon Title",lut:"cool",
+      tex:"none",bg:"neon",glow:true,trans:"flash",sfx:"riser"}
+  ];
+  buildChips("presetChips",PRESETS,function(){return false},function(it){
+    var tpl=null;
+    TEMPLATES.forEach(function(x){if(x.n===it.style)tpl=x});
+    if(tpl)applyTemplate(tpl,true);
+    var lut=null;
+    LUTS.forEach(function(x){if(x.id===it.lut)lut=x});
+    if(lut)applyLut(lut,true);
+    state.clashTex=it.tex;state.clashBg=it.bg;state.clashGlow=it.glow;
+    state.clashTrans=it.trans;
+    if(it.sfx){state.sfx.on=true;state.sfx.type=it.sfx}
+    persistFx();paintBgs();paintTexs();paintTrans();paintSfx();
+    clashStatus("<b>Preset "+it.label+"</b> lag gaya — style, LUT, texture, transition"+(it.sfx?" aur SFX":"")+" sab set hain. Preview mein dekho.");
+    document.querySelector(".stage-wrap").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  /* --- backgrounds / textures / glow --- */
+  var BGS=[{id:"none",label:"No background"},
+    {id:"sunset",label:"Sunset",dot:"linear-gradient(135deg,#ff7a00,#ff3131,#7c3aed)"},
+    {id:"ocean",label:"Ocean",dot:"linear-gradient(135deg,#082f49,#0284c7,#2dd4bf)"},
+    {id:"neon",label:"Neon",dot:"linear-gradient(135deg,#4c1d95,#db2777,#0891b2)"},
+    {id:"studio",label:"Studio Dark",dot:"linear-gradient(135deg,#3f3f46,#09090b)"}];
+  function paintBgs(){
+    buildChips("bgChips",BGS,function(it){return state.clashBg===it.id},function(it){
+      state.clashBg=it.id;persistFx();paintBgs();
+      clashStatus(it.id==="none"?"Background band ho gaya."
+        :"<b>"+it.label+" background</b> lag gaya — preview aur export dono mein chalega.");
+    });
+  }
+  paintBgs();
+  var TEXS=[{id:"none",label:"No texture"},
+    {id:"grain",label:"Film Grain"},{id:"dust",label:"Dust"},
+    {id:"vignette",label:"Vignette"},{id:"scratches",label:"Scratches"},
+    {id:"glow",label:"Subject Glow"}];
+  function paintTexs(){
+    buildChips("texChips",TEXS,function(it){
+      return it.id==="glow"?state.clashGlow:state.clashTex===it.id;
+    },function(it){
+      if(it.id==="glow")state.clashGlow=!state.clashGlow;
+      else state.clashTex=it.id;
+      persistFx();paintTexs();
+      clashStatus("<b>"+it.label+"</b> "+(it.id==="glow"
+        ?(state.clashGlow?"on ho gaya — subject ke gird roshni ka halo aayega.":"band ho gaya.")
+        :(it.id==="none"?"— texture hat gaya.":"lag gaya — preview aur export dono mein.")));
+    });
+  }
+  paintTexs();
+
+  /* --- SFX --- */
+  var SFXS=[{id:"off",label:"SFX Off"},{id:"whoosh",label:"Whoosh"},
+    {id:"impact",label:"Impact"},{id:"riser",label:"Riser"},{id:"pop",label:"Pop"}];
+  function paintSfx(){
+    buildChips("sfxChips",SFXS,function(it){
+      return it.id==="off"?!state.sfx.on:(state.sfx.on&&state.sfx.type===it.id);
+    },function(it){
+      if(it.id==="off"){state.sfx.on=false}
+      else{state.sfx.on=true;state.sfx.type=it.id;playSfxPreview(it.id)}
+      persistFx();paintSfx();
+      clashStatus(state.sfx.on
+        ?"<b>SFX "+it.label+"</b> on hai — har caption change par bajega, export mein awaz ke saath mix ho jayega."
+        :"SFX band ho gaya.");
+    });
+    $("sfxVol").value=Math.round(state.sfx.vol*100);
+    $("sfxVolVal").textContent=Math.round(state.sfx.vol*100)+"%";
+  }
+  paintSfx();
+  $("sfxVol").addEventListener("input",function(){
+    state.sfx.vol=Number(this.value)/100;
+    $("sfxVolVal").textContent=this.value+"%";persistFx();
+  });
+  $("sfxVol").addEventListener("change",function(){
+    if(state.sfx.on)playSfxPreview(state.sfx.type);
+  });
+  document.addEventListener("pointerdown",function(){
+    if(state.sfx.on&&typeof playSfxPreview==="function"){
+      /* pehli tap par audio unlock, taake play par SFX baj sake */
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(AC&&!window.acsSfxUnlocked){window.acsSfxUnlocked=true;
+          var c=new AC();if(c.state==="suspended")c.resume();
+          setTimeout(function(){try{c.close()}catch(e){}},400);}
+      }catch(e){}
+    }
+  },{once:true});
+
+  var navClash=$("navClash");
+  if(navClash)navClash.addEventListener("click",function(){
+    $("clashStep").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  /* ===== Device admin: PIN login + dashboard ===== */
+  var LS_ADMIN="acs_admin_pin_v1",adminUnlocked=false,adminMode="login";
+  function pinHash(pin){
+    var txt="acs-admin:"+pin;
+    if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+      return crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt))
+        .then(function(buf){
+          return Array.from(new Uint8Array(buf)).map(function(b){
+            return b.toString(16).padStart(2,"0")}).join("");
+        });
+    }
+    var h=0;for(var i=0;i<txt.length;i++)h=((h<<5)-h+txt.charCodeAt(i))|0;
+    return Promise.resolve("h"+h);
+  }
+  function paintAdmin(){
+    var hasPin=!!lsGet(LS_ADMIN);
+    $("adminLogin").hidden=adminUnlocked;
+    $("adminDash").hidden=!adminUnlocked;
+    $("adminLoginBtn").textContent=adminMode==="change"?"Naya PIN save karo"
+      :hasPin?"Login":"PIN set karke login karo";
+    $("adminLoginText").innerHTML=adminMode==="change"
+      ?"Naya admin PIN likho (kam se kam 4 number)."
+      :hasPin?"Admin PIN likho."
+      :"Pehli dafa hai — apna admin PIN set karo (kam se kam 4 number). Ye PIN sirf is device par rahega.";
+    if(adminUnlocked)refreshAdminStats();
+  }
+  function refreshAdminStats(){
+    function set(id,val){var el=$(id);if(el)el.textContent=val}
+    if(typeof acsAll==="function"){
+      acsAll("projects").then(function(a){set("admProjects",a.length)})
+        .catch(function(){set("admProjects","–")});
+      acsAll("exports").then(function(a){set("admExports",a.length)})
+        .catch(function(){set("admExports","–")});
+    }
+    try{
+      var styles=JSON.parse(lsGet(LS_STYLES)||"[]");
+      set("admStyles",Array.isArray(styles)?styles.length:0);
+    }catch(e){set("admStyles","0")}
+    if(navigator.storage&&navigator.storage.estimate){
+      navigator.storage.estimate().then(function(est){
+        var mb=(est.usage||0)/1048576;
+        set("admStorage",mb>=1024?(mb/1024).toFixed(1)+" GB":mb.toFixed(0)+" MB");
+      }).catch(function(){set("admStorage","–")});
+    }else set("admStorage","–");
+    $("adminDashStatus").innerHTML="Current style: <b>"+state.template.n+"</b> · "+
+      TEMPLATES.length+" styles · Clash VFX "+clashTpls.length+" styles";
+  }
+  function openAdmin(){
+    adminMode="login";$("adminPin").value="";
+    $("adminLoginStatus").textContent="";
+    $("adminModal").classList.add("open");paintAdmin();
+    setTimeout(function(){try{$("adminPin").focus()}catch(e){}},60);
+  }
+  function closeAdmin(){$("adminModal").classList.remove("open")}
+  $("topAdmin").addEventListener("click",openAdmin);
+  $("adminClose").addEventListener("click",closeAdmin);
+  $("adminModal").addEventListener("click",function(e){
+    if(e.target===$("adminModal"))closeAdmin();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape")closeAdmin();
+  });
+  function submitPin(){
+    var pin=$("adminPin").value.trim();
+    if(pin.length<4){
+      $("adminLoginStatus").textContent="PIN kam se kam 4 number ka rakho.";return;
+    }
+    pinHash(pin).then(function(hash){
+      var saved=lsGet(LS_ADMIN);
+      if(adminMode==="change"||!saved){
+        lsSet(LS_ADMIN,hash);adminUnlocked=true;adminMode="login";
+        $("adminPin").value="";paintAdmin();
+        $("adminDashStatus").innerHTML="<b>Admin PIN save ho gaya.</b>";
+        refreshAdminStats();return;
+      }
+      if(hash===saved){
+        adminUnlocked=true;$("adminPin").value="";paintAdmin();
+      }else{
+        $("adminLoginStatus").textContent="PIN ghalat hai — dobara try karo.";
+      }
+    });
+  }
+  $("adminLoginBtn").addEventListener("click",submitPin);
+  $("adminPin").addEventListener("keydown",function(e){
+    if(e.key==="Enter")submitPin();
+  });
+  $("admLogout").addEventListener("click",function(){
+    adminUnlocked=false;paintAdmin();
+  });
+  $("admChangePin").addEventListener("click",function(){
+    adminUnlocked=false;adminMode="change";paintAdmin();
+  });
+  $("admOpenHistory").addEventListener("click",function(){
+    closeAdmin();
+    if(typeof openHistory==="function")openHistory();
+  });
+  $("admResetFx").addEventListener("click",function(){
+    state.clashBg="none";state.clashTex="none";state.clashGlow=false;
+    state.clashTrans="none";
+    state.sfx.on=false;persistFx();paintBgs();paintTexs();paintTrans();paintSfx();
+    $("adminDashStatus").innerHTML="<b>Clash VFX overlays reset ho gaye</b> — background, texture, glow aur SFX band hain.";
+  });
+  $("admBackup").addEventListener("click",function(){
+    var data={exportedAt:new Date().toISOString(),
+      clashFx:{bg:state.clashBg,tex:state.clashTex,glow:state.clashGlow,trans:state.clashTrans,sfx:state.sfx},
+      savedStyles:JSON.parse(lsGet(LS_STYLES)||"[]"),
+      lastStyle:JSON.parse(lsGet(LS_LAST)||"null")};
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="caption-studio-settings-backup.json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+    $("adminDashStatus").innerHTML="<b>Settings backup download ho gaya.</b>";
+  });
+})();
 </script>
 </body>
 </html>
