@@ -19,7 +19,7 @@
 {"@context":"https://schema.org","@type":"WebApplication","name":"Lafzo — Free Roman Urdu Videos Caption Generator","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"PKR"},"description":"Captions for every kind of video, all languages supported, with auto-detect language, 93 animated caption styles and no watermark."}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this captions generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. After login, a video is free, and you can earn more free videos by sharing the tool and using coupon codes."}},{"@type":"Question","name":"Do the captions have a watermark?","acceptedAnswer":{"@type":"Answer","text":"No. Exported videos have no watermark."}},{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"All languages supported. Auto-detect is the default, so captions are generated in the language spoken in the video. Roman Urdu and Urdu script options are also available."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this captions generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Signup gives 25 free credits (1 video = 5 credits, so 5 free videos), and you can earn more credits by referring friends."}},{"@type":"Question","name":"Do the captions have a watermark?","acceptedAnswer":{"@type":"Answer","text":"No. Exported videos have no watermark."}},{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"All languages supported. Auto-detect is the default, so captions are generated in the language spoken in the video. Roman Urdu and Urdu script options are also available."}}]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -241,11 +241,11 @@ footer{max-width:1280px;margin:0 auto;padding:6px 16px 34px;color:var(--muted);f
   padding:12px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   display:flex;gap:10px;flex-wrap:wrap}
 .sheet-foot .btn{flex:1;min-height:52px;font-size:15px}
-.confirm-sheet{width:min(520px,100%);padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.confirm-sheet h3{margin:0 0 8px;font-size:21px;font-weight:900;line-height:1.3}
-.confirm-sheet p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.65}
-.confirm-actions{display:grid;gap:10px;margin-top:18px}
-.confirm-actions .btn{min-height:54px;font-size:15px;border-radius:14px}
+.ask-sheet{width:min(520px,100%);padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.ask-sheet h3{margin:0 0 8px;font-size:21px;font-weight:900;line-height:1.3}
+.ask-sheet p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.65}
+.ask-actions{display:grid;gap:10px;margin-top:18px}
+.ask-actions .btn{min-height:54px;font-size:15px;border-radius:14px}
 .btn.danger{background:transparent;color:#ff8a70;border-color:#7a2d1d}
 .btn.danger:active{background:#3d1710}
 .hist-list{display:grid;gap:12px;margin-top:12px}
@@ -1223,8 +1223,8 @@ footer{color:var(--muted)}
 .sheet-head p{color:var(--muted)}
 .sheet-close{border-radius:2px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
 .sheet-foot{background:var(--panel);border-top:1px solid var(--line)}
-.confirm-sheet h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:28px;color:var(--text)}
-.confirm-sheet p{color:var(--muted)}
+.ask-sheet h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:28px;color:var(--text)}
+.ask-sheet p{color:var(--muted)}
 .hist-item{border:1px solid var(--line);background:var(--panel2);border-radius:2px}
 .hist-thumb{border-radius:2px;background:#221a0e;color:var(--amber-hi);
   font-family:"Cormorant Garamond",Georgia,serif;font-style:italic}
@@ -1778,6 +1778,119 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef{
     flex:none;min-height:44px}
 }
+
+/* ===== v52: credit economy, Earn page, plans, admin shell ===== */
+body[data-page="earn"] [data-page-sec="earn"]{display:block}
+body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
+.plans4{max-width:1180px}
+@media(min-width:1020px){.plans4{grid-template-columns:repeat(4,1fr);align-items:stretch}
+  .plans4 .plan.pop{transform:translateY(-10px)}}
+@media(min-width:640px) and (max-width:1019px){.plans4{grid-template-columns:1fr 1fr}}
+.plan .tag.best{background:transparent;color:var(--amber-hi);border:1px solid var(--accent)}
+.plan .per-credit{color:var(--amber-hi);font-weight:700;font-size:13px;margin:-8px 0 14px}
+.plan ul li.soon{color:var(--text)}
+.soon-badge{display:inline-block;font-family:Oswald,sans-serif;font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--on-amber);background:linear-gradient(180deg,var(--amber-hi),var(--accent));
+  padding:2px 7px;border-radius:2px;margin-left:6px;vertical-align:2px;font-weight:600}
+.plan .earn-line{border-top:1px solid var(--line);padding-top:12px;margin:0 0 16px;
+  color:var(--muted);font-size:13.5px;line-height:1.55}
+.plan .earn-line b{color:var(--amber-hi)}
+.earn-hero-num{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(64px,12vw,120px);
+  line-height:1;color:var(--amber-hi)}
+.earn-panel{border:1px solid var(--line);background:rgba(20,18,16,.72);border-radius:2px;
+  padding:22px;margin-top:18px}
+.earn-panel h3{font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.14em;
+  text-transform:uppercase;font-size:15px;margin:0 0 8px;color:var(--text)}
+.earn-panel p{color:var(--muted);line-height:1.65;margin:0 0 14px}
+.earn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.earn-stat{border:1px solid var(--line);background:var(--panel2);border-radius:2px;padding:14px}
+.earn-stat b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;
+  font-size:32px;color:var(--text);line-height:1.1}
+.earn-stat span{color:var(--muted);font-size:12.5px;font-weight:700}
+.link-row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:10px 0}
+.link-box{flex:1;min-width:min(100%,260px);border:1px dashed var(--accent);border-radius:2px;
+  padding:13px 14px;font-weight:700;word-break:break-all;color:var(--amber-hi);
+  background:rgba(226,166,61,.06);display:flex;align-items:center}
+.anti-fake{border:1px solid var(--line);border-left:3px solid var(--accent);
+  background:var(--panel2);padding:12px 14px;color:var(--muted);line-height:1.6;font-size:14px;margin-top:14px}
+.anti-fake b{color:var(--text)}
+.comm-table{width:100%;border-collapse:collapse;margin-top:8px}
+.comm-table th,.comm-table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);
+  color:var(--muted);font-size:14.5px}
+.comm-table th{font-family:Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  font-size:11.5px;color:var(--text);font-weight:500}
+.comm-table td b{color:var(--amber-hi)}
+/* share / commission prompt toast */
+.share-prompt{position:fixed;left:50%;transform:translate(-50%,140%);bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:120;width:min(560px,calc(100% - 24px));background:#171310;border:1px solid var(--accent);
+  border-radius:2px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);
+  transition:transform .35s ease;color:var(--text)}
+.share-prompt.show{transform:translate(-50%,0)}
+.share-prompt p{margin:0 0 10px;line-height:1.55;font-size:14.5px}
+.share-prompt p b{color:var(--amber-hi)}
+.share-prompt .g-row{display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:820px){.share-prompt{bottom:24px}}
+@media(prefers-reduced-motion:reduce){.share-prompt{transition:none}}
+/* credits khatam — chhota message, poora modal nahi */
+.credit-empty{position:fixed;left:50%;transform:translate(-50%,-160%);top:14px;z-index:130;
+  width:min(520px,calc(100% - 24px));background:#171310;border:1px solid var(--accent);
+  border-radius:2px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);
+  transition:transform .35s ease;color:var(--text)}
+.credit-empty.show{transform:translate(-50%,0)}
+.credit-empty p{margin:0 0 10px;line-height:1.55;font-size:14.5px}
+.credit-empty p b{color:var(--amber-hi)}
+.credit-empty .g-row{display:flex;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.credit-empty{transition:none}}
+/* ===== Admin shell: website menu aik side, admin menu doosri side ===== */
+#adminModal .sheet.admin-sheet{width:min(1180px,100%);max-height:94dvh}
+.admin-shell{display:grid;grid-template-columns:210px 1fr;gap:0;align-items:start}
+.admin-side{border-right:1px solid var(--line);padding:6px 16px 6px 0;display:grid;gap:4px;
+  position:sticky;top:0}
+.admin-side .side-eyebrow{margin:10px 0 4px}
+.admin-side button,.admin-side a{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  width:100%;text-align:left;background:none;border:0;border-radius:2px;color:var(--muted);
+  font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+  padding:12px 10px;min-height:46px;cursor:pointer;text-decoration:none}
+.admin-side button.on{background:rgba(226,166,61,.12);color:var(--amber-hi)}
+.admin-side button:hover,.admin-side a:hover{color:var(--text)}
+.admin-main{padding-left:22px;min-width:0}
+.admin-panel{display:none}
+.admin-panel.on{display:block}
+.admin-panel>.adm-h:first-child{margin-top:2px}
+@media(max-width:760px){
+  .admin-shell{grid-template-columns:1fr}
+  .admin-side{border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px;
+    display:flex;flex-wrap:wrap;position:static}
+  .admin-side .side-eyebrow{flex-basis:100%}
+  .admin-side button,.admin-side a{width:auto;padding:10px 12px;min-height:44px}
+  .admin-main{padding-left:0;padding-top:14px}
+}
+/* admin users table */
+.users-wrap{margin-top:10px}
+.users-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.users-table th{font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.12em;
+  text-transform:uppercase;font-size:11px;color:var(--muted);text-align:left;
+  padding:10px 8px;border-bottom:1px solid var(--accent)}
+.users-table td{padding:10px 8px;border-bottom:1px solid var(--line);color:var(--text);
+  vertical-align:top;word-break:break-word}
+.users-table td small{display:block;color:var(--muted)}
+.users-table .wa-link{color:var(--amber-hi);font-weight:700;text-decoration:none;white-space:nowrap}
+@media(max-width:760px){
+  .users-table thead{display:none}
+  .users-table,.users-table tbody,.users-table tr,.users-table td{display:block;width:100%}
+  .users-table tr{border:1px solid var(--line);border-radius:2px;padding:10px 12px;margin-bottom:10px;
+    background:var(--panel2)}
+  .users-table td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:14px}
+  .users-table td::before{content:attr(data-label);color:var(--muted);font-weight:700;
+    font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;flex:none;padding-top:2px}
+  .users-table td:first-child{font-weight:800;font-size:15px}
+  .users-table td:first-child::before{content:""}
+}
+.setup-box{border:1px solid var(--accent);background:rgba(226,166,61,.07);border-radius:2px;
+  padding:16px;margin-top:12px}
+.setup-box h4{margin:0 0 8px;font-family:Oswald,sans-serif;letter-spacing:.12em;
+  text-transform:uppercase;font-size:14px;color:var(--amber-hi)}
+.setup-box p{color:var(--muted);line-height:1.65;margin:0 0 10px}
 </style>
 </head>
 <body data-page="home" data-route="home">
@@ -1787,7 +1900,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
   <span class="toolbar-sep" aria-hidden="true"></span>
   <input class="project-name" id="projectName" value="My Project" aria-label="Project name">
   <div class="spacer"></div>
-  <button class="pill" id="topCredits" title="Credits aur free videos">◆ <span id="creditCount">0</span> credits</button>
+  <button class="pill" id="topCredits" title="Credits aur earning">◆ <span id="creditCount">0</span> <span id="creditWord">credits</span></button>
   <button class="add-ref-btn" id="ssAddRef" type="button" aria-expanded="false" title="Color Match — reference image se video ke rang copy karo"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
   <button class="studio-menu-btn" id="studioMenuBtn" type="button" aria-label="Menu kholo" aria-expanded="false" aria-controls="studioMenu"><span class="smb-lines" aria-hidden="true"><i></i><i></i></span><span class="smb-label">Menu</span></button>
 </div>
@@ -1807,8 +1920,9 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
     <a href="#/" data-route="home"><span class="idx">01</span><span class="lbl2">Home</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" data-route="studio" class="on"><span class="idx">02</span><span class="lbl2">Studio</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/pricing" data-route="pricing"><span class="idx">03</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/guides" data-route="guides"><span class="idx">04</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/quran" data-route="quran" data-owner-only><span class="idx">05</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/earn" data-route="earn"><span class="idx">04</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/guides" data-route="guides"><span class="idx">05</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/quran" data-route="quran" data-owner-only><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
@@ -1830,6 +1944,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
     <a href="#/" data-route="home">Home</a>
     <a href="#/studio" data-route="studio">Studio</a>
     <a href="#/pricing" data-route="pricing">Pricing</a>
+    <a href="#/earn" data-route="earn">Earn</a>
     <a href="#/guides" data-route="guides">Guides</a>
     <a href="#/quran" data-route="quran" data-owner-only>Quran</a>
     <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a>
@@ -1850,8 +1965,9 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
     <a href="#/" data-route="home"><span class="idx">01</span><span class="lbl2">Home</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" data-route="studio"><span class="idx">02</span><span class="lbl2">Studio</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/pricing" data-route="pricing"><span class="idx">03</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/guides" data-route="guides"><span class="idx">04</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/quran" data-route="quran" data-owner-only><span class="idx">05</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/earn" data-route="earn"><span class="idx">04</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/guides" data-route="guides"><span class="idx">05</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/quran" data-route="quran" data-owner-only><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
@@ -1908,7 +2024,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
   <section class="final-cta" data-page-sec="home" aria-label="Shuru karo">
     <p class="chapter">Ab shuru karo</p>
     <h2>Free video banao</h2>
-    <p>Login karo — video free hai, koi watermark nahi.</p>
+    <p>Signup karo — 25 credits free (5 videos), koi watermark nahi.</p>
     <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">Studio kholo</a>
     <a class="btn" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">WhatsApp channel</a>
   </section>
@@ -2206,46 +2322,144 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
 </main>
 
 <div class="land">
-  <section class="land-sec" data-page-sec="pricing" id="pricing" aria-label="Pro plans">
+  <section class="land-sec" data-page-sec="earn" aria-label="Earn — 30% commission">
+    <p class="chapter">Chapter 01 — Earn</p>
+    <h2>Promote karo, 30% kamao</h2>
+    <p class="lead">Lafzo ko apne doston aur audience ko share karo. Tumhare link ya code se jo bhi Basic, Pro ya Lifetime lega, us ki qeemat ka <b>30% commission</b> tumhara — aur har real referral par <b>+30 credits</b> bhi (1 video = 5 credits).</p>
+    <div class="earn-hero-num" aria-hidden="true">30%</div>
+    <div class="how" style="margin-top:18px">
+      <div class="how-card"><div class="n">1</div><h3>Apna link lo</h3><p>Har account ko apna personal referral link aur code milta hai — neeche tumhara link tayyar hai.</p></div>
+      <div class="how-card"><div class="n">2</div><h3>Share karo</h3><p>WhatsApp, TikTok, YouTube, Instagram — jahan tumhare creator dost hain, wahan link bhejo.</p></div>
+      <div class="how-card"><div class="n">3</div><h3>Kamao</h3><p>Dost register kare to credits, plan le to 30% commission. Earning neeche tumhare panel mein dikhti rahegi.</p></div>
+    </div>
+  </section>
+
+  <section class="land-sec" data-page-sec="earn" aria-label="Har plan par kitna milega">
+    <p class="chapter">Chapter 02 — Har sale par kitna</p>
+    <h2>Har plan, tumhari kamai</h2>
+    <table class="comm-table">
+      <thead><tr><th>Plan</th><th>Qeemat</th><th>Tumhara 30%</th></tr></thead>
+      <tbody>
+        <tr><td>Basic</td><td>Rs 499 / month</td><td><b>Rs 150</b></td></tr>
+        <tr><td>Pro</td><td>Rs 1,499 / 3 months</td><td><b>Rs 450</b></td></tr>
+        <tr><td>Lifetime</td><td>Rs 4,999 aik dafa</td><td><b>Rs 1,500</b></td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:12px">Is ke ilawa: tumhare code se register karne wale dost ko <b>+5 bonus credits</b> milte hain, aur jab wo apni pehli video generate karta hai to tumhe <b>+30 credits</b> unlock hote hain. Tumhara coupon koi successfully use kare to coupon owner ko bhi <b>+5 credits</b> milte hain.</p>
+  </section>
+
+  <section class="land-sec" data-page-sec="earn" aria-label="Tumhara earning panel">
+    <p class="chapter">Chapter 03 — Tumhara panel</p>
+    <h2>Tumhari earning</h2>
+    <div class="earn-panel">
+      <h3>Tumhara referral link aur code</h3>
+      <p id="earnLoginNote">Link copy karke doston ko bhejo. Jo is link se register karega, wo tumhara referral ban jayega.</p>
+      <div class="link-row">
+        <span class="link-box" id="earnLink">—</span>
+        <button class="btn primary" id="earnCopyLink" type="button">Link copy karo</button>
+      </div>
+      <div class="link-row">
+        <span class="link-box" id="earnCode">—</span>
+        <button class="btn" id="earnCopyCode" type="button">Code copy karo</button>
+        <button class="btn" id="earnShare" type="button">Share karo</button>
+      </div>
+      <div class="earn-stats">
+        <div class="earn-stat"><b id="earnRefs">0</b><span>Referrals (real users)</span></div>
+        <div class="earn-stat"><b id="earnSales">0</b><span>Plan sales</span></div>
+        <div class="earn-stat"><b id="earnPending">Rs 0</b><span>Pending commission</span></div>
+        <div class="earn-stat"><b id="earnApproved">Rs 0</b><span>Approved commission</span></div>
+      </div>
+      <div class="status" id="earnStatus"></div>
+      <div class="anti-fake"><b>Attribution 60 din:</b> tumhare link se aane wale ka code 60 din tak yaad rehta hai — wo is arsay mein register ya plan le to kamai tumhari. <b>Sirf real users par kamai hoti hai.</b> Referral aur coupon credits sirf verified real users par milte hain (Google sign-in, ya verified email + WhatsApp number saved), aur referrer ke +30 credits tab unlock hote hain jab dost apni pehli video generate karta hai. Fake accounts par kuch nahi milta — duplicate device, email ya phone se referral credits block ho jate hain.</div>
+    </div>
+
+    <div class="earn-panel">
+      <h3>Earning nikalwana — withdraw request</h3>
+      <p>Approved commission nikalwane ke liye apna naam, WhatsApp number aur payment detail (JazzCash / bank / Binance) bhejo. Admin check karke approve karega. Kam se kam withdraw Rs 1,000 hai — us se kam earning panel mein jama hoti rahegi.</p>
+      <form id="withdrawForm" novalidate>
+        <div class="f-field"><label for="wdName">Pura naam (lazmi)</label><input type="text" id="wdName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
+        <div class="f-field"><label for="wdWa">WhatsApp number (lazmi)</label><input type="tel" id="wdWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
+        <div class="f-field"><label for="wdPay">Payment detail (lazmi)</label><input type="text" id="wdPay" placeholder="Maslan: JazzCash 03xx xxxxxxx — Ali Raza"></div>
+        <button class="btn primary" type="submit" style="width:100%;min-height:54px;font-weight:900">Withdraw request bhejo</button>
+        <div class="status" id="wdStatus"></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="land-sec" data-page-sec="pricing" id="pricing" aria-label="Plans">
     <p class="chapter">Chapter 01 — Pricing</p>
     <h2>Pricing — seedhi si</h2>
-    <p class="lead">Login ke baad video free hai. Phir credits kamao, ya Pro le lo — 3 month, bina rukawat.</p>
-    <div class="plans plans2">
+    <p class="lead"><b>1 video = 5 credits.</b> Signup par <b>25 credits free</b> — 5 free videos. Us ke baad doston ko refer karke credits kamao, ya plan le lo.</p>
+    <div class="plans plans4">
       <div class="plan">
         <h3>Free</h3>
         <div class="price">Rs 0</div>
-        <div class="per">login ke baad video free</div>
+        <div class="per">signup par 25 credits free</div>
+        <div class="per-credit">25 credits = 5 free videos</div>
         <ul>
-          <li><b>Free model</b> — phone par chalta hai</li>
-          <li>Saare <b>93 styles</b>, koi watermark nahi</li>
-          <li>Share + coupon se <b>free credits</b> kamao</li>
+          <li><b>25 credits</b> signup par (= 5 videos)</li>
+          <li>Saare <b>93 caption styles</b>, koi watermark nahi</li>
+          <li><b>Referral earning on</b> — dost laao, +30 credits kamao</li>
         </ul>
+        <p class="earn-line">Tumhare link se koi Basic, Pro ya Lifetime le to <b>30% commission</b> tumhara — Free plan par bhi.</p>
         <a class="btn" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Free shuru karo</a>
       </div>
-      <div class="plan pop">
-        <span class="tag">RECOMMENDED</span>
-        <h3>Pro — 3 Month</h3>
-        <div class="price">Rs 1,999</div>
-        <div class="per">3 month ke liye — takreeban Rs 666 / month</div>
+      <div class="plan">
+        <h3>Basic</h3>
+        <div class="price">Rs 499</div>
+        <div class="per">har month</div>
+        <div class="per-credit">100 credits = 20 videos</div>
         <ul>
-          <li><b>Fast model</b> apni key se chalega — Pro mein us ki credits shaamil nahi</li>
-          <li><b>Unlimited videos</b> — koi credit nahi</li>
-          <li>Saare <b>93 styles</b>, HD 1080p export</li>
-          <li>Payment screenshot bhejo, admin approve kare, Pro on</li>
+          <li><b>100 credits</b> har month (= 20 videos)</li>
+          <li>Saare <b>93 caption styles</b></li>
+          <li>HD 1080p export, koi watermark nahi</li>
         </ul>
-        <button class="btn primary buy-plan" type="button" data-plan="Pro 3 Month" data-amount="1999" data-months="3">Pro lo — Rs 1,999</button>
+        <p class="earn-line">Share karo to har Basic sale par <b>Rs 150 commission</b> (30%).</p>
+        <button class="btn buy-plan" type="button" data-plan="Basic" data-amount="499" data-months="1" data-credits="100">Basic lo — Rs 499</button>
+      </div>
+      <div class="plan pop">
+        <span class="tag">MOST POPULAR</span>
+        <h3>Pro</h3>
+        <div class="price">Rs 1,499</div>
+        <div class="per">3 months ke liye</div>
+        <div class="per-credit">500 credits = 100 videos</div>
+        <ul>
+          <li><b>500 credits</b> (= 100 videos)</li>
+          <li>Saare <b>93 caption styles</b>, HD 1080p export</li>
+          <li class="soon">Quran video automation <span class="soon-badge">Coming Soon</span></li>
+          <li class="soon">Motivational video automation <span class="soon-badge">Coming Soon</span></li>
+        </ul>
+        <p class="earn-line">Share karo to har Pro sale par <b>Rs 450 commission</b> (30%).</p>
+        <button class="btn primary buy-plan" type="button" data-plan="Pro" data-amount="1499" data-months="3" data-credits="500">Pro lo — Rs 1,499</button>
+      </div>
+      <div class="plan">
+        <span class="tag best">BEST VALUE</span>
+        <h3>Lifetime</h3>
+        <div class="price">Rs 4,999</div>
+        <div class="per">aik dafa — phir kabhi payment nahi</div>
+        <div class="per-credit">1000 credits = 200 videos</div>
+        <ul>
+          <li><b>1000 credits</b> (= 200 videos)</li>
+          <li>Pro ki <b>saari cheezein</b>, hamesha ke liye</li>
+          <li class="soon">Quran video automation <span class="soon-badge">Coming Soon</span></li>
+          <li class="soon">Motivational video automation <span class="soon-badge">Coming Soon</span></li>
+          <li>Saari <b>Coming Soon features</b> bhi hamesha ke liye shaamil</li>
+        </ul>
+        <p class="earn-line">Share karo to har Lifetime sale par <b>Rs 1,500 commission</b> (30%).</p>
+        <button class="btn buy-plan" type="button" data-plan="Lifetime" data-amount="4999" data-months="1200" data-credits="1000">Lifetime lo — Rs 4,999</button>
       </div>
     </div>
+    <p class="note" style="margin-top:16px">Payment JazzCash, UBL ya Binance se karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin bhejo — admin approve karega aur plan on ho jayega. Basic ke 100 credits har month refill hote hain jab tak plan active hai; Pro ke 500 credits 3 months ke liye aur Lifetime ke 1000 credits aik dafa milte hain.</p>
   </section>
 
   <section class="land-sec" data-page-sec="pricing" aria-label="Free credits">
     <p class="chapter">Chapter 02 — Free credits</p>
     <h2>Free credits kamao</h2>
-    <p class="lead">Tool doston ko bhejo, coupon lagao, channel follow karo — har cheez par credits, har credit par aik free video.</p>
+    <p class="lead">1 video = 5 credits. Signup par 25 credits free — aur doston ko laane par aur bhi: referral +30, coupon owner ko +5.</p>
     <div class="earn">
-      <div class="how-card"><div class="n">+5</div><h3>5 doston ko share karo</h3><p>Har share par 1 credit, paanch pure karne par 2 bonus. Tumhara apna coupon code bhi doston ko do — jo lagayega, usay bhi credits milenge.</p></div>
-      <div class="how-card"><div class="n">+3</div><h3>Coupon lagao</h3><p>Dost ka coupon code lagao aur foran 3 credits lo. Apna code aage bhejo taake dost bhi kamayein aur tum bhi.</p></div>
-      <div class="how-card"><div class="n">+2</div><h3>Channel follow karo</h3><p>Channel follow karke 2 credits lo — do videos free, sirf follow par. <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="color:#e2a63d;font-weight:700;text-decoration:none">WhatsApp channel kholo</a></p></div>
+      <div class="how-card"><div class="n">25</div><h3>Free plan</h3><p>Signup par 25 credits free — 5 free videos. Purane (existing) users ko bhi launch grant mein 25 credits mile, aik dafa har account par.</p></div>
+      <div class="how-card"><div class="n">+30</div><h3>Dost ko refer karo</h3><p>Tumhare link ya code se dost register kare aur pehli video generate kare to tumhe +30 credits unlock honge — aur dost ko code lagane par +5 bonus credits. Tumhara coupon koi use kare to tumhe +5 credits bhi.</p></div>
+      <div class="how-card"><div class="n">30%</div><h3>Commission kamao</h3><p>Tumhare link se jo bhi Basic (Rs 150), Pro (Rs 450) ya Lifetime (Rs 1,500) lega, us ki qeemat ka 30% tumhara. <a href="#/earn" style="color:#e2a63d;font-weight:700;text-decoration:none">Earn page kholo</a></p></div>
     </div>
     <div class="hero-cta"><button class="btn primary" id="earnOpen" type="button">Mere credits kholo</button></div>
   </section>
@@ -2253,12 +2467,13 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
   <section class="land-sec faq" data-page-sec="guides" aria-label="Sawal jawab">
     <p class="chapter">Chapter 01 — Sawal jawab</p>
     <h2>Aksar sawal</h2>
-    <p class="lead">Free captions generator — login karo aur free video banao.</p>
-    <details><summary>Kya ye Roman Urdu captions generator waqai free hai?</summary><p>Haan. Login ke baad video free hai, chahe kitni bhi lambi ho. Us ke baad share, coupon aur follow se free credits kama sakte ho, ya Pro le kar unlimited bana sakte ho.</p></details>
+    <p class="lead">Free captions generator — signup par 25 credits free (1 video = 5 credits).</p>
+    <details><summary>Kya ye Roman Urdu captions generator waqai free hai?</summary><p>Haan. Signup par 25 credits free milte hain — 1 video = 5 credits, yani 5 free videos. Us ke baad doston ko refer karke credits kama sakte ho (har real referral par +30 credits, coupon owner ko +5), ya Basic, Pro ya Lifetime plan le sakte ho.</p></details>
     <details><summary>Watermark aayega?</summary><p>Nahi. Export ki hui video par koi watermark nahi hota — free ho ya Pro.</p></details>
     <details><summary>Kaun kaun si languages supported hain?</summary><p>All languages supported. Default Auto-detect hai — jo language video mein boli hai, captions usi mein bante hain. Urdu/Hindi par captions Roman mein aate hain, aur Urdu script (Nastaliq), Roman Urdu, Hindi Roman aur English ke alag options bhi hain.</p></details>
-    <details><summary>Account banana lazmi hai?</summary><p>Haan, captions banane aur export karne ke liye login lazmi hai, aur login ke baad video free hai. Credits aur coupon tumhare account mein mehfooz rehte hain.</p></details>
-    <details><summary>Pro kaise milega?</summary><p>Plan chuno, JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur Pro on ho jayega.</p></details>
+    <details><summary>Account banana lazmi hai?</summary><p>Haan, captions banane aur export karne ke liye login lazmi hai. Signup par 25 credits free milte hain, aur credits, coupon aur earning tumhare account mein mehfooz rehte hain.</p></details>
+    <details><summary>Plan kaise milega?</summary><p>Plan chuno (Basic Rs 499/month, Pro Rs 1,499 / 3 months, Lifetime Rs 4,999 aik dafa), JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur plan ke credits tumhare account mein aa jayenge.</p></details>
+    <details><summary>Share karke paisay kaise kamaon?</summary><p>Har account ko apna referral link aur code milta hai. Tumhare link se jo bhi paid plan lega, us ki qeemat ka 30% commission tumhara hoga — Basic par Rs 150, Pro par Rs 450, Lifetime par Rs 1,500. Detail Earn page par hai.</p></details>
   </section>
 
   <section class="land-sec" data-page-sec="guides" aria-label="Guides">
@@ -2272,7 +2487,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
     <details class="guide"><summary>Best free Urdu subtitle generators compared (2026)</summary>
       <p>Honest comparison — jo har tool free mein deta hai:</p>
       <table><thead><tr><th>Tool</th><th>Free mein kya milta hai</th></tr></thead><tbody>
-      <tr><td><b>Lafzo (ye)</b></td><td>Login ke baad video free, phir share/coupon credits; 93 styles; no watermark</td></tr>
+      <tr><td><b>Lafzo (ye)</b></td><td>Signup par 25 credits free (1 video = 5 credits), referral credits + 30% commission; 93 styles; no watermark</td></tr>
       <tr><td>UrduClip</td><td>Free, no sign-up, 2 minute tak ki files</td></tr>
       <tr><td>DesiCaptions</td><td>1 free minute, phir minute packs</td></tr>
       <tr><td>Kalakar</td><td>Free plan, basic templates par no watermark</td></tr>
@@ -2296,7 +2511,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
       <tr><td><b>VEED</b></td><td>Creator takreeban $12–12.25/month (yearly)*</td><td>Har searched kaam ke liye alag free tool page — organic search is ka #1 channel hai (50.5%).</td></tr>
       <tr><td><b>CapCut</b></td><td>Pro $19.99/month*</td><td>Scale: 700M monthly users ka dawa, template pages ki bharmar. Chhoti site is se muqabla nahi kar sakti.</td></tr>
       <tr><td><b>Captions</b></td><td>Max $29.99/month</td><td>Brand hi generic lafz hai — “captions” aur “ai caption generator” par #1, press links ke saath.</td></tr>
-      <tr><td><b>Lafzo (ye)</b></td><td>Pro Rs 1,999 / 3 month</td><td>Roman Urdu + Urdu script, 93 styles, login ke baad video free, koi watermark nahi.</td></tr>
+      <tr><td><b>Lafzo (ye)</b></td><td>Basic Rs 499/month · Pro Rs 1,499 / 3 months · Lifetime Rs 4,999 aik dafa</td><td>Roman Urdu + Urdu script, 93 styles, signup par 25 credits free, koi watermark nahi.</td></tr>
       </tbody></table>
       <p class="src">* VEED ki pricing page 10 Dec 2026 ko live render nahi hui, is liye ye figure third-party trackers se hai. CapCut khud kehta hai prices “for reference only” hain aur region/platform se badalte hain. Traffic/authority numbers bhi third-party estimates hain, Google data nahi.</p>
       <p class="src">Sources: <a href="https://zapcap.ai/pricing/" target="_blank" rel="noopener">zapcap.ai/pricing</a> · <a href="https://www.submagic.co/pricing" target="_blank" rel="noopener">submagic.co/pricing</a> · <a href="https://www.veed.io/pricing" target="_blank" rel="noopener">veed.io/pricing</a> · <a href="https://www.capcut.com/pricing" target="_blank" rel="noopener">capcut.com/pricing</a> · <a href="https://captions.ai/pricing" target="_blank" rel="noopener">captions.ai/pricing</a></p>
@@ -2353,7 +2568,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
   <footer class="land-foot">
     <span class="foot-mark">Lafzo<em aria-hidden="true">لفظو</em></span>
     <span><b>Lafzo</b> — har video ke captions, all languages supported.</span>
-    <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a></span>
+    <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a> · <a href="#/earn">Earn — 30% commission</a></span>
     <span>93 styles · no watermark · <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a></span>
   </footer>
 </div>
@@ -2428,15 +2643,32 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
 </div>
 
 <!-- Back / reject confirmation -->
-<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" style="z-index:110">
-  <div class="sheet confirm-sheet">
-    <h3 id="confirmTitle">Kya waqai reject karna chahte ho?</h3>
-    <p id="confirmText"></p>
-    <div class="confirm-actions">
-      <button class="btn primary" id="confirmStay">Nahi, mera kaam jaari rakho</button>
-      <button class="btn" id="confirmSave">Save karke aage jao</button>
-      <button class="btn danger" id="confirmReject">Haan, reject / discard kar do</button>
+<div class="modal-backdrop" id="askModal" role="dialog" aria-modal="true" aria-labelledby="askTitle" style="z-index:110">
+  <div class="sheet ask-sheet">
+    <h3 id="askTitle">Kya waqai reject karna chahte ho?</h3>
+    <p id="askText"></p>
+    <div class="ask-actions">
+      <button class="btn primary" id="askStay">Nahi, mera kaam jaari rakho</button>
+      <button class="btn" id="askSave">Save karke aage jao</button>
+      <button class="btn danger" id="askReject">Haan, reject / discard kar do</button>
     </div>
+  </div>
+</div>
+
+<div class="share-prompt" id="sharePrompt" role="status" aria-live="polite" hidden>
+  <p><b>Share karo aur commission kamao</b> — tumhare link se jo Basic, Pro ya Lifetime lega, us ka 30% tumhara. Dost pehli video generate kare to +30 credits bhi.</p>
+  <div class="g-row">
+    <button class="btn primary" id="sharePromptBtn" type="button">Apna link share karo</button>
+    <a class="btn" href="#/earn" id="sharePromptEarn" style="text-decoration:none;display:inline-flex;align-items:center">Earn page dekho</a>
+    <button class="btn" id="sharePromptClose" type="button">Band karo</button>
+  </div>
+</div>
+<div class="credit-empty" id="creditEmpty" role="alert" hidden>
+  <p><b>Doosri video ke liye credits chahiye.</b> 1 video = 5 credits. Signup par 25 credits free milte hain — dost ko refer karo (+30 credits), coupon se kamao (+5 credits), ya plan lo: Basic Rs 499, Pro Rs 1,499, Lifetime Rs 4,999.</p>
+  <div class="g-row">
+    <a class="btn primary" href="#/pricing" id="creditEmptyPlans" style="text-decoration:none;display:inline-flex;align-items:center">Plans dekho</a>
+    <a class="btn" href="#/earn" id="creditEmptyEarn" style="text-decoration:none;display:inline-flex;align-items:center">Refer karke kamao</a>
+    <button class="btn" id="creditEmptyClose" type="button">Band karo</button>
   </div>
 </div>
 
@@ -2522,85 +2754,64 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
 
 
 
-<div class="modal-backdrop" id="growModal" role="dialog" aria-modal="true" aria-label="Credits aur free videos">
+<div class="modal-backdrop" id="growModal" role="dialog" aria-modal="true" aria-label="Credits aur earning">
   <div class="sheet grow-sheet">
     <div class="sheet-head">
-      <div><h3 id="growTitle">Free videos aur credits</h3><p id="growSub">Login ke baad video free hai. Us ke baad credits se banao — credits yahan se kamao.</p></div>
+      <div><h3 id="growTitle">Credits aur earning</h3><p id="growSub">1 video = 5 credits. Signup par 25 credits free — dost refer karo (+30), coupon se kamao (+5), ya plan lo.</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="growClose" aria-label="Band karo">✕</button>
     </div>
     <div class="sheet-body">
       <div class="g-status">
-        <div class="g-stat"><b id="gCredits">0</b><span>Credits (1 credit = 1 video)</span></div>
+        <div class="g-stat"><b id="gCredits">0</b><span>Credits (1 video = 5 credits)</span></div>
         <div class="g-stat"><b id="gVideos">0</b><span>Videos banayi</span></div>
         <div class="g-stat"><b id="gPlan">Free</b><span>Plan</span></div>
       </div>
-
-      <div class="g-block" id="gWaBlock">
-        <h4>Credits ke liye WhatsApp lazmi hai</h4>
-        <p>Follow ya share ke credits lene se pehle apna WhatsApp number likho.</p>
-        <div class="f-field" style="margin:0"><label for="gWa">WhatsApp number (lazmi)</label><input type="tel" id="gWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
-        <div class="status" id="gWaStatus"></div>
-      </div>
-
-      <div class="g-block" id="signupBlock">
-        <h4>Signup karo — 1 bonus credit</h4>
-        <p>Naam aur WhatsApp number do, credits aur coupon tumhare naam mehfooz ho jayenge.</p>
-        <form id="signupForm" novalidate>
-          <div class="f-field"><label for="suName">Pura naam</label><input type="text" id="suName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
-          <div class="f-field"><label for="suWa">WhatsApp number (lazmi)</label><input type="tel" id="suWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
-          <button class="btn primary" type="submit" style="width:100%;min-height:54px;font-weight:900">Signup karo, credit lo</button>
-          <div class="status" id="suStatus"></div>
-        </form>
-      </div>
+      <p class="note" id="launchGrantNote" style="margin-top:12px">Launch grant: existing users ko 25 credits aik dafa milte hain.</p>
 
       <div class="g-block">
-        <h4>Channel follow karo — +2 credits</h4>
-        <p>Follow karke neeche wala button dabao, 2 credits foran milenge.</p>
-        <div class="g-row">
-          <button class="btn" id="followOpen" type="button">Channel kholo</button>
-          <button class="btn primary" id="followDone" type="button">Follow kar liya, credits do</button>
+        <h4>Dost ko refer karo — +30 credits, 30% commission</h4>
+        <p>Apna link ya code doston ko bhejo. Dost register karke pehli video generate kare to tumhe <b>+30 credits</b> unlock honge aur code lagane wale dost ko <b>+5 bonus credits</b>. Tumhare link se koi Basic, Pro ya Lifetime le to qeemat ka <b>30% commission</b> tumhara.</p>
+        <div class="link-row">
+          <span class="link-box" id="myLink">—</span>
+          <button class="btn primary" id="copyLink" type="button">Link copy karo</button>
         </div>
-        <div class="status" id="followStatus"></div>
-      </div>
-
-      <div class="g-block">
-        <h4>5 doston ko share karo — har share +1 credit</h4>
-        <p>Tool doston ko bhejo. Paanch share pure karne par 2 bonus credits bhi milenge. Apna coupon code bhi saath bhejo — dost lagayega to usay bhi 3 credits milenge.</p>
-        <div class="dots" id="shareDots"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="g-row">
           <span class="code-box" id="myCode">ACS-······</span>
           <button class="btn" id="copyCode" type="button">Code copy karo</button>
           <button class="btn primary" id="shareTool" type="button">Doston ko share karo</button>
         </div>
         <div class="status" id="shareStatus"></div>
+        <div class="anti-fake"><b>Sirf real users par credits milte hain</b> — verified user (Google sign-in, ya verified email + WhatsApp number saved) jo apni pehli video generate kare. Fake accounts par kuch nahi milta; duplicate device, email ya phone block ho jata hai.</div>
       </div>
 
       <div class="g-block">
-        <h4>Dost ka coupon lagao — +3 credits</h4>
-        <p>Coupon code aur apna WhatsApp number likho. WhatsApp lazmi hai, us ke baghair coupon nahi lagega.</p>
+        <h4>Dost ka coupon lagao — +5 credits</h4>
+        <p>Dost ka code lagao, tumhe +5 bonus credits (1 video) milenge — aur coupon owner ko bhi har successful use par +5 credits milte hain.</p>
         <form id="couponForm" novalidate>
-          <div class="f-field"><label for="cpCode">Coupon code</label><input type="text" id="cpCode" placeholder="ACS-XXXXXX" autocapitalize="characters"></div>
-          <div class="f-field"><label for="cpWa">WhatsApp number (lazmi)</label><input type="tel" id="cpWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
-          <button class="btn primary" type="submit" style="width:100%;min-height:54px;font-weight:900">Coupon lagao, 3 credits lo</button>
+          <div class="f-field"><label for="cpCode">Coupon / referral code</label><input type="text" id="cpCode" placeholder="ACS-XXXXXX" autocapitalize="characters"></div>
+          <button class="btn primary" type="submit" style="width:100%;min-height:54px;font-weight:900">Coupon lagao, 5 credits lo</button>
           <div class="status" id="cpStatus"></div>
         </form>
       </div>
 
       <div class="g-block">
-        <h4>Ya Pro le lo — unlimited videos</h4>
-        <p>Pro 3 month sirf Rs 1,999. Credits ki fikar khatam.</p>
-        <div class="g-row"><button class="btn primary" id="growToPricing" type="button">Pro plans dekho</button></div>
+        <h4>Ya plan le lo</h4>
+        <p>Basic Rs 499/month (100 credits = 20 videos) · Pro Rs 1,499 / 3 months (500 credits = 100 videos) · Lifetime Rs 4,999 aik dafa (1000 credits = 200 videos).</p>
+        <div class="g-row">
+          <button class="btn primary" id="growToPricing" type="button">Plans dekho</button>
+          <button class="btn" id="growToEarn" type="button">Earn page — 30% commission</button>
+        </div>
       </div>
-      <p class="note">Login ke baad credits tumhare account mein save hote hain.</p>
+      <p class="note">Credits aur earning tumhare account mein save hote hain.</p>
     </div>
   </div>
 </div>
 
-<div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true" aria-label="Pro payment">
+<div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true" aria-label="Plan payment">
   <div class="sheet grow-sheet">
     <div class="sheet-head">
-      <div><h3 id="payTitle">Pro lo</h3><p>Payment karo, phir screenshot yahin bhejo. Admin approve karega aur Pro on ho jayega.</p></div>
+      <div><h3 id="payTitle">Plan lo</h3><p>Payment karo, phir screenshot yahin bhejo. Admin approve karega aur plan ke credits tumhare account mein aa jayenge.</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="payClose" aria-label="Band karo">✕</button>
     </div>
@@ -2616,7 +2827,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
         <div class="f-field"><label for="payName">Pura naam (lazmi)</label><input type="text" id="payName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
         <div class="f-field"><label for="payCity">Sheher / City (lazmi)</label><input type="text" id="payCity" autocomplete="address-level2" placeholder="Maslan: Lahore"></div>
         <div class="f-field"><label for="payWa">WhatsApp number (lazmi)</label><input type="tel" id="payWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
-        <button class="btn primary" type="submit" style="width:100%;min-height:56px;font-weight:900" id="paySubmit">Screenshot bhejo, Pro on karwao</button>
+        <button class="btn primary" type="submit" style="width:100%;min-height:56px;font-weight:900" id="paySubmit">Screenshot bhejo, plan on karwao</button>
         <div class="status" id="payStatus"></div>
       </form>
       <p class="note">Note: payment orders abhi isi device par save hote hain aur approval isi device ke admin panel se hota hai.</p>
@@ -2628,7 +2839,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
 <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-label="Login ya signup">
   <div class="sheet grow-sheet">
     <div class="sheet-head">
-      <div><h3 id="authTitle">Login karo</h3><p id="authSub">Captions banane aur export karne ke liye login lazmi hai, aur login ke baad video free hai.</p></div>
+      <div><h3 id="authTitle">Login karo</h3><p id="authSub">Captions banane aur export karne ke liye login lazmi hai. Signup par 25 credits free (5 videos).</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="authClose" aria-label="Band karo">✕</button>
     </div>
@@ -2649,6 +2860,7 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
           <div class="f-field"><label for="asEmail">Email (lazmi)</label><input type="email" id="asEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
           <div class="f-field"><label for="asWa">WhatsApp number (lazmi)</label><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
           <div class="f-field"><label for="asPass">Password (lazmi, kam se kam 6 harf)</label><input type="password" id="asPass" autocomplete="new-password" placeholder="Naya password"></div>
+          <div class="f-field"><label for="asRef">Referral / coupon code (agar kisi dost ne diya hai)</label><input type="text" id="asRef" placeholder="ACS-XXXXXX" autocapitalize="characters"></div>
           <button class="btn primary" type="submit" id="signupSubmit" style="width:100%;min-height:56px;font-weight:900">Account banao</button>
         </form>
         <form id="profileForm" novalidate hidden>
@@ -2660,8 +2872,19 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
       </div>
       <div id="authAccount" hidden>
         <p class="status" style="margin-top:0" id="authAccountText"></p>
+        <div class="earn-stats" id="authEarnStats">
+          <div class="earn-stat"><b id="authRefs">0</b><span>Referrals</span></div>
+          <div class="earn-stat"><b id="authSales">0</b><span>Plan sales</span></div>
+          <div class="earn-stat"><b id="authPending">Rs 0</b><span>Pending commission</span></div>
+          <div class="earn-stat"><b id="authApproved">Rs 0</b><span>Approved commission</span></div>
+        </div>
+        <div class="link-row">
+          <span class="link-box" id="authLink">—</span>
+          <button class="btn" id="authCopyLink" type="button">Link copy karo</button>
+        </div>
         <div class="admin-actions">
           <button class="btn primary" id="authGoStudio" type="button">Studio kholo — video banao</button>
+          <button class="btn" id="authGoEarn" type="button">Earning panel kholo — 30% commission</button>
           <button class="btn danger" id="authLogout" type="button">Logout</button>
         </div>
       </div>
@@ -2673,45 +2896,58 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
 <div class="modal-backdrop" id="adminModal" data-owner-only role="dialog" aria-label="Admin">
   <div class="sheet admin-sheet">
     <div class="sheet-head">
-      <div><h3>Admin</h3><p id="adminSub">Is device ka admin — projects, exports aur settings yahan se sambhalo.</p></div>
+      <div><h3>Admin</h3><p id="adminSub">Owner panel — users, referrals, orders aur earning yahan se sambhalo. Credits tumhare liye unlimited hain.</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="adminClose" aria-label="Admin band karo">✕</button>
     </div>
     <div class="sheet-body">
-      <div id="adminLogin">
-        <p class="status" style="margin-top:0" id="adminLoginText"></p>
-        <div class="admin-pin-row">
-          <input type="password" id="adminPin" inputmode="numeric" autocomplete="off"
-            placeholder="Admin PIN" aria-label="Admin PIN">
-          <button class="btn primary" id="adminLoginBtn">Login</button>
-        </div>
-        <div class="status" id="adminLoginStatus"></div>
-      </div>
-      <div id="adminDash" hidden>
-        <div class="admin-stats">
+      <div class="admin-shell">
+        <nav class="admin-side" aria-label="Admin menu">
+          <p class="side-eyebrow">Admin panel</p>
+          <button type="button" class="on" data-adm-tab="overview">Overview</button>
+          <button type="button" data-adm-tab="users">Users</button>
+          <button type="button" data-adm-tab="orders">Orders</button>
+          <button type="button" data-adm-tab="withdraw">Withdrawals</button>
+          <button type="button" data-adm-tab="numbers">WhatsApp numbers</button>
+          <button type="button" data-adm-tab="settings">Settings</button>
+          <p class="side-eyebrow">Website</p>
+          <a href="#/">Home</a>
+          <a href="#/studio">Studio</a>
+          <a href="#/pricing">Pricing</a>
+          <a href="#/earn">Earn</a>
+          <a href="#/quran" data-owner-only>Quran</a>
+        </nav>
+        <div class="admin-main">
+          <div id="adminDash">
+            <section class="admin-panel on" data-adm-panel="overview">
+<div class="admin-stats">
           <div class="admin-stat"><b id="admProjects">–</b><span>Projects (is device par)</span></div>
           <div class="admin-stat"><b id="admExports">–</b><span>Exports (is device par)</span></div>
           <div class="admin-stat"><b id="admStyles">–</b><span>Saved styles</span></div>
           <div class="admin-stat"><b id="admStorage">–</b><span>Storage istemal</span></div>
-          <div class="admin-stat"><b id="admTotalUsers">–</b><span>Total users (login wale)</span></div>
+          <div class="admin-stat"><b id="admTotalUsers">–</b><span>Total users</span></div>
+          <div class="admin-stat"><b id="admRefTotal">–</b><span>Referrals (real users)</span></div>
+          <div class="admin-stat"><b id="admSalesTotal">–</b><span>Affiliate sales</span></div>
         </div>
         <div class="status" id="adminDashStatus"></div>
         <div class="status"><b>Running cost (sirf admin):</b> Fast model takreeban <b>$0.20 / hour</b> hai (batch rate, Nov 2026) — yani 1 minute ki video takreeban $0.0033, 10 minute takreeban $0.033. Free model ki cost $0 hai, wo phone par chalta hai. Ye rate secondary sources se hai jo official pricing quote karte hain; official page research mein direct nahi khula, is liye bara budget rakhne se pehle confirm kar lena. App ke andar credits se chalana is se kahin mehnga parta hai.</div>
+        <div class="status"><b>Credit economy:</b> 1 video = 5 credits · Free signup 25 credits · launch grant 25 credits aik dafa har existing account ko · Basic Rs 499/month 100 credits · Pro Rs 1,499 / 3 months 500 credits · Lifetime Rs 4,999 aik dafa 1000 credits · referral +30 credits (code wale dost ko +5, verified real user + pehli video generate) · coupon owner +5 har successful use par · affiliate commission 30% (Basic Rs 150 · Pro Rs 450 · Lifetime Rs 1,500). Owner account unlimited hai.</div>
         <div class="admin-actions">
           <button class="btn" id="admOpenHistory">Projects / History kholo</button>
           <button class="btn" id="admBackup">Settings backup download karo (JSON)</button>
-          <button class="btn" id="admChangePin">Admin PIN badlo</button>
-          <button class="btn danger" id="admLogout">Logout</button>
+          <button class="btn" id="admClose2">Admin band karo</button>
         </div>
 
         
-        <h4 class="adm-h">Total users — login wale saare accounts</h4>
+            </section>
+            <section class="admin-panel" data-adm-panel="users">
+        <h4 class="adm-h">Saare users — Firestore (acs_users)</h4>
         <div class="status" id="admUsersStatus" style="margin-top:0">Users load karne ke liye Refresh dabao. List sirf tab aayegi jab tum <b>gulshaankhan2@gmail.com</b> se login ho aur Firestore rules mein <b>acs_users</b> ki permission lagi ho.</div>
         <div id="admUsersList"><p class="note">Abhi users load nahi hue.</p></div>
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshUsers" type="button">Users refresh karo</button>
         </div>
-        <details style="margin-top:12px">
+        <details style="margin-top:12px" id="acsRulesDetails">
           <summary style="font-weight:800;cursor:pointer;min-height:44px">Users list na aaye to — Firestore rules (aik dafa lagana hai)</summary>
           <p class="note">Firebase Console → Firestore Database → Rules mein ye block add karke Publish karo. Rules mein admin email <b>gulshaankhan2@gmail.com</b> likha hai — usi email se login karke yahan Refresh dabao, total users aur list aa jayegi.</p>
           <pre class="rules-pre" id="acsRulesText">match /acs_users/{uid} {
@@ -2723,29 +2959,100 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
   allow update: if request.auth != null &amp;&amp; (request.auth.uid == uid
     || request.auth.token.email == 'gulshaankhan2@gmail.com');
   allow delete: if false;
+}
+match /acs_codes/{code} {
+  allow get: if request.auth != null;
+  allow create, update: if request.auth != null
+    &amp;&amp; request.resource.data.uid == request.auth.uid;
+  allow list, delete: if false;
+}
+match /acs_referrals/{uid} {
+  allow create: if request.auth != null &amp;&amp; request.auth.uid == uid;
+  allow get, list: if request.auth != null &amp;&amp; (
+    resource.data.referrerUid == request.auth.uid
+    || resource.data.referredUid == request.auth.uid
+    || request.auth.token.email == 'gulshaankhan2@gmail.com');
+  allow update: if request.auth != null &amp;&amp; (
+    request.auth.uid == uid
+    || resource.data.referrerUid == request.auth.uid
+    || request.auth.token.email == 'gulshaankhan2@gmail.com');
+  allow delete: if false;
+}
+match /acs_coupon_uses/{id} {
+  allow create: if request.auth != null
+    &amp;&amp; request.resource.data.userUid == request.auth.uid;
+  allow get, list: if request.auth != null &amp;&amp; (
+    resource.data.ownerUid == request.auth.uid
+    || resource.data.userUid == request.auth.uid
+    || request.auth.token.email == 'gulshaankhan2@gmail.com');
+  allow update: if request.auth != null &amp;&amp; (
+    resource.data.ownerUid == request.auth.uid
+    || request.auth.token.email == 'gulshaankhan2@gmail.com');
+  allow delete: if false;
+}
+match /acs_orders/{id} {
+  allow create: if request.auth != null
+    &amp;&amp; request.resource.data.buyerUid == request.auth.uid;
+  allow get, list: if request.auth != null &amp;&amp; (
+    resource.data.buyerUid == request.auth.uid
+    || resource.data.refUid == request.auth.uid
+    || request.auth.token.email == 'gulshaankhan2@gmail.com');
+  allow update: if request.auth != null
+    &amp;&amp; request.auth.token.email == 'gulshaankhan2@gmail.com';
+  allow delete: if false;
+}
+match /acs_withdrawals/{id} {
+  allow create: if request.auth != null
+    &amp;&amp; request.resource.data.uid == request.auth.uid;
+  allow get, list: if request.auth != null &amp;&amp; (
+    resource.data.uid == request.auth.uid
+    || request.auth.token.email == 'gulshaankhan2@gmail.com');
+  allow update: if request.auth != null
+    &amp;&amp; request.auth.token.email == 'gulshaankhan2@gmail.com';
+  allow delete: if false;
 }</pre>
           <button class="btn" id="admCopyRules" type="button">Rules copy karo</button>
         </details>
 
-        <h4 class="adm-h">Payment orders — approve karo, Pro on hoga</h4>
+            </section>
+            <section class="admin-panel" data-adm-panel="orders">
+        <h4 class="adm-h">Payment orders — approve karo, plan on hoga</h4>
+        <div class="status" id="admFsOrdersStatus" style="margin-top:0">Server orders load ho rahe hain…</div>
+        <div id="admFsOrders"></div>
+        <h4 class="adm-h">Is device ke orders</h4>
         <div id="admOrders"><p class="note">Abhi koi order nahi.</p></div>
+            </section>
+            <section class="admin-panel" data-adm-panel="withdraw">
+        <h4 class="adm-h">Withdraw requests — commission payout</h4>
+        <div class="status" id="admWithdrawStatus" style="margin-top:0">Withdraw requests load ho rahi hain…</div>
+        <div id="admWithdrawals"><p class="note">Abhi load nahi huin.</p></div>
+        <div class="admin-actions">
+          <button class="btn primary" id="admRefreshWithdraw" type="button">Withdrawals refresh karo</button>
+        </div>
+            </section>
+            <section class="admin-panel" data-adm-panel="numbers">
         <h4 class="adm-h">Users ke WhatsApp numbers</h4>
         <div id="admNumbers"><p class="note">Abhi koi number collect nahi hua.</p></div>
         <div class="admin-actions">
           <button class="btn" id="admCopyNumbers">Saare numbers copy karo</button>
         </div>
-        <h4 class="adm-h">Credits, Pro aur settings (is device)</h4>
+            </section>
+            <section class="admin-panel" data-adm-panel="settings">
+        <h4 class="adm-h">Credits aur settings (is device)</h4>
         <div class="status" id="admGrowthStatus"></div>
         <div class="admin-actions">
-          <button class="btn" id="admAddCredits">+5 credits do</button>
-          <button class="btn" id="admPro3">Pro 3 month on karo</button>
-          <button class="btn" id="admProOff">Pro off karo</button>
+          <button class="btn" id="admAddCredits">+5 credits do (1 video)</button>
+          <button class="btn" id="admPro3">Pro 3 months + 500 credits on karo</button>
+          <button class="btn" id="admProOff">Plan off karo</button>
           <div class="g-row"><input type="text" id="admChannelUrl" placeholder="Channel link (follow button ke liye)" aria-label="Channel link"><button class="btn" id="admChannel">Save</button></div>
           <div class="g-row"><input type="date" id="admSaleDate" aria-label="Sale ki aakhri tareekh" style="flex:1;min-width:170px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px"><button class="btn" id="admSale">Sale tareekh set karo</button></div>
           <div class="g-row"><input type="text" id="admPromoCode" placeholder="Promo coupon (maslan EID5)" aria-label="Promo coupon code"><button class="btn" id="admPromo">Coupon banao</button></div>
           <button class="btn danger" id="admResetGrowth">Credits / videos reset karo</button>
         </div>
-        <p class="note">Login wale users oopar wali list mein aate hain. Payment orders abhi isi device par save hote hain — sab buyers ke orders aik jagah dekhne ke liye orders ko bhi server par le jana hoga, wo alag step hai.</p>
+        <p class="note">Users, referrals, orders aur withdrawals Firestore se aate hain (acs_users, acs_referrals, acs_orders, acs_withdrawals). Rules publish na hon to Users panel mein setup steps dikhenge — khaali list kabhi complete nahi dikhayi jati.</p>
+            </section>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -6081,28 +6388,28 @@ async function acsArchiveCopy(){
 /* --- confirm modal: back / reject / replace se pehle --- */
 function acsConfirm(opts){
   acsConfirmCb=opts;
-  $("confirmTitle").textContent=opts.title||"Kya waqai reject karna chahte ho?";
-  $("confirmText").textContent=opts.text||"";
-  $("confirmStay").textContent=opts.stayLabel||"Nahi, mera kaam jaari rakho";
-  var saveBtn=$("confirmSave");
+  $("askTitle").textContent=opts.title||"Kya waqai reject karna chahte ho?";
+  $("askText").textContent=opts.text||"";
+  $("askStay").textContent=opts.stayLabel||"Nahi, mera kaam jaari rakho";
+  var saveBtn=$("askSave");
   if(opts.saveLabel){saveBtn.style.display="";saveBtn.textContent=opts.saveLabel}
   else saveBtn.style.display="none";
-  var rejBtn=$("confirmReject");
+  var rejBtn=$("askReject");
   if(opts.rejectLabel===null)rejBtn.style.display="none";
   else{rejBtn.style.display="";rejBtn.textContent=opts.rejectLabel||"Haan, reject / discard kar do"}
-  $("confirmModal").classList.add("open");
-  setTimeout(function(){$("confirmStay").focus()},60);
+  $("askModal").classList.add("open");
+  setTimeout(function(){$("askStay").focus()},60);
 }
-function acsCloseConfirm(){$("confirmModal").classList.remove("open");acsConfirmCb=null}
-$("confirmStay").addEventListener("click",function(){
+function acsCloseConfirm(){$("askModal").classList.remove("open");acsConfirmCb=null}
+$("askStay").addEventListener("click",function(){
   var cb=acsConfirmCb;acsCloseConfirm();
   if(cb&&cb.onStay)cb.onStay();
 });
-$("confirmSave").addEventListener("click",async function(){
+$("askSave").addEventListener("click",async function(){
   var cb=acsConfirmCb;acsCloseConfirm();
   if(cb&&cb.onSave)await cb.onSave();
 });
-$("confirmReject").addEventListener("click",async function(){
+$("askReject").addEventListener("click",async function(){
   var cb=acsConfirmCb;acsCloseConfirm();
   if(cb&&cb.onReject)await cb.onReject();
 });
@@ -6771,7 +7078,7 @@ $("navExport").addEventListener("click",function(){
 });
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
-    if($("confirmModal").classList.contains("open"))$("confirmStay").click();
+    if($("askModal").classList.contains("open"))$("askStay").click();
     else if($("captionsModal").classList.contains("open"))acsTryCloseCaptions();
     else if($("historyModal").classList.contains("open"))closeHistory();
   }
@@ -10696,34 +11003,8 @@ requestAnimationFrame(updateSsScroll);
 
 <script>
 "use strict";
-/* ===== Device admin ===== */
+/* ===== Admin shell — sirf owner email, koi PIN/key nahi ===== */
 (function(){
-  /* ===== Device admin: PIN login + dashboard ===== */
-  var LS_ADMIN="acs_admin_pin_v1",adminUnlocked=false,adminMode="login";
-  function pinHash(pin){
-    var txt="acs-admin:"+pin;
-    if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
-      return crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt))
-        .then(function(buf){
-          return Array.from(new Uint8Array(buf)).map(function(b){
-            return b.toString(16).padStart(2,"0")}).join("");
-        });
-    }
-    var h=0;for(var i=0;i<txt.length;i++)h=((h<<5)-h+txt.charCodeAt(i))|0;
-    return Promise.resolve("h"+h);
-  }
-  function paintAdmin(){
-    var hasPin=!!lsGet(LS_ADMIN);
-    $("adminLogin").hidden=adminUnlocked;
-    $("adminDash").hidden=!adminUnlocked;
-    $("adminLoginBtn").textContent=adminMode==="change"?"Naya PIN save karo"
-      :hasPin?"Login":"PIN set karke login karo";
-    $("adminLoginText").innerHTML=adminMode==="change"
-      ?"Naya admin PIN likho (kam se kam 4 number)."
-      :hasPin?"Admin PIN likho."
-      :"Pehli dafa hai — apna admin PIN set karo (kam se kam 4 number). Ye PIN sirf is device par rahega.";
-    if(adminUnlocked)refreshAdminStats();
-  }
   function refreshAdminStats(){
     function set(id,val){var el=$(id);if(el)el.textContent=val}
     if(typeof acsAll==="function"){
@@ -10742,60 +11023,44 @@ requestAnimationFrame(updateSsScroll);
         set("admStorage",mb>=1024?(mb/1024).toFixed(1)+" GB":mb.toFixed(0)+" MB");
       }).catch(function(){set("admStorage","–")});
     }else set("admStorage","–");
-    $("adminDashStatus").innerHTML="Current style: <b>"+state.template.n+"</b> · "+
-      TEMPLATES.length+" styles";
+    if($("adminDashStatus"))$("adminDashStatus").innerHTML="Current style: <b>"+state.template.n+"</b> · "+
+      TEMPLATES.length+" styles · Owner credits: <b>UNLIMITED</b>";
   }
+  window.acsRefreshAdminStats=refreshAdminStats;
   function openAdmin(){
     if(!window.acsIsOwner)return;
-    adminMode="login";$("adminPin").value="";
-    $("adminLoginStatus").textContent="";
-    $("adminModal").classList.add("open");paintAdmin();
-    setTimeout(function(){try{$("adminPin").focus()}catch(e){}},60);
+    $("adminModal").classList.add("open");
+    refreshAdminStats();
+    if(window.acsAdminOpened)window.acsAdminOpened();
   }
+  window.acsOpenAdmin=openAdmin;
   function closeAdmin(){$("adminModal").classList.remove("open")}
-  $("topAdmin").addEventListener("click",openAdmin);
-  $("adminClose").addEventListener("click",closeAdmin);
+  if($("topAdmin"))$("topAdmin").addEventListener("click",openAdmin);
+  if($("adminClose"))$("adminClose").addEventListener("click",closeAdmin);
+  if($("admClose2"))$("admClose2").addEventListener("click",closeAdmin);
   $("adminModal").addEventListener("click",function(e){
     if(e.target===$("adminModal"))closeAdmin();
   });
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape")closeAdmin();
   });
-  function submitPin(){
-    var pin=$("adminPin").value.trim();
-    if(pin.length<4){
-      $("adminLoginStatus").textContent="PIN kam se kam 4 number ka rakho.";return;
-    }
-    pinHash(pin).then(function(hash){
-      var saved=lsGet(LS_ADMIN);
-      if(adminMode==="change"||!saved){
-        lsSet(LS_ADMIN,hash);adminUnlocked=true;adminMode="login";
-        $("adminPin").value="";paintAdmin();
-        $("adminDashStatus").innerHTML="<b>Admin PIN save ho gaya.</b>";
-        refreshAdminStats();return;
-      }
-      if(hash===saved){
-        adminUnlocked=true;$("adminPin").value="";paintAdmin();
-      }else{
-        $("adminLoginStatus").textContent="PIN ghalat hai — dobara try karo.";
-      }
+  /* admin side menu tabs */
+  document.querySelectorAll("[data-adm-tab]").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll("[data-adm-tab]").forEach(function(x){
+        x.classList.toggle("on",x===b)});
+      document.querySelectorAll("[data-adm-panel]").forEach(function(p){
+        p.classList.toggle("on",p.getAttribute("data-adm-panel")===b.getAttribute("data-adm-tab"))});
     });
-  }
-  $("adminLoginBtn").addEventListener("click",submitPin);
-  $("adminPin").addEventListener("keydown",function(e){
-    if(e.key==="Enter")submitPin();
   });
-  $("admLogout").addEventListener("click",function(){
-    adminUnlocked=false;paintAdmin();
+  document.querySelectorAll(".admin-side a").forEach(function(a){
+    a.addEventListener("click",closeAdmin);
   });
-  $("admChangePin").addEventListener("click",function(){
-    adminUnlocked=false;adminMode="change";paintAdmin();
-  });
-  $("admOpenHistory").addEventListener("click",function(){
+  if($("admOpenHistory"))$("admOpenHistory").addEventListener("click",function(){
     closeAdmin();
     if(typeof openHistory==="function")openHistory();
   });
-  $("admBackup").addEventListener("click",function(){
+  if($("admBackup"))$("admBackup").addEventListener("click",function(){
     var data={exportedAt:new Date().toISOString(),
       savedStyles:JSON.parse(lsGet(LS_STYLES)||"[]"),
       lastStyle:JSON.parse(lsGet(LS_LAST)||"null")};
@@ -10812,7 +11077,7 @@ requestAnimationFrame(updateSsScroll);
 
 <script>
 "use strict";
-/* ===== Landing demo, credits, coupons, Pro orders (device-local) ===== */
+/* ===== Landing demo, credits (5/video), referral, affiliate, plan orders ===== */
 (function(){
   function $(id){return document.getElementById(id)}
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -10840,11 +11105,42 @@ requestAnimationFrame(updateSsScroll);
   };
   window.acsPaintMarquee();
 
-  /* ---- growth state ---- */
+  /* ---- growth state: 1 video = 5 credits ---- */
+  var VIDEO_CREDITS=5,SIGNUP_CREDITS=25,LAUNCH_GRANT=25,REFERRAL_CREDITS=30,REF_BONUS=5,COUPON_CREDITS=5;
+  window.ACS_ECONOMY={videoCredits:VIDEO_CREDITS,signup:SIGNUP_CREDITS,launchGrant:LAUNCH_GRANT,
+    referral:REFERRAL_CREDITS,refBonus:REF_BONUS,coupon:COUPON_CREDITS,commissionPct:30,
+    plans:{Basic:{amount:499,months:1,credits:100,commission:150},
+      Pro:{amount:1499,months:3,credits:500,commission:450},
+      Lifetime:{amount:4999,months:1200,credits:1000,commission:1500}}};
   var GKEY="acs_growth_v1",OKEY="acs_orders_v1",NKEY="acs_numbers_v1",PKEY="acs_promos_v1";
+  function deviceId(){
+    var d=lsGet("acs_device_id");
+    if(!d){d="dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+      lsSet("acs_device_id",d)}
+    return d;
+  }
+  window.acsDeviceId=deviceId;
+  /* referral link se aaya code: 60 din attribution (research standard window) */
+  (function captureRef(){
+    try{
+      var q=(location.search||"")+" "+(location.hash||"");
+      var m=q.match(/[?&#]ref=(ACS-[A-Z0-9]{6})/i);
+      if(m)lsSet("acs_ref_code",JSON.stringify({code:m[1].toUpperCase(),ts:Date.now()}));
+    }catch(e){}
+  })();
+  window.acsStoredRefCode=function(){
+    try{
+      var r=JSON.parse(lsGet("acs_ref_code")||"null");
+      if(r&&r.code&&Date.now()-Number(r.ts||0)<60*24*3600*1000)return r.code;
+    }catch(e){}
+    return "";
+  };
   function loadG(){
     try{var g=JSON.parse(lsGet(GKEY)||"null");if(g&&typeof g==="object")return g}catch(e){}
-    return {videos:0,credits:0,planUntil:0,code:"",followed:false,shares:0,shareBonus:false,usedCoupons:[],signedUp:false,name:"",wa:""};
+    return {videos:0,exports:0,credits:0,planUntil:0,plan:"Free",planCredits:0,creditMonth:"",
+      code:"",usedCoupons:[],signedUp:false,name:"",wa:"",
+      launchGrantV52:false,signupGrantV52:false,
+      referredBy:"",affiliate:{refs:0,sales:0,pending:0,approved:0}};
   }
   var G=loadG();
   if(!G.code){
@@ -10852,23 +11148,72 @@ requestAnimationFrame(updateSsScroll);
     for(var i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];
     G.code="ACS-"+c;
   }
+  if(!G.affiliate)G.affiliate={refs:0,sales:0,pending:0,approved:0};
+  if(!Array.isArray(G.usedCoupons))G.usedCoupons=[];
+  /* one-time launch grant: purane signed-up users ko 25 credits, sirf aik dafa */
+  if(G.signedUp&&!G.launchGrantV52&&!G.signupGrantV52){
+    G.credits=Number(G.credits||0)+LAUNCH_GRANT;G.launchGrantV52=true;
+  }
+  function refLink(){return "https://lafzo.vercel.app/?ref="+G.code}
+  window.acsRefLink=refLink;
   function saveG(){lsSet(GKEY,JSON.stringify(G));paintWallet();if(window.acsOnGrowthSave)try{window.acsOnGrowthSave(G)}catch(e){}}
   window.acsGrowthSnapshot=function(){return G};
-  window.acsApplyGrowth=function(p){if(!p)return;["credits","videos","planUntil","name","wa","code"].forEach(function(k){if(p[k]!=null&&p[k]!=="")G[k]=p[k]});if(p.signedUp)G.signedUp=true;saveG()};
+  window.acsApplyGrowth=function(p){if(!p)return;
+    ["credits","videos","exports","planUntil","plan","planCredits","creditMonth","name","wa","code","referredBy"].forEach(function(k){
+      if(p[k]!=null&&p[k]!=="")G[k]=p[k]});
+    if(p.signedUp)G.signedUp=true;
+    if(p.launchGrantV52)G.launchGrantV52=true;
+    if(p.signupGrantV52)G.signupGrantV52=true;
+    if(p.affiliate)G.affiliate=p.affiliate;
+    saveG()};
   function isPro(){return G.planUntil>Date.now()}
-  function paintWallet(){
-    var cc=$("creditCount");if(cc)cc.textContent=isPro()?"PRO":G.credits;
-    if($("gCredits"))$("gCredits").textContent=G.credits;
-    if($("gVideos"))$("gVideos").textContent=G.videos;
-    if($("gPlan"))$("gPlan").textContent=isPro()?"Pro":"Free";
-    if($("myCode"))$("myCode").textContent=G.code;
-    if($("gWa")&&G.wa&&!$("gWa").value)$("gWa").value=G.wa;
-    var dots=$("shareDots");
-    if(dots){var ds=dots.children;for(var i=0;i<ds.length;i++)ds[i].className=i<Math.min(G.shares,5)?"on":""}
-    if($("signupBlock"))$("signupBlock").style.display=G.signedUp?"none":"";
-    if($("followDone"))$("followDone").disabled=!!G.followed;
-    if($("followStatus")&&G.followed)$("followStatus").innerHTML="<b>Follow ke 2 credits mil chuke hain.</b>";
+  /* monthly refill sirf Basic par: 100 credits har month jab plan active ho.
+     Free signup 25, Pro 500 (3 months) aur Lifetime 1000 aik dafa milte hain. */
+  function monthlyRefill(){
+    if(window.acsIsOwner)return;
+    var now=new Date(),key=now.getFullYear()+"-"+(now.getMonth()+1);
+    if(G.creditMonth===key)return;
+    var allowance=(isPro()&&G.plan==="Basic")?100:0;
+    if(!G.creditMonth){G.creditMonth=key;return}
+    G.creditMonth=key;
+    if(allowance>0)G.credits=Number(G.credits||0)+allowance;
   }
+  window.acsMonthlyRefill=function(){monthlyRefill();saveG()};
+  function planName(){return isPro()?(G.plan||"Pro"):"Free"}
+  function paintWallet(){
+    monthlyRefill();
+    var owner=!!window.acsIsOwner;
+    var loggedIn=!!window.acsLoggedIn||owner;
+    var cc=$("creditCount");
+    if(cc)cc.textContent=owner?"UNLIMITED":G.credits;
+    if($("creditWord"))$("creditWord").textContent=owner?"":"credits";
+    if($("topCredits"))$("topCredits").title=owner?"Owner — unlimited credits":"Credits aur earning";
+    if($("gCredits"))$("gCredits").textContent=G.credits;
+    if($("launchGrantNote"))$("launchGrantNote").textContent=(G.launchGrantV52||G.signupGrantV52)
+      ?"Launch grant: 25 credits claimed/granted — aik dafa har account par, dobara nahi milta."
+      :"Launch grant: existing users ko 25 credits aik dafa milte hain.";
+    if($("gVideos"))$("gVideos").textContent=G.videos;
+    if($("gPlan"))$("gPlan").textContent=planName();
+    /* logged-out ko link/code nahi dikhta — pehle account, phir link */
+    var linkTxt=loggedIn?refLink():"Login karo — tumhara link yahan aayega";
+    var codeTxt=loggedIn?G.code:"Login ke baad code milega";
+    if($("myCode"))$("myCode").textContent=codeTxt;
+    if($("myLink"))$("myLink").textContent=linkTxt;
+    if($("earnLink"))$("earnLink").textContent=linkTxt;
+    if($("earnCode"))$("earnCode").textContent=codeTxt;
+    if($("authLink"))$("authLink").textContent=refLink();
+    ["copyLink","copyCode","shareTool","earnCopyLink","earnCopyCode","earnShare"].forEach(function(id){
+      if($(id))$(id).disabled=!loggedIn;});
+    var a=G.affiliate||{};
+    [["earnRefs",a.refs],["earnSales",a.sales],
+     ["earnPending","Rs "+Number(a.pending||0).toLocaleString()],
+     ["earnApproved","Rs "+Number(a.approved||0).toLocaleString()],
+     ["authRefs",a.refs],["authSales",a.sales],
+     ["authPending","Rs "+Number(a.pending||0).toLocaleString()],
+     ["authApproved","Rs "+Number(a.approved||0).toLocaleString()]
+    ].forEach(function(pair){if($(pair[0]))$(pair[0]).textContent=pair[1]==null?0:pair[1]});
+  }
+  window.acsPaintWallet=paintWallet;
   saveG();
 
   /* ---- WhatsApp numbers collection ---- */
@@ -10887,56 +11232,28 @@ requestAnimationFrame(updateSsScroll);
     lsSet(NKEY,JSON.stringify(list));
   }
 
-  /* ---- grow modal ---- */
+  /* ---- credits modal: owner ke liye kabhi nahi khulta ---- */
   function openGrow(title,sub){
+    if(window.acsIsOwner)return;
     if(title)$("growTitle").textContent=title;
     if(sub)$("growSub").textContent=sub;
     paintWallet();
     $("growModal").classList.add("open");
   }
+  window.acsOpenGrow=openGrow;
   function closeGrow(){$("growModal").classList.remove("open")}
   $("growClose").addEventListener("click",closeGrow);
   $("growModal").addEventListener("click",function(e){if(e.target===$("growModal"))closeGrow()});
-  $("topCredits").addEventListener("click",function(){openGrow("Free videos aur credits","Login ke baad video free hai. Us ke baad credits se banao — credits yahan se kamao.")});
+  $("topCredits").addEventListener("click",function(){
+    if(window.acsIsOwner)return;
+    openGrow("Credits aur earning","1 video = 5 credits. Tumhare paas "+G.credits+" credits hain. Signup par 25 credits free, dost refer karo (+30), coupon se kamao (+5) — ya plan lo.");
+  });
   if($("heroEarn"))$("heroEarn").addEventListener("click",function(){openGrow()});
   if($("earnOpen"))$("earnOpen").addEventListener("click",function(){openGrow()});
   $("growToPricing").addEventListener("click",function(){closeGrow();location.hash="#/pricing"});
+  if($("growToEarn"))$("growToEarn").addEventListener("click",function(){closeGrow();location.hash="#/earn"});
 
-  /* ---- signup form (WhatsApp lazmi) ---- */
-  $("signupForm").addEventListener("submit",function(e){
-    e.preventDefault();
-    var name=$("suName").value.trim(),wa=$("suWa").value.trim();
-    if(!name){$("suStatus").textContent="Pura naam likho.";return}
-    if(!validWa(wa)){$("suStatus").textContent="WhatsApp number lazmi hai — sahi number likho (maslan 03xx xxxxxxx).";return}
-    G.signedUp=true;G.name=name;G.wa=wa;G.credits+=1;saveG();
-    collectNumber(name,wa,"Signup");
-    $("suStatus").innerHTML="<b>Signup ho gaya, 1 bonus credit mil gaya.</b> Tumhara coupon code: <b>"+esc(G.code)+"</b>";
-    paintWallet();
-  });
-
-  /* ---- follow ---- */
-  $("followOpen").addEventListener("click",function(){
-    window.open("https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K","_blank","noopener");
-  });
-  function requireWa(source){
-    var wa=($("gWa")?$("gWa").value.trim():"")||G.wa||"";
-    if(!validWa(wa)){
-      if($("gWaStatus"))$("gWaStatus").textContent="WhatsApp number lazmi hai — pehle number likho, phir credits milenge.";
-      if($("gWa"))$("gWa").focus();
-      return false;
-    }
-    if(!G.wa)G.wa=wa;
-    collectNumber(G.name,wa,source);
-    return true;
-  }
-  $("followDone").addEventListener("click",function(){
-    if(G.followed)return;
-    if(!requireWa("Follow"))return;
-    G.followed=true;G.credits+=2;saveG();paintWallet();
-    $("followStatus").innerHTML="<b>Shukriya! 2 credits mil gaye.</b> Ab "+G.credits+" credits hain.";
-  });
-
-  /* ---- share + coupon code ---- */
+  /* ---- referral share + copy ---- */
   function copyText(t,done){
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(t).then(done).catch(function(){fallback()});
@@ -10946,55 +11263,162 @@ requestAnimationFrame(updateSsScroll);
       ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done();
     }
   }
-  $("copyCode").addEventListener("click",function(){
-    copyText(G.code,function(){$("shareStatus").innerHTML="<b>Coupon code copy ho gaya:</b> "+esc(G.code)+" — doston ko bhejo."});
-  });
-  $("shareTool").addEventListener("click",function(){
-    if(!requireWa("Share"))return;
-    var text="Ye free Roman Urdu captions generator try karo — login ke baad video free, koi watermark nahi. Mera coupon code "+G.code+" lagao ge to tumhe 3 free credits milenge.";
-    function rewarded(){
-      if(G.shares<5){
-        G.shares++;G.credits+=1;
-        if(G.shares>=5&&!G.shareBonus){G.shareBonus=true;G.credits+=2}
-        saveG();paintWallet();
-        $("shareStatus").innerHTML="<b>Share ho gaya, credit mil gaya.</b> "+Math.min(G.shares,5)+"/5 share pure. Credits: "+G.credits;
-      }else{
-        $("shareStatus").innerHTML="<b>Paanch share pure ho chuke hain.</b> Aur share karo, doston ko faida hoga.";
-      }
+  window.acsCopyText=copyText;
+  function shareText(){
+    return "Ye free Roman Urdu captions generator try karo — signup par 25 credits free (5 videos), koi watermark nahi. Mere link se register karo ge to +5 bonus credits bhi milenge: "+refLink()+" (code: "+G.code+")";
+  }
+  function doShare(statusId){
+    if(!window.acsLoggedIn&&!window.acsIsOwner){
+      if($(statusId))$(statusId).innerHTML="<b>Pehle login karo</b> — phir tumhara referral link milega.";
+      return;
     }
+    var today=new Date().toDateString(),sc={};
+    try{sc=JSON.parse(lsGet("acs_share_count")||"{}")}catch(e){}
+    if(sc.day!==today)sc={day:today,n:0};
+    if(sc.n>=20){
+      if($(statusId))$(statusId).innerHTML="<b>Aaj ke 20 share pure ho gaye.</b> Kal phir share karna.";
+      return;
+    }
+    sc.n++;lsSet("acs_share_count",JSON.stringify(sc));
+    var text=shareText();
     if(navigator.share){
-      navigator.share({title:"Free Roman Urdu Captions Generator",text:text}).then(rewarded).catch(function(){});
+      navigator.share({title:"Free Roman Urdu Videos Caption Generator",text:text,url:refLink()})
+        .then(function(){if($(statusId))$(statusId).innerHTML="<b>Share ho gaya.</b> Dost register karke pehli video generate kare to tumhe +30 credits milenge."})
+        .catch(function(){});
     }else{
-      copyText(text,function(){$("shareStatus").innerHTML="<b>Share wala text copy ho gaya</b> — WhatsApp par doston ko paste karke bhejo.";rewarded()});
+      copyText(text,function(){if($(statusId))$(statusId).innerHTML="<b>Share wala text copy ho gaya</b> — WhatsApp par doston ko paste karke bhejo."});
     }
+  }
+  window.acsDoShare=doShare;
+  if($("copyCode"))$("copyCode").addEventListener("click",function(){
+    copyText(G.code,function(){$("shareStatus").innerHTML="<b>Code copy ho gaya:</b> "+esc(G.code)+" — doston ko bhejo."});
+  });
+  if($("copyLink"))$("copyLink").addEventListener("click",function(){
+    copyText(refLink(),function(){$("shareStatus").innerHTML="<b>Referral link copy ho gaya.</b> Doston ko bhejo — register karke pehli video generate karne par +30 credits tumhare."});
+  });
+  if($("shareTool"))$("shareTool").addEventListener("click",function(){doShare("shareStatus")});
+  if($("earnCopyLink"))$("earnCopyLink").addEventListener("click",function(){
+    copyText(refLink(),function(){if($("earnStatus"))$("earnStatus").innerHTML="<b>Referral link copy ho gaya.</b>"});
+  });
+  if($("earnCopyCode"))$("earnCopyCode").addEventListener("click",function(){
+    copyText(G.code,function(){if($("earnStatus"))$("earnStatus").innerHTML="<b>Code copy ho gaya:</b> "+esc(G.code)});
+  });
+  if($("earnShare"))$("earnShare").addEventListener("click",function(){doShare("earnStatus")});
+  if($("authCopyLink"))$("authCopyLink").addEventListener("click",function(){
+    copyText(refLink(),function(){});
   });
 
-  /* ---- coupon form (WhatsApp lazmi) ---- */
+  /* ---- coupon: lagane wale ko +5, code wale ko +5 (verified real user) ---- */
   $("couponForm").addEventListener("submit",function(e){
     e.preventDefault();
-    var code=$("cpCode").value.trim().toUpperCase(),wa=$("cpWa").value.trim();
-    if(!validWa(wa)){$("cpStatus").textContent="WhatsApp number lazmi hai — us ke baghair coupon nahi lagega.";return}
+    var code=$("cpCode").value.trim().toUpperCase();
     if(!code){$("cpStatus").textContent="Coupon code likho.";return}
-    if(code===G.code){$("cpStatus").textContent="Ye tumhara apna code hai — ye doston ko do, unhein credits milenge.";return}
+    if(code===G.code){$("cpStatus").textContent="Ye tumhara apna code hai — ye doston ko do, unhein bonus credits milenge aur tumhe bhi 5.";return}
     if(G.usedCoupons.indexOf(code)>-1){$("cpStatus").textContent="Ye coupon pehle lag chuka hai.";return}
     var promos=[];try{promos=JSON.parse(lsGet(PKEY)||"[]")}catch(err){}
     var isPromo=Array.isArray(promos)&&promos.indexOf(code)>-1;
     if(!isPromo&&!/^ACS-[A-Z0-9]{6}$/.test(code)){$("cpStatus").textContent="Coupon code sahi nahi lag raha — dobara check karo.";return}
-    G.usedCoupons.push(code);G.credits+=3;if(!G.wa)G.wa=wa;saveG();paintWallet();
-    collectNumber(G.name,wa,"Coupon");
-    $("cpStatus").innerHTML="<b>Coupon lag gaya, 3 credits mil gaye.</b> Ab "+G.credits+" credits hain — video banao.";
+    if(!window.acsLoggedIn){
+      $("cpStatus").innerHTML="<b>Pehle account banao / login karo</b> — coupon ke credits account mein milte hain.";
+      return;
+    }
+    G.usedCoupons.push(code);G.credits+=COUPON_CREDITS;saveG();paintWallet();
+    if(!isPromo&&window.acsRecordCouponUse)window.acsRecordCouponUse(code);
+    $("cpStatus").innerHTML="<b>Coupon lag gaya, +5 credits mil gaye.</b> Ab "+G.credits+" credits hain — 1 video = 5 credits. Coupon owner ko bhi +5 credits milenge.";
   });
 
-  /* ---- generate gate: 1st free, phir credit / Pro ---- */
+  /* ---- withdraw request ---- */
+  if($("withdrawForm"))$("withdrawForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("wdName").value.trim(),wa=$("wdWa").value.trim(),pay=$("wdPay").value.trim();
+    if(!name){$("wdStatus").textContent="Pura naam likho.";return}
+    if(!validWa(wa)){$("wdStatus").textContent="WhatsApp number lazmi hai — sahi number likho.";return}
+    if(!pay){$("wdStatus").textContent="Payment detail likho (JazzCash / bank / Binance).";return}
+    if(!window.acsLoggedIn){
+      $("wdStatus").innerHTML="<b>Pehle login karo</b> — earning tumhare account se judi hai.";
+      return;
+    }
+    var approved=Number((G.affiliate||{}).approved||0);
+    if(approved<1000){
+      $("wdStatus").innerHTML="<b>Abhi approved commission Rs "+approved.toLocaleString()+" hai.</b> Withdraw kam se kam Rs 1,000 par hota hai — earning jama hoti rahegi.";
+      return;
+    }
+    if(window.acsSubmitWithdraw){
+      $("wdStatus").textContent="Request bheji ja rahi hai…";
+      window.acsSubmitWithdraw({name:name,wa:wa,payment:pay,amount:approved}).then(function(ok){
+        $("wdStatus").innerHTML=ok
+          ?"<b>Withdraw request mil gayi.</b> Admin check karke approve karega, phir payment bhej di jayegi."
+          :"<b>Request save nahi hui.</b> Internet check karke dobara try karo.";
+        if(ok)$("withdrawForm").reset();
+      });
+    }
+  });
+
+  /* ---- share toast: caption/export ke baad + credits-khatam message ---- */
+  var shareTimer=null;
+  window.acsShowSharePrompt=function(){
+    if(window.acsIsOwner||!window.acsLoggedIn)return;
+    var el=$("sharePrompt");if(!el)return;
+    el.hidden=false;
+    requestAnimationFrame(function(){el.classList.add("show")});
+    clearTimeout(shareTimer);
+    shareTimer=setTimeout(function(){el.classList.remove("show")},14000);
+  };
+  if($("sharePromptClose"))$("sharePromptClose").addEventListener("click",function(){
+    $("sharePrompt").classList.remove("show")});
+  if($("sharePromptBtn"))$("sharePromptBtn").addEventListener("click",function(){
+    doShare(null);$("sharePrompt").classList.remove("show")});
+  if($("sharePromptEarn"))$("sharePromptEarn").addEventListener("click",function(){
+    $("sharePrompt").classList.remove("show")});
+  var emptyTimer=null;
+  window.acsShowCreditEmpty=function(){
+    if(window.acsIsOwner)return;
+    var el=$("creditEmpty");if(!el)return;
+    el.hidden=false;
+    requestAnimationFrame(function(){el.classList.add("show")});
+    clearTimeout(emptyTimer);
+    emptyTimer=setTimeout(function(){el.classList.remove("show")},12000);
+  };
+  if($("creditEmptyClose"))$("creditEmptyClose").addEventListener("click",function(){
+    $("creditEmpty").classList.remove("show")});
+  ["creditEmptyPlans","creditEmptyEarn"].forEach(function(id){
+    if($(id))$(id).addEventListener("click",function(){$("creditEmpty").classList.remove("show")});
+  });
+  /* caption ban jaye ya export tayyar ho to share prompt */
+  (function watchSuccess(){
+    var statusEl=document.getElementById("status");
+    if(statusEl&&window.MutationObserver){
+      new MutationObserver(function(){
+        if(/Ho gaya!/.test(statusEl.textContent||""))window.acsShowSharePrompt();
+      }).observe(statusEl,{childList:true,subtree:true,characterData:true});
+    }
+    var exp=document.getElementById("expResult");
+    if(exp&&window.MutationObserver){
+      new MutationObserver(function(){
+        if(!exp.hidden){
+          G.exports=Number(G.exports||0)+1;saveG();
+          if(window.acsOnFirstVideo)window.acsOnFirstVideo();
+          window.acsShowSharePrompt();
+        }
+      }).observe(exp,{attributes:true,attributeFilter:["hidden"]});
+    }
+  })();
+
+  /* ---- generate gate: 1 video = 5 credits; owner unlimited ---- */
   document.addEventListener("click",function(e){
     if(!(e.target&&e.target.closest&&e.target.closest("#transcribeBtn")))return;
     if(typeof state!=="undefined"&&!state.hasVideo)return;
-    if(isPro()){G.videos++;saveG();return}
-    if(G.videos<1){G.videos++;saveG();return}
-    if(G.credits>0){G.credits--;G.videos++;saveG();return}
+    if(window.acsIsOwner){G.videos++;saveG();return}
+    if(!window.acsLoggedIn)return; /* login gate auth script sambhalta hai */
+    var cost=VIDEO_CREDITS;
+    monthlyRefill();
+    if(G.credits>=cost){
+      G.credits-=cost;G.videos++;saveG();
+      if(window.acsOnFirstVideo)window.acsOnFirstVideo();
+      return;
+    }
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
-    openGrow("Doosri video ke liye credits chahiye",
-      "Free video ban gayi. Ab channel follow karo (+2), 5 doston ko share karo, ya coupon lagao (+3) — ya Pro le kar unlimited banao.");
+    window.acsShowCreditEmpty();
   },true);
 
   /* ---- sale countdown ---- */
@@ -11009,11 +11433,12 @@ requestAnimationFrame(updateSsScroll);
   }
   paintCd();setInterval(paintCd,1000);
 
-  /* ---- Pro checkout ---- */
-  var order={plan:"",amount:0,months:0};
-  function openPay(plan,amount,months){
-    order={plan:plan,amount:amount,months:months};
-    $("payTitle").textContent=plan+" — Rs "+amount;
+  /* ---- Plan checkout ---- */
+  var order={plan:"",amount:0,months:0,credits:0};
+  function openPay(plan,amount,months,credits){
+    order={plan:plan,amount:amount,months:months,credits:credits||0};
+    $("payTitle").textContent=plan+" — Rs "+Number(amount).toLocaleString()+
+      (credits?" · "+credits+" credits":"");
     $("payStatus").textContent="";
     if(G.name)$("payName").value=G.name;
     if(G.wa)$("payWa").value=G.wa;
@@ -11021,7 +11446,7 @@ requestAnimationFrame(updateSsScroll);
   }
   function closePay(){$("payModal").classList.remove("open")}
   Array.prototype.forEach.call(document.querySelectorAll(".buy-plan"),function(b){
-    b.addEventListener("click",function(){openPay(b.dataset.plan,Number(b.dataset.amount),Number(b.dataset.months))});
+    b.addEventListener("click",function(){openPay(b.dataset.plan,Number(b.dataset.amount),Number(b.dataset.months),Number(b.dataset.credits||0))});
   });
   $("payClose").addEventListener("click",closePay);
   $("payModal").addEventListener("click",function(e){if(e.target===$("payModal"))closePay()});
@@ -11055,14 +11480,20 @@ requestAnimationFrame(updateSsScroll);
     shrinkImage(file,function(dataUrl){
       var orders=[];try{orders=JSON.parse(lsGet(OKEY)||"[]")}catch(err){}
       if(!Array.isArray(orders))orders=[];
-      orders.push({id:"ORD-"+Date.now().toString(36).toUpperCase(),plan:order.plan,amount:order.amount,
-        months:order.months,name:name,city:city,wa:wa,img:dataUrl,status:"pending",ts:Date.now()});
+      var refCode=(window.acsStoredRefCode?window.acsStoredRefCode():"")||G.referredBy||"";
+      if(refCode===G.code)refCode="";
+      var newOrder={id:"ORD-"+Date.now().toString(36).toUpperCase(),plan:order.plan,amount:order.amount,
+        months:order.months,credits:order.credits,refCode:refCode,
+        commission:refCode?Math.round(order.amount*0.30):0,
+        name:name,city:city,wa:wa,img:dataUrl,status:"pending",ts:Date.now()};
+      orders.push(newOrder);
+      if(window.acsRecordOrder)window.acsRecordOrder(newOrder);
       var ok=lsSet(OKEY,JSON.stringify(orders));
       $("paySubmit").disabled=false;
       if(!ok){$("payStatus").textContent="Screenshot save nahi ho saka — chhoti image try karo.";return}
       collectNumber(name,wa,"Payment: "+order.plan);
       if(!G.name)G.name=name; if(!G.wa)G.wa=wa; saveG();
-      $("payStatus").innerHTML="<b>Screenshot mil gaya.</b> Admin payment check karke approve karega, phir Pro on ho jayega. Shukriya, "+esc(name.split(" ")[0])+"!";
+      $("payStatus").innerHTML="<b>Screenshot mil gaya.</b> Admin payment check karke approve karega, phir "+esc(order.plan)+" plan ke "+order.credits+" credits tumhare account mein aa jayenge. Shukriya, "+esc(name.split(" ")[0])+"!";
       $("payForm").reset();
     });
   });
@@ -11077,10 +11508,11 @@ requestAnimationFrame(updateSsScroll);
       else box.innerHTML=orders.slice().reverse().map(function(o){
         return '<div class="order-card"><b>'+esc(o.plan)+' — Rs '+esc(o.amount)+'</b> · '+esc(o.status)+
           '<br>'+esc(o.name)+' · '+esc(o.city)+' · WhatsApp: '+esc(o.wa)+
-          '<br><span style="color:var(--muted);font-size:12.5px">'+esc(o.id)+' · '+new Date(o.ts).toLocaleString()+'</span>'+
+          '<br><span style="color:var(--muted);font-size:12.5px">'+esc(o.id)+' · '+new Date(o.ts).toLocaleString()+
+          (o.refCode?' · Referral: '+esc(o.refCode)+' · Commission Rs '+esc(o.commission||Math.round((o.amount||0)*0.3)):'')+'</span>'+
           (o.img?'<img src="'+o.img+'" alt="Payment screenshot">':"")+
           (o.status==="pending"
-            ? '<div class="g-row"><button class="btn primary adm-approve" data-id="'+esc(o.id)+'">Approve karo — Pro on</button>'+
+            ? '<div class="g-row"><button class="btn primary adm-approve" data-id="'+esc(o.id)+'">Approve karo — plan on</button>'+
               '<button class="btn adm-reject" data-id="'+esc(o.id)+'">Reject</button></div>'
             : "")+
           "</div>";
@@ -11103,8 +11535,8 @@ requestAnimationFrame(updateSsScroll);
       }).join("");
     }
     var gs=$("admGrowthStatus");
-    if(gs)gs.innerHTML="Is device: <b>"+G.videos+" videos</b> · <b>"+G.credits+" credits</b> · Plan: <b>"+
-      (isPro()?"Pro ("+new Date(G.planUntil).toLocaleDateString()+" tak)":"Free")+"</b> · Coupon code: <b>"+esc(G.code)+"</b> · "+
+    if(gs)gs.innerHTML="Is device: <b>"+G.videos+" videos</b> · <b>"+(window.acsIsOwner?"UNLIMITED":G.credits+" credits")+"</b> · Plan: <b>"+
+      (isPro()?planName()+" ("+new Date(G.planUntil).toLocaleDateString()+" tak)":"Free")+"</b> · Code: <b>"+esc(G.code)+"</b> · "+
       loadNumbers().length+" numbers · "+loadOrders().filter(function(o){return o.status==="pending"}).length+" pending orders";
   }
   function decideOrder(id,approve){
@@ -11115,6 +11547,10 @@ requestAnimationFrame(updateSsScroll);
         if(approve){
           var base=Math.max(Date.now(),G.planUntil);
           G.planUntil=base+(o.months||1)*30*24*3600*1000;
+          G.plan=o.plan||"Pro";
+          G.planCredits=(G.plan==="Basic")?100:0;
+          G.creditMonth=new Date().getFullYear()+"-"+(new Date().getMonth()+1);
+          G.credits=Number(G.credits||0)+Number(o.credits||0);
           saveG();
         }
       }
@@ -11130,9 +11566,10 @@ requestAnimationFrame(updateSsScroll);
   });
   if($("admAddCredits"))$("admAddCredits").addEventListener("click",function(){G.credits+=5;saveG();paintAdminGrowth()});
   if($("admPro3"))$("admPro3").addEventListener("click",function(){
-    G.planUntil=Math.max(Date.now(),G.planUntil)+90*24*3600*1000;saveG();paintAdminGrowth();paintWallet();
+    G.planUntil=Math.max(Date.now(),G.planUntil)+90*24*3600*1000;G.plan="Pro";G.planCredits=0;G.credits+=500;
+    saveG();paintAdminGrowth();paintWallet();
   });
-  if($("admProOff"))$("admProOff").addEventListener("click",function(){G.planUntil=0;saveG();paintAdminGrowth();paintWallet()});
+  if($("admProOff"))$("admProOff").addEventListener("click",function(){G.planUntil=0;G.plan="Free";saveG();paintAdminGrowth();paintWallet()});
   if($("admChannel"))$("admChannel").addEventListener("click",function(){
     var v=$("admChannelUrl").value.trim();
     lsSet("acs_channel_url",v);
@@ -11149,11 +11586,11 @@ requestAnimationFrame(updateSsScroll);
       var promos=[];try{promos=JSON.parse(lsGet(PKEY)||"[]")}catch(e){}
       if(!Array.isArray(promos))promos=[];
       promos.push(v.trim().toUpperCase());lsSet(PKEY,JSON.stringify(promos));
-      $("admGrowthStatus").innerHTML="<b>Promo coupon ban gaya:</b> "+esc(v.trim().toUpperCase())+" (+3 credits)";
+      $("admGrowthStatus").innerHTML="<b>Promo coupon ban gaya:</b> "+esc(v.trim().toUpperCase())+" (+5 credits, 1 video)";
     }
   });
   if($("admResetGrowth"))$("admResetGrowth").addEventListener("click",function(){
-    G.videos=0;G.credits=0;G.followed=false;G.shares=0;G.shareBonus=false;G.usedCoupons=[];
+    G.videos=0;G.exports=0;G.credits=0;G.usedCoupons=[];G.plan="Free";G.planUntil=0;G.planCredits=0;
     saveG();paintAdminGrowth();paintWallet();
   });
   paintWallet();
@@ -11177,7 +11614,7 @@ requestAnimationFrame(updateSsScroll);
   window.acsStudioAuthKnown=false;
   window.acsPendingStudio=false;
   var titles={home:"Free Roman Urdu Videos Caption Generator | Lafzo",
-    studio:"Studio — Lafzo",pricing:"Pricing — Lafzo",
+    studio:"Studio — Lafzo",pricing:"Pricing — Lafzo",earn:"Earn — 30% commission | Lafzo",
     guides:"Guides — Roman Urdu Captions | Lafzo",
     compare:"Compare — Lafzo",quran:"Quran — Lafzo",
     "reset-password":"Password reset — Lafzo"};
@@ -11209,10 +11646,9 @@ requestAnimationFrame(updateSsScroll);
         paint("home");return;
       }
       if(h==="admin"){
-        paint("studio");
+        paint("home");
         setTimeout(function(){
-          var b=document.getElementById("topAdmin");
-          if(b&&window.acsIsOwner)b.click();
+          if(window.acsIsOwner&&window.acsOpenAdmin)window.acsOpenAdmin();
         },60);
         return;
       }
@@ -11265,6 +11701,7 @@ requestAnimationFrame(updateSsScroll);
     try{if(window.buildTemplates)buildTemplates()}catch(e){}
     try{if(window.buildLandingPopular)buildLandingPopular()}catch(e){}
     try{if(window.acsPaintMarquee)window.acsPaintMarquee()}catch(e){}
+    try{if(window.acsPaintWallet)window.acsPaintWallet()}catch(e){}
     route();
   };
   window.addEventListener("hashchange",route);route();
@@ -11325,11 +11762,15 @@ requestAnimationFrame(updateSsScroll);
     if(currentUser&&!needsProfile){
       $("authForms").hidden=true;$("authAccount").hidden=false;
       $("authTitle").textContent="Tumhara account";
-      var g=growth(),pro=g.planUntil>Date.now();
+      var g=growth(),pro=g.planUntil>Date.now(),owner=isOwnerUser(currentUser);
       $("authAccountText").innerHTML="<b>"+esc((profile&&profile.name)||currentUser.displayName||"")+"</b><br>"+
         esc(currentUser.email||"")+
         ((profile&&profile.whatsapp)?"<br>WhatsApp: "+esc(profile.whatsapp):"")+
-        "<br>Plan: <b>"+(pro?"Pro":"Free")+"</b> · Credits: <b>"+esc(g.credits||0)+"</b> · Videos: <b>"+esc(g.videos||0)+"</b>";
+        (owner
+          ?"<br>Plan: <b>Owner</b> · Credits: <b>UNLIMITED</b> · Videos: <b>"+esc(g.videos||0)+"</b>"
+          :"<br>Plan: <b>"+esc(pro?(g.plan||"Pro"):"Free")+"</b> · Credits: <b>"+esc(g.credits||0)+"</b> ("+esc(Math.floor(Number(g.credits||0)/5))+" videos, 1 video = 5 credits) · Videos banayi: <b>"+esc(g.videos||0)+"</b>"+((g.launchGrantV52||g.signupGrantV52)?"<br>Launch grant: <b>25 credits claimed/granted</b> (aik dafa)":""))+
+        (isVerifiedUser()?"":"<br><b>Email verify karo</b> — referral/coupon earning sirf verified users par milti hai. Inbox mein verification email check karo.");
+      if(window.acsPaintWallet)window.acsPaintWallet();
     }else{
       $("authForms").hidden=false;$("authAccount").hidden=true;
       showTab(tab||"login");
@@ -11349,6 +11790,9 @@ requestAnimationFrame(updateSsScroll);
   }
   function syncStudioAuth(){
     if(window.acsSetAuth)window.acsSetAuth(!!currentUser&&!needsProfile);
+    if(window.acsPaintWallet)window.acsPaintWallet();
+    if(currentUser&&$("earnLoginNote"))
+      $("earnLoginNote").textContent="Link copy karke doston ko bhejo. Jo is link se register karega, wo tumhara referral ban jayega.";
   }
   function maybeStudioAfterAuth(){
     if(window.acsPendingStudio&&currentUser&&!needsProfile){
@@ -11369,10 +11813,13 @@ requestAnimationFrame(updateSsScroll);
   $("authClose").addEventListener("click",closeAuth);
   $("authModal").addEventListener("click",function(e){if(e.target===$("authModal"))closeAuth()});
   $("authTabLogin").addEventListener("click",function(){showTab("login");setStatus("")});
-  $("authTabSignup").addEventListener("click",function(){showTab("signup");setStatus("")});
+  $("authTabSignup").addEventListener("click",function(){showTab("signup");setStatus("");
+    var rc=window.acsStoredRefCode?window.acsStoredRefCode():"";
+    if(rc&&$("asRef")&&!$("asRef").value)$("asRef").value=rc;});
   if($("topLogin"))$("topLogin").addEventListener("click",function(){openAuth("login")});
   if($("navLogin"))$("navLogin").addEventListener("click",function(){openAuth("login")});
   $("authGoStudio").addEventListener("click",function(){closeAuth();location.hash="#/studio"});
+  if($("authGoEarn"))$("authGoEarn").addEventListener("click",function(){closeAuth();location.hash="#/earn"});
 
   /* ---- gate: login ke baghair captions generate / export nahi ---- */
   var GATE="#transcribeBtn,#expBurn,#expGreen,#expSrt,#expVtt,#greenFixYellow,#greenFixWhite,#blueScreenBtn,#greenAnywayBtn";
@@ -11382,18 +11829,7 @@ requestAnimationFrame(updateSsScroll);
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
     openAuth(currentUser?"signup":"login",
       currentUser?"<b>Bas WhatsApp number de do</b> — phir captions aur export dono khul jayenge."
-        :"<b>Pehle login karo.</b> Account nahi hai to Signup karo — login ke baad video free hai.");
-  },true);
-
-  /* purana credits-wala signup form ab asal account signup kholta hai */
-  window.addEventListener("submit",function(e){
-    if(e.target&&e.target.id==="signupForm"){
-      e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
-      if($("suName")&&$("suName").value.trim())$("asName").value=$("suName").value.trim();
-      if($("suWa")&&$("suWa").value.trim())$("asWa").value=$("suWa").value.trim();
-      var gm=$("growModal");if(gm)gm.classList.remove("open");
-      openAuth("signup","<b>Account banao</b> — naam, email, WhatsApp aur password do. Signup par 1 bonus credit milega.");
-    }
+        :"<b>Pehle login karo.</b> Account nahi hai to Signup karo — signup par 25 credits free (5 videos).");
   },true);
 
   function errText(err){
@@ -11413,15 +11849,31 @@ requestAnimationFrame(updateSsScroll);
   }
   function busy(id,on,text){var b=$(id);if(b){b.disabled=on;if(text)b.textContent=text}}
 
+  function isVerifiedUser(){
+    if(!currentUser)return false;
+    var providers=(currentUser.providerData||[]).map(function(p){return p.providerId});
+    if(providers.indexOf("google.com")>-1)return true;
+    return !!currentUser.emailVerified&&validWa(profile&&profile.whatsapp);
+  }
+  window.acsIsVerified=isVerifiedUser;
   function userDocRef(){return db.collection("acs_users").doc(currentUser.uid)}
   function syncProfile(extra){
     if(!db||!currentUser)return Promise.resolve(false);
     var g=growth();
     var data={uid:currentUser.uid,email:currentUser.email||"",
-      credits:Number(g.credits||0),videos:Number(g.videos||0),
+      credits:Number(g.credits||0),videos:Number(g.videos||0),exports:Number(g.exports||0),
+      planCredits:Number(g.planCredits||0),creditMonth:g.creditMonth||"",
       planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
-      code:g.code||"",lastLoginAt:Date.now()};
+      plan:g.plan||"Free",code:g.code||"",referredBy:g.referredBy||"",
+      affiliate:g.affiliate||{refs:0,sales:0,pending:0,approved:0},
+      launchGrantV52:!!g.launchGrantV52,signupGrantV52:!!g.signupGrantV52,
+      verified:isVerifiedUser(),deviceId:window.acsDeviceId?window.acsDeviceId():"",
+      lastLoginAt:Date.now()};
     if(extra)Object.keys(extra).forEach(function(k){data[k]=extra[k]});
+    if(data.code){
+      db.collection("acs_codes").doc(data.code)
+        .set({uid:currentUser.uid,code:data.code},{merge:true}).catch(function(){});
+    }
     return userDocRef().set(data,{merge:true}).then(function(){return true}).catch(function(){return false});
   }
   var syncTimer=null;
@@ -11431,15 +11883,29 @@ requestAnimationFrame(updateSsScroll);
     syncTimer=setTimeout(function(){syncProfile()},1200);
   };
 
-  function applyProfile(doc,bounsCredit){
+  function applyProfile(doc){
     profile=doc||{};
     var g=growth();
+    var credits=Math.max(Number(g.credits||0),Number(profile.credits||0));
+    var launch=false;
+    /* one-time launch grant: har purane account ko 25 credits, sirf aik dafa */
+    if(!profile.launchGrantV52&&!profile.signupGrantV52&&!g.launchGrantV52&&!g.signupGrantV52){
+      credits+=25;launch=true;
+    }
     var merged={
-      credits:Math.max(Number(g.credits||0),Number(profile.credits||0))+(bounsCredit?1:0),
+      credits:credits,
       videos:Math.max(Number(g.videos||0),Number(profile.videos||0)),
+      exports:Math.max(Number(g.exports||0),Number(profile.exports||0)),
+      planCredits:Number(profile.planCredits||g.planCredits||0),
+      creditMonth:profile.creditMonth||g.creditMonth||"",
       planUntil:Math.max(Number(g.planUntil||0),Number(profile.planUntil||0)),
+      plan:profile.plan||g.plan||"Free",
       name:profile.name||g.name||"",wa:profile.whatsapp||g.wa||"",
-      code:profile.code||g.code||"",signedUp:true};
+      code:profile.code||g.code||"",referredBy:profile.referredBy||g.referredBy||"",
+      affiliate:profile.affiliate||g.affiliate,
+      launchGrantV52:!!(profile.launchGrantV52||g.launchGrantV52||launch),
+      signupGrantV52:!!(profile.signupGrantV52||g.signupGrantV52),
+      signedUp:true};
     if(window.acsApplyGrowth)window.acsApplyGrowth(merged);
     needsProfile=!validWa(profile.whatsapp);
     paintAuthButtons();
@@ -11452,16 +11918,26 @@ requestAnimationFrame(updateSsScroll);
     if(pendingSignup){name=name||pendingSignup.name;wa=wa||pendingSignup.wa;isNew=true}
     if(!db){needsProfile=false;paintAuthButtons();return Promise.resolve()}
     afterLoginPromise=userDocRef().get().then(function(snap){
-      if(snap.exists){pendingSignup=null;return applyProfile(snap.data(),false)}
+      if(snap.exists){pendingSignup=null;return applyProfile(snap.data())}
       var g=growth();
+      var refCode=((pendingSignup&&pendingSignup.refCode)||
+        (window.acsStoredRefCode?window.acsStoredRefCode():"")||"").toUpperCase();
+      if(refCode===String(g.code||"").toUpperCase())refCode="";
       var doc={uid:currentUser.uid,email:currentUser.email||"",
         name:name||currentUser.displayName||g.name||"",
         whatsapp:wa||g.wa||"",createdAt:Date.now(),
-        credits:Number(g.credits||0),videos:Number(g.videos||0),
-        planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),code:g.code||""};
+        /* signup grant: 25 credits free + referral code bonus 5 */
+        credits:Number(g.credits||0)+25+(refCode?5:0),
+        videos:Number(g.videos||0),
+        planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
+        plan:g.plan||"Free",code:g.code||"",referredBy:refCode,
+        signupGrantV52:true,launchGrantV52:true,
+        affiliate:{refs:0,sales:0,pending:0,approved:0},
+        verified:false,deviceId:window.acsDeviceId?window.acsDeviceId():""};
       return userDocRef().set(doc).then(function(){
-        var bonus=!!isNew&&!g.signedUp;pendingSignup=null;
-        return applyProfile(doc,bonus);
+        pendingSignup=null;
+        if(refCode)recordReferral(refCode,doc);
+        return applyProfile(doc);
       }).catch(function(err){
         profile=doc;needsProfile=!validWa(doc.whatsapp);paintAuthButtons();
         setStatus("<b>Login ho gaya.</b> Lekin profile save nahi hui — admin ko batao ke Firestore rules mein acs_users ki permission lagaye. ("+esc((err&&err.code)||"")+")");
@@ -11469,11 +11945,162 @@ requestAnimationFrame(updateSsScroll);
     }).catch(function(){
       /* rules ki wajah se profile parh nahi sakay — login phir bhi chalega */
       needsProfile=false;profile=profile||{name:currentUser.displayName||""};paintAuthButtons();
+    }).then(function(){
+      /* referral unlock check + apni earning collect karo */
+      maybeUnlockReferral();
+      collectRewards();
     });
     afterLoginPromise=afterLoginPromise.then(function(r){afterLoginPromise=null;return r},
       function(e){afterLoginPromise=null;throw e});
     return afterLoginPromise;
   }
+
+  /* ---- referral / coupon / affiliate (Firestore) ---- */
+  function codeOwnerUid(code){
+    if(!db||!code)return Promise.resolve("");
+    return db.collection("acs_codes").doc(code).get()
+      .then(function(snap){return snap.exists?String(snap.data().uid||""):""})
+      .catch(function(){return ""});
+  }
+  function recordReferral(refCode,doc){
+    if(!db||!currentUser)return;
+    codeOwnerUid(refCode).then(function(referrerUid){
+    db.collection("acs_referrals").doc(currentUser.uid).set({
+      code:refCode,referrerUid:referrerUid,referredUid:currentUser.uid,
+      referredEmail:currentUser.email||"",whatsapp:doc.whatsapp||"",
+      deviceId:window.acsDeviceId?window.acsDeviceId():"",
+      verified:isVerifiedUser(),status:"pending",credited:false,
+      createdAt:Date.now()
+    }).catch(function(){});
+    });
+  }
+  function maybeUnlockReferral(){
+    if(!db||!currentUser)return;
+    var g=growth();
+    if(Number(g.videos||0)<1&&Number(g.exports||0)<1)return; /* pehli video generate honay ke baad hi unlock */
+    var ref=db.collection("acs_referrals").doc(currentUser.uid);
+    ref.get().then(function(snap){
+      if(!snap.exists)return;
+      var d=snap.data();
+      if(d.status==="unlocked"&&d.verified)return;
+      ref.update({status:"unlocked",verified:isVerifiedUser(),
+        firstVideoAt:d.firstVideoAt||Date.now()}).catch(function(){});
+    }).catch(function(){});
+  }
+  window.acsOnFirstVideo=function(){maybeUnlockReferral()};
+  function dedupeKey(d){
+    return [String(d.deviceId||""),String(d.referredEmail||d.email||"").toLowerCase(),
+      String(d.whatsapp||"").replace(/\D/g,"")];
+  }
+  function collectRewards(){
+    if(!db||!currentUser||isOwnerUser(currentUser))return;
+    var g=growth(),myCode=g.code;
+    if(!myCode)return;
+    var seen={},creditAdd=0,refs=null,chain=Promise.resolve();
+    /* referrals: verified + pehli video (unlocked) par +30, duplicate device/email/phone block */
+    chain=chain.then(function(){
+      return db.collection("acs_referrals").where("referrerUid","==",currentUser.uid).get()
+        .then(function(snap){
+          var docs=[];snap.forEach(function(d){docs.push({id:d.id,data:d.data()})});
+          docs.sort(function(a,b){return Number(a.data.createdAt||0)-Number(b.data.createdAt||0)});
+          var monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+          var creditedThisMonth=docs.filter(function(x){
+            return x.data.credited&&Number(x.data.creditedAt||0)>=monthStart.getTime()}).length;
+          refs=0;
+          docs.forEach(function(x){
+            var d=x.data;
+            if(d.referredUid===currentUser.uid)return;
+            var keys=dedupeKey(d),dup=keys.some(function(k){return k&&seen[k]});
+            keys.forEach(function(k){if(k)seen[k]=true});
+            if(dup)return;
+            refs++;
+            if(d.status==="unlocked"&&d.verified&&!d.credited&&creditedThisMonth<20){
+              creditAdd+=30;creditedThisMonth++;
+              db.collection("acs_referrals").doc(x.id)
+                .update({credited:true,creditedAt:Date.now()}).catch(function(){});
+            }
+          });
+        }).catch(function(){});
+    });
+    /* coupon uses: verified user par code owner ko +5 */
+    chain=chain.then(function(){
+      return db.collection("acs_coupon_uses").where("ownerUid","==",currentUser.uid).get()
+        .then(function(snap){
+          snap.forEach(function(doc){
+            var d=doc.data();
+            if(d.userUid===currentUser.uid)return;
+            var keys=dedupeKey(d),dup=keys.some(function(k){return k&&seen["c:"+k]});
+            keys.forEach(function(k){if(k)seen["c:"+k]=true});
+            if(dup)return;
+            if(d.verified&&!d.credited){
+              creditAdd+=5;
+              db.collection("acs_coupon_uses").doc(doc.id)
+                .update({credited:true,creditedAt:Date.now()}).catch(function(){});
+            }
+          });
+        }).catch(function(){});
+    });
+    /* affiliate sales: 30% commission, pending/approved */
+    var sales=null,pending=0,approved=0;
+    chain=chain.then(function(){
+      return db.collection("acs_orders").where("refUid","==",currentUser.uid).get()
+        .then(function(snap){
+          sales=0;
+          snap.forEach(function(doc){
+            var o=doc.data();
+            if(o.buyerUid===currentUser.uid)return;
+            var comm=Number(o.commission||Math.round(Number(o.amount||0)*0.30));
+            if(o.status==="approved"){sales++;approved+=comm}
+            else if(o.status==="pending"){pending+=comm}
+          });
+        }).catch(function(){});
+    });
+    chain.then(function(){
+      var cur=growth(),prev=cur.affiliate||{};
+      var aff={refs:refs==null?Number(prev.refs||0):refs,
+        sales:sales==null?Number(prev.sales||0):sales,
+        pending:sales==null?Number(prev.pending||0):pending,
+        approved:sales==null?Number(prev.approved||0):approved};
+      var patch={affiliate:aff};
+      if(creditAdd>0)patch.credits=Number(cur.credits||0)+creditAdd;
+      if(window.acsApplyGrowth)window.acsApplyGrowth(patch);
+      if($("earnStatus")&&creditAdd>0)
+        $("earnStatus").innerHTML="<b>"+creditAdd+" credits mil gaye</b> — referral/coupon earning se.";
+      if($("earnLoginNote"))
+        $("earnLoginNote").textContent="Link copy karke doston ko bhejo. Jo is link se register karega, wo tumhara referral ban jayega.";
+    });
+  }
+  window.acsCollectRewards=collectRewards;
+  window.acsRecordCouponUse=function(code){
+    if(!db||!currentUser)return;
+    codeOwnerUid(code).then(function(ownerUid){
+    db.collection("acs_coupon_uses").add({
+      code:code,ownerUid:ownerUid,userUid:currentUser.uid,email:currentUser.email||"",
+      whatsapp:(profile&&profile.whatsapp)||growth().wa||"",
+      deviceId:window.acsDeviceId?window.acsDeviceId():"",
+      verified:isVerifiedUser(),credited:false,createdAt:Date.now()
+    }).catch(function(){});
+    });
+  };
+  window.acsRecordOrder=function(o){
+    if(!db||!currentUser)return;
+    codeOwnerUid(o.refCode||"").then(function(refUid){
+    db.collection("acs_orders").doc(o.id).set({
+      plan:o.plan,amount:o.amount,months:o.months,credits:o.credits||0,
+      refCode:o.refCode||"",refUid:refUid,commission:o.commission||0,
+      buyerUid:currentUser.uid,buyerEmail:currentUser.email||"",
+      name:o.name,city:o.city,whatsapp:o.wa,status:"pending",createdAt:Date.now()
+    }).catch(function(){});
+    });
+  };
+  window.acsSubmitWithdraw=function(w){
+    if(!db||!currentUser)return Promise.resolve(false);
+    return db.collection("acs_withdrawals").add({
+      uid:currentUser.uid,email:currentUser.email||"",code:growth().code||"",
+      name:w.name,whatsapp:w.wa,payment:w.payment,amount:w.amount,
+      status:"pending",createdAt:Date.now()
+    }).then(function(){return true}).catch(function(){return false});
+  };
 
   if(auth){
     auth.onAuthStateChanged(function(user){
@@ -11484,7 +12111,7 @@ requestAnimationFrame(updateSsScroll);
           if(needsProfile){
             openAuth("signup","<b>Bas WhatsApp number de do</b> — phir Studio khul jayega.");
           }else if(!maybeStudioAfterAuth()&&$("authModal").classList.contains("open")){
-            setStatus("<b>Login ho gaya.</b> Ab video banao — video free hai.");
+            setStatus("<b>Login ho gaya.</b> Ab video banao — 1 video = 5 credits.");
             setTimeout(closeAuth,900);
           }
         },function(){syncStudioAuth()});
@@ -11500,20 +12127,26 @@ requestAnimationFrame(updateSsScroll);
         wa=$("asWa").value.trim(),pass=$("asPass").value;
     if(!name){setStatus("Pura naam likho.");return}
     if(!validEmail(email)){setStatus("Sahi email likho.");return}
+    if(/@(mailinator|tempmail|guerrillamail|10minutemail|throwaway|yopmail|fakeinbox|sharklasers)\./i.test(email)){
+      setStatus("Ye temporary email lag raha hai — apna asal email use karo, earning sirf real users ko milti hai.");return}
     if(!validWa(wa)){setStatus("<b>WhatsApp number lazmi hai</b> — sahi number likho (maslan 03xx xxxxxxx).");return}
     if(pass.length<6){setStatus("Password kam se kam 6 harf ka rakho.");return}
     if(!auth){setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");return}
-    busy("signupSubmit",true,"Account ban raha hai…");pendingSignup={name:name,wa:wa};
+    var refCode=(($("asRef")&&$("asRef").value.trim())||
+      (window.acsStoredRefCode?window.acsStoredRefCode():"")).toUpperCase();
+    busy("signupSubmit",true,"Account ban raha hai…");
+    pendingSignup={name:name,wa:wa,refCode:refCode};
     auth.createUserWithEmailAndPassword(email,pass).then(function(cred){
       currentUser=cred.user;
+      if(cred.user.sendEmailVerification)cred.user.sendEmailVerification().catch(function(){});
       return cred.user.updateProfile({displayName:name}).catch(function(){})
         .then(function(){return afterLogin(true,name,wa)});
     }).then(function(){
       busy("signupSubmit",false,"Account banao");
       syncStudioAuth();
       if(!needsProfile&&!maybeStudioAfterAuth()){
-        setStatus("<b>Account ban gaya, 1 bonus credit mil gaya.</b> Free video banao.");
-        setTimeout(closeAuth,1100);
+        setStatus("<b>Account ban gaya — 25 credits free mil gaye (5 videos).</b> Email verify kar lo taake referral earning bhi mile.");
+        setTimeout(closeAuth,1400);
       }
     }).catch(function(err){
       pendingSignup=null;
@@ -11701,44 +12334,82 @@ requestAnimationFrame(updateSsScroll);
     currentUser=null;profile=null;needsProfile=false;syncOwner();syncStudioAuth();paintAuthButtons();closeAuth();
   });
 
-  /* ---- admin: total users + list ---- */
+  /* ---- admin: saare users (table) + referrals + sales ---- */
   function fmtDate(v){
     var t=Number(v||0);
     if(!t&&v&&v.toDate)t=v.toDate().getTime();
     return t?new Date(t).toLocaleDateString():"—";
   }
+  function planLabel(u){
+    if(String(u.email||"").toLowerCase()===OWNER_EMAIL)return "Owner · UNLIMITED";
+    var pro=u.pro||Number(u.planUntil||0)>Date.now();
+    return pro?(u.plan||"Pro"):"Free";
+  }
   function loadAdminUsers(){
     var box=$("admUsersList"),st=$("admUsersStatus");
     if(!box||!isOwnerUser(currentUser))return;
     if(!db){st.innerHTML="<b>Login system load nahi hua</b> — internet check karke page refresh karo.";return}
-    if(!currentUser){
-      st.innerHTML="<b>Pehle gulshaankhan2@gmail.com se login karo</b> (menu se Login karo), phir yahan Refresh dabao — total users aur list aa jayegi.";
-      return;
-    }
     st.textContent="Users load ho rahe hain…";
-    db.collection("acs_users").orderBy("createdAt","desc").limit(500).get().then(function(snap){
-      var users=[];
-      snap.forEach(function(d){users.push(d.data())});
+    var usersP=db.collection("acs_users").orderBy("createdAt","desc").limit(500).get();
+    var refsP=db.collection("acs_referrals").get().catch(function(){return null});
+    var ordersP=db.collection("acs_orders").get().catch(function(){return null});
+    Promise.all([usersP,refsP,ordersP]).then(function(res){
+      var users=[];res[0].forEach(function(d){users.push(d.data())});
+      var refByCode={},totalRefs=0;
+      if(res[1])res[1].forEach(function(d){
+        var r=d.data();totalRefs++;
+        if(r.code)refByCode[r.code]=(refByCode[r.code]||0)+1;
+      });
+      var salesByCode={},totalSales=0;
+      if(res[2])res[2].forEach(function(d){
+        var o=d.data();
+        if(o.status==="approved"&&o.refCode){
+          salesByCode[o.refCode]=(salesByCode[o.refCode]||0)+1;totalSales++;
+        }
+      });
       if($("admTotalUsers"))$("admTotalUsers").textContent=users.length;
-      st.innerHTML="<b>Total users: "+users.length+"</b>"+(users.length>=500?" (pehle 500 dikh rahe hain)":"");
-      if(!users.length){box.innerHTML='<p class="note">Abhi koi user signup nahi hua.</p>';return}
-      box.innerHTML=users.map(function(u){
-        var wa=String(u.whatsapp||u.wa||"");
-        var digits=wa.replace(/\D/g,"");
-        if(digits.charAt(0)==="0")digits="92"+digits.slice(1);
-        var pro=u.pro||Number(u.planUntil||0)>Date.now();
-        return '<div class="num-row"><div class="who"><b>'+esc(u.name||"—")+
-          ' · '+(pro?"Pro":"Free")+'</b><span>'+esc(u.email||"")+
-          (wa?" · WhatsApp: "+esc(wa):"")+" · Joined: "+esc(fmtDate(u.createdAt))+
-          " · Credits: "+esc(u.credits||0)+"</span></div>"+
-          (digits?'<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">WhatsApp</a>':"")+
-          "</div>";
-      }).join("");
+      if($("admRefTotal"))$("admRefTotal").textContent=res[1]?totalRefs:"–";
+      if($("admSalesTotal"))$("admSalesTotal").textContent=res[2]?totalSales:"–";
+      st.innerHTML="<b>Total users: "+users.length+"</b>"+(users.length>=500?" (pehle 500 dikh rahe hain)":"")+
+        (res[1]?"":" · <b>Referrals load nahi hue</b> — rules mein acs_referrals wala block check karo.")+
+        (res[2]?"":" · <b>Orders load nahi hue</b> — rules mein acs_orders wala block check karo.");
+      if(!users.length){
+        box.innerHTML='<div class="setup-box"><h4>Abhi koi user nahi aaya</h4>'+
+          '<p>Firestore <b>acs_users</b> collection khaali hai ya rules abhi publish nahi hue. '+
+          'Neeche wale rules Firebase Console → Firestore Database → Rules mein paste karke Publish karo, phir Refresh dabao. '+
+          'Sirf Firestore mein save hue users yahan aayenge — doosre logon ke phone ka device-local data yahan kabhi nahi aa sakta.</p></div>';
+        var det=$("acsRulesDetails");if(det)det.open=true;
+        return;
+      }
+      box.innerHTML='<div class="users-wrap"><table class="users-table"><thead><tr>'+
+        '<th>Name</th><th>Email</th><th>WhatsApp</th><th>Credits</th><th>Plan</th>'+
+        '<th>Referrals diye</th><th>Affiliate sales</th><th>Joined</th></tr></thead><tbody>'+
+        users.map(function(u){
+          var wa=String(u.whatsapp||u.wa||"");
+          var digits=wa.replace(/\D/g,"");
+          if(digits.charAt(0)==="0")digits="92"+digits.slice(1);
+          var owner=String(u.email||"").toLowerCase()===OWNER_EMAIL;
+          return '<tr>'+
+            '<td data-label="Name">'+esc(u.name||"—")+'</td>'+
+            '<td data-label="Email">'+esc(u.email||"—")+'</td>'+
+            '<td data-label="WhatsApp">'+(wa?esc(wa)+(digits?' <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">Chat</a>':""):"—")+'</td>'+
+            '<td data-label="Credits">'+(owner?"UNLIMITED":esc(u.credits||0))+'</td>'+
+            '<td data-label="Plan">'+esc(planLabel(u))+'</td>'+
+            '<td data-label="Referrals">'+esc(refByCode[u.code]||0)+'</td>'+
+            '<td data-label="Sales">'+esc(salesByCode[u.code]||0)+'</td>'+
+            '<td data-label="Joined">'+esc(fmtDate(u.createdAt))+'</td>'+
+          '</tr>';
+        }).join("")+'</tbody></table></div>';
     }).catch(function(err){
       if($("admTotalUsers"))$("admTotalUsers").textContent="–";
-      st.innerHTML="<b>Users list nahi aayi.</b> Do cheezein check karo: (1) tum <b>gulshaankhan2@gmail.com</b> se login ho, "+
-        "(2) Firestore rules mein <b>acs_users</b> wala block laga hai (neeche wala hissa kholo, rules copy karke Firebase Console mein Publish karo). "+
-        "("+esc((err&&err.code)||"error")+")";
+      st.innerHTML="<b>Users list nahi aayi.</b> Firestore rules abhi publish nahi hue lagte hain.";
+      box.innerHTML='<div class="setup-box"><h4>Setup baqi hai — Firestore rules publish karo</h4>'+
+        '<p>Ye list sirf tab aayegi jab tum <b>gulshaankhan2@gmail.com</b> se login ho aur Firestore rules mein '+
+        '<b>acs_users</b> (aur referrals/orders/withdrawals) ki permission lagi ho. Neeche exact rules diye hain — '+
+        'copy karke Firebase Console → Firestore Database → Rules mein paste karo, Publish dabao, phir yahan Refresh dabao.</p>'+
+        '<p>Note: sirf Firestore mein save hue users yahan aayenge. Doosre logon ke phone ka device-local data yahan kabhi nahi aa sakta. ('+
+        esc((err&&err.code)||"error")+')</p></div>';
+      var det=$("acsRulesDetails");if(det)det.open=true;
     });
   }
   if($("admRefreshUsers"))$("admRefreshUsers").addEventListener("click",loadAdminUsers);
@@ -11748,16 +12419,88 @@ requestAnimationFrame(updateSsScroll);
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(done);
     else done();
   });
-  function maybeLoadUsers(){
-    setTimeout(function(){
-      var dash=$("adminDash");
-      if(dash&&!dash.hidden)loadAdminUsers();
-    },150);
+
+  /* ---- admin: server orders (approve = commission approved) ---- */
+  function loadFsOrders(){
+    var box=$("admFsOrders"),st=$("admFsOrdersStatus");
+    if(!box||!isOwnerUser(currentUser)||!db)return;
+    st.textContent="Server orders load ho rahe hain…";
+    db.collection("acs_orders").orderBy("createdAt","desc").limit(200).get().then(function(snap){
+      var orders=[];snap.forEach(function(d){var o=d.data();o.id=d.id;orders.push(o)});
+      st.innerHTML="<b>Server orders: "+orders.length+"</b> · Pending: "+
+        orders.filter(function(o){return o.status==="pending"}).length;
+      if(!orders.length){box.innerHTML='<p class="note">Abhi koi server order nahi aaya. Buyer payment screenshot bheje to order yahan aayega (rules publish hon to).</p>';return}
+      box.innerHTML=orders.map(function(o){
+        return '<div class="order-card"><b>'+esc(o.plan)+' — Rs '+esc(Number(o.amount||0).toLocaleString())+'</b> · '+esc(o.status)+
+          '<br>'+esc(o.name||"")+' · '+esc(o.city||"")+' · WhatsApp: '+esc(o.whatsapp||"")+
+          '<br><span style="color:var(--muted);font-size:12.5px">'+esc(o.buyerEmail||"")+' · '+esc(fmtDate(o.createdAt))+
+          (o.refCode?' · Referral: '+esc(o.refCode)+' · Commission Rs '+esc(o.commission||Math.round((o.amount||0)*0.3)):"")+'</span>'+
+          (o.status==="pending"
+            ?'<div class="g-row"><button class="btn primary fs-approve" data-id="'+esc(o.id)+'">Approve karo</button>'+
+             '<button class="btn fs-reject" data-id="'+esc(o.id)+'">Reject</button></div>'
+            :"")+"</div>";
+      }).join("");
+      box.querySelectorAll(".fs-approve").forEach(function(b){
+        b.addEventListener("click",function(){decideFsOrder(b.dataset.id,true)})});
+      box.querySelectorAll(".fs-reject").forEach(function(b){
+        b.addEventListener("click",function(){decideFsOrder(b.dataset.id,false)})});
+    }).catch(function(err){
+      st.innerHTML="<b>Server orders load nahi hue.</b> Firestore rules mein acs_orders wala block publish karo (Users panel mein rules diye hain). ("+esc((err&&err.code)||"error")+")";
+      box.innerHTML="";
+    });
   }
-  if($("topAdmin"))$("topAdmin").addEventListener("click",maybeLoadUsers);
-  if($("adminLoginBtn"))$("adminLoginBtn").addEventListener("click",maybeLoadUsers);
+  function decideFsOrder(id,approve){
+    db.collection("acs_orders").doc(id).update({
+      status:approve?"approved":"rejected",decidedAt:Date.now()
+    }).then(function(){loadFsOrders();loadAdminUsers()}).catch(function(){});
+  }
+
+  /* ---- admin: withdraw requests ---- */
+  function loadWithdrawals(){
+    var box=$("admWithdrawals"),st=$("admWithdrawStatus");
+    if(!box||!isOwnerUser(currentUser)||!db)return;
+    st.textContent="Withdraw requests load ho rahi hain…";
+    db.collection("acs_withdrawals").orderBy("createdAt","desc").limit(200).get().then(function(snap){
+      var list=[];snap.forEach(function(d){var w=d.data();w.id=d.id;list.push(w)});
+      st.innerHTML="<b>Withdraw requests: "+list.length+"</b> · Pending: "+
+        list.filter(function(w){return w.status==="pending"}).length;
+      if(!list.length){box.innerHTML='<p class="note">Abhi koi withdraw request nahi aayi.</p>';return}
+      box.innerHTML=list.map(function(w){
+        var digits=String(w.whatsapp||"").replace(/\D/g,"");
+        if(digits.charAt(0)==="0")digits="92"+digits.slice(1);
+        return '<div class="order-card"><b>Rs '+esc(Number(w.amount||0).toLocaleString())+'</b> · '+esc(w.status)+
+          '<br>'+esc(w.name||"")+' · WhatsApp: '+esc(w.whatsapp||"")+
+          (digits?' <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">Chat</a>':"")+
+          '<br>Payment: '+esc(w.payment||"")+
+          '<br><span style="color:var(--muted);font-size:12.5px">'+esc(w.email||"")+' · Code: '+esc(w.code||"")+' · '+esc(fmtDate(w.createdAt))+'</span>'+
+          (w.status==="pending"
+            ?'<div class="g-row"><button class="btn primary wd-approve" data-id="'+esc(w.id)+'">Paid / Approve</button>'+
+             '<button class="btn wd-reject" data-id="'+esc(w.id)+'">Reject</button></div>'
+            :"")+"</div>";
+      }).join("");
+      box.querySelectorAll(".wd-approve").forEach(function(b){
+        b.addEventListener("click",function(){decideWithdraw(b.dataset.id,true)})});
+      box.querySelectorAll(".wd-reject").forEach(function(b){
+        b.addEventListener("click",function(){decideWithdraw(b.dataset.id,false)})});
+    }).catch(function(err){
+      st.innerHTML="<b>Withdraw requests load nahi huin.</b> Firestore rules mein acs_withdrawals wala block publish karo (Users panel mein rules diye hain). ("+esc((err&&err.code)||"error")+")";
+      box.innerHTML="";
+    });
+  }
+  function decideWithdraw(id,approve){
+    db.collection("acs_withdrawals").doc(id).update({
+      status:approve?"paid":"rejected",decidedAt:Date.now()
+    }).then(loadWithdrawals).catch(function(){});
+  }
+  if($("admRefreshWithdraw"))$("admRefreshWithdraw").addEventListener("click",loadWithdrawals);
+
+  window.acsAdminOpened=function(){
+    loadAdminUsers();loadFsOrders();loadWithdrawals();
+  };
 
   paintAuthButtons();
+  if(!currentUser&&$("earnLoginNote"))
+    $("earnLoginNote").innerHTML="<b>Pehle account banao / login karo</b> — phir tumhara personal referral link aur earning yahan dikhegi. Signup par 25 credits free milte hain (5 videos).";
 })();
 </script>
 <script>
