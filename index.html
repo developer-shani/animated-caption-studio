@@ -902,6 +902,18 @@ body:not([data-page="studio"]) .land-foot a{color:#4d7c0f;font-weight:700;text-d
 .src a{color:#4d7c0f}
 body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
 @media(max-width:640px){.pub-nav{border-radius:22px}.pub-nav nav{order:3;flex-basis:100%;justify-content:center}.pub-nav nav a{padding:7px 8px;font-size:13px}.pub-cta{padding:9px 13px;margin-left:auto}}
+
+/* ===== Login / account ===== */
+.f-field input[type=email],.f-field input[type=password]{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;font-weight:700;width:100%}
+.auth-tabs{display:flex;gap:8px;margin-bottom:16px}
+.auth-tabs button{flex:1;min-height:52px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-weight:900}
+.auth-tabs button.on{background:var(--accent);color:#111;border-color:var(--accent)}
+.auth-link{background:none;border:0;color:var(--accent);font-weight:800;padding:10px 4px;min-height:44px}
+.sheet{color:var(--text)}
+.sheet input{color:var(--text)}
+.pub-login{background:#fff;color:#141812;font-weight:900;border:1px solid #d9ded2;padding:10px 16px;border-radius:999px;font-size:14px;min-height:44px}
+.rules-pre{background:#0d0d14;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre;color:#cfd2e0}
+@media(max-width:760px){.toolbar{flex-wrap:wrap}#topSample{display:none}}
 </style>
 </head>
 <body data-page="home">
@@ -915,6 +927,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
   <button class="pill" id="topNew">+ New</button>
   <button class="pill" id="topSample">Try sample</button>
   <button class="pill" id="topCredits" title="Credits aur free videos">◆ <span id="creditCount">0</span> credits</button>
+  <button class="pill" id="topLogin" type="button">Login</button>
   <button class="pill" id="topAdmin">Admin</button>
   <button class="pill primary" id="topExport">Export</button>
 </div>
@@ -930,6 +943,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
     <a href="#/guides" data-route="guides">Guides</a>
     <a href="#/compare" data-route="compare">Compare</a>
   </nav>
+  <button class="pub-login" id="navLogin" type="button">Login</button>
   <a class="pub-cta" href="#/studio">Free banao</a>
 </header>
 
@@ -972,7 +986,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
   </section>
   <section class="final-cta" data-page-sec="home" aria-label="Shuru karo">
     <h2>Apni pehli video free banao</h2>
-    <p>Koi account nahi, koi watermark nahi. Video daalo aur captions dekho.</p>
+    <p>Login karo — pehli video bilkul free hai, koi watermark nahi.</p>
     <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">Studio kholo</a>
   </section>
 </div>
@@ -1321,11 +1335,11 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
 
   <section class="land-sec faq" data-page-sec="guides" aria-label="Sawal jawab">
     <h2>Aksar sawal</h2>
-    <p class="lead">Free captions generator, no sign up ki majboori nahi — pehli video seedha banao.</p>
+    <p class="lead">Free captions generator — login karo aur pehli video bilkul free banao.</p>
     <details><summary>Kya ye Roman Urdu captions generator waqai free hai?</summary><p>Haan. Pehli video poori free hai, chahe kitni bhi lambi ho. Us ke baad share, coupon aur follow se free credits kama sakte ho, ya Pro le kar unlimited bana sakte ho.</p></details>
     <details><summary>Watermark aayega?</summary><p>Nahi. Export ki hui video par koi watermark nahi hota — free ho ya Pro.</p></details>
     <details><summary>Roman Urdu ya Urdu script — dono milenge?</summary><p>Dono. Default Roman Urdu hai (jaisay hum chat mein likhte hain), aur Urdu script (Nastaliq) bhi chun sakte ho. Hindi Roman aur English bhi hain.</p></details>
-    <details><summary>Account banana lazmi hai?</summary><p>Nahi. Pehli video bina account ke banti hai. Signup sirf credits aur coupon ke liye hai, taake tumhari kamai mehfooz rahe.</p></details>
+    <details><summary>Account banana lazmi hai?</summary><p>Haan, captions banane aur export karne ke liye login lazmi hai — lekin pehli video login ke baad bhi poori free hai. Credits aur coupon tumhare account mein mehfooz rehte hain.</p></details>
     <details><summary>Pro kaise milega?</summary><p>Plan chuno, JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur Pro on ho jayega.</p></details>
   </section>
 
@@ -1623,7 +1637,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
         <p>Pro 3 month sirf Rs 1,999. Credits ki fikar khatam.</p>
         <div class="g-row"><button class="btn primary" id="growToPricing" type="button">Pro plans dekho</button></div>
       </div>
-      <p class="note">Credits is device par save hote hain.</p>
+      <p class="note">Login ke baad credits tumhare account mein save hote hain.</p>
     </div>
   </div>
 </div>
@@ -1650,7 +1664,53 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
         <button class="btn primary" type="submit" style="width:100%;min-height:56px;font-weight:900" id="paySubmit">Screenshot bhejo, Pro on karwao</button>
         <div class="status" id="payStatus"></div>
       </form>
-      <p class="note">Note: abhi orders isi device par save hote hain aur approval isi device ke admin panel se hota hai. Server wala version aane par sab buyers ke orders admin ko aik jagah milenge.</p>
+      <p class="note">Note: payment orders abhi isi device par save hote hain aur approval isi device ke admin panel se hota hai.</p>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-label="Login ya signup">
+  <div class="sheet grow-sheet">
+    <div class="sheet-head">
+      <div><h3 id="authTitle">Login karo</h3><p id="authSub">Captions banane aur export karne ke liye login lazmi hai. Pehli video login ke baad bhi bilkul free hai.</p></div>
+      <div class="spacer"></div>
+      <button class="sheet-close" id="authClose" aria-label="Band karo">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="authForms">
+        <div class="auth-tabs" role="tablist" aria-label="Login ya signup">
+          <button type="button" id="authTabLogin" class="on">Login</button>
+          <button type="button" id="authTabSignup">Signup — pehli video free</button>
+        </div>
+        <form id="loginForm" novalidate>
+          <div class="f-field"><label for="liEmail">Email</label><input type="email" id="liEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
+          <div class="f-field"><label for="liPass">Password</label><input type="password" id="liPass" autocomplete="current-password" placeholder="Password"></div>
+          <button class="btn primary" type="submit" id="loginSubmit" style="width:100%;min-height:56px;font-weight:900">Login karo</button>
+          <button class="auth-link" type="button" id="forgotPass">Password bhool gaye?</button>
+        </form>
+        <form id="authSignupForm" novalidate hidden>
+          <div class="f-field"><label for="asName">Pura naam (lazmi)</label><input type="text" id="asName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
+          <div class="f-field"><label for="asEmail">Email (lazmi)</label><input type="email" id="asEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
+          <div class="f-field"><label for="asWa">WhatsApp number (lazmi)</label><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
+          <div class="f-field"><label for="asPass">Password (lazmi, kam se kam 6 harf)</label><input type="password" id="asPass" autocomplete="new-password" placeholder="Naya password"></div>
+          <button class="btn primary" type="submit" id="signupSubmit" style="width:100%;min-height:56px;font-weight:900">Account banao, pehli video free</button>
+        </form>
+        <form id="profileForm" novalidate hidden>
+          <p class="status" style="margin-top:0"><b>Bas aik step baqi hai.</b> Apna naam aur WhatsApp number do — is ke baghair captions nahi baneinge.</p>
+          <div class="f-field"><label for="pfName">Pura naam (lazmi)</label><input type="text" id="pfName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
+          <div class="f-field"><label for="pfWa">WhatsApp number (lazmi)</label><input type="tel" id="pfWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
+          <button class="btn primary" type="submit" id="profileSubmit" style="width:100%;min-height:56px;font-weight:900">Save karo aur shuru karo</button>
+        </form>
+      </div>
+      <div id="authAccount" hidden>
+        <p class="status" style="margin-top:0" id="authAccountText"></p>
+        <div class="admin-actions">
+          <button class="btn primary" id="authGoStudio" type="button">Studio kholo — video banao</button>
+          <button class="btn danger" id="authLogout" type="button">Logout</button>
+        </div>
+      </div>
+      <div class="status" id="authStatus"></div>
     </div>
   </div>
 </div>
@@ -1678,6 +1738,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
           <div class="admin-stat"><b id="admExports">–</b><span>Exports (is device par)</span></div>
           <div class="admin-stat"><b id="admStyles">–</b><span>Saved styles</span></div>
           <div class="admin-stat"><b id="admStorage">–</b><span>Storage istemal</span></div>
+          <div class="admin-stat"><b id="admTotalUsers">–</b><span>Total users (login wale)</span></div>
         </div>
         <div class="status" id="adminDashStatus"></div>
         <div class="status"><b>Running cost (sirf admin):</b> Fast model takreeban <b>$0.20 / hour</b> hai (batch rate, Nov 2026) — yani 1 minute ki video takreeban $0.0033, 10 minute takreeban $0.033. Free model ki cost $0 hai, wo phone par chalta hai. Ye rate secondary sources se hai jo official pricing quote karte hain; official page research mein direct nahi khula, is liye bara budget rakhne se pehle confirm kar lena. App ke andar credits se chalana is se kahin mehnga parta hai.</div>
@@ -1687,6 +1748,29 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
           <button class="btn" id="admChangePin">Admin PIN badlo</button>
           <button class="btn danger" id="admLogout">Logout</button>
         </div>
+
+        
+        <h4 class="adm-h">Total users — login wale saare accounts</h4>
+        <div class="status" id="admUsersStatus" style="margin-top:0">Users load karne ke liye Refresh dabao. List sirf tab aayegi jab tum apne admin email se login ho aur Firestore rules mein <b>acs_users</b> ki permission lagi ho.</div>
+        <div id="admUsersList"><p class="note">Abhi users load nahi hue.</p></div>
+        <div class="admin-actions">
+          <button class="btn primary" id="admRefreshUsers" type="button">Users refresh karo</button>
+        </div>
+        <details style="margin-top:12px">
+          <summary style="font-weight:800;cursor:pointer;min-height:44px">Users list na aaye to — Firestore rules (aik dafa lagana hai)</summary>
+          <p class="note">Firebase Console → Firestore Database → Rules mein ye block add karke Publish karo. <b>apna-admin-email@gmail.com</b> ki jagah apna wo email likho jis se tum is tool mein login karoge. Us ke baad yahan Refresh dabao, total users aur list aa jayegi.</p>
+          <pre class="rules-pre" id="acsRulesText">match /acs_users/{uid} {
+  allow create: if request.auth != null &amp;&amp; request.auth.uid == uid;
+  allow get: if request.auth != null &amp;&amp; (request.auth.uid == uid
+    || request.auth.token.email == 'apna-admin-email@gmail.com');
+  allow list: if request.auth != null
+    &amp;&amp; request.auth.token.email == 'apna-admin-email@gmail.com';
+  allow update: if request.auth != null &amp;&amp; (request.auth.uid == uid
+    || request.auth.token.email == 'apna-admin-email@gmail.com');
+  allow delete: if false;
+}</pre>
+          <button class="btn" id="admCopyRules" type="button">Rules copy karo</button>
+        </details>
 
         <h4 class="adm-h">Payment orders — approve karo, Pro on hoga</h4>
         <div id="admOrders"><p class="note">Abhi koi order nahi.</p></div>
@@ -1706,7 +1790,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
           <div class="g-row"><input type="text" id="admPromoCode" placeholder="Promo coupon (maslan EID5)" aria-label="Promo coupon code"><button class="btn" id="admPromo">Coupon banao</button></div>
           <button class="btn danger" id="admResetGrowth">Credits / videos reset karo</button>
         </div>
-        <p class="note">Ye admin sirf is device ka hai. Orders, numbers aur credits isi device par save hote hain — sab users ke orders aur numbers aik jagah dekhne ke liye server wala version chahiye hoga.  Online users, traffic aur sab ke liye login ke liye server wala version chahiye hoga — wo alag step hai.</p>
+        <p class="note">Login wale users oopar wali list mein aate hain. Payment orders abhi isi device par save hote hain — sab buyers ke orders aik jagah dekhne ke liye orders ko bhi server par le jana hoga, wo alag step hai.</p>
       </div>
     </div>
   </div>
@@ -9483,7 +9567,9 @@ requestAnimationFrame(updateSsScroll);
     for(var i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];
     G.code="ACS-"+c;
   }
-  function saveG(){lsSet(GKEY,JSON.stringify(G));paintWallet()}
+  function saveG(){lsSet(GKEY,JSON.stringify(G));paintWallet();if(window.acsOnGrowthSave)try{window.acsOnGrowthSave(G)}catch(e){}}
+  window.acsGrowthSnapshot=function(){return G};
+  window.acsApplyGrowth=function(p){if(!p)return;["credits","videos","planUntil","name","wa","code"].forEach(function(k){if(p[k]!=null&&p[k]!=="")G[k]=p[k]});if(p.signedUp)G.signedUp=true;saveG()};
   function isPro(){return G.planUntil>Date.now()}
   function paintWallet(){
     var cc=$("creditCount");if(cc)cc.textContent=isPro()?"PRO":G.credits;
@@ -9811,5 +9897,329 @@ requestAnimationFrame(updateSsScroll);
   window.addEventListener("hashchange",route);route();
 })();
 </script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* ===== Login / signup (email + password) + users list for admin =====
+   Public web config hai (ytgenai.com par bhi yahi hai) — is mein koi secret nahi.
+   Fast model ki key kabhi code mein nahi, sirf user khud paste karta hai. */
+(function(){
+  function $(id){return document.getElementById(id)}
+  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function validWa(v){return String(v||"").replace(/\D/g,"").length>=10}
+  function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||"").trim())}
+
+  var firebaseConfig={apiKey:"AIzaSyBuC3TuCUXk_yUa0iR_m3paCS5I97ksJDQ",authDomain:"learn-with-gulshaan.firebaseapp.com",projectId:"learn-with-gulshaan",storageBucket:"learn-with-gulshaan.firebasestorage.app",messagingSenderId:"248858908624",appId:"1:248858908624:web:5fba921ffbc6b6e2630bd5"};
+  var auth=null,db=null,currentUser=null,authReady=false,needsProfile=false,profile=null,pendingSignup=null,afterLoginPromise=null;
+  try{
+    if(window.firebase){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore()}
+  }catch(e){auth=null;db=null}
+
+  function growth(){try{return window.acsGrowthSnapshot?window.acsGrowthSnapshot():{}}catch(e){return{}}}
+  function setStatus(html){if($("authStatus"))$("authStatus").innerHTML=html||""}
+
+  function paintAuthButtons(){
+    var label=currentUser?((profile&&profile.name)?String(profile.name).split(" ")[0]:"Account"):"Login";
+    if($("topLogin"))$("topLogin").textContent=label;
+    if($("navLogin"))$("navLogin").textContent=label;
+  }
+  function showTab(tab){
+    var login=tab==="login";
+    $("authTabLogin").classList.toggle("on",login);
+    $("authTabSignup").classList.toggle("on",!login);
+    $("loginForm").hidden=!login||needsProfile;
+    $("authSignupForm").hidden=login||needsProfile;
+    $("profileForm").hidden=!needsProfile;
+    $("authTitle").textContent=needsProfile?"WhatsApp number do":(login?"Login karo":"Account banao");
+  }
+  function openAuth(tab,reason){
+    if(currentUser&&!needsProfile){
+      $("authForms").hidden=true;$("authAccount").hidden=false;
+      $("authTitle").textContent="Tumhara account";
+      var g=growth(),pro=g.planUntil>Date.now();
+      $("authAccountText").innerHTML="<b>"+esc((profile&&profile.name)||currentUser.displayName||"")+"</b><br>"+
+        esc(currentUser.email||"")+
+        ((profile&&profile.whatsapp)?"<br>WhatsApp: "+esc(profile.whatsapp):"")+
+        "<br>Plan: <b>"+(pro?"Pro":"Free")+"</b> · Credits: <b>"+esc(g.credits||0)+"</b> · Videos: <b>"+esc(g.videos||0)+"</b>";
+    }else{
+      $("authForms").hidden=false;$("authAccount").hidden=true;
+      showTab(tab||"login");
+    }
+    if(reason)setStatus(reason);
+    else if(!auth)setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");
+    else if(!authReady)setStatus("Login check ho raha hai…");
+    else setStatus("");
+    $("authModal").classList.add("open");
+  }
+  function closeAuth(){$("authModal").classList.remove("open")}
+  $("authClose").addEventListener("click",closeAuth);
+  $("authModal").addEventListener("click",function(e){if(e.target===$("authModal"))closeAuth()});
+  $("authTabLogin").addEventListener("click",function(){showTab("login");setStatus("")});
+  $("authTabSignup").addEventListener("click",function(){showTab("signup");setStatus("")});
+  if($("topLogin"))$("topLogin").addEventListener("click",function(){openAuth("login")});
+  if($("navLogin"))$("navLogin").addEventListener("click",function(){openAuth("login")});
+  $("authGoStudio").addEventListener("click",function(){closeAuth();location.hash="#/studio"});
+
+  /* ---- gate: login ke baghair captions generate / export nahi ---- */
+  var GATE="#transcribeBtn,#expBurn,#expGreen,#expSrt,#expVtt,#greenFixYellow,#greenFixWhite,#blueScreenBtn,#greenAnywayBtn";
+  window.addEventListener("click",function(e){
+    if(!(e.target&&e.target.closest&&e.target.closest(GATE)))return;
+    if(currentUser&&!needsProfile)return;
+    e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
+    openAuth(currentUser?"signup":"login",
+      currentUser?"<b>Bas WhatsApp number de do</b> — phir captions aur export dono khul jayenge."
+        :"<b>Pehle login karo.</b> Account nahi hai to Signup karo — pehli video login ke baad bhi bilkul free hai.");
+  },true);
+
+  /* purana credits-wala signup form ab asal account signup kholta hai */
+  window.addEventListener("submit",function(e){
+    if(e.target&&e.target.id==="signupForm"){
+      e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
+      if($("suName")&&$("suName").value.trim())$("asName").value=$("suName").value.trim();
+      if($("suWa")&&$("suWa").value.trim())$("asWa").value=$("suWa").value.trim();
+      var gm=$("growModal");if(gm)gm.classList.remove("open");
+      openAuth("signup","<b>Account banao</b> — naam, email, WhatsApp aur password do. Signup par 1 bonus credit milega.");
+    }
+  },true);
+
+  function errText(err){
+    var c=(err&&err.code)||"";
+    if(c==="auth/email-already-in-use")return "Ye email pehle se registered hai — Login karo, ya doosra email use karo.";
+    if(c==="auth/invalid-credential"||c==="auth/wrong-password"||c==="auth/user-not-found")return "Email ya password ghalat hai — dobara check karo.";
+    if(c==="auth/weak-password")return "Password kam se kam 6 harf ka rakho.";
+    if(c==="auth/invalid-email")return "Email sahi nahi lag raha — dobara likho.";
+    if(c==="auth/too-many-requests")return "Bohat zyada koshish ho gayi — thori der baad try karo.";
+    if(c==="auth/network-request-failed")return "Internet ka masla lag raha hai — connection check karke dobara try karo.";
+    if(c==="auth/operation-not-allowed")return "Email login abhi on nahi hai — admin ko batao.";
+    if(c==="auth/unauthorized-domain")return "Ye website login ke liye authorized nahi hai — admin ko batao.";
+    return "Kuch masla ho gaya — dobara try karo. ("+esc(c||"unknown")+")";
+  }
+  function busy(id,on,text){var b=$(id);if(b){b.disabled=on;if(text)b.textContent=text}}
+
+  function userDocRef(){return db.collection("acs_users").doc(currentUser.uid)}
+  function syncProfile(extra){
+    if(!db||!currentUser)return Promise.resolve(false);
+    var g=growth();
+    var data={uid:currentUser.uid,email:currentUser.email||"",
+      credits:Number(g.credits||0),videos:Number(g.videos||0),
+      planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
+      code:g.code||"",lastLoginAt:Date.now()};
+    if(extra)Object.keys(extra).forEach(function(k){data[k]=extra[k]});
+    return userDocRef().set(data,{merge:true}).then(function(){return true}).catch(function(){return false});
+  }
+  var syncTimer=null;
+  window.acsOnGrowthSave=function(){
+    if(!currentUser||!db)return;
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(function(){syncProfile()},1200);
+  };
+
+  function applyProfile(doc,bounsCredit){
+    profile=doc||{};
+    var g=growth();
+    var merged={
+      credits:Math.max(Number(g.credits||0),Number(profile.credits||0))+(bounsCredit?1:0),
+      videos:Math.max(Number(g.videos||0),Number(profile.videos||0)),
+      planUntil:Math.max(Number(g.planUntil||0),Number(profile.planUntil||0)),
+      name:profile.name||g.name||"",wa:profile.whatsapp||g.wa||"",
+      code:profile.code||g.code||"",signedUp:true};
+    if(window.acsApplyGrowth)window.acsApplyGrowth(merged);
+    needsProfile=!validWa(profile.whatsapp);
+    paintAuthButtons();
+    if(needsProfile&&$("authModal").classList.contains("open"))showTab("signup");
+    return syncProfile({name:merged.name,whatsapp:merged.wa});
+  }
+
+  function afterLogin(isNew,name,wa){
+    if(afterLoginPromise)return afterLoginPromise;
+    if(pendingSignup){name=name||pendingSignup.name;wa=wa||pendingSignup.wa;isNew=true}
+    if(!db){needsProfile=false;paintAuthButtons();return Promise.resolve()}
+    afterLoginPromise=userDocRef().get().then(function(snap){
+      if(snap.exists){pendingSignup=null;return applyProfile(snap.data(),false)}
+      var g=growth();
+      var doc={uid:currentUser.uid,email:currentUser.email||"",
+        name:name||currentUser.displayName||g.name||"",
+        whatsapp:wa||g.wa||"",createdAt:Date.now(),
+        credits:Number(g.credits||0),videos:Number(g.videos||0),
+        planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),code:g.code||""};
+      return userDocRef().set(doc).then(function(){
+        var bonus=!!isNew&&!g.signedUp;pendingSignup=null;
+        return applyProfile(doc,bonus);
+      }).catch(function(err){
+        profile=doc;needsProfile=!validWa(doc.whatsapp);paintAuthButtons();
+        setStatus("<b>Login ho gaya.</b> Lekin profile save nahi hui — admin ko batao ke Firestore rules mein acs_users ki permission lagaye. ("+esc((err&&err.code)||"")+")");
+      });
+    }).catch(function(){
+      /* rules ki wajah se profile parh nahi sakay — login phir bhi chalega */
+      needsProfile=false;profile=profile||{name:currentUser.displayName||""};paintAuthButtons();
+    });
+    afterLoginPromise=afterLoginPromise.then(function(r){afterLoginPromise=null;return r},
+      function(e){afterLoginPromise=null;throw e});
+    return afterLoginPromise;
+  }
+
+  if(auth){
+    auth.onAuthStateChanged(function(user){
+      currentUser=user;authReady=true;
+      if(user){
+        afterLogin(false).then(function(){
+          paintAuthButtons();
+          if($("authModal").classList.contains("open")&&!needsProfile){
+            setStatus("<b>Login ho gaya.</b> Ab video banao — pehli video free hai.");
+            setTimeout(closeAuth,900);
+          }else if(needsProfile){
+            openAuth("signup","<b>Bas WhatsApp number de do</b> — phir captions aur export dono khul jayenge.");
+          }
+        });
+      }else{
+        profile=null;needsProfile=false;paintAuthButtons();
+      }
+    });
+  }else{authReady=true}
+
+  $("authSignupForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("asName").value.trim(),email=$("asEmail").value.trim(),
+        wa=$("asWa").value.trim(),pass=$("asPass").value;
+    if(!name){setStatus("Pura naam likho.");return}
+    if(!validEmail(email)){setStatus("Sahi email likho.");return}
+    if(!validWa(wa)){setStatus("<b>WhatsApp number lazmi hai</b> — sahi number likho (maslan 03xx xxxxxxx).");return}
+    if(pass.length<6){setStatus("Password kam se kam 6 harf ka rakho.");return}
+    if(!auth){setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");return}
+    busy("signupSubmit",true,"Account ban raha hai…");pendingSignup={name:name,wa:wa};
+    auth.createUserWithEmailAndPassword(email,pass).then(function(cred){
+      currentUser=cred.user;
+      return cred.user.updateProfile({displayName:name}).catch(function(){})
+        .then(function(){return afterLogin(true,name,wa)});
+    }).then(function(){
+      busy("signupSubmit",false,"Account banao, pehli video free");
+      if(!needsProfile){
+        setStatus("<b>Account ban gaya, 1 bonus credit mil gaya.</b> Pehli video free banao.");
+        setTimeout(closeAuth,1100);
+      }
+    }).catch(function(err){
+      pendingSignup=null;
+      busy("signupSubmit",false,"Account banao, pehli video free");
+      setStatus(errText(err));
+    });
+  });
+
+  $("loginForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var email=$("liEmail").value.trim(),pass=$("liPass").value;
+    if(!validEmail(email)){setStatus("Sahi email likho.");return}
+    if(!pass){setStatus("Password likho.");return}
+    if(!auth){setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");return}
+    busy("loginSubmit",true,"Login ho raha hai…");
+    auth.signInWithEmailAndPassword(email,pass).then(function(cred){
+      currentUser=cred.user;
+      return afterLogin(false);
+    }).then(function(){
+      busy("loginSubmit",false,"Login karo");
+      if(!needsProfile){
+        setStatus("<b>Login ho gaya.</b> Ab video banao.");
+        setTimeout(closeAuth,800);
+      }
+    }).catch(function(err){
+      busy("loginSubmit",false,"Login karo");
+      setStatus(errText(err));
+    });
+  });
+
+  $("profileForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("pfName").value.trim(),wa=$("pfWa").value.trim();
+    if(!name){setStatus("Pura naam likho.");return}
+    if(!validWa(wa)){setStatus("<b>WhatsApp number lazmi hai</b> — sahi number likho.");return}
+    busy("profileSubmit",true,"Save ho raha hai…");
+    var extra={name:name,whatsapp:wa};
+    if(profile&&!profile.createdAt)extra.createdAt=Date.now();
+    syncProfile(extra).then(function(ok){
+      busy("profileSubmit",false,"Save karo aur shuru karo");
+      profile=Object.assign({},profile||{},extra);
+      needsProfile=false;paintAuthButtons();
+      if(window.acsApplyGrowth)window.acsApplyGrowth({name:name,wa:wa,signedUp:true});
+      setStatus(ok?"<b>Save ho gaya.</b> Ab video banao.":"<b>Save ho gaya is device par.</b> Server par save nahi hua — admin ko Firestore rules ka batao.");
+      setTimeout(closeAuth,900);
+    });
+  });
+
+  $("forgotPass").addEventListener("click",function(){
+    var email=$("liEmail").value.trim();
+    if(!validEmail(email)){setStatus("Pehle oopar apna email likho, phir ye button dabao.");$("liEmail").focus();return}
+    if(!auth){setStatus("<b>Login system load nahi hua.</b> Page refresh karo.");return}
+    auth.sendPasswordResetEmail(email).then(function(){
+      setStatus("<b>Password reset email bhej diya hai</b> — apna inbox check karo.");
+    }).catch(function(err){setStatus(errText(err))});
+  });
+
+  $("authLogout").addEventListener("click",function(){
+    if(auth)auth.signOut();
+    currentUser=null;profile=null;needsProfile=false;paintAuthButtons();closeAuth();
+  });
+
+  /* ---- admin: total users + list ---- */
+  function fmtDate(v){
+    var t=Number(v||0);
+    if(!t&&v&&v.toDate)t=v.toDate().getTime();
+    return t?new Date(t).toLocaleDateString():"—";
+  }
+  function loadAdminUsers(){
+    var box=$("admUsersList"),st=$("admUsersStatus");
+    if(!box)return;
+    if(!db){st.innerHTML="<b>Login system load nahi hua</b> — internet check karke page refresh karo.";return}
+    if(!currentUser){
+      st.innerHTML="<b>Pehle apne admin email se login karo</b> (oopar Login button), phir yahan Refresh dabao — total users aur list aa jayegi.";
+      return;
+    }
+    st.textContent="Users load ho rahe hain…";
+    db.collection("acs_users").orderBy("createdAt","desc").limit(500).get().then(function(snap){
+      var users=[];
+      snap.forEach(function(d){users.push(d.data())});
+      if($("admTotalUsers"))$("admTotalUsers").textContent=users.length;
+      st.innerHTML="<b>Total users: "+users.length+"</b>"+(users.length>=500?" (pehle 500 dikh rahe hain)":"");
+      if(!users.length){box.innerHTML='<p class="note">Abhi koi user signup nahi hua.</p>';return}
+      box.innerHTML=users.map(function(u){
+        var wa=String(u.whatsapp||u.wa||"");
+        var digits=wa.replace(/\D/g,"");
+        if(digits.charAt(0)==="0")digits="92"+digits.slice(1);
+        var pro=u.pro||Number(u.planUntil||0)>Date.now();
+        return '<div class="num-row"><div class="who"><b>'+esc(u.name||"—")+
+          ' · '+(pro?"Pro":"Free")+'</b><span>'+esc(u.email||"")+
+          (wa?" · WhatsApp: "+esc(wa):"")+" · Joined: "+esc(fmtDate(u.createdAt))+
+          " · Credits: "+esc(u.credits||0)+"</span></div>"+
+          (digits?'<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">WhatsApp</a>':"")+
+          "</div>";
+      }).join("");
+    }).catch(function(err){
+      if($("admTotalUsers"))$("admTotalUsers").textContent="–";
+      st.innerHTML="<b>Users list nahi aayi.</b> Do cheezein check karo: (1) tum apne <b>admin email</b> se login ho, "+
+        "(2) Firestore rules mein <b>acs_users</b> wala block laga hai (neeche wala hissa kholo, rules copy karke Firebase Console mein Publish karo). "+
+        "("+esc((err&&err.code)||"error")+")";
+    });
+  }
+  if($("admRefreshUsers"))$("admRefreshUsers").addEventListener("click",loadAdminUsers);
+  if($("admCopyRules"))$("admCopyRules").addEventListener("click",function(){
+    var t=$("acsRulesText")?$("acsRulesText").textContent:"";
+    function done(){$("admUsersStatus").innerHTML="<b>Rules copy ho gaye.</b> Firebase Console → Firestore → Rules mein paste karke Publish karo, email apna admin wala likhna."}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(done);
+    else done();
+  });
+  function maybeLoadUsers(){
+    setTimeout(function(){
+      var dash=$("adminDash");
+      if(dash&&!dash.hidden)loadAdminUsers();
+    },150);
+  }
+  if($("topAdmin"))$("topAdmin").addEventListener("click",maybeLoadUsers);
+  if($("adminLoginBtn"))$("adminLoginBtn").addEventListener("click",maybeLoadUsers);
+
+  paintAuthButtons();
+})();
+</script>
+
 </body>
 </html>
