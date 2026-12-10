@@ -944,6 +944,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
     <a href="#/pricing" data-route="pricing">Pricing</a>
     <a href="#/guides" data-route="guides">Guides</a>
     <a href="#/compare" data-route="compare" data-owner-only>Compare</a>
+    <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a>
   </nav>
   <button class="pub-login" id="navLogin" type="button">Login</button>
   <a class="pub-cta" href="#/studio">Free banao</a>
@@ -957,6 +958,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
       <div class="hero-cta">
         <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center">Channel ki free video banao</a>
         <a class="btn" href="#/pricing" style="text-decoration:none;display:inline-flex;align-items:center">Pricing dekho</a>
+        <a class="btn" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp channel</a>
       </div>
       <div class="hero-chips">
         <span class="chip"><b>86</b> caption styles</span>
@@ -990,6 +992,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
     <h2>Channel ki free video banao</h2>
     <p>Login karo — channel ki free video milti hai, koi watermark nahi.</p>
     <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">Studio kholo</a>
+    <a class="btn" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">WhatsApp channel</a>
   </section>
 </div>
 
@@ -1330,7 +1333,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
     <div class="earn">
       <div class="how-card"><div class="n">+5</div><h3>5 doston ko share karo</h3><p>Har share par 1 credit, paanch pure karne par 2 bonus. Tumhara apna coupon code bhi doston ko do — jo lagayega, usay bhi credits milenge.</p></div>
       <div class="how-card"><div class="n">+3</div><h3>Coupon lagao</h3><p>Dost ka coupon code lagao aur foran 3 credits lo. Apna code aage bhejo taake dost bhi kamayein aur tum bhi.</p></div>
-      <div class="how-card"><div class="n">+2</div><h3>Channel follow karo</h3><p>Channel follow karke 2 credits lo — do videos free, sirf follow par.</p></div>
+      <div class="how-card"><div class="n">+2</div><h3>Channel follow karo</h3><p>Channel follow karke 2 credits lo — do videos free, sirf follow par. <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="color:#4d7c0f;font-weight:700;text-decoration:none">WhatsApp channel kholo</a></p></div>
     </div>
     <div class="hero-cta"><button class="btn primary" id="earnOpen" type="button">Mere credits kholo</button></div>
   </section>
@@ -1397,7 +1400,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
   <footer class="land-foot">
     <span><b>Lafzo</b> — AI video caption generator, Roman Urdu aur Urdu script mein.</span>
     <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a><span data-owner-only> · <a href="#/compare">ZapCap / Submagic alternative</a></span></span>
-    <span>86 styles · no watermark · channel ki free video</span>
+    <span>86 styles · no watermark · channel ki free video · <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a></span>
   </footer>
 </div>
 
@@ -1798,7 +1801,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
   </div>
 </div>
 
-<footer>Duo Combo styles mein hook lafz script/serif font mein aur baaki lafz clean bold mein aate hain — font pair step 3 se badal sakte ho. Har style wahi lafz-timing use karta hai jo AI ne nikali — style badalne se timing kabhi nahi bigadti. Fast Shorts ke liye word-by-word styles, taleemi videos ke liye stacked emphasis, aur podcast/interview ke liye calm clean styles best rehte hain.</footer>
+<footer>Duo Combo styles mein hook lafz script/serif font mein aur baaki lafz clean bold mein aate hain — font pair step 3 se badal sakte ho. Har style wahi lafz-timing use karta hai jo AI ne nikali — style badalne se timing kabhi nahi bigadti. Fast Shorts ke liye word-by-word styles, taleemi videos ke liye stacked emphasis, aur podcast/interview ke liye calm clean styles best rehte hain. <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;text-decoration:none">WhatsApp channel</a></footer>
 
 <video id="srcVideo" playsinline crossorigin="anonymous"></video>
 <script>
@@ -9632,9 +9635,7 @@ requestAnimationFrame(updateSsScroll);
 
   /* ---- follow ---- */
   $("followOpen").addEventListener("click",function(){
-    var url=lsGet("acs_channel_url")||"";
-    if(url)window.open(url,"_blank");
-    else $("followStatus").textContent="Channel link admin ne abhi set nahi kiya. Follow karke neeche wala button dabao.";
+    window.open("https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K","_blank","noopener");
   });
   function requireWa(source){
     var wa=($("gWa")?$("gWa").value.trim():"")||G.wa||"";
