@@ -6,20 +6,20 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>Free Roman Urdu Videos Caption Generator | Lafzo</title>
-<meta name="description" content="Har tarah ki video ke captions, all languages supported. Auto-detect language — jis language mein video hai, captions usi mein. Roman Urdu aur Urdu script bhi, 86 animated styles, no watermark. Channel ki free video.">
+<meta name="description" content="Har tarah ki video ke captions, all languages supported. Auto-detect language — jis language mein video hai, captions usi mein. Roman Urdu aur Urdu script bhi, 86 animated styles, no watermark.">
 <meta name="keywords" content="free roman urdu captions generator, roman urdu caption generator for reels, urdu subtitle generator roman urdu, free ai captions generator for reels, roman urdu captions for instagram reels, auto captions roman urdu, roman urdu captions for tiktok, urdu captions generator free, free captions generator no watermark">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free Roman Urdu Videos Caption Generator — Lafzo">
-<meta property="og:description" content="All languages supported. Auto-detect captions for Reels, Shorts & TikTok. 86 animated styles, no watermark, channel ki free video.">
+<meta property="og:description" content="All languages supported. Auto-detect captions for Reels, Shorts & TikTok. 86 animated styles, no watermark.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Free Roman Urdu Videos Caption Generator — Lafzo">
-<meta name="twitter:description" content="All languages supported — auto-detect captions for Reels, Shorts & TikTok, 86 styles, no watermark, channel ki free video.">
+<meta name="twitter:description" content="All languages supported — auto-detect captions for Reels, Shorts & TikTok, 86 styles, no watermark.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Lafzo — Free Roman Urdu Videos Caption Generator","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"PKR"},"description":"Captions for every kind of video, all languages supported, with auto-detect language, 86 animated caption styles and no watermark."}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this captions generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Channel ki free video milti hai, and you can earn more free videos by sharing the tool and using coupon codes."}},{"@type":"Question","name":"Do the captions have a watermark?","acceptedAnswer":{"@type":"Answer","text":"No. Exported videos have no watermark."}},{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"All languages supported. Auto-detect is the default, so captions are generated in the language spoken in the video. Roman Urdu and Urdu script options are also available."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this captions generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. After login, a video is free, and you can earn more free videos by sharing the tool and using coupon codes."}},{"@type":"Question","name":"Do the captions have a watermark?","acceptedAnswer":{"@type":"Answer","text":"No. Exported videos have no watermark."}},{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"All languages supported. Auto-detect is the default, so captions are generated in the language spoken in the video. Roman Urdu and Urdu script options are also available."}}]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -595,16 +595,12 @@ body.multi-on .select-btn{display:grid}
 .quran-panel{border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px;display:grid;gap:10px}
 .quran-panel[hidden]{display:none}
 .quran-panel strong{font-size:14.5px}
-.quran-fields{display:grid;grid-template-columns:.8fr 1.3fr 1.3fr;gap:8px}
-.quran-fields label{display:grid;gap:5px;font-size:11.5px;font-weight:800;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
-.quran-fields input{width:100%;min-width:0;min-height:48px;text-transform:none;letter-spacing:0}
 .quran-accents{display:flex;gap:8px;flex-wrap:wrap}
 .quran-accents button{min-height:46px;border-radius:999px;border:1px solid var(--line);
   background:var(--panel);padding:8px 14px;font-weight:800;font-size:13px;
   display:inline-flex;align-items:center;gap:7px}
 .quran-accents button.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,245,66,.4)}
 .quran-accents .dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
-@media(max-width:560px){.quran-fields{grid-template-columns:1fr 1fr}.quran-fields label:last-child{grid-column:1/-1}}
 .mobile-nav button .aa{font-family:Caveat,cursive;font-size:25px;color:var(--accent);line-height:.9}
 /* ===== Bottom Styles sheet: preview dekhte dekhte style badlo ===== */
 .style-sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;background:#12121b;
@@ -1461,23 +1457,157 @@ footer{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){
   .tpl.live .prev .t>span{animation:none}
 }
+
+/* ===== Studio header + proper menu — naam header mein nahi, menu mein =====
+   Header: brand + project + credits + Add reference + Menu. Baaki sab
+   (History, New, Sample, Admin, Login/Account, pages) menu drawer mein. */
+.toolbar{flex-wrap:nowrap;min-height:68px;padding:10px 18px;gap:12px;z-index:60}
+.studio-brand{display:flex;align-items:baseline;gap:9px;flex:none;color:var(--text);text-decoration:none}
+.studio-brand .logo-dot{display:grid;align-self:center}
+.toolbar-sep{width:1px;height:28px;background:var(--line);flex:none;align-self:center}
+.toolbar .project-name{flex:0 1 280px;min-width:70px;max-width:280px;padding:9px 10px;
+  font-size:15px;text-overflow:ellipsis}
+.toolbar #topCredits,.toolbar #ssAddRef{flex:none}
+.studio-menu-btn{display:inline-flex;align-items:center;gap:10px;flex:none;min-height:44px;
+  padding:0 16px;background:var(--panel2);border:1px solid var(--hair);border-radius:2px;
+  color:var(--text);cursor:pointer;font-family:Oswald,sans-serif;font-weight:500;
+  font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.studio-menu-btn:hover,.studio-menu-btn:active{border-color:var(--accent);color:var(--amber-hi)}
+.smb-lines{display:flex;flex-direction:column;gap:6px}
+.smb-lines i{display:block;width:18px;height:1.5px;background:currentColor}
+body.studio-menu-open{overflow:hidden}
+.studio-menu-backdrop{display:none}
+body[data-page="studio"] .studio-menu-backdrop{display:block;position:fixed;inset:0;z-index:91;
+  background:rgba(5,4,3,.68);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+body.studio-menu-open .studio-menu-backdrop{opacity:1;visibility:visible;transition:opacity .45s ease}
+.studio-menu{display:none}
+body[data-page="studio"] .studio-menu{display:flex;flex-direction:column;position:fixed;top:0;right:0;
+  z-index:92;width:min(88vw,360px);height:100dvh;overflow-y:auto;background:#12100d;
+  border-left:1px solid var(--line);
+  padding:14px 26px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(105%);visibility:hidden;
+  transition:transform .55s cubic-bezier(.22,1,.36,1),visibility 0s .55s}
+body.studio-menu-open .studio-menu{transform:translateX(0);visibility:visible;
+  transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.studio-menu .side-head{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.studio-menu .side-brand{display:flex;align-items:baseline;gap:9px;color:var(--text);text-decoration:none}
+.studio-menu .side-close{width:44px;height:44px;flex:none;background:transparent;border:1px solid var(--hair);
+  border-radius:2px;color:var(--text);font-size:17px;line-height:1;cursor:pointer}
+.studio-menu .side-close:active{border-color:var(--accent);color:var(--amber-hi)}
+.sm-account{display:flex;align-items:center;gap:13px;margin:20px 0 2px;padding:14px;
+  border:1px solid var(--line);background:var(--panel2);border-radius:2px}
+.sm-avatar{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:2px;
+  background:linear-gradient(180deg,var(--amber-hi),var(--accent));color:var(--on-amber);
+  font-family:Oswald,sans-serif;font-weight:600;font-size:18px}
+.sm-account-text{min-width:0}
+.sm-account-text b{display:block;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.sm-account-text small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.studio-menu .side-eyebrow{margin:26px 0 6px;font-family:Oswald,sans-serif;font-weight:400;
+  font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent)}
+.studio-menu .side-nav{display:flex;flex-direction:column}
+.studio-menu .side-nav a{display:flex;align-items:baseline;gap:16px;padding:14px 2px;
+  border-bottom:1px solid var(--line);text-decoration:none;color:var(--text)}
+.studio-menu .side-nav .idx{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+.studio-menu .side-nav .lbl2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:31px;line-height:1.05}
+.studio-menu .side-nav .arr{margin-left:auto;font-size:17px;color:var(--accent);opacity:0;transition:opacity .3s}
+.studio-menu .side-nav a.on .lbl2{font-style:italic;color:var(--amber-hi)}
+.studio-menu .side-nav a.on .idx{color:var(--accent)}
+.studio-menu .side-nav a.on .arr,.studio-menu .side-nav a:active .arr{opacity:1}
+.sm-actions{display:flex;flex-direction:column}
+.studio-menu .sm-row{width:100%;display:flex;align-items:center;min-height:52px;padding:12px 2px;
+  background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;
+  text-align:left;font-family:Oswald,sans-serif;font-weight:500;font-size:13px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--text);cursor:pointer}
+.studio-menu .sm-row:hover,.studio-menu .sm-row:active{color:var(--amber-hi)}
+.studio-menu #topHistory{width:100%;font-size:13px;padding:12px 2px}
+.studio-menu #topHistory::before{content:none}
+.studio-menu #topSample,.studio-menu #topNew{display:flex}
+.studio-menu .sm-login{justify-content:center;margin-top:16px;min-height:54px;border-bottom:0;
+  background:linear-gradient(180deg,var(--amber-hi),var(--accent));color:var(--on-amber);font-weight:600}
+.studio-menu .sm-login:hover,.studio-menu .sm-login:active{color:var(--on-amber);filter:brightness(1.06)}
+.studio-menu .side-wa{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:19px 2px 4px;text-decoration:none;color:var(--muted);font-family:Oswald,sans-serif;
+  font-weight:500;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase}
+.studio-menu .side-wa span:last-child{color:var(--accent);font-size:15px}
+.studio-menu .sm-note{margin:auto 0 0;padding-top:28px;text-align:center;color:var(--muted);font-size:11.5px}
+.side-account{margin:0;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;
+  font-style:italic;font-weight:500;font-size:23px;line-height:1.2;color:var(--amber-hi)}
+@media(max-width:760px){
+  .toolbar{flex-wrap:wrap;padding:10px 12px;gap:8px;min-height:0}
+  .studio-brand{order:1}
+  .toolbar-sep{display:none}
+  .toolbar .spacer{order:2}
+  .toolbar #topCredits{order:3;padding:9px 11px}
+  .studio-menu-btn{order:4;padding:0 12px}
+  .smb-label{display:none}
+  .toolbar .project-name{order:5;flex:1 1 auto;max-width:none;min-width:0;
+    border-color:var(--line);background:var(--panel)}
+  .toolbar #ssAddRef{order:6}
+}
+@media(max-width:480px){
+  .pub-cta{padding:0 11px;font-size:10.5px;letter-spacing:.08em}
+  .brand-name{font-size:14px;letter-spacing:.2em}
+}
+@media(prefers-reduced-motion:reduce){
+  .studio-menu,.studio-menu-backdrop{transition:none}
+}
+
+/* ===== Landing: popular captions, Studio jaisi live-playing preview ===== */
+.land-pop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
+.land-pop-grid .tpl{min-width:0}
+.land-pop-grid .tpl.sig-card{grid-column:auto}
+.land-pop-grid .tpl .prev{height:128px}
+.land-pop-grid .tpl.sig-card .prev{height:128px}
+.land-pop-grid .tpl.sig-card .prev .t span:first-child{font-size:17px!important}
+.land-pop-grid .tpl.sig-card .prev .t span:last-child{font-size:27px!important}
+.land-pop-grid .tpl .meta{font-size:12px}
+.land-pop-cta{display:flex;justify-content:center;margin-top:28px}
+@media(max-width:900px){.land-pop-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.land-pop-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .land-pop-grid .tpl .prev,.land-pop-grid .tpl.sig-card .prev{height:108px}}
 </style>
 </head>
 <body data-page="home">
 
 <div class="toolbar">
-  <div class="logo-dot" aria-hidden="true">L</div>
+  <a class="studio-brand" href="#/" aria-label="Lafzo home"><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span></a>
+  <span class="toolbar-sep" aria-hidden="true"></span>
   <input class="project-name" id="projectName" value="My Project" aria-label="Project name">
   <div class="spacer"></div>
-  <a class="pill" href="#/" aria-label="Home page" style="text-decoration:none">⌂</a>
-  <button class="pill" id="topHistory">◷ History</button>
-  <button class="pill" id="topNew">+ New</button>
-  <button class="pill" id="topSample">Try sample</button>
   <button class="pill" id="topCredits" title="Credits aur free videos">◆ <span id="creditCount">0</span> credits</button>
-  <button class="pill" id="topLogin" type="button">Login</button>
-  <button class="pill" id="topAdmin" data-owner-only>Admin</button>
-  <button class="add-ref-btn" id="ssAddRef" type="button"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
+  <button class="add-ref-btn" id="ssAddRef" type="button" aria-expanded="false" title="Color Match — reference image se video ke rang copy karo"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
+  <button class="studio-menu-btn" id="studioMenuBtn" type="button" aria-label="Menu kholo" aria-expanded="false" aria-controls="studioMenu"><span class="smb-lines" aria-hidden="true"><i></i><i></i></span><span class="smb-label">Menu</span></button>
 </div>
+
+<div class="studio-menu-backdrop" id="studioMenuBackdrop" aria-hidden="true"></div>
+<aside class="studio-menu" id="studioMenu" aria-label="Studio menu" aria-hidden="true">
+  <div class="side-head">
+    <a class="side-brand" href="#/"><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span></a>
+    <button class="side-close" id="studioMenuClose" type="button" aria-label="Menu band karo">✕</button>
+  </div>
+  <div class="sm-account">
+    <span class="sm-avatar" id="studioMenuAvatar" aria-hidden="true">L</span>
+    <span class="sm-account-text"><b id="studioMenuName">Guest</b><small id="studioMenuEmail">Login karke apna account kholo</small></span>
+  </div>
+  <p class="side-eyebrow">Menu</p>
+  <nav class="side-nav" aria-label="Pages">
+    <a href="#/" data-route="home"><span class="idx">01</span><span class="lbl2">Home</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/studio" data-route="studio" class="on"><span class="idx">02</span><span class="lbl2">Studio</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/pricing" data-route="pricing"><span class="idx">03</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/guides" data-route="guides"><span class="idx">04</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/quran" data-route="quran" data-owner-only><span class="idx">05</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+  </nav>
+  <p class="side-eyebrow">Studio</p>
+  <div class="sm-actions">
+    <button class="pill sm-row" id="topHistory" type="button">◷ History</button>
+    <button class="pill sm-row" id="topNew" type="button">+ New project</button>
+    <button class="pill sm-row" id="topSample" type="button">Try sample</button>
+    <button class="pill sm-row" id="topAdmin" type="button" data-owner-only>Admin</button>
+    <button class="pill sm-row sm-login" id="topLogin" type="button">Login</button>
+  </div>
+  <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
+  <p class="side-note sm-note">86 caption styles · All languages supported</p>
+</aside>
 
 
 
@@ -1488,10 +1618,11 @@ footer{color:var(--muted)}
     <a href="#/studio" data-route="studio">Studio</a>
     <a href="#/pricing" data-route="pricing">Pricing</a>
     <a href="#/guides" data-route="guides">Guides</a>
+    <a href="#/quran" data-route="quran" data-owner-only>Quran</a>
     <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a>
   </nav>
   <button class="pub-login" id="navLogin" type="button">Login</button>
-  <a class="pub-cta" href="#/studio">Free banao</a>
+  <a class="pub-cta" href="#/studio">Free video banao</a>
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu kholo" aria-expanded="false" aria-controls="sideMenu"><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
 </header>
 
@@ -1507,11 +1638,13 @@ footer{color:var(--muted)}
     <a href="#/studio" data-route="studio"><span class="idx">02</span><span class="lbl2">Studio</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/pricing" data-route="pricing"><span class="idx">03</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/guides" data-route="guides"><span class="idx">04</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/quran" data-route="quran" data-owner-only><span class="idx">05</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
+    <p class="side-account" id="drawerAccount" hidden><span id="drawerName"></span></p>
     <button class="side-login" id="drawerLogin" type="button">Login</button>
-    <a class="side-cta" href="#/studio">Free banao</a>
+    <a class="side-cta" href="#/studio">Free video banao</a>
     <p class="side-note">All languages supported · 86 caption styles</p>
   </div>
 </aside>
@@ -1519,12 +1652,12 @@ footer{color:var(--muted)}
 <div class="land">
   <section class="hero" data-page-sec="home" aria-label="Free Roman Urdu Videos Caption Generator — all languages supported">
     <div>
-      <p class="hero-eyebrow"><span>Har tarah ki video</span><i aria-hidden="true"></i><span>86 caption styles</span><i aria-hidden="true"></i><span class="live">Channel ki free video</span></p>
+      <p class="hero-eyebrow"><span>Har tarah ki video</span><i aria-hidden="true"></i><span>86 caption styles</span></p>
       <h1>Free Roman Urdu <span class="hl">Videos Caption</span> Generator</h1>
       <p class="hero-tagline">All languages supported</p>
-      <p class="hero-sub">Video daalo, captions khud ban jayenge — <b>jis language mein video hai, captions usi language mein</b>. Reels, Shorts aur TikTok ke liye, <b>koi watermark nahi</b>, channel ki free video.</p>
+      <p class="hero-sub">Video daalo, captions khud ban jayenge — <b>jis language mein video hai, captions usi language mein</b>. Reels, Shorts aur TikTok ke liye, <b>koi watermark nahi</b>.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center">Channel ki free video banao</a>
+        <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center">Free video banao</a>
         <a class="btn" href="#/pricing" style="text-decoration:none;display:inline-flex;align-items:center">Pricing dekho</a>
         <a class="btn" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp channel</a>
       </div>
@@ -1547,7 +1680,7 @@ footer{color:var(--muted)}
     <p class="lead">Har tarah ki video ke captions — lambi setting nahi, seedha kaam.</p>
     <div class="how">
       <div class="how-card"><div class="n">1</div><h3>Video upload karo</h3><p>Apni reel ya short daalo. AI har lafz sun kar exact timing ke saath likhega.</p></div>
-      <div class="how-card"><div class="n">2</div><h3>Style chuno</h3><p>Gulshaan Special, Quran Gulshaan, Creator Blue aur viral styles — tap karo, preview mein lag gaya.</p></div>
+      <div class="how-card"><div class="n">2</div><h3>Style chuno</h3><p>Gulshaan Special, <span data-owner-only>Quran Gulshaan, </span>Creator Blue aur viral styles — tap karo, preview mein lag gaya.</p></div>
       <div class="how-card"><div class="n">3</div><h3>Export karo</h3><p>HD MP4 download karo, bina watermark. Seedha Reels, Shorts ya TikTok par upload.</p></div>
     </div>
   </section>
@@ -1555,13 +1688,14 @@ footer{color:var(--muted)}
   <section class="land-sec" data-page-sec="home" aria-label="Caption styles">
     <p class="chapter">Chapter 02 — Caption styles</p>
     <h2>86 styles, har mood ke liye</h2>
-    <p class="lead">Viral word-by-word, saaf minimalist, ya dostana casual — tap karo, preview mein lag gaya.</p>
-    <div class="style-strip"><span>Gulshaan Special</span><span>Quran Gulshaan</span><span>Creator Blue</span><span>Word by Word</span><span>Kinetic Rush</span><span>Gradient Pop</span><span>Aura Glow</span><span>Chai Time</span><span>+ 78 aur</span></div>
+    <p class="lead">Sab se popular styles sab se oopar — har card ka preview live play hota hai. Style tap karo, Studio mein wahi style lag jayega.</p>
+    <div class="land-pop-grid" id="landPopGrid" aria-label="Popular caption styles"></div>
+    <div class="land-pop-cta"><a class="btn" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:52px;padding:13px 24px">Saare 86 styles dekho</a></div>
   </section>
   <section class="final-cta" data-page-sec="home" aria-label="Shuru karo">
     <p class="chapter">Ab shuru karo</p>
-    <h2>Channel ki free video banao</h2>
-    <p>Login karo — channel ki free video milti hai, koi watermark nahi.</p>
+    <h2>Free video banao</h2>
+    <p>Login karo — video free hai, koi watermark nahi.</p>
     <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">Studio kholo</a>
     <a class="btn" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">WhatsApp channel</a>
   </section>
@@ -1586,10 +1720,6 @@ footer{color:var(--muted)}
           <button class="switch mini" id="contrastToggle" type="button" role="switch" aria-checked="false" aria-label="Contrast on ya off karo"><span class="knob"></span></button>
         </div>
         <button class="styles-cta" id="openStylesBtn" type="button" aria-expanded="false"><span class="aa">Aa</span> Caption style yahin se badlo</button>
-        <div class="add-ref-row">
-          <button class="add-ref-btn" id="openGradeBtn" type="button" aria-expanded="false"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
-          <span class="add-ref-hint">Video ke rang reference jaise karo — Intensity + Brightness, live preview ke saath</span>
-        </div>
         <div class="row"><span class="lbl">Mode</span>
           <div class="seg" id="modeSeg">
             <button data-mode="full" class="on">Full Captions</button>
@@ -1605,12 +1735,7 @@ footer{color:var(--muted)}
         </div>
         <div class="status" id="nowTemplate" style="margin:0"></div>
         <div class="quran-panel" id="quranPanel" hidden>
-          <strong>Quran style — upar aur neeche wali lines</strong>
-          <div class="quran-fields">
-            <label>Reference<input type="text" id="quranRef" value="65'3" aria-label="Quran reference, maslan 65'3"></label>
-            <label>Surah<input type="text" id="quranSurah" value="SURAH AT-TALAQ" aria-label="Surah ka naam"></label>
-            <label>Neeche wali line<input type="text" id="quranFooter" value="QURAN WITH GULSHAAN" aria-label="Neeche wali line"></label>
-          </div>
+          <strong>Quran style — script lafz ka rang</strong>
           <div class="quran-accents" id="quranAccents" role="group" aria-label="Script lafz ka rang">
             <button type="button" data-qc="auto" class="on">Auto — laal, narangi, gulabi</button>
             <button type="button" data-qc="#FB3238"><span class="dot" style="background:#FB3238"></span>Laal</button>
@@ -1681,7 +1806,7 @@ footer{color:var(--muted)}
 
     <div class="panel" id="step2">
       <h2><span class="step-num">2</span> Caption style chuno</h2>
-      <p class="sub">86 styles — sab se popular sab se oopar: <b>Gulshaan Special</b>, <b>Quran Gulshaan</b>, <b>Creator Blue</b>, phir viral word-by-word styles. Har card ka preview live play hota hai — style tap karo, oopar preview mein foran lag jayega.</p>
+      <p class="sub">86 styles — sab se popular sab se oopar: <b>Gulshaan Special</b>, <span data-owner-only><b>Quran Gulshaan</b>, </span><b>Creator Blue</b>, phir viral word-by-word styles. Har card ka preview live play hota hai — style tap karo, oopar preview mein foran lag jayega.</p>
       <div class="multi-row">
         <div class="multi-txt">
           <strong>Multi style</strong>
@@ -1870,12 +1995,12 @@ footer{color:var(--muted)}
   <section class="land-sec" data-page-sec="pricing" id="pricing" aria-label="Pro plans">
     <p class="chapter">Chapter 01 — Pricing</p>
     <h2>Pricing — seedhi si</h2>
-    <p class="lead">Channel ki free video milti hai. Phir credits kamao, ya Pro le lo — 3 month, bina rukawat.</p>
+    <p class="lead">Login ke baad video free hai. Phir credits kamao, ya Pro le lo — 3 month, bina rukawat.</p>
     <div class="plans plans2">
       <div class="plan">
         <h3>Free</h3>
         <div class="price">Rs 0</div>
-        <div class="per">channel ki free video</div>
+        <div class="per">login ke baad video free</div>
         <ul>
           <li><b>Free model</b> — phone par chalta hai</li>
           <li>Saare <b>86 styles</b>, koi watermark nahi</li>
@@ -1914,11 +2039,11 @@ footer{color:var(--muted)}
   <section class="land-sec faq" data-page-sec="guides" aria-label="Sawal jawab">
     <p class="chapter">Chapter 01 — Sawal jawab</p>
     <h2>Aksar sawal</h2>
-    <p class="lead">Free captions generator — login karo aur channel ki free video banao.</p>
-    <details><summary>Kya ye Roman Urdu captions generator waqai free hai?</summary><p>Haan. Channel ki free video milti hai, chahe kitni bhi lambi ho. Us ke baad share, coupon aur follow se free credits kama sakte ho, ya Pro le kar unlimited bana sakte ho.</p></details>
+    <p class="lead">Free captions generator — login karo aur free video banao.</p>
+    <details><summary>Kya ye Roman Urdu captions generator waqai free hai?</summary><p>Haan. Login ke baad video free hai, chahe kitni bhi lambi ho. Us ke baad share, coupon aur follow se free credits kama sakte ho, ya Pro le kar unlimited bana sakte ho.</p></details>
     <details><summary>Watermark aayega?</summary><p>Nahi. Export ki hui video par koi watermark nahi hota — free ho ya Pro.</p></details>
     <details><summary>Kaun kaun si languages supported hain?</summary><p>All languages supported. Default Auto-detect hai — jo language video mein boli hai, captions usi mein bante hain. Urdu/Hindi par captions Roman mein aate hain, aur Urdu script (Nastaliq), Roman Urdu, Hindi Roman aur English ke alag options bhi hain.</p></details>
-    <details><summary>Account banana lazmi hai?</summary><p>Haan, captions banane aur export karne ke liye login lazmi hai — lekin channel ki free video login ke baad bhi milti hai. Credits aur coupon tumhare account mein mehfooz rehte hain.</p></details>
+    <details><summary>Account banana lazmi hai?</summary><p>Haan, captions banane aur export karne ke liye login lazmi hai, aur login ke baad video free hai. Credits aur coupon tumhare account mein mehfooz rehte hain.</p></details>
     <details><summary>Pro kaise milega?</summary><p>Plan chuno, JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur Pro on ho jayega.</p></details>
   </section>
 
@@ -1933,7 +2058,7 @@ footer{color:var(--muted)}
     <details class="guide"><summary>Best free Urdu subtitle generators compared (2026)</summary>
       <p>Honest comparison — jo har tool free mein deta hai:</p>
       <table><thead><tr><th>Tool</th><th>Free mein kya milta hai</th></tr></thead><tbody>
-      <tr><td><b>Lafzo (ye)</b></td><td>Channel ki free video, phir share/coupon credits; 86 styles; no watermark</td></tr>
+      <tr><td><b>Lafzo (ye)</b></td><td>Login ke baad video free, phir share/coupon credits; 86 styles; no watermark</td></tr>
       <tr><td>UrduClip</td><td>Free, no sign-up, 2 minute tak ki files</td></tr>
       <tr><td>DesiCaptions</td><td>1 free minute, phir minute packs</td></tr>
       <tr><td>Kalakar</td><td>Free plan, basic templates par no watermark</td></tr>
@@ -1957,7 +2082,7 @@ footer{color:var(--muted)}
       <tr><td><b>VEED</b></td><td>Creator takreeban $12–12.25/month (yearly)*</td><td>Har searched kaam ke liye alag free tool page — organic search is ka #1 channel hai (50.5%).</td></tr>
       <tr><td><b>CapCut</b></td><td>Pro $19.99/month*</td><td>Scale: 700M monthly users ka dawa, template pages ki bharmar. Chhoti site is se muqabla nahi kar sakti.</td></tr>
       <tr><td><b>Captions</b></td><td>Max $29.99/month</td><td>Brand hi generic lafz hai — “captions” aur “ai caption generator” par #1, press links ke saath.</td></tr>
-      <tr><td><b>Lafzo (ye)</b></td><td>Pro Rs 1,999 / 3 month</td><td>Roman Urdu + Urdu script, 86 styles, channel ki free video, koi watermark nahi.</td></tr>
+      <tr><td><b>Lafzo (ye)</b></td><td>Pro Rs 1,999 / 3 month</td><td>Roman Urdu + Urdu script, 86 styles, login ke baad video free, koi watermark nahi.</td></tr>
       </tbody></table>
       <p class="src">* VEED ki pricing page 10 Dec 2026 ko live render nahi hui, is liye ye figure third-party trackers se hai. CapCut khud kehta hai prices “for reference only” hain aur region/platform se badalte hain. Traffic/authority numbers bhi third-party estimates hain, Google data nahi.</p>
       <p class="src">Sources: <a href="https://zapcap.ai/pricing/" target="_blank" rel="noopener">zapcap.ai/pricing</a> · <a href="https://www.submagic.co/pricing" target="_blank" rel="noopener">submagic.co/pricing</a> · <a href="https://www.veed.io/pricing" target="_blank" rel="noopener">veed.io/pricing</a> · <a href="https://www.capcut.com/pricing" target="_blank" rel="noopener">capcut.com/pricing</a> · <a href="https://captions.ai/pricing" target="_blank" rel="noopener">captions.ai/pricing</a></p>
@@ -1977,7 +2102,7 @@ footer{color:var(--muted)}
     <span class="foot-mark">Lafzo<em aria-hidden="true">لفظو</em></span>
     <span><b>Lafzo</b> — har video ke captions, all languages supported.</span>
     <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a></span>
-    <span>86 styles · no watermark · channel ki free video · <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a></span>
+    <span>86 styles · no watermark · <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a></span>
   </footer>
 </div>
 
@@ -2152,7 +2277,7 @@ footer{color:var(--muted)}
 <div class="modal-backdrop" id="growModal" role="dialog" aria-modal="true" aria-label="Credits aur free videos">
   <div class="sheet grow-sheet">
     <div class="sheet-head">
-      <div><h3 id="growTitle">Free videos aur credits</h3><p id="growSub">Channel ki free video milti hai. Us ke baad credits se banao — credits yahan se kamao.</p></div>
+      <div><h3 id="growTitle">Free videos aur credits</h3><p id="growSub">Login ke baad video free hai. Us ke baad credits se banao — credits yahan se kamao.</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="growClose" aria-label="Band karo">✕</button>
     </div>
@@ -2255,7 +2380,7 @@ footer{color:var(--muted)}
 <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-label="Login ya signup">
   <div class="sheet grow-sheet">
     <div class="sheet-head">
-      <div><h3 id="authTitle">Login karo</h3><p id="authSub">Captions banane aur export karne ke liye login lazmi hai. Channel ki free video login ke baad bhi milti hai.</p></div>
+      <div><h3 id="authTitle">Login karo</h3><p id="authSub">Captions banane aur export karne ke liye login lazmi hai, aur login ke baad video free hai.</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="authClose" aria-label="Band karo">✕</button>
     </div>
@@ -2410,7 +2535,7 @@ var TEMPLATES=[
 /* --- most popular creator styles (website previews se match) --- */
 /* --- naye viral styles: Gulshaan Special signature sab se oopar --- */
 {n:"Gulshaan Special",f:"Montserrat",w:800,f2:"Playfair Display",dm:"small",duo:1,c:"#d8cfbe",a:"#ffffff",anim:"fade",lay:"stacked",g:4,s:1,up:1,pop:1,sig:1,min:1,ul:"#c9a86a",sample:["Gulshaan","SPECIAL"]},
-{n:"Quran Gulshaan",f:"Anton",f2:"Great Vibes",dm:"small",duo:1,c:"#ffffff",a:"#FB3238",anim:"fade",lay:"quran",g:18,s:1,pos:.485,up:1,pop:1,quran:1,sample:["Jo","BHAROSA"]},
+{n:"Quran Gulshaan",f:"Anton",f2:"Great Vibes",dm:"small",duo:1,c:"#ffffff",a:"#FB3238",anim:"fade",lay:"quran",g:15,s:1,pos:.485,up:1,pop:1,quran:1,sample:["Jo","BHAROSA"]},
 {n:"Creator Blue",f:"Anton",f2:"Poppins",dm:"small",duo:1,c:"#ffffff",a:"#10C9F8",anim:"pop",lay:"stacked",g:5,s:.95,pos:.705,up:1,pop:1,clone:1,glow:1,sample:["Le Jaane","NEXT LEVEL"]},
 /* --- naye casual styles: dostana lowercase look, handwritten/rounded fonts, naram rang --- */
 {n:"Chai Time",f:"Kalam",w:700,c:"#fff7e6",a:"#ffb703",anim:"bounce",g:4,s:1.08,low:1,pop:1,casual:1,sample:["chai peete","baat karte"]},
@@ -2609,7 +2734,7 @@ var state={
   animSpeed:1, wordsPerLine:5, timingOffset:0, strokeWidth:1, popIntensity:1, contrast:false,
   /* Color Match: poori VIDEO ka grade (captions ke rang nahi badalte) */
   grade:{ref:null,palette:[],thumb:"",intensity:.8,brightness:0,src:null,srcFor:"",rev:0,sampling:false},
-  quranRef:"65'3", quranSurah:"SURAH AT-TALAQ", quranFooter:"QURAN WITH GULSHAAN", quranCycle:true,
+  quranCycle:true,
 };
 function demoWords(){
   var txt="Stop scrolling this one caption style will make your videos impossible to ignore watch every single word pop";
@@ -2639,18 +2764,27 @@ function groups(){
   var gk=(window.acsWordsVersion||0)+"|"+state.words.length+"|"+state.mode+"|"+
     state.template.n+"|"+(state.wordsPerLine||0);
   if(groupsCache.key===gk&&groupsCache.val)return groupsCache.val;
-  var ws=activeWords(),g=Math.max(1,state.wordsPerLine||state.template.g||3),out=[],cur=[];
-  if(state.mode==="important")g=Math.min(g,3);
+  /* Quran exact style: phrase hamesha reference jaisa aik hi block —
+     words-per-line slider ya Important mode isay chhote tukron mein
+     nahi todta, warna har tukra apni alag lines bana deta hai. */
+  var isQuran=!!state.template.quran;
+  var ws=isQuran?state.words:activeWords(),
+      g=isQuran?15:Math.max(1,state.wordsPerLine||state.template.g||3),out=[],cur=[];
+  if(state.mode==="important"&&!isQuran)g=Math.min(g,3);
   ws.forEach(function(w,i){
     cur.push(w);
     var next=ws[i+1];
     var gap=next?next.start-w.end:0;
     var chars=cur.map(function(x){return x.text}).join(" ").length;
-    /* Quran: aik phrase 7-15 lafz, 4-6 second — chhote pause par phrase na toote.
+    /* Quran: aik phrase zyada se zyada 15 lafz / ~76 harf — itna hi ke
+       oopar wali line (4 lafz) + HUGE keyword + neeche wali line mein
+       sama jaye, zyada lines kabhi na banein. Chhota pause ya beech
+       wala full-stop phrase nahi todta.
        Creator: keyword phrase 8-9 lafz aik saath, keyword 2-4 second screen par. */
-    var charLimit=state.template.quran?110:state.template.clone?64:36;
-    var gapLimit=state.template.quran?.95:state.template.clone?.65:.45;
-    if(cur.length>=g||!next||gap>gapLimit||/[.!?…]$/.test(w.text)||(cur.length>=2&&chars>=charLimit)){
+    var charLimit=isQuran?76:state.template.clone?64:36;
+    var gapLimit=isQuran?1.15:state.template.clone?.65:.45;
+    var punct=/[.!?…]$/.test(w.text)&&(!isQuran||cur.length>=7);
+    if(cur.length>=g||!next||gap>gapLimit||punct||(cur.length>=2&&chars>=charLimit)){
       out.push({words:cur,start:cur[0].start,end:cur[cur.length-1].end});cur=[];
     }
   });
@@ -3054,7 +3188,7 @@ function gradeOpenSheet(){
   if(typeof closeStyleSheet==="function")closeStyleSheet();
   sheet.hidden=false;
   document.body.classList.add("cm-open");
-  $("openGradeBtn").setAttribute("aria-expanded","true");
+  var gb=$("ssAddRef");if(gb)gb.setAttribute("aria-expanded","true");
   gradePaint();
   document.querySelector(".stage-wrap").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -3062,15 +3196,14 @@ function gradeCloseSheet(){
   var sheet=$("gradeSheet");if(!sheet)return;
   sheet.hidden=true;
   document.body.classList.remove("cm-open");
-  var btn=$("openGradeBtn");if(btn)btn.setAttribute("aria-expanded","false");
+  var btn=$("ssAddRef");if(btn)btn.setAttribute("aria-expanded","false");
 }
 window.acsCloseGrade=gradeCloseSheet;
 function gradeWire(){
-  var openBtn=$("openGradeBtn");if(!openBtn)return;
-  openBtn.addEventListener("click",function(){
-    if($("gradeSheet").hidden)gradeOpenSheet();else gradeCloseSheet()});
+  /* Add Reference ka sirf header wala button hai */
   var ssRef=$("ssAddRef");
-  if(ssRef)ssRef.addEventListener("click",gradeOpenSheet);
+  if(ssRef)ssRef.addEventListener("click",function(){
+    if($("gradeSheet").hidden)gradeOpenSheet();else gradeCloseSheet()});
   $("gradeClose").addEventListener("click",gradeCloseSheet);
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape"&&!$("gradeSheet").hidden)gradeCloseSheet()});
@@ -3335,29 +3468,6 @@ function keyIndex(words){
   return best;
 }
 var QURAN_ACCENTS=["#FB3238","#FF8604","#F5A9C6"]; /* measured: Jo laal, Keh narangi, Albatta gulabi */
-function drawQuranFrame(){
-  var W=cv.width,H=cv.height,u=Math.min(W,H*9/16);
-  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.shadowColor=state.contrast?"rgba(0,0,0,.85)":"rgba(0,0,0,.5)";
-  ctx.shadowBlur=Math.min(u*.01,14);ctx.shadowOffsetY=u*.003;
-  ctx.fillStyle="#ffffff";ctx.strokeStyle=state.contrast?"rgba(0,0,0,.9)":"rgba(0,0,0,.6)";ctx.lineJoin="round";
-  try{ctx.letterSpacing=(u*.004)+"px"}catch(e){}
-  ctx.font="800 "+(u*.031)+"px Archivo,Inter,system-ui,sans-serif";
-  ctx.lineWidth=u*(state.contrast?.006:.003);
-  ctx.strokeText((state.quranRef||"").toUpperCase(),W/2,H*.062);
-  ctx.fillText((state.quranRef||"").toUpperCase(),W/2,H*.062);
-  try{ctx.letterSpacing=(u*.011)+"px"}catch(e){}
-  ctx.font="700 "+(u*.025)+"px Archivo,Inter,system-ui,sans-serif";
-  ctx.lineWidth=u*(state.contrast?.005:.0025);
-  ctx.strokeText((state.quranSurah||"").toUpperCase(),W/2,H*.088);
-  ctx.fillText((state.quranSurah||"").toUpperCase(),W/2,H*.088);
-  ctx.font="700 "+(u*.022)+"px Archivo,Inter,system-ui,sans-serif";
-  ctx.globalAlpha=.96;ctx.lineWidth=u*(state.contrast?.0045:.0022);
-  ctx.strokeText((state.quranFooter||"").toUpperCase(),W/2,H*.933);
-  ctx.fillText((state.quranFooter||"").toUpperCase(),W/2,H*.933);
-  ctx.restore();
-  try{ctx.letterSpacing="0px"}catch(e){}
-}
 function drawCaptions(tRaw){
   var t=tRaw-(state.timingOffset||0);
   var W=cv.width,H=cv.height,gs=groups(),grp=null,gi=0;
@@ -3367,7 +3477,6 @@ function drawCaptions(tRaw){
     if(t>=gs[i].start-.04&&t<Math.max(nextStart,gs[i].end+.05)&&t<=gs[i].end+hold){grp=gs[i];gi=i;break}
   }
   var tpl=state.template;
-  if(tpl.quran)drawQuranFrame();
   if(!grp)return;
   var words=grp.words;
   var base=W*.082*tpl.s*state.sizeMul*(state.mode==="important"?1.18:1);
@@ -3455,46 +3564,81 @@ function drawCaptions(tRaw){
   }
 
   if(lay==="quran"){
-    /* EXACT clone (frames se measured): line1 = 4-5 chhote safed caps +
-       1 rang wala script lafz (Jo #FB3238 / Keh #FF8604 / Albatta #F5A9C6,
-       auto-cycle), line2 = HUGE safed keyword (Anton, ~85% width),
-       line3 = baaki chhote lafz. Lafz reading order mein aik aik karke
-       aate hain; line1/line3 left se shuru hokar right ki taraf barhti
-       hain, keyword apni jagah fixed rehta hai. Phrase 7-15 lafz. */
+    /* EXACT reference clone (Surah At-Talaq frames se measured), koi
+       surah header / footer NAHI — sirf body block, frame ke center
+       mein (~y 38-57%):
+         line 1: sirf 4 lafz — chhote safed bold caps + unhi mein EK
+                 rang wala script lafz (Jo #FB3238 / Keh #FF8604 /
+                 Albatta #F5A9C6, har phrase par auto-cycle)
+         line 2: EK HUGE safed keyword (Anton condensed extra-bold,
+                 sab se bara element, ~85% frame width ki taraf)
+         line 3: baaki chhote safed caps lafz keyword ke neeche
+       Keyword phrase se nikal kar beech mein aata hai; baaki lafz
+       apni asal tartib mein pehle oopar wali line (4 lafz) phir
+       neeche wali line bhartay hain — bilkul reference jaisay
+       (AUR Jo KOI ALLAH / BHAROSA / PAR KARE TO...). Har lafz apni
+       asal timing par reading order mein fade-in hota hai. */
     var connectors={jo:1,keh:1,ke:1,aur:1,albatta:1,par:1,mein:1,hai:1,to:1,ka:1,
-      ki:1,ne:1,se:1,bhi:1,or:1,phir:1,jab:1,tab:1,agar:1,magar:1,lekin:1};
+      ki:1,ne:1,se:1,bhi:1,hi:1,or:1,phir:1,jab:1,tab:1,agar:1,magar:1,lekin:1,
+      ek:1,is:1,us:1,ye:1,wo:1,allah:1};
+    var verbNext={kar:1,kare:1,rakha:1,rakho:1,hai:1,ho:1,tha:1,thi:1,gaya:1,
+      gayi:1,deta:1,deti:1,liya:1,diya:1,raha:1,rahi:1};
     function cleanQ(w){return w.text.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"")}
-    /* keyword hamesha line1 ke baad wala bara lafz hai (frames mein 5th
-       lafz: BHAROSA / YAQEEN / ANDAZA) — phrase ke aakhir wala lamba
-       lafz (MUQARRAR) keyword NAHI banta */
-    var kiQ=0,bestQ=-1e9;
+    /* keyword: phrase ka sab se wazni maani wala lafz — Allah aur
+       script/connecter lafz kabhi keyword nahi; jo lafz ke baad
+       fe'l (kar/kare/rakha...) aaye wo asal keyword hota hai
+       (BHAROSA kare, ANDAZA kar rakha — MUQARRAR nahi). */
+    var kiQ=-1,bestQ=-1e9;
     words.forEach(function(w,i){
-      if(i>6)return;
-      var len=cleanQ(w).length;
-      if(len<4||connectors[cleanQ(w)])return;
-      var score=len-Math.abs(i-4)*1.6+(w.imp?2:0);
+      var c=cleanQ(w),len=c.length;
+      if(len<4||connectors[c])return;
+      var score=Math.min(len,7)+(len>=6?1:0)-Math.abs(i-4)*.35;
+      if(words[i+1]&&verbNext[cleanQ(words[i+1])])score+=2;
       if(score>bestQ){bestQ=score;kiQ=i}
     });
-    var scriptIdx=-1,scriptFirst={jo:1,keh:1,albatta:1};
-    for(var qi=0;qi<kiQ&&scriptIdx<0;qi++)if(scriptFirst[cleanQ(words[qi])])scriptIdx=qi;
-    for(var qj=0;qj<kiQ&&scriptIdx<0;qj++)if(connectors[cleanQ(words[qj])])scriptIdx=qj;
+    if(kiQ<0)kiQ=words.length-1;
+    /* script lafz: Jo / Keh / Albatta pehle; na mile to koi connecter */
+    var scriptWord=null,scriptFirst={jo:1,keh:1,albatta:1};
+    words.forEach(function(w,i){
+      if(!scriptWord&&i!==kiQ&&scriptFirst[cleanQ(w)])scriptWord=w;
+    });
+    if(!scriptWord)words.forEach(function(w,i){
+      if(!scriptWord&&i!==kiQ&&connectors[cleanQ(w)]&&cleanQ(w)!=="allah")
+        scriptWord=w;
+    });
+    var restQ=words.filter(function(w,i){return i!==kiQ});
+    var preWords=restQ.slice(0,4),postWords=restQ.slice(4);
+    /* script lafz hamesha oopar wali line mein — peeche ho to aakhri
+       oopar wale lafz se jagah badal kar neeche bhej do */
+    if(scriptWord&&preWords.indexOf(scriptWord)<0&&preWords.length){
+      var displaced=preWords[preWords.length-1];
+      preWords[preWords.length-1]=scriptWord;
+      postWords=postWords.filter(function(w){return w!==scriptWord});
+      postWords.unshift(displaced);
+    }
     var accentQ=state.quranCycle?QURAN_ACCENTS[gi%3]:state.accent;
-    var smallPx=base*.44,marginQ=W*.05;
+    var smallPx=base*.48,marginQ=W*.05;
     function qSmall(w,pxv){return makeItem(w,pxv,"Archivo",false,800,"#ffffff",
       {noKaraoke:true,forceCase:"upper"})}
-    var preQ=words.slice(0,kiQ).map(function(w,idx){
-      if(idx===scriptIdx)return makeItem(w,base*1.92,state.font2,false,null,accentQ,
-        {noKaraoke:true,forceCase:"title"});
-      return qSmall(w,smallPx);
-    });
+    function buildPre(scriptPx){
+      return preWords.map(function(w){
+        if(w===scriptWord)return makeItem(w,scriptPx,"Great Vibes",false,null,
+          accentQ,{noKaraoke:true,forceCase:"title"});
+        return qSmall(w,smallPx);
+      });
+    }
+    var scriptPxQ=base*1.92,preQ=buildPre(scriptPxQ);
+    while(preQ.length>1&&scriptPxQ>base*1.15&&
+          lineWidth(preQ,smallPx*.42)>W*.9){
+      scriptPxQ-=4;preQ=buildPre(scriptPxQ);
+    }
     var keyPxQ=base*2.45;
-    function buildKeyQ(pxv){return makeItem(words[kiQ],pxv,state.font,false,null,"#ffffff",
-      {noKaraoke:true,forceCase:"upper"})}
+    function buildKeyQ(pxv){return makeItem(words[kiQ],pxv,"Anton",false,null,
+      "#ffffff",{noKaraoke:true,forceCase:"upper"})}
     var keyQ=buildKeyQ(keyPxQ);
-    if(keyQ.w>0)keyPxQ=clamp(keyPxQ*(W*.85/keyQ.w),W*.11,W*.22);
+    if(keyQ.w>0)keyPxQ=clamp(keyPxQ*(W*.85/keyQ.w),W*.11,W*.235);
     keyQ=buildKeyQ(keyPxQ);
     while(keyPxQ>24&&keyQ.w>W*.9){keyPxQ-=4;keyQ=buildKeyQ(keyPxQ)}
-    var postWords=words.slice(kiQ+1);
     function buildPost(pxv){
       var linesQ=[[]],gapQ=pxv*.42;
       postWords.forEach(function(w){
@@ -3507,13 +3651,21 @@ function drawCaptions(tRaw){
     var postPx=smallPx,bpQ=buildPost(postPx);
     while(bpQ.lines.length>2&&postPx>16){postPx-=2;bpQ=buildPost(postPx)}
     var preHQ=preQ.length?base*.72:0,keyHQ=keyPxQ*1.04;
-    /* keyword ka center fixed (frame mein ~y 48.5%) — post lafz aane se
-       keyword oopar-neeche nahi hota */
+    /* keyword ka center fixed (frame mein ~y 48.5%) — baaki lafz aane
+       se keyword oopar-neeche nahi hota */
     var yQ=cy-keyHQ/2-preHQ;
     if(preQ.length){
-      var preW=lineWidth(preQ,smallPx*.42);
-      placeLine(preQ,marginQ+preW/2,yQ+preHQ/2,smallPx*.42,t,true,false);
-      preQ.forEach(function(it,idx){if(idx===scriptIdx)it.y-=base*.14;drawWord(it,t)});
+      /* oopar wali line center block ki tarah phaili hui — lafzon ke
+         darmiyan reference jaisi khuli jagah */
+      var sumPre=preQ.reduce(function(a,it){return a+it.w},0);
+      var gapPre=preQ.length>1
+        ?clamp((W*.86-sumPre)/(preQ.length-1),smallPx*.42,W*.055)
+        :0;
+      placeLine(preQ,W/2,yQ+preHQ/2,gapPre,t,true,false);
+      preQ.forEach(function(it){
+        if(it.raw===scriptWord)it.y-=base*.18;
+        drawWord(it,t);
+      });
     }
     placeLine([keyQ],W/2,cy,0,t,true,false);drawWord(keyQ,t);
     var yPost=cy+keyHQ/2+smallPx*.72;
@@ -3700,7 +3852,7 @@ function loop(ts){
   var key=t.toFixed(3)+"|"+state.template.n+"|"+state.sizeMul+"|"+
     state.posY+"|"+state.color+"|"+state.accent+"|"+state.font+"|"+state.font2+"|"+
     state.mode+"|"+state.green+"|"+state.aspect+"|"+(window.acsWordsVersion||0)+"|"+
-    state.quranRef+"|"+state.quranSurah+"|"+state.quranFooter+"|"+state.strokeWidth+"|"+
+    state.strokeWidth+"|"+state.quranCycle+"|"+
     state.contrast+"|"+state.stroke+"|"+state.shadow+"|"+state.grade.rev;
   if(state.playing||key!==loopLastKey){
     loopLastKey=key;
@@ -3773,7 +3925,7 @@ function applyTemplate(tpl,announce){
   if(typeof syncCloneControls==="function")syncCloneControls();
   persistLastStyle();
   $("nowTemplate").innerHTML="Style: <b style='color:var(--text)'>"+tpl.n+"</b>"+
-    (tpl.sig?" · minimalist signature style":tpl.quran?" · Quran style — upar/neeche wali lines preview ke neeche se edit karo":tpl.clone?" · creator style":tpl.casual?" · casual style":tpl.pop?" · most popular":tpl.duo?" · duo combo":"")+" · "+(state.mode==="important"?"Important":"Full")+" captions";
+    (tpl.sig?" · minimalist signature style":tpl.quran?" · Quran style":tpl.clone?" · creator style":tpl.casual?" · casual style":tpl.pop?" · most popular":tpl.duo?" · duo combo":"")+" · "+(state.mode==="important"?"Important":"Full")+" captions";
   if(announce&&state.demo&&!state.playing)togglePlay(true);
 }
 function buildTemplates(){
@@ -3782,6 +3934,7 @@ function buildTemplates(){
   var q=$("tplSearch").value.trim().toLowerCase();
   var tplIdx=0;
   sortedTemplates().forEach(function(tpl){
+    if(tpl.quran&&!window.acsIsOwner)return;
     if(filter==="popular"&&!tpl.pop)return;
     if(filter==="casual"&&!tpl.casual)return;
     if(filter==="duo"&&!tpl.duo)return;
@@ -6424,6 +6577,7 @@ function acsStyleForTime(t,force){
   if(!force&&bucket===acsLastBucket)return;
   acsLastBucket=bucket;
   var tpl=tplByName(acsSelected[bucket%acsSelected.length]);
+  if(tpl&&tpl.quran&&!window.acsIsOwner)return;
   if(tpl&&tpl.n!==state.template.n)applyStyleInternal(tpl);
 }
 var acsPrevRender=render;
@@ -9976,6 +10130,7 @@ function buildStyleSheet(){
   grid.innerHTML="";
   var ssIdx=0;
   sortedTemplates().forEach(function(tpl){
+    if(tpl.quran&&!window.acsIsOwner)return;
     if(ssFilter==="popular"&&!tpl.pop)return;
     if(ssFilter==="casual"&&!tpl.casual)return;
     if(ssFilter==="duo"&&!tpl.duo)return;
@@ -9987,10 +10142,66 @@ function buildStyleSheet(){
   if(!grid.children.length)grid.innerHTML="<p class='status'>Is naam ka koi style nahi mila.</p>";
   paintStyleSheet();
 }
+
+/* Landing page par bhi wohi popular captions — Studio wale order mein,
+   waisi hi live-playing preview ke saath. Tap par Studio mein wahi style. */
+function buildLandingPopular(){
+  var grid=$("landPopGrid");if(!grid)return;
+  grid.innerHTML="";
+  var idx=0;
+  sortedTemplates().filter(function(tpl){return !tpl.quran||window.acsIsOwner})
+    .slice(0,12).forEach(function(tpl){
+    var b=document.createElement("div");
+    b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");
+    b.dataset.name=tpl.n;b.dataset.anim=tpl.anim||"pop";
+    b.style.setProperty("--d",(-(idx++%9)*.27)+"s");
+    var mainBtn=document.createElement("button");mainBtn.className="tpl-main";mainBtn.type="button";
+    mainBtn.setAttribute("aria-label",tpl.n+" style Studio mein lagao");
+    var prev=document.createElement("div");prev.className="prev";
+    var t=document.createElement("div");t.className="t";
+    var f1=tpl.dm==="small"?tpl.f2:tpl.f;
+    var f2=(tpl.dm==="hook"||tpl.dm==="line2"||tpl.dm==="first")?(tpl.f2||tpl.f):tpl.f;
+    if(tpl.dm==="first"){f1=tpl.f2;f2=tpl.f}
+    var s1=document.createElement("span");s1.textContent=tpl.sample[0];
+    s1.style.fontFamily="'"+f1+"',sans-serif";
+    s1.style.fontWeight=tpl.dm==="small"?"700":String(tpl.w||FONT_W[tpl.f]||800);
+    s1.style.fontStyle=(tpl.italic&&tpl.dm!=="small")||isSerifFont(f1)?"italic":"normal";
+    s1.style.fontSize=(isScriptFont(f1)?19:15)+"px";
+    s1.style.color=tpl.boxBg?tpl.c:(tpl.lay==="twoline"?tpl.c:"#ffffff");
+    if(tpl.dm==="small")s1.style.color=tpl.c;
+    if(tpl.dm==="first")s1.style.color=tpl.a;
+    s1.style.display="block";s1.style.lineHeight="1.15";
+    var s2=document.createElement("span");s2.textContent=tpl.sample[1];
+    s2.style.fontFamily="'"+f2+"',sans-serif";
+    s2.style.fontWeight=String(tpl.w||FONT_W[f2]||800);
+    s2.style.fontStyle=tpl.italic||isSerifFont(f2)?"italic":"normal";
+    s2.style.fontSize=(tpl.sample[1].length>11?19:tpl.sample[1].length>8?23:27)+"px";
+    s2.style.lineHeight="1.05";s2.style.display="block";
+    if(tpl.grad){
+      s2.style.background="linear-gradient(180deg,"+tpl.grad[0]+","+tpl.grad[1]+")";
+      s2.style.webkitBackgroundClip="text";s2.style.backgroundClip="text";s2.style.color="transparent";
+    }else s2.style.color=tpl.a;
+    if(tpl.bar){t.style.background=tpl.bar;t.style.padding="7px 12px";t.style.borderRadius="8px"}
+    else if(tpl.boxBg){t.style.background=tpl.boxBg;t.style.padding="6px 10px";t.style.borderRadius="8px"}
+    else t.style.textShadow=tpl.glow?("0 0 14px "+tpl.a):tpl.min?"0 1px 8px rgba(0,0,0,.45)":"0 2px 10px rgba(0,0,0,.65)";
+    if(tpl.anim==="box"&&!tpl.boxBg){s2.style.background=tpl.a;s2.style.color="#111";s2.style.padding="1px 7px";s2.style.borderRadius="6px"}
+    if(tpl.quran){s1.style.fontSize="34px";s1.style.color="#FB3238";s1.style.fontWeight="400";
+      s2.style.fontSize="30px";s2.style.color="#ffffff";s2.style.letterSpacing=".03em";s2.style.whiteSpace="nowrap"}
+    else if(tpl.clone){s1.style.fontSize="15px";s1.style.whiteSpace="nowrap";s1.style.color="#ffffff";s1.style.fontWeight="700";
+      s2.style.fontSize="24px";s2.style.whiteSpace="nowrap";s2.style.color="#10C9F8";s2.style.fontWeight="400"}
+    t.appendChild(s1);t.appendChild(s2);prev.appendChild(t);
+    var meta=document.createElement("div");meta.className="meta";
+    var nameSpan=document.createElement("span");nameSpan.className="tpl-name";nameSpan.textContent=tpl.n;
+    meta.appendChild(nameSpan);ssBadge(tpl,meta);
+    mainBtn.appendChild(prev);
+    b.appendChild(mainBtn);b.appendChild(meta);
+    mainBtn.addEventListener("click",function(){
+      applyTemplate(tpl,false);location.hash="#/studio";});
+    grid.appendChild(b);
+  });
+}
+buildLandingPopular();
 function syncQuranInputs(){
-  if($("quranRef").value!==state.quranRef)$("quranRef").value=state.quranRef||"";
-  if($("quranSurah").value!==state.quranSurah)$("quranSurah").value=state.quranSurah||"";
-  if($("quranFooter").value!==state.quranFooter)$("quranFooter").value=state.quranFooter||"";
   document.querySelectorAll("#quranAccents button").forEach(function(btn){
     var v=btn.dataset.qc;
     btn.classList.toggle("on",v==="auto"?!!state.quranCycle
@@ -10012,9 +10223,9 @@ function paintStyleSheet(){
     if(btn){btn.classList.toggle("on",on);
       btn.setAttribute("aria-pressed",on?"true":"false")}
   });
-  var showQuran=!!state.template.quran||
+  var showQuran=!!window.acsIsOwner&&(!!state.template.quran||
     (typeof acsMultiOn!=="undefined"&&acsMultiOn&&
-     acsSelected.indexOf("Quran Gulshaan")>=0);
+     acsSelected.indexOf("Quran Gulshaan")>=0));
   $("quranPanel").hidden=!showQuran;
   syncQuranInputs();
 }
@@ -10081,44 +10292,29 @@ var ssPrevPaintMulti=paintMulti;
 paintMulti=function(){ssPrevPaintMulti();paintStyleSheet()};
 var ssPrevBuildTemplates=buildTemplates;
 buildTemplates=function(){ssPrevBuildTemplates();buildStyleSheet()};
-/* Quran lines project/style ke saath save + restore hon */
+/* Quran accent cycle project/style ke saath save + restore ho */
 var ssPrevSnapshot=snapshotStyle;
 snapshotStyle=function(name){
   var s=ssPrevSnapshot(name);
-  s.quranRef=state.quranRef;s.quranSurah=state.quranSurah;
-  s.quranFooter=state.quranFooter;s.quranCycle=state.quranCycle;
+  s.quranCycle=state.quranCycle;
   return s;
 };
 var ssPrevApplySnapshot=applyStyleSnapshot;
 applyStyleSnapshot=function(s,announce){
   var ok=ssPrevApplySnapshot(s,announce);
   if(ok&&s){
-    if(s.quranRef!=null)state.quranRef=String(s.quranRef);
-    if(s.quranSurah!=null)state.quranSurah=String(s.quranSurah);
-    if(s.quranFooter!=null)state.quranFooter=String(s.quranFooter);
     if(typeof s.quranCycle==="boolean")state.quranCycle=s.quranCycle;
     paintStyleSheet();
   }
   return ok;
 };
-/* pehli load par purani Quran lines wapas (restore is script se pehle chala tha) */
+/* pehli load par purana Quran accent cycle wapas */
 try{
   var lastQ=JSON.parse(lsGet(LS_LAST)||"null");
   if(lastQ){
-    if(lastQ.quranRef!=null)state.quranRef=String(lastQ.quranRef);
-    if(lastQ.quranSurah!=null)state.quranSurah=String(lastQ.quranSurah);
-    if(lastQ.quranFooter!=null)state.quranFooter=String(lastQ.quranFooter);
     if(typeof lastQ.quranCycle==="boolean")state.quranCycle=lastQ.quranCycle;
   }
 }catch(e){}
-[["quranRef","quranRef"],["quranSurah","quranSurah"],["quranFooter","quranFooter"]]
-.forEach(function(pair){
-  $(pair[0]).addEventListener("input",function(){
-    state[pair[1]]=$(pair[0]).value;
-    persistLastStyle();
-    if(typeof acsScheduleSave==="function")acsScheduleSave();
-  });
-});
 document.querySelectorAll("#quranAccents button").forEach(function(btn){
   btn.addEventListener("click",function(){
     if(btn.dataset.qc==="auto")state.quranCycle=true;
@@ -10127,6 +10323,23 @@ document.querySelectorAll("#quranAccents button").forEach(function(btn){
     if(typeof acsScheduleSave==="function")acsScheduleSave();
   });
 });
+/* Quran tab (sirf owner): Studio khulta hai exact Quran style ke saath —
+   Full captions, multi style off, script rang auto-cycle
+   (laal → narangi → gulabi), koi header/footer nahi. */
+window.acsOpenQuran=function(){
+  var tpl=tplByName("Quran Gulshaan");
+  if(!tpl)return;
+  if(typeof acsMultiOn!=="undefined"&&acsMultiOn){
+    acsMultiOn=false;persistMulti();paintMulti();
+  }
+  if(state.mode!=="full"){
+    var fullBtn=document.querySelector('#modeSeg button[data-mode="full"]');
+    if(fullBtn)fullBtn.click();
+  }
+  state.quranCycle=true;
+  applyTemplate(tpl,true);
+  paintStyleSheet();
+};
 function updateSsScroll(){
   var grid=$("ssGrid"),track=$("ssScroll"),thumb=$("ssScrollThumb");
   if(!grid||!track)return;
@@ -10301,11 +10514,14 @@ requestAnimationFrame(updateSsScroll);
     setInterval(function(){wi++;if(wi>=lines[li].length){wi=0;li=(li+1)%lines.length}paintCap()},520);
   }
   var mq=$("mqTrack");
-  if(mq){
-    var names=["Gulshaan Special","Quran Gulshaan","Creator Blue","Kinetic Rush","Trading Bro","Word by Word","Chai Time","Dostana","Casual styles","Duo Combo","Minimalist","86 styles","No watermark","Roman Urdu","Urdu script"];
+  window.acsPaintMarquee=function(){
+    if(!mq)return;
+    var names=["Gulshaan Special","Quran Gulshaan","Creator Blue","Kinetic Rush","Trading Bro","Word by Word","Chai Time","Dostana","Casual styles","Duo Combo","Minimalist","86 styles","No watermark","Roman Urdu","Urdu script"]
+      .filter(function(n){return n!=="Quran Gulshaan"||window.acsIsOwner});
     var half=names.map(function(n){return "<b>"+n+"</b> &nbsp;·&nbsp; "}).join("");
     mq.innerHTML=half+half;
-  }
+  };
+  window.acsPaintMarquee();
 
   /* ---- growth state ---- */
   var GKEY="acs_growth_v1",OKEY="acs_orders_v1",NKEY="acs_numbers_v1",PKEY="acs_promos_v1";
@@ -10364,7 +10580,7 @@ requestAnimationFrame(updateSsScroll);
   function closeGrow(){$("growModal").classList.remove("open")}
   $("growClose").addEventListener("click",closeGrow);
   $("growModal").addEventListener("click",function(e){if(e.target===$("growModal"))closeGrow()});
-  $("topCredits").addEventListener("click",function(){openGrow("Free videos aur credits","Channel ki free video milti hai. Us ke baad credits se banao — credits yahan se kamao.")});
+  $("topCredits").addEventListener("click",function(){openGrow("Free videos aur credits","Login ke baad video free hai. Us ke baad credits se banao — credits yahan se kamao.")});
   if($("heroEarn"))$("heroEarn").addEventListener("click",function(){openGrow()});
   if($("earnOpen"))$("earnOpen").addEventListener("click",function(){openGrow()});
   $("growToPricing").addEventListener("click",function(){closeGrow();location.hash="#/pricing"});
@@ -10418,7 +10634,7 @@ requestAnimationFrame(updateSsScroll);
   });
   $("shareTool").addEventListener("click",function(){
     if(!requireWa("Share"))return;
-    var text="Ye free Roman Urdu captions generator try karo — channel ki free video, koi watermark nahi. Mera coupon code "+G.code+" lagao ge to tumhe 3 free credits milenge.";
+    var text="Ye free Roman Urdu captions generator try karo — login ke baad video free, koi watermark nahi. Mera coupon code "+G.code+" lagao ge to tumhe 3 free credits milenge.";
     function rewarded(){
       if(G.shares<5){
         G.shares++;G.credits+=1;
@@ -10461,7 +10677,7 @@ requestAnimationFrame(updateSsScroll);
     if(G.credits>0){G.credits--;G.videos++;saveG();return}
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
     openGrow("Doosri video ke liye credits chahiye",
-      "Channel ki free video ban gayi. Ab channel follow karo (+2), 5 doston ko share karo, ya coupon lagao (+3) — ya Pro le kar unlimited banao.");
+      "Free video ban gayi. Ab channel follow karo (+2), 5 doston ko share karo, ya coupon lagao (+3) — ya Pro le kar unlimited banao.");
   },true);
 
   /* ---- sale countdown ---- */
@@ -10630,9 +10846,10 @@ requestAnimationFrame(updateSsScroll);
 
 <script>
 (function(){
-  /* Compare + Admin sirf owner email ke liye — baaki sab ke liye hidden,
-     aur seedha link kholne par Home par wapas. Login state auth script
-     acsSetOwner() se batata hai; tab tak protected page nahi dikhta. */
+  /* Compare + Admin + Quran tab sirf owner email ke liye — baaki sab
+     ke liye hidden, aur seedha link kholne par Home par wapas. Login
+     state auth script acsSetOwner() se batata hai; tab tak protected
+     page nahi dikhta. */
   window.acsOwnerEmail="gulshaankhan2@gmail.com";
   window.acsIsOwner=false;
   window.acsAuthKnown=false;
@@ -10645,18 +10862,20 @@ requestAnimationFrame(updateSsScroll);
   var titles={home:"Free Roman Urdu Videos Caption Generator | Lafzo",
     studio:"Studio — Lafzo",pricing:"Pricing — Lafzo",
     guides:"Guides — Roman Urdu Captions | Lafzo",
-    compare:"Compare — Lafzo"};
-  function paint(page){
+    compare:"Compare — Lafzo",quran:"Quran — Lafzo"};
+  var quranActive=false;
+  function paint(page,routeName){
     var changed=document.body.getAttribute("data-page")!==page;
     document.body.setAttribute("data-page",page);
-    document.title=titles[page];
+    document.title=titles[routeName||page];
     document.querySelectorAll("[data-route]").forEach(function(a){
-      a.classList.toggle("on",a.getAttribute("data-route")===page);});
+      a.classList.toggle("on",a.getAttribute("data-route")===(routeName||page));});
     if(changed)window.scrollTo(0,0);
   }
   function route(){
     var h=(location.hash||"#/").replace(/^#\/?/,"");
-    if(h==="compare"||h==="admin"){
+    if(h!=="quran")quranActive=false;
+    if(h==="compare"||h==="admin"||h==="quran"){
       if(!window.acsIsOwner){
         if(!window.acsAuthKnown){paint("home");return}
         if(location.hash!=="#/")location.hash="#/";
@@ -10668,6 +10887,17 @@ requestAnimationFrame(updateSsScroll);
           var b=document.getElementById("topAdmin");
           if(b&&window.acsIsOwner)b.click();
         },60);
+        return;
+      }
+      if(h==="quran"){
+        /* Quran tab = Studio exact Quran style ke saath. Login confirm
+           honay tak Home — auth aate hi route dobara chalega. */
+        if(!window.acsLoggedIn){paint("home");return}
+        paint("studio","quran");
+        if(!quranActive){
+          quranActive=true;
+          if(window.acsOpenQuran)window.acsOpenQuran();
+        }
         return;
       }
       paint("compare");return;
@@ -10697,7 +10927,17 @@ requestAnimationFrame(updateSsScroll);
     if(!window.acsIsOwner){
       var m=document.getElementById("adminModal");
       if(m)m.classList.remove("open");
+      /* Quran style laga ho to hata do — ye sirf owner ke liye hai */
+      try{
+        if(window.state&&state.template&&state.template.quran&&
+           window.tplByName&&window.applyTemplate)
+          applyTemplate(tplByName("Gulshaan Special"),false);
+      }catch(e){}
     }
+    /* Quran card / marquee owner state ke hisab se dobara banein */
+    try{if(window.buildTemplates)buildTemplates()}catch(e){}
+    try{if(window.buildLandingPopular)buildLandingPopular()}catch(e){}
+    try{if(window.acsPaintMarquee)window.acsPaintMarquee()}catch(e){}
     route();
   };
   window.addEventListener("hashchange",route);route();
@@ -10732,10 +10972,18 @@ requestAnimationFrame(updateSsScroll);
   function setStatus(html){if($("authStatus"))$("authStatus").innerHTML=html||""}
 
   function paintAuthButtons(){
-    var label=currentUser?((profile&&profile.name)?String(profile.name).split(" ")[0]:"Account"):"Login";
+    /* naam header mein NAHI — header button sirf Login/Account,
+       pura naam menu ke andar dikhta hai */
+    var label=currentUser?"Account":"Login";
     if($("topLogin"))$("topLogin").textContent=label;
     if($("navLogin"))$("navLogin").textContent=label;
     if($("drawerLogin"))$("drawerLogin").textContent=label;
+    var fullName=currentUser?String((profile&&profile.name)||currentUser.displayName||"").trim():"";
+    if($("studioMenuName"))$("studioMenuName").textContent=fullName||(currentUser?"Account":"Guest");
+    if($("studioMenuEmail"))$("studioMenuEmail").textContent=currentUser?(currentUser.email||""):"Login karke apna account kholo";
+    if($("studioMenuAvatar"))$("studioMenuAvatar").textContent=(fullName||"L").charAt(0).toUpperCase();
+    if($("drawerAccount"))$("drawerAccount").hidden=!fullName;
+    if($("drawerName"))$("drawerName").textContent=fullName;
   }
   function showTab(tab){
     var login=tab==="login";
@@ -10807,7 +11055,7 @@ requestAnimationFrame(updateSsScroll);
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
     openAuth(currentUser?"signup":"login",
       currentUser?"<b>Bas WhatsApp number de do</b> — phir captions aur export dono khul jayenge."
-        :"<b>Pehle login karo.</b> Account nahi hai to Signup karo — channel ki free video login ke baad bhi milti hai.");
+        :"<b>Pehle login karo.</b> Account nahi hai to Signup karo — login ke baad video free hai.");
   },true);
 
   /* purana credits-wala signup form ab asal account signup kholta hai */
@@ -10906,7 +11154,7 @@ requestAnimationFrame(updateSsScroll);
           if(needsProfile){
             openAuth("signup","<b>Bas WhatsApp number de do</b> — phir Studio khul jayega.");
           }else if(!maybeStudioAfterAuth()&&$("authModal").classList.contains("open")){
-            setStatus("<b>Login ho gaya.</b> Ab video banao — channel ki free video milti hai.");
+            setStatus("<b>Login ho gaya.</b> Ab video banao — video free hai.");
             setTimeout(closeAuth,900);
           }
         },function(){syncStudioAuth()});
@@ -10934,7 +11182,7 @@ requestAnimationFrame(updateSsScroll);
       busy("signupSubmit",false,"Account banao");
       syncStudioAuth();
       if(!needsProfile&&!maybeStudioAfterAuth()){
-        setStatus("<b>Account ban gaya, 1 bonus credit mil gaya.</b> Channel ki free video banao.");
+        setStatus("<b>Account ban gaya, 1 bonus credit mil gaya.</b> Free video banao.");
         setTimeout(closeAuth,1100);
       }
     }).catch(function(err){
@@ -11010,7 +11258,7 @@ requestAnimationFrame(updateSsScroll);
     if(!box||!isOwnerUser(currentUser))return;
     if(!db){st.innerHTML="<b>Login system load nahi hua</b> — internet check karke page refresh karo.";return}
     if(!currentUser){
-      st.innerHTML="<b>Pehle gulshaankhan2@gmail.com se login karo</b> (oopar Login button), phir yahan Refresh dabao — total users aur list aa jayegi.";
+      st.innerHTML="<b>Pehle gulshaankhan2@gmail.com se login karo</b> (menu se Login karo), phir yahan Refresh dabao — total users aur list aa jayegi.";
       return;
     }
     st.textContent="Users load ho rahe hain…";
@@ -11092,12 +11340,43 @@ requestAnimationFrame(updateSsScroll);
 })();
 </script>
 
+
+<script>
+/* Studio menu: kholo/band karo, backdrop + Esc + kisi bhi item par band */
+(function(){
+  var btn=document.getElementById("studioMenuBtn"),menu=document.getElementById("studioMenu"),
+      back=document.getElementById("studioMenuBackdrop"),closeBtn=document.getElementById("studioMenuClose");
+  if(!btn||!menu)return;
+  function setOpen(open){
+    document.body.classList.toggle("studio-menu-open",open);
+    btn.setAttribute("aria-expanded",open?"true":"false");
+    btn.setAttribute("aria-label",open?"Menu band karo":"Menu kholo");
+    menu.setAttribute("aria-hidden",open?"false":"true");
+    if(open&&closeBtn)closeBtn.focus({preventScroll:true});
+    if(!open&&document.body.getAttribute("data-page")==="studio")btn.focus({preventScroll:true});
+  }
+  btn.addEventListener("click",function(){setOpen(!document.body.classList.contains("studio-menu-open"))});
+  if(closeBtn)closeBtn.addEventListener("click",function(){setOpen(false)});
+  if(back)back.addEventListener("click",function(){setOpen(false)});
+  menu.querySelectorAll("a,button").forEach(function(el){
+    if(el===closeBtn)return;
+    el.addEventListener("click",function(){setOpen(false)});
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&document.body.classList.contains("studio-menu-open"))setOpen(false);
+  });
+  window.addEventListener("hashchange",function(){
+    if(document.body.classList.contains("studio-menu-open"))setOpen(false);
+  });
+})();
+</script>
+
 <script>
 /* Style card previews live play — sirf jo card screen par nazar aa raha hai
    wahi animate hota hai, baaki rukay rehte hain taake phone slow na ho.
    Grid dobara bane (filter/search) to naye cards bhi watch ho jate hain. */
 (function(){
-  var grids=[document.getElementById("tplGrid"),document.getElementById("ssGrid")]
+  var grids=[document.getElementById("tplGrid"),document.getElementById("ssGrid"),document.getElementById("landPopGrid")]
     .filter(function(g){return !!g});
   if(!grids.length)return;
   if(!("IntersectionObserver" in window)){
