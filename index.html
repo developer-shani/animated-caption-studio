@@ -911,6 +911,8 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
 .auth-link{background:none;border:0;color:var(--accent);font-weight:800;padding:10px 4px;min-height:44px}
 .sheet{color:var(--text)}
 .sheet input{color:var(--text)}
+/* Compare + Admin sirf owner email ke login par dikhte hain */
+body:not(.is-owner) [data-owner-only]{display:none!important}
 .pub-login{background:#fff;color:#141812;font-weight:900;border:1px solid #d9ded2;padding:10px 16px;border-radius:999px;font-size:14px;min-height:44px}
 .rules-pre{background:#0d0d14;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre;color:#cfd2e0}
 @media(max-width:760px){.toolbar{flex-wrap:wrap}#topSample{display:none}}
@@ -928,7 +930,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
   <button class="pill" id="topSample">Try sample</button>
   <button class="pill" id="topCredits" title="Credits aur free videos">◆ <span id="creditCount">0</span> credits</button>
   <button class="pill" id="topLogin" type="button">Login</button>
-  <button class="pill" id="topAdmin">Admin</button>
+  <button class="pill" id="topAdmin" data-owner-only>Admin</button>
   <button class="pill primary" id="topExport">Export</button>
 </div>
 
@@ -941,7 +943,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
     <a href="#/studio" data-route="studio">Studio</a>
     <a href="#/pricing" data-route="pricing">Pricing</a>
     <a href="#/guides" data-route="guides">Guides</a>
-    <a href="#/compare" data-route="compare">Compare</a>
+    <a href="#/compare" data-route="compare" data-owner-only>Compare</a>
   </nav>
   <button class="pub-login" id="navLogin" type="button">Login</button>
   <a class="pub-cta" href="#/studio">Free banao</a>
@@ -1089,7 +1091,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
           <option value="english">English</option>
           <option value="auto">Auto-detect (koi aur language)</option>
         </select>
-        <button class="btn primary big-cta" id="transcribeBtn" disabled>Fast model (Pro) se captions banao — fast + accurate</button>
+        <button class="btn primary big-cta" id="transcribeBtn" disabled>Generate free captions</button>
         <button class="btn" id="sampleBtn">Sample se try karo</button>
       </div>
       <div class="status" style="margin-top:6px">Video mein <b>Roman Urdu</b> boli hai to pehla option hi rakho — AI Urdu sunega aur captions Roman Urdu mein likhega, bilkul video ke mutabiq.</div>
@@ -1366,7 +1368,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
   </section>
 
 
-  <section class="land-sec" data-page-sec="compare" aria-label="Competitor comparison aur SEO">
+  <section class="land-sec" data-page-sec="compare" data-owner-only aria-label="Competitor comparison aur SEO">
     <h2>Compare — bare caption tools</h2>
     <p class="lead">10 Dec 2026 ko paanch bare tools ki websites, prices aur SEO check ki gayi. Roman Urdu in paanchon mein se kisi ke paas confirm nahi — wahi hamara edge hai.</p>
     <details class="guide" open><summary>Paanchon ka sasta paid plan aur rank ki wajah</summary>
@@ -1394,7 +1396,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
 
   <footer class="land-foot">
     <span><b>Lafzo</b> — AI video caption generator, Roman Urdu aur Urdu script mein.</span>
-    <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a> · <a href="#/compare">ZapCap / Submagic alternative</a></span>
+    <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a><span data-owner-only> · <a href="#/compare">ZapCap / Submagic alternative</a></span></span>
     <span>86 styles · no watermark · channel ki free video</span>
   </footer>
 </div>
@@ -1715,7 +1717,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
   </div>
 </div>
 
-<div class="modal-backdrop" id="adminModal" role="dialog" aria-label="Admin">
+<div class="modal-backdrop" id="adminModal" data-owner-only role="dialog" aria-label="Admin">
   <div class="sheet admin-sheet">
     <div class="sheet-head">
       <div><h3>Admin</h3><p id="adminSub">Is device ka admin — projects, exports aur settings yahan se sambhalo.</p></div>
@@ -1751,22 +1753,22 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
 
         
         <h4 class="adm-h">Total users — login wale saare accounts</h4>
-        <div class="status" id="admUsersStatus" style="margin-top:0">Users load karne ke liye Refresh dabao. List sirf tab aayegi jab tum apne admin email se login ho aur Firestore rules mein <b>acs_users</b> ki permission lagi ho.</div>
+        <div class="status" id="admUsersStatus" style="margin-top:0">Users load karne ke liye Refresh dabao. List sirf tab aayegi jab tum <b>gulshaankhan2@gmail.com</b> se login ho aur Firestore rules mein <b>acs_users</b> ki permission lagi ho.</div>
         <div id="admUsersList"><p class="note">Abhi users load nahi hue.</p></div>
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshUsers" type="button">Users refresh karo</button>
         </div>
         <details style="margin-top:12px">
           <summary style="font-weight:800;cursor:pointer;min-height:44px">Users list na aaye to — Firestore rules (aik dafa lagana hai)</summary>
-          <p class="note">Firebase Console → Firestore Database → Rules mein ye block add karke Publish karo. <b>apna-admin-email@gmail.com</b> ki jagah apna wo email likho jis se tum is tool mein login karoge. Us ke baad yahan Refresh dabao, total users aur list aa jayegi.</p>
+          <p class="note">Firebase Console → Firestore Database → Rules mein ye block add karke Publish karo. Rules mein admin email <b>gulshaankhan2@gmail.com</b> likha hai — usi email se login karke yahan Refresh dabao, total users aur list aa jayegi.</p>
           <pre class="rules-pre" id="acsRulesText">match /acs_users/{uid} {
   allow create: if request.auth != null &amp;&amp; request.auth.uid == uid;
   allow get: if request.auth != null &amp;&amp; (request.auth.uid == uid
-    || request.auth.token.email == 'apna-admin-email@gmail.com');
+    || request.auth.token.email == 'gulshaankhan2@gmail.com');
   allow list: if request.auth != null
-    &amp;&amp; request.auth.token.email == 'apna-admin-email@gmail.com';
+    &amp;&amp; request.auth.token.email == 'gulshaankhan2@gmail.com';
   allow update: if request.auth != null &amp;&amp; (request.auth.uid == uid
-    || request.auth.token.email == 'apna-admin-email@gmail.com');
+    || request.auth.token.email == 'gulshaankhan2@gmail.com');
   allow delete: if false;
 }</pre>
           <button class="btn" id="admCopyRules" type="button">Rules copy karo</button>
@@ -3610,9 +3612,7 @@ function paintEngine(){
     b.classList.toggle("on",b.dataset.engine===transcribeEngine);
   });
   $("scribePanel").style.display=transcribeEngine==="scribe"?"":"none";
-  $("transcribeBtn").textContent=transcribeEngine==="scribe"
-    ?"Fast model se captions banao — Pro"
-    :"AI Captions banao — video sun kar lafz likho (free)";
+  $("transcribeBtn").textContent="Generate free captions";
   var qn=$("qualityNote");
   if(qn){
     var hasKey=$("scribeKey")&&$("scribeKey").value.trim();
@@ -9465,6 +9465,7 @@ requestAnimationFrame(updateSsScroll);
       TEMPLATES.length+" styles";
   }
   function openAdmin(){
+    if(!window.acsIsOwner)return;
     adminMode="login";$("adminPin").value="";
     $("adminLoginStatus").textContent="";
     $("adminModal").classList.add("open");paintAdmin();
@@ -9880,20 +9881,56 @@ requestAnimationFrame(updateSsScroll);
 
 <script>
 (function(){
+  /* Compare + Admin sirf owner email ke liye — baaki sab ke liye hidden,
+     aur seedha link kholne par Home par wapas. Login state auth script
+     acsSetOwner() se batata hai; tab tak protected page nahi dikhta. */
+  window.acsOwnerEmail="gulshaankhan2@gmail.com";
+  window.acsIsOwner=false;
+  window.acsAuthKnown=false;
   var titles={home:"AI Video Caption Generator — Roman Urdu Captions | Lafzo",
     studio:"Studio — Lafzo",pricing:"Pricing — Lafzo",
     guides:"Guides — Roman Urdu Captions | Lafzo",
     compare:"Compare — Lafzo"};
-  function route(){
-    var h=(location.hash||"#/").replace(/^#\/?/,"");
-    var page=titles[h]?h:"home";
-    if(h&&!titles[h]&&h!=="")page="studio";
+  function paint(page){
+    var changed=document.body.getAttribute("data-page")!==page;
     document.body.setAttribute("data-page",page);
     document.title=titles[page];
     document.querySelectorAll("[data-route]").forEach(function(a){
       a.classList.toggle("on",a.getAttribute("data-route")===page);});
-    window.scrollTo(0,0);
+    if(changed)window.scrollTo(0,0);
   }
+  function route(){
+    var h=(location.hash||"#/").replace(/^#\/?/,"");
+    if(h==="compare"||h==="admin"){
+      if(!window.acsIsOwner){
+        if(!window.acsAuthKnown){paint("home");return}
+        if(location.hash!=="#/")location.hash="#/";
+        paint("home");return;
+      }
+      if(h==="admin"){
+        paint("studio");
+        setTimeout(function(){
+          var b=document.getElementById("topAdmin");
+          if(b&&window.acsIsOwner)b.click();
+        },60);
+        return;
+      }
+      paint("compare");return;
+    }
+    var page=titles[h]?h:"home";
+    if(h&&!titles[h]&&h!=="")page="studio";
+    paint(page);
+  }
+  window.acsSetOwner=function(isOwner){
+    window.acsIsOwner=!!isOwner;
+    window.acsAuthKnown=true;
+    document.body.classList.toggle("is-owner",window.acsIsOwner);
+    if(!window.acsIsOwner){
+      var m=document.getElementById("adminModal");
+      if(m)m.classList.remove("open");
+    }
+    route();
+  };
   window.addEventListener("hashchange",route);route();
 })();
 </script>
@@ -9917,6 +9954,10 @@ requestAnimationFrame(updateSsScroll);
   try{
     if(window.firebase){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore()}
   }catch(e){auth=null;db=null}
+
+  var OWNER_EMAIL=window.acsOwnerEmail||"gulshaankhan2@gmail.com";
+  function isOwnerUser(user){return !!user&&String(user.email||"").trim().toLowerCase()===OWNER_EMAIL}
+  function syncOwner(){if(window.acsSetOwner)window.acsSetOwner(isOwnerUser(currentUser))}
 
   function growth(){try{return window.acsGrowthSnapshot?window.acsGrowthSnapshot():{}}catch(e){return{}}}
   function setStatus(html){if($("authStatus"))$("authStatus").innerHTML=html||""}
@@ -10063,7 +10104,7 @@ requestAnimationFrame(updateSsScroll);
 
   if(auth){
     auth.onAuthStateChanged(function(user){
-      currentUser=user;authReady=true;
+      currentUser=user;authReady=true;syncOwner();
       if(user){
         afterLogin(false).then(function(){
           paintAuthButtons();
@@ -10078,7 +10119,7 @@ requestAnimationFrame(updateSsScroll);
         profile=null;needsProfile=false;paintAuthButtons();
       }
     });
-  }else{authReady=true}
+  }else{authReady=true;syncOwner()}
 
   $("authSignupForm").addEventListener("submit",function(e){
     e.preventDefault();
@@ -10158,7 +10199,7 @@ requestAnimationFrame(updateSsScroll);
 
   $("authLogout").addEventListener("click",function(){
     if(auth)auth.signOut();
-    currentUser=null;profile=null;needsProfile=false;paintAuthButtons();closeAuth();
+    currentUser=null;profile=null;needsProfile=false;syncOwner();paintAuthButtons();closeAuth();
   });
 
   /* ---- admin: total users + list ---- */
@@ -10169,10 +10210,10 @@ requestAnimationFrame(updateSsScroll);
   }
   function loadAdminUsers(){
     var box=$("admUsersList"),st=$("admUsersStatus");
-    if(!box)return;
+    if(!box||!isOwnerUser(currentUser))return;
     if(!db){st.innerHTML="<b>Login system load nahi hua</b> — internet check karke page refresh karo.";return}
     if(!currentUser){
-      st.innerHTML="<b>Pehle apne admin email se login karo</b> (oopar Login button), phir yahan Refresh dabao — total users aur list aa jayegi.";
+      st.innerHTML="<b>Pehle gulshaankhan2@gmail.com se login karo</b> (oopar Login button), phir yahan Refresh dabao — total users aur list aa jayegi.";
       return;
     }
     st.textContent="Users load ho rahe hain…";
@@ -10196,7 +10237,7 @@ requestAnimationFrame(updateSsScroll);
       }).join("");
     }).catch(function(err){
       if($("admTotalUsers"))$("admTotalUsers").textContent="–";
-      st.innerHTML="<b>Users list nahi aayi.</b> Do cheezein check karo: (1) tum apne <b>admin email</b> se login ho, "+
+      st.innerHTML="<b>Users list nahi aayi.</b> Do cheezein check karo: (1) tum <b>gulshaankhan2@gmail.com</b> se login ho, "+
         "(2) Firestore rules mein <b>acs_users</b> wala block laga hai (neeche wala hissa kholo, rules copy karke Firebase Console mein Publish karo). "+
         "("+esc((err&&err.code)||"error")+")";
     });
@@ -10204,7 +10245,7 @@ requestAnimationFrame(updateSsScroll);
   if($("admRefreshUsers"))$("admRefreshUsers").addEventListener("click",loadAdminUsers);
   if($("admCopyRules"))$("admCopyRules").addEventListener("click",function(){
     var t=$("acsRulesText")?$("acsRulesText").textContent:"";
-    function done(){$("admUsersStatus").innerHTML="<b>Rules copy ho gaye.</b> Firebase Console → Firestore → Rules mein paste karke Publish karo, email apna admin wala likhna."}
+    function done(){$("admUsersStatus").innerHTML="<b>Rules copy ho gaye.</b> Firebase Console → Firestore → Rules mein paste karke Publish karo — admin email gulshaankhan2@gmail.com rules mein likha hai."}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(done);
     else done();
   });
