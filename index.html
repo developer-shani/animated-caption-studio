@@ -916,6 +916,132 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
 .pub-login{background:#fff;color:#141812;font-weight:900;border:1px solid #d9ded2;padding:10px 16px;border-radius:999px;font-size:14px;min-height:44px}
 .rules-pre{background:#0d0d14;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre;color:#cfd2e0}
 @media(max-width:760px){.toolbar{flex-wrap:wrap}#topSample{display:none}}
+
+/* ===== World-best polish: header, hero, sections, footer ===== */
+::selection{background:#a8dc2e;color:#141812}
+body:not([data-page="studio"]){
+  background:
+    radial-gradient(900px 420px at 85% -80px,rgba(168,220,46,.20),transparent 60%),
+    radial-gradient(700px 380px at -10% 0,rgba(37,211,102,.10),transparent 55%),
+    #f4f6f1;color:#141812}
+.logo-dot{background:linear-gradient(145deg,#c6f04a,#8fce1d);color:#141812;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 16px rgba(101,163,13,.35)}
+/* Header */
+.pub-nav{top:12px;max-width:1180px;width:calc(100% - 28px);margin-top:12px;gap:8px;
+  padding:9px 10px 9px 14px;background:rgba(255,255,255,.88);border:1px solid rgba(20,24,18,.08);
+  box-shadow:0 18px 44px rgba(20,30,10,.12),0 2px 8px rgba(20,30,10,.06);backdrop-filter:blur(16px) saturate(1.4)}
+.pub-nav .brand{font-size:21px;letter-spacing:-.03em;gap:9px;margin-right:6px}
+.pub-nav .brand .logo-dot,.foot-brand .logo-dot{display:grid;width:32px;height:32px;border-radius:10px;font-size:17px;flex:none}
+.pub-nav nav{justify-content:center;gap:2px}
+.pub-nav nav a{font-size:14.5px;padding:9px 14px;transition:background .15s,color .15s}
+.pub-nav nav a:hover{background:#eef2e6;color:#141812}
+.pub-nav nav a.on{background:#141812;color:#fff;box-shadow:0 6px 16px rgba(20,24,18,.25)}
+.pub-login{border-color:rgba(20,24,18,.14);padding:10px 18px;transition:border-color .15s,background .15s}
+.pub-login:hover{border-color:#141812;background:#fff}
+.pub-cta{background:linear-gradient(145deg,#bdef3f,#93d61f);padding:12px 20px;
+  box-shadow:0 10px 24px rgba(101,163,13,.35),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s,box-shadow .15s}
+.pub-cta:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(101,163,13,.42)}
+.wa-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:900;
+  background:#25d366;color:#fff;border-radius:999px;padding:11px 18px;font-size:14.5px;line-height:1;
+  box-shadow:0 10px 24px rgba(37,211,102,.35);transition:transform .15s,box-shadow .15s,background .15s}
+.wa-link:hover{background:#1eb85a;transform:translateY(-1px)}
+.wa-link svg{width:19px;height:19px;flex:none;fill:currentColor}
+.wa-link.ghost{background:#fff;color:#128c4a;border:1.5px solid #25d366;box-shadow:none}
+.wa-link.ghost:hover{background:#e9fbef}
+.pub-wa{padding:11px 15px;font-size:14px}
+@media(max-width:640px){
+  .pub-nav{top:8px;width:calc(100% - 16px);margin-top:8px;border-radius:24px;padding:9px;gap:6px}
+  .pub-nav .brand{font-size:19px;margin-right:auto}
+  .pub-nav .brand .logo-dot{width:29px;height:29px;border-radius:9px}
+  .pub-wa{padding:0;width:40px;height:40px;justify-content:center}
+  .pub-wa span{display:none}
+  .pub-login{padding:9px 13px;font-size:13.5px;min-height:40px}
+  .pub-cta{padding:11px 14px;font-size:13.5px;margin-left:0}
+  .pub-nav nav{order:3;flex-basis:100%;background:#eef2e6;border-radius:999px;padding:4px;gap:2px}
+  .pub-nav nav a{flex:1;text-align:center;padding:8px 4px;font-size:13.5px}
+}
+/* Hero */
+.land{max-width:1180px;padding-left:20px;padding-right:20px}
+body:not([data-page="studio"]) .hero{padding-top:56px;gap:34px}
+body:not([data-page="studio"]) .hero h1{font-family:Archivo,system-ui,sans-serif;font-weight:900;
+  font-size:clamp(44px,7.4vw,78px);letter-spacing:-.04em;line-height:.98}
+body:not([data-page="studio"]) .hero h1 .hl{color:#4d7c0f;
+  background:linear-gradient(transparent 62%,rgba(168,220,46,.55) 62%);padding:0 .06em;border-radius:4px}
+body:not([data-page="studio"]) .hero-sub{font-size:clamp(16px,2.4vw,19px);line-height:1.65;margin-top:20px}
+.hero-cta{gap:12px;margin-top:26px;align-items:center}
+body:not([data-page="studio"]) .land .btn{border-radius:999px;box-shadow:0 4px 14px rgba(20,30,10,.06);
+  transition:transform .15s,box-shadow .15s,border-color .15s}
+body:not([data-page="studio"]) .land .btn:hover{transform:translateY(-1px);border-color:#141812}
+body:not([data-page="studio"]) .land .btn.primary{background:linear-gradient(145deg,#bdef3f,#93d61f);
+  border-color:transparent;box-shadow:0 14px 30px rgba(101,163,13,.38),inset 0 1px 0 rgba(255,255,255,.6)}
+.hero-cta .wa-link{min-height:56px;padding:14px 22px;font-size:16px}
+.hero-chips{margin-top:22px}
+body:not([data-page="studio"]) .chip{padding:9px 15px;box-shadow:0 3px 10px rgba(20,30,10,.05)}
+.phone{border-radius:40px;border:6px solid #141812;
+  background:linear-gradient(165deg,#2c3a22,#10140d 58%,#0b0e09);
+  box-shadow:0 40px 80px rgba(20,30,10,.35),0 8px 24px rgba(20,30,10,.18)}
+.phone::after{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  width:88px;height:22px;border-radius:999px;background:#141812}
+.phone-tag{top:42px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);color:#fff}
+.marquee{margin-left:-20px;margin-right:-20px;padding:14px 0;background:rgba(255,255,255,.55);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+/* Sections + cards */
+.land-sec{padding:52px 0 6px}
+.land-sec h2{font-size:clamp(28px,4.8vw,42px);letter-spacing:-.03em}
+.land-sec .lead{font-size:16.5px}
+body:not([data-page="studio"]) .how-card,
+body:not([data-page="studio"]) .plan,
+body:not([data-page="studio"]) .faq details,
+body:not([data-page="studio"]) .guide{border-radius:24px;border-color:rgba(20,24,18,.07);
+  box-shadow:0 14px 34px rgba(20,30,10,.07)}
+.how-card{padding:26px}
+.how-card .n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(145deg,#c6f04a,#8fce1d);color:#141812!important;font-size:22px;
+  font-family:Archivo,sans-serif;font-weight:900;box-shadow:0 8px 20px rgba(101,163,13,.35)}
+.how-card h3{font-size:18px;margin:14px 0 7px}
+.how-card .wa-link{margin-top:16px;padding:11px 16px;font-size:14px}
+.plan{padding:30px}
+body:not([data-page="studio"]) .plan.pop{border-color:#65a30d;
+  box-shadow:0 24px 54px rgba(101,163,13,.22),0 0 0 1px #65a30d}
+.plan .price{font-size:44px}
+.style-strip span{padding:11px 18px;box-shadow:0 6px 16px rgba(20,30,10,.10)}
+.final-cta{border-radius:34px;padding:48px 28px;margin:56px 0 10px;
+  background:radial-gradient(560px 260px at 50% -60px,rgba(168,220,46,.35),transparent 65%),#141812;
+  box-shadow:0 34px 70px rgba(20,30,10,.30)}
+.final-cta h2{font-size:clamp(28px,4.8vw,42px);letter-spacing:-.03em}
+.final-cta .cta-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.final-cta .wa-link{min-height:56px;padding:14px 24px;font-size:16px}
+/* Footer — dark panel, WhatsApp channel sab se aakhir mein */
+.land-foot{display:block;background:radial-gradient(520px 240px at 90% -40px,rgba(37,211,102,.22),transparent 65%),#12160f;
+  color:#c9d2c2;border:0;border-radius:32px;margin:52px 0 30px;padding:36px 34px 26px;
+  box-shadow:0 34px 70px rgba(20,30,10,.28);font-size:14.5px}
+.foot-grid{display:grid;gap:28px}
+@media(min-width:860px){.foot-grid{grid-template-columns:1.5fr 1fr 1fr 1.3fr}}
+.foot-brand{display:flex;align-items:center;gap:10px;color:#fff;font-size:24px;font-weight:900;letter-spacing:-.03em}
+.foot-brand .logo-dot{width:36px;height:36px;border-radius:11px;font-size:19px}
+.foot-tag{margin:14px 0 0;line-height:1.65;max-width:30em}
+.foot-h{color:#fff;font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:4px 0 14px}
+.foot-links{display:grid;gap:10px}
+body:not([data-page="studio"]) .land-foot a,.land-foot a{color:#e8eee2;text-decoration:none;font-weight:700}
+.land-foot .foot-links a:hover{color:#bdef3f}
+.foot-chan p{margin:0 0 16px;line-height:1.65}
+.foot-bottom{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(255,255,255,.12);margin-top:32px;padding-top:22px}
+.foot-bottom .fine{color:#93a189;font-size:13px;font-weight:700}
+@media(max-width:640px){.land-foot{padding:30px 22px 24px;border-radius:26px}.land{padding-left:16px;padding-right:16px}
+  body:not([data-page="studio"]) .hero{padding-top:38px}.hero-cta .btn,.hero-cta .wa-link{flex:1 1 100%;justify-content:center}}
+/* Studio toolbar polish */
+.toolbar{background:rgba(9,9,13,.88);backdrop-filter:blur(16px) saturate(1.3)}
+.toolbar .pill{transition:border-color .15s,background .15s,transform .15s}
+.toolbar .pill:hover{transform:translateY(-1px)}
+.toolbar .pill.primary{background:linear-gradient(145deg,#d4f95e,#a8dc2e);border-color:transparent;
+  box-shadow:0 8px 22px rgba(168,220,46,.35)}
+body:not([data-page="studio"]) .land-foot{color:#d7e0cf;border-color:transparent}
+.foot-tag,.foot-chan p{color:#d7e0cf}
+@media(max-width:640px){.marquee{margin-left:-16px;margin-right:-16px}.pub-nav .brand{flex:none}}
+@media(prefers-reduced-motion:reduce){.pub-cta,.wa-link,.land .btn,.toolbar .pill{transition:none}
+  .pub-cta:hover,.wa-link:hover,body:not([data-page="studio"]) .land .btn:hover,.toolbar .pill:hover{transform:none}}
 </style>
 </head>
 <body data-page="home">
@@ -945,6 +1071,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
     <a href="#/guides" data-route="guides">Guides</a>
     <a href="#/compare" data-route="compare" data-owner-only>Compare</a>
   </nav>
+  <a class="wa-link pub-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" aria-label="WhatsApp channel follow karo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2.1 1c.3.1.5.2.6.3 0 .1 0 .7-.2 1.2Z"/></svg><span>Channel</span></a>
   <button class="pub-login" id="navLogin" type="button">Login</button>
   <a class="pub-cta" href="#/studio">Free banao</a>
 </header>
@@ -957,6 +1084,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
       <div class="hero-cta">
         <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center">Channel ki free video banao</a>
         <a class="btn" href="#/pricing" style="text-decoration:none;display:inline-flex;align-items:center">Pricing dekho</a>
+        <a class="wa-link ghost" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2.1 1c.3.1.5.2.6.3 0 .1 0 .7-.2 1.2Z"/></svg>WhatsApp channel follow karo</a>
       </div>
       <div class="hero-chips">
         <span class="chip"><b>86</b> caption styles</span>
@@ -989,7 +1117,10 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
   <section class="final-cta" data-page-sec="home" aria-label="Shuru karo">
     <h2>Channel ki free video banao</h2>
     <p>Login karo — channel ki free video milti hai, koi watermark nahi.</p>
-    <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">Studio kholo</a>
+    <div class="cta-row">
+      <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">Studio kholo</a>
+      <a class="wa-link" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2.1 1c.3.1.5.2.6.3 0 .1 0 .7-.2 1.2Z"/></svg>WhatsApp channel follow karo</a>
+    </div>
   </section>
 </div>
 
@@ -1330,7 +1461,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
     <div class="earn">
       <div class="how-card"><div class="n">+5</div><h3>5 doston ko share karo</h3><p>Har share par 1 credit, paanch pure karne par 2 bonus. Tumhara apna coupon code bhi doston ko do — jo lagayega, usay bhi credits milenge.</p></div>
       <div class="how-card"><div class="n">+3</div><h3>Coupon lagao</h3><p>Dost ka coupon code lagao aur foran 3 credits lo. Apna code aage bhejo taake dost bhi kamayein aur tum bhi.</p></div>
-      <div class="how-card"><div class="n">+2</div><h3>Channel follow karo</h3><p>Channel follow karke 2 credits lo — do videos free, sirf follow par.</p></div>
+      <div class="how-card"><div class="n">+2</div><h3>Channel follow karo</h3><p>WhatsApp channel follow karke 2 credits lo — do videos free, sirf follow par.</p><a class="wa-link" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2.1 1c.3.1.5.2.6.3 0 .1 0 .7-.2 1.2Z"/></svg>WhatsApp channel kholo</a></div>
     </div>
     <div class="hero-cta"><button class="btn primary" id="earnOpen" type="button">Mere credits kholo</button></div>
   </section>
@@ -1395,9 +1526,40 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
   </section>
 
   <footer class="land-foot">
-    <span><b>Lafzo</b> — AI video caption generator, Roman Urdu aur Urdu script mein.</span>
-    <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a><span data-owner-only> · <a href="#/compare">ZapCap / Submagic alternative</a></span></span>
-    <span>86 styles · no watermark · channel ki free video</span>
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><span class="logo-dot" aria-hidden="true">L</span>Lafzo</div>
+        <p class="foot-tag">AI video caption generator — Roman Urdu aur Urdu script mein. 86 styles, koi watermark nahi, channel ki free video.</p>
+      </div>
+      <div>
+        <div class="foot-h">Pages</div>
+        <div class="foot-links">
+          <a href="#/">Home</a>
+          <a href="#/studio">Studio</a>
+          <a href="#/pricing">Pricing</a>
+          <a href="#/guides">Guides</a>
+          <span data-owner-only><a href="#/compare">Compare</a></span>
+        </div>
+      </div>
+      <div>
+        <div class="foot-h">Tools</div>
+        <div class="foot-links">
+          <a href="#/studio">Roman Urdu captions</a>
+          <a href="#/studio">Urdu script captions</a>
+          <a href="#/guides">Reels captions guide</a>
+          <span data-owner-only><a href="#/compare">ZapCap / Submagic alternative</a></span>
+        </div>
+      </div>
+      <div class="foot-chan">
+        <div class="foot-h">WhatsApp Channel</div>
+        <p>Naye styles, free credits aur updates sab se pehle channel par milenge. Follow kar lo.</p>
+        <a class="wa-link" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2.1 1c.3.1.5.2.6.3 0 .1 0 .7-.2 1.2Z"/></svg>Channel follow karo</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="fine">© 2026 Lafzo · 86 styles · no watermark · channel ki free video</span>
+      <a class="wa-link" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" aria-label="WhatsApp channel follow karo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2.1 1c.3.1.5.2.6.3 0 .1 0 .7-.2 1.2Z"/></svg>WhatsApp Channel</a>
+    </div>
   </footer>
 </div>
 
@@ -1787,7 +1949,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
           <button class="btn" id="admAddCredits">+5 credits do</button>
           <button class="btn" id="admPro3">Pro 3 month on karo</button>
           <button class="btn" id="admProOff">Pro off karo</button>
-          <div class="g-row"><input type="text" id="admChannelUrl" placeholder="Channel link (follow button ke liye)" aria-label="Channel link"><button class="btn" id="admChannel">Save</button></div>
+          <div class="g-row"><input type="text" id="admChannelUrl" value="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" placeholder="Channel link (follow button ke liye)" aria-label="Channel link"><button class="btn" id="admChannel">Save</button></div>
           <div class="g-row"><input type="date" id="admSaleDate" aria-label="Sale ki aakhri tareekh" style="flex:1;min-width:170px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px"><button class="btn" id="admSale">Sale tareekh set karo</button></div>
           <div class="g-row"><input type="text" id="admPromoCode" placeholder="Promo coupon (maslan EID5)" aria-label="Promo coupon code"><button class="btn" id="admPromo">Coupon banao</button></div>
           <button class="btn danger" id="admResetGrowth">Credits / videos reset karo</button>
@@ -1798,7 +1960,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
   </div>
 </div>
 
-<footer>Duo Combo styles mein hook lafz script/serif font mein aur baaki lafz clean bold mein aate hain — font pair step 3 se badal sakte ho. Har style wahi lafz-timing use karta hai jo AI ne nikali — style badalne se timing kabhi nahi bigadti. Fast Shorts ke liye word-by-word styles, taleemi videos ke liye stacked emphasis, aur podcast/interview ke liye calm clean styles best rehte hain.</footer>
+<footer>Duo Combo styles mein hook lafz script/serif font mein aur baaki lafz clean bold mein aate hain — font pair step 3 se badal sakte ho. Har style wahi lafz-timing use karta hai jo AI ne nikali — style badalne se timing kabhi nahi bigadti. Fast Shorts ke liye word-by-word styles, taleemi videos ke liye stacked emphasis, aur podcast/interview ke liye calm clean styles best rehte hain.<br><a class="wa-link" style="margin-top:14px" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2.1 1c.3.1.5.2.6.3 0 .1 0 .7-.2 1.2Z"/></svg>WhatsApp channel follow karo</a></footer>
 
 <video id="srcVideo" playsinline crossorigin="anonymous"></video>
 <script>
@@ -9632,9 +9794,9 @@ requestAnimationFrame(updateSsScroll);
 
   /* ---- follow ---- */
   $("followOpen").addEventListener("click",function(){
-    var url=lsGet("acs_channel_url")||"";
+    var url=lsGet("acs_channel_url")||"https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K";
     if(url)window.open(url,"_blank");
-    else $("followStatus").textContent="Channel link admin ne abhi set nahi kiya. Follow karke neeche wala button dabao.";
+    else $("followStatus").textContent="Follow karke neeche wala button dabao.";
   });
   function requireWa(source){
     var wa=($("gWa")?$("gWa").value.trim():"")||G.wa||"";
