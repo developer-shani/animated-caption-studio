@@ -827,6 +827,15 @@ body[data-route="quran"] .qgen-panel.qgen-on{display:block}
 .qgen-progress{height:4px;background:var(--hair);border-radius:4px;overflow:hidden}
 .qgen-progress span{display:block;height:100%;width:0;background:var(--accent)}
 .qgen-status{border-top:1px solid var(--hair);padding-top:10px;margin-top:10px;font-size:13.5px;line-height:1.55}
+.linklike{background:none;border:0;padding:0;color:var(--amber-hi,#f4c96a);font-weight:800;text-decoration:underline;cursor:pointer;font-size:inherit;font-family:inherit}
+.sm-api{padding:2px 0 10px;display:grid;gap:8px}
+.sm-api>b{font-size:14px}
+.sm-api .scribe-panel{margin-top:0;padding:12px}
+.sm-api .scribe-panel .field-row{flex-wrap:wrap}
+.sm-api .scribe-panel input[type=password]{flex:1 1 100%;min-width:0}
+.sm-api .scribe-panel .btn{flex:1 1 auto}
+.qgen-engine{width:100%}
+.qgen-engine-note{font-size:13px;line-height:1.5}
 #qgenScenes{display:grid;gap:8px}
 #qgenAnalysis{font-size:13.5px;line-height:1.55}
 
@@ -1002,7 +1011,7 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand{order:1}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .toolbar-sep{order:1}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar #topCredits{order:2}
-  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-menu-btn{order:3}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #topExportBtn{order:3}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .project-name{flex:1 1 100%;order:4;max-width:none;min-height:34px;padding:4px 10px;font-size:14px}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef{flex:1 1 100%;order:5;justify-content:center;min-height:44px}
 }
@@ -1625,7 +1634,7 @@ body.studio-menu-open .studio-menu{transform:translateX(0);visibility:visible;
   .toolbar-sep{display:none}
   .toolbar .spacer{order:2}
   .toolbar #topCredits{order:3;padding:9px 11px}
-  .studio-menu-btn{order:4;padding:0 12px}
+  #topExportBtn{order:3;padding:0 12px}
   .smb-label{display:none}
   .toolbar .project-name{order:5;flex:1 1 auto;max-width:none;min-width:0;
     border-color:var(--line);background:var(--panel)}
@@ -1638,6 +1647,57 @@ body.studio-menu-open .studio-menu{transform:translateX(0);visibility:visible;
 @media(prefers-reduced-motion:reduce){
   .studio-menu,.studio-menu-backdrop{transition:none}
 }
+
+/* ===== v54b: header Export button (menu ki jagah) + export overlay +
+   success celebration + step3 collapse + font preview =====
+   Header: logo tap = menu khulega; hamburger ki jagah Export button.
+   Quran route par Export button nahi (wahan apna GENERATE flow hai). */
+.top-export-btn{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;
+  padding:0 18px;background:linear-gradient(180deg,var(--amber-hi),var(--accent));
+  border:1px solid var(--accent);border-radius:2px;color:var(--on-amber);cursor:pointer;
+  font-family:Oswald,sans-serif;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.top-export-btn:active{filter:brightness(1.08)}
+body[data-route="quran"] #topExportBtn{display:none}
+.toolbar .studio-brand{cursor:pointer}
+.brand-menu-hint{font-size:11px;color:var(--muted);margin-left:2px;align-self:center}
+/* Export progress overlay — CapCut jaisa: poori screen blur, bara % + ETA */
+.exp-overlay{position:fixed;inset:0;z-index:300;display:grid;place-items:center;
+  background:rgba(5,4,3,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  animation:expOvIn .3s ease}
+.exp-overlay[hidden]{display:none}
+@keyframes expOvIn{from{opacity:0}to{opacity:1}}
+.exp-overlay-card{width:min(88vw,380px);text-align:center;padding:34px 26px 28px;
+  background:rgba(20,18,16,.92);border:1px solid var(--line);border-radius:4px}
+.exp-overlay-pct{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;
+  font-size:84px;line-height:1;color:var(--amber-hi)}
+.exp-overlay-bar{height:10px;border-radius:99px;background:#2b2620;overflow:hidden;margin:22px 0 12px}
+.exp-overlay-bar i{display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,var(--amber-hi),var(--accent));transition:width .25s ease}
+.exp-overlay-eta{font-size:16px;font-weight:700;color:var(--text)}
+.exp-overlay-sub{margin-top:8px;font-size:13px;color:var(--muted)}
+/* Export success — khaas moment: animated check + Preview / Edit */
+.exp-cele{display:grid;place-items:center;margin:6px 0 2px}
+.exp-cele-tick{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,var(--amber-hi),var(--accent));color:var(--on-amber);
+  font-size:38px;font-weight:900;box-shadow:0 0 0 8px rgba(226,166,61,.14),0 0 34px rgba(226,166,61,.35);
+  animation:expCelePop .55s cubic-bezier(.22,1.4,.36,1)}
+@keyframes expCelePop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.exp-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.exp-actions .btn{min-height:52px;font-size:15px}
+@media(max-width:480px){.exp-actions{grid-template-columns:1fr}}
+/* Step3 (Apna Touch Do) — collapsed mein sirf fonts + toggle nazar aaye */
+#step3More{max-height:0;opacity:0;overflow:hidden;
+  transition:max-height .55s cubic-bezier(.22,1,.36,1),opacity .4s ease}
+#step3.step3-open #step3More{max-height:1800px;opacity:1}
+#step3Head{cursor:pointer;user-select:none}
+#step3Head .step3-chev{display:inline-block;margin-left:6px;font-size:15px;color:var(--accent);
+  transition:transform .4s ease}
+#step3.step3-open #step3Head .step3-chev{transform:rotate(180deg)}
+.step3-toggle{margin-top:12px}
+.font-preview{margin-top:8px;padding:9px 12px;border:1px solid var(--hair);border-radius:2px;
+  background:var(--panel2);font-size:21px;line-height:1.3;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:var(--text)}
+.font-preview small{display:block;font-size:11px;color:var(--muted);font-family:Archivo,sans-serif;margin-top:2px}
 
 /* ===== Landing: popular captions, Studio jaisi live-playing preview ===== */
 .land-pop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
@@ -1861,9 +1921,9 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
   body[data-page="studio"] .tpl .prev{height:84px}
   body[data-page="studio"] .tpl.sig-card .prev{height:104px}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .project-name{
-    flex:1 1 120px;min-width:0;min-height:44px}
+    flex:1 1 100%;order:4;max-width:none;min-width:0;min-height:34px;padding:4px 10px;font-size:14px}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef{
-    flex:none;min-height:44px}
+    flex:1 1 100%;order:5;justify-content:center;min-height:44px}
 }
 
 /* ===== v52: credit economy, Earn page, plans, admin shell ===== */
@@ -2002,13 +2062,13 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
 <body data-page="home" data-route="home">
 
 <div class="toolbar">
-  <a class="studio-brand" href="#/" aria-label="Lafzo home"><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span></a>
+  <a class="studio-brand" href="#/" aria-label="Lafzo home — menu kholo" title="Menu kholo"><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span><span class="brand-menu-hint" aria-hidden="true">▾</span></a>
   <span class="toolbar-sep" aria-hidden="true"></span>
   <input class="project-name" id="projectName" value="My Project" aria-label="Project name">
   <div class="spacer"></div>
   <button class="pill" id="topCredits" title="Credits aur earning">◆ <span id="creditCount">0</span> <span id="creditWord">credits</span></button>
   <button class="add-ref-btn" id="ssAddRef" type="button" aria-expanded="false" title="Color Match — reference image se video ke rang copy karo"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
-  <button class="studio-menu-btn" id="studioMenuBtn" type="button" aria-label="Menu kholo" aria-expanded="false" aria-controls="studioMenu"><span class="smb-lines" aria-hidden="true"><i></i><i></i></span><span class="smb-label">Menu</span></button>
+  <button class="top-export-btn" id="topExportBtn" type="button" aria-label="Export par jao">⬆ Export</button>
 </div>
 
 <div class="studio-menu-backdrop" id="studioMenuBackdrop" aria-hidden="true"></div>
@@ -2037,6 +2097,19 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
     <button class="pill sm-row" id="topSample" type="button">Try sample</button>
     <button class="pill sm-row" id="topAdmin" type="button" data-owner-only>Admin</button>
     <button class="pill sm-row sm-login" id="topLogin" type="button">Login</button>
+  </div>
+  <p class="side-eyebrow">Settings</p>
+  <div class="sm-api" id="apiSettings">
+    <b>API Settings</b>
+    <p class="sm-note">Fast model ki key yahan save hoti hai — sirf is device par. Main screen par key kabhi nazar nahi aati.</p>
+    <div class="scribe-panel" id="scribePanel">
+      <div class="field-row">
+        <label class="lbl" for="scribeKey">Fast model key</label>
+        <input type="password" id="scribeKey" placeholder="Pro key yahan paste karo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Fast model key">
+        <button class="btn" id="scribeKeyClear" type="button">Key clear karo</button>
+      </div>
+      <div class="status" id="scribeKeyStatus">Key is device par save ho jayegi — agli dafa dobara nahi daalni padegi.</div>
+    </div>
   </div>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <p class="side-note sm-note">93 caption styles · All languages supported</p>
@@ -2280,7 +2353,12 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
             <div id="qgenAudioInfo">Abhi koi voice nahi — upar tareeqa chuno.</div>
           </div>
           <div class="qgen-step">
-            <b>3 · Analyze — Whisper + breaks</b>
+            <b>3 · Analyze — lafz aur scenes nikalo</b>
+            <div class="seg engine-seg qgen-engine" id="qgenEngineSeg">
+              <button type="button" data-qengine="scribe" class="on">Fast model<small>Pro · sab se fast</small></button>
+              <button type="button" data-qengine="whisper">Free model<small>phone par chalta hai · bilkul free</small></button>
+            </div>
+            <div class="status qgen-engine-note" id="qgenEngineNote"></div>
             <button type="button" class="btn" id="qgenAnalyze">Analyze karo — lafz, breaks aur strong lafz nikalo</button>
             <div id="qgenAnalysis"></div>
           </div>
@@ -2351,14 +2429,7 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
         </div>
       </div>
       <div class="status" id="qualityNote" style="margin-top:10px"></div>
-      <div class="scribe-panel" id="scribePanel">
-        <div class="field-row">
-          <label class="lbl" for="scribeKey">Fast model key</label>
-          <input type="password" id="scribeKey" placeholder="Pro key yahan paste karo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Fast model key">
-          <button class="btn" id="scribeKeyClear" type="button">Key clear karo</button>
-        </div>
-        <div class="status" id="scribeKeyStatus">Key is device par save ho jayegi — agli dafa dobara nahi daalni padegi.</div>
-      </div>
+      <div class="status" id="scribeKeyHint" hidden><button type="button" class="linklike" id="scribeKeyLink">API Settings mein key dalo</button> — Fast model ke liye key chahiye, warna Free model chalega.</div>
       <div class="progress" id="prog"><i id="progBar"></i></div>
       <div class="status" id="status">Sample chal raha hai — koi bhi template tap karo aur animation dekho. Apni video ke liye upar upload karo.</div>
       <details>
@@ -2395,13 +2466,18 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
     </div>
 
     <div class="panel" id="step3">
-      <h2><span class="step-num">3</span> Apna touch do</h2>
+      <h2 id="step3Head"><span class="step-num">3</span> Apna touch do <span class="step3-chev" aria-hidden="true">▾</span></h2>
       <p class="sub">Font, size, rang aur position — jo change karo ge preview mein live dikhega.</p>
       <div class="ctrl-grid">
         <div class="ctrl"><label for="fontSel">Font (main)</label>
-          <select id="fontSel"></select></div>
+          <select id="fontSel"></select>
+          <div class="font-preview" id="fontPreview">GULSHAAN — caption<small>Is font mein likha hai</small></div></div>
         <div class="ctrl"><label for="font2Sel">Duo / hook font</label>
-          <select id="font2Sel"></select></div>
+          <select id="font2Sel"></select>
+          <div class="font-preview" id="font2Preview">Hook — preview<small>Is font mein likha hai</small></div></div>
+      </div>
+      <div class="step3-more" id="step3More">
+      <div class="ctrl-grid">
         <div class="ctrl"><label for="sizeRange">Caption size</label>
           <input type="range" id="sizeRange" min="55" max="170" value="100"></div>
         <div class="ctrl"><label for="posRange">Position (upar ↔ neeche)</label>
@@ -2440,6 +2516,8 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
         <button class="btn" id="resetStyleBtn">Original style par wapas</button>
       </div>
       <div class="status" id="styleEditStatus">Font, rang, size, position yahan badlo — pasand aaye to <b>Edited style save karo</b> dabao.</div>
+      </div>
+      <button class="more-toggle step3-toggle" id="step3Toggle" type="button" aria-expanded="false">▼ Poori settings kholo — size, rang, position</button>
     </div>
 
 
@@ -2480,13 +2558,12 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
       </div>
       <div class="status" id="expQualityStatus" style="margin:0 0 12px"></div>
       <div class="save-folder" id="saveFolderCard">
-        <strong>📁 Save folder — Internal storage ke shuru mein</strong>
-        <p id="saveFolderText">Har export aik hi folder mein save hoga taake file dhoondhne ke liye aage andar na jana pade.</p>
+        <strong>📁 Save folder</strong>
+        <p id="saveFolderText">Har export aik hi folder mein save hoga.</p>
         <button class="btn" id="saveFolderBtn" type="button">📁 Save folder set karo</button>
       </div>
       <div class="export-grid">
         <div class="export-card" style="grid-column:1/-1"><strong>Video with captions</strong>
-          <span>Captions video ke andar burn ho jayenge. Seedha Shorts / Reels / TikTok par upload karo.</span>
           <button class="btn primary" id="expBurn" style="width:100%;min-height:60px;font-size:16.5px;font-weight:900">Download MP4 video</button></div>
         <div class="export-card exp-more-card" hidden><strong>Green-screen captions</strong>
           <span>Sirf captions green background par. CapCut / Premiere mein chroma-key karke kisi bhi video par lagao.</span>
@@ -2512,9 +2589,14 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
         </div>
       </div>
       <div class="exp-result" id="expResult" hidden>
+        <div class="exp-cele" aria-hidden="true"><span class="exp-cele-tick">✓</span></div>
         <h3 id="expResultTitle">✓ Video tayyar hai</h3>
         <p id="expResultText"></p>
         <button class="btn primary save-big" id="expSaveBtn" type="button">⬇ Video download karo</button>
+        <div class="exp-actions">
+          <button class="btn" id="expPreviewBtn" type="button">▶ Preview dekho</button>
+          <button class="btn" id="expEditBtn" type="button">✎ Dobara edit karo</button>
+        </div>
         <div class="dl-progress" id="expDlProgress" hidden>
           <div class="dl-progress-head"><span id="expDlLabel">Download ho raha hai…</span><strong id="expDlPct">0%</strong></div>
           <div class="dl-bar" id="expDlBarWrap" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="expDlBar"></i></div>
@@ -4784,6 +4866,7 @@ function applyTemplate(tpl,announce){
   state.animSpeed=1;state.wordsPerLine=tpl.g||3;state.timingOffset=0;
   state.strokeWidth=1;state.popIntensity=1;
   $("fontSel").value=tpl.f;$("font2Sel").value=state.font2;$("sizeRange").value=100;
+  if(typeof paintFontPreview==="function")paintFontPreview();
   $("posRange").value=Math.round(state.posY*100);
   $("tglUpper").classList.toggle("on",state.upper);
   $("tglStroke").classList.toggle("on",state.stroke);
@@ -4980,9 +5063,33 @@ document.querySelectorAll("#tplFilter button").forEach(function(b){
 $("tplSearch").addEventListener("input",function(){buildTemplates()});
 var fontSel=$("fontSel"),font2Sel=$("font2Sel");
 buildFontSelect(fontSel);buildFontSelect(font2Sel);
-fontSel.addEventListener("change",function(){state.font=fontSel.value;state.weight=FONT_W[state.font]||800;syncCloneControls()});
-font2Sel.addEventListener("change",function(){state.font2=font2Sel.value;syncCloneControls();
+/* Font (main) + Duo font: select khud aur neeche preview — dono mein
+   font ka naam USI font mein dikhe, taake select karne se pehle pata ho. */
+function paintFontPreview(){
+  var f=fontSel.value,f2=font2Sel.value;
+  fontSel.style.fontFamily="'"+f+"',sans-serif";
+  font2Sel.style.fontFamily="'"+f2+"',sans-serif";
+  var p1=$("fontPreview"),p2=$("font2Preview");
+  if(p1){p1.style.fontFamily="'"+f+"',sans-serif";p1.style.fontWeight=FONT_W[f]||800;}
+  if(p2){p2.style.fontFamily="'"+f2+"',sans-serif";p2.style.fontWeight=FONT_W[f2]||400;}
+}
+paintFontPreview();
+fontSel.addEventListener("change",function(){state.font=fontSel.value;state.weight=FONT_W[state.font]||800;syncCloneControls();paintFontPreview()});
+font2Sel.addEventListener("change",function(){state.font2=font2Sel.value;syncCloneControls();paintFontPreview();
   setStatus("<b>Duo font "+font2Sel.value+"</b> lag gaya — hook / chhoti line is font mein aayegi, baaki lafz main font mein.");});
+/* Step3 (Apna Touch Do) — collapsed mein sirf fonts nazar aayein;
+   header ya toggle dabao to poori settings khulein (animation ke saath). */
+(function(){
+  var p=$("step3"),t=$("step3Toggle"),h=$("step3Head");
+  if(!p||!t)return;
+  function setStep3(open){
+    p.classList.toggle("step3-open",open);
+    t.setAttribute("aria-expanded",open?"true":"false");
+    t.innerHTML=open?"▲ Band karo — sirf fonts dikhao":"▼ Poori settings kholo — size, rang, position";
+  }
+  t.addEventListener("click",function(){setStep3(!p.classList.contains("step3-open"))});
+  if(h)h.addEventListener("click",function(){setStep3(!p.classList.contains("step3-open"))});
+})();
 $("sizeRange").addEventListener("input",function(){state.sizeMul=Number($("sizeRange").value)/100;syncCloneControls()});
 $("posRange").addEventListener("input",function(){state.posY=Number($("posRange").value)/100;if(state.template.quran)state.posY=clamp(state.posY,.44,.485);syncCloneControls()});
 [["tglStroke","stroke"],["tglUpper","upper"],["tglShadow","shadow"]].forEach(function(pair){
@@ -5376,7 +5483,8 @@ function paintEngine(){
   document.querySelectorAll("#engineSeg button").forEach(function(b){
     b.classList.toggle("on",b.dataset.engine===transcribeEngine);
   });
-  $("scribePanel").style.display=transcribeEngine==="scribe"?"":"none";
+  var kh=$("scribeKeyHint");
+  if(kh)kh.hidden=!(transcribeEngine==="scribe"&&!($("scribeKey")&&$("scribeKey").value.trim()));
   $("transcribeBtn").textContent="Generate free captions";
   var qn=$("qualityNote");
   if(qn){
@@ -5384,9 +5492,20 @@ function paintEngine(){
     qn.innerHTML=transcribeEngine==="scribe"
       ?(hasKey
         ?"<b>Best quality on hai:</b> Fast model (Pro) (sab se accurate) + HD 1080p export default hai."
-        :"<b>Best quality ke liye:</b> Fast model key daalo to Fast model chalega (sab se accurate). Key na ho to <b>Free model</b> chuno — wahan bhi best quality chalegi.")
+        :"<b>Best quality ke liye:</b> Fast model key chahiye — menu mein <b>API Settings</b> mein key dalo, phir Fast model chalega (sab se accurate). Key na ho to <b>Free model</b> chuno — wahan bhi best quality chalegi.")
       :"<b>Free model:</b> pehli dafa ~80 MB download hoga (Wi-Fi best), phir cache se chalega.";
   }
+}
+/* API Settings kholo (side menu) — key sirf wahin dikhti hai, main screen par kabhi nahi */
+function openApiSettings(){
+  var menu=document.getElementById("studioMenu");
+  document.body.classList.add("studio-menu-open");
+  if(menu){menu.setAttribute("aria-hidden","false");
+    var sec=document.getElementById("apiSettings");
+    if(sec)setTimeout(function(){sec.scrollIntoView({behavior:"smooth",block:"start"});},60);
+  }
+  var keyInput=$("scribeKey");
+  if(keyInput)setTimeout(function(){keyInput.focus({preventScroll:true});},350);
 }
 document.querySelectorAll("#engineSeg button").forEach(function(b){
   b.addEventListener("click",function(){
@@ -5409,11 +5528,13 @@ $("scribeKey").addEventListener("input",function(){
     $("scribeKeyStatus").innerHTML="Key Fast model dashboard ke <b>Pro Keys</b> section se milegi — caption permission wali key paste karo, is device par save ho jayegi.";
   }
   paintEngine();
+  if(window.qgenPaintEngine)window.qgenPaintEngine();
 });
 $("scribeKeyClear").addEventListener("click",function(){
   $("scribeKey").value="";lsSet(LS_KEY,null);
   $("scribeKeyStatus").textContent="Key clear ho gayi — is device se bhi delete ho gayi hai.";
   paintEngine();
+  if(window.qgenPaintEngine)window.qgenPaintEngine();
   $("scribeKey").focus();
 });
 (function restoreKey(){
@@ -5423,6 +5544,8 @@ $("scribeKeyClear").addEventListener("click",function(){
     $("scribeKeyStatus").innerHTML="<b>Key save hai is device par</b> — dobara daalne ki zaroorat nahi. Video upload karke Fast model wala button dabao.";
   }
 })();
+var skLink=$("scribeKeyLink");
+if(skLink)skLink.addEventListener("click",function(){openApiSettings();});
 /* Roman Urdu aam lafz: transcription ki aam ghaltiyan (extra l, double
    letter, ghalat spelling) auto-theek, baaki doubtful lafz highlight */
 var ROMAN_COMMON=("zamana zamanay se ye hai hain aur jo koi kuch ek do teen char paanch das so hazar lakh crore " +
@@ -5554,9 +5677,8 @@ async function transcribeScribe(){
   var btn=$("transcribeBtn"),conf=langConf();
   var key=$("scribeKey").value.trim();
   if(!key){
-    setStatus("<b>Pehle Fast model key daalo</b> — upar wale khane mein paste karo, phir ye button dabao. Key nahi hai to model <b>Free</b> kar lo, wo bina key ke phone par chalta hai.");
-    $("scribeKey").scrollIntoView({behavior:"smooth",block:"center"});
-    $("scribeKey").focus();
+    setStatus("<b>Pehle Fast model key daalo</b> — menu mein <b>API Settings</b> khul rahi hai, wahan key paste karo, phir ye button dabao. Key nahi hai to model <b>Free</b> kar lo, wo bina key ke phone par chalta hai.");
+    openApiSettings();
     return;
   }
   if(!state.videoFile){
@@ -5865,8 +5987,8 @@ function paintExpFormat(){
   $("expBurn").textContent="Download "+expFormat.toUpperCase()+" "+qLabel+" video";
   $("expGreen").textContent="Download "+expFormat.toUpperCase()+" "+qLabel+" overlay";
   $("expFormatStatus").innerHTML=expFormat==="mp4"
-    ?"<b>MP4 = CapCut-ready.</b> File seedhi standard MP4 (H.264 + AAC, sahi duration ke saath) banti hai — gallery mein 0:00 nahi aayega aur CapCut \"File not supported\" nahi kahega. Export ke dauran screen on rakho."
-    :"<b>WebM CapCut mein nahi chalta</b> — CapCut \"File not supported\" kahega. CapCut ke liye upar MP4 rakho; WebM sirf Chrome/VLC ke liye hai.";
+    ?"<b>MP4 — CapCut ready ✓</b>"
+    :"<b>WebM CapCut mein nahi chalta</b> — MP4 rakho.";
 }
 document.querySelectorAll("#expFormatSeg button").forEach(function(b){
   b.addEventListener("click",function(){
@@ -5874,6 +5996,25 @@ document.querySelectorAll("#expFormatSeg button").forEach(function(b){
     b.classList.add("on");expFormat=b.dataset.format;paintExpFormat();
   });
 });
+/* Export progress overlay (CapCut jaisa) — export chalte waqt poori
+   screen blur + bara % + baaki time; khatam hote hi hat jata hai. */
+var acsExpT0=0;
+function acsExpOverlayShow(){var o=$("expOverlay");if(o){o.hidden=false;acsExpT0=Date.now();acsExpOverlaySet(0,"Tayyar ho raha hai…");}}
+function acsExpOverlaySet(p,label){
+  var o=$("expOverlay");if(!o||o.hidden)return;
+  p=Math.max(0,Math.min(1,p||0));
+  var pct=Math.round(p*100);
+  $("expOverlayPct").textContent=pct+"%";
+  $("expOverlayBar").style.width=pct+"%";
+  var eta=$("expOverlayEta");
+  if(eta){
+    if(p>0.03&&acsExpT0){
+      var el=(Date.now()-acsExpT0)/1000,rem=el*(1-p)/p;
+      eta.textContent="Taqreeban "+(rem>=60?Math.round(rem/60)+" minute":Math.max(1,Math.round(rem))+" second")+" baaki";
+    }else if(label){eta.textContent=label;}
+  }
+}
+function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;}
 async function exportVideo(green,bgColor){
   if(state.exporting)return;
   if(!captionsGuard())return;
@@ -5887,6 +6028,7 @@ async function exportVideo(green,bgColor){
   var tick=null,silentCtx=null;
   try{
     var dur=totalDuration();
+    acsExpOverlayShow();
     /* Pehla rasta: seedha standard MP4 encoder (H.264 + AAC, sahi duration).
        Purana rasta phone par fragmented MP4 banata tha — gallery mein
        0:00, sirf green, CapCut "File not supported" — aur 32 MB converter
@@ -5898,6 +6040,7 @@ async function exportVideo(green,bgColor){
         $("expStatus").innerHTML="<b>MP4 export ho raha hai…</b> screen on rakho, tab band na karo.";
         var wc=await window.acsWebCodecsExport({green:green,dur:dur,
           onProgress:function(p,label){
+            acsExpOverlaySet(p,label);
             $("expProgBar").style.width=Math.max(2,Math.min(99,Math.round(p*100)))+"%";
             $("expStatus").innerHTML="<b>"+escHtml(label||"MP4 export ho raha hai…")+"</b> "+
               Math.round(p*100)+"% · screen on rakho, tab band na karo.";
@@ -5981,6 +6124,7 @@ async function exportVideo(green,bgColor){
     var fmtLabel=(rec.mimeType||mime).indexOf("mp4")>=0?"MP4":"WebM";
     tick=setInterval(function(){
       var t=currentTime();
+      acsExpOverlaySet(dur?t/dur:0);
       $("expProgBar").style.width=clamp(100*t/dur,0,100)+"%";
       $("expStatus").innerHTML="<b>"+fmtLabel+" export ho raha hai…</b> "+t.toFixed(0)+" / "+dur.toFixed(0)+
         " second · tab khula aur screen on rakho.";
@@ -6026,6 +6170,7 @@ async function exportVideo(green,bgColor){
         if(!window.acsMakeCapCutMp4)throw new Error("converter missing");
         blob=await window.acsMakeCapCutMp4(blob,rawExt,hasAudio,function(p){
           var pct=Math.max(5,Math.min(99,Math.round(p*100)));
+          acsExpOverlaySet(p);
           $("expProgBar").style.width=pct+"%";
           $("expStatus").innerHTML="<b>CapCut-ready MP4 ban raha hai… "+pct+"%</b> "+
             "Screen on rakho, tab band na karo — khatam hote hi file neeche aa jayegi.";
@@ -6072,6 +6217,7 @@ async function exportVideo(green,bgColor){
     if(silentCtx){try{silentCtx.close()}catch(e){}}
     state.exporting=false;state.green=false;state.screenBg="#00b140";
     $("expBurn").disabled=false;$("expGreen").disabled=false;
+    acsExpOverlayHide();
     setTimeout(function(){$("expProg").classList.remove("show")},1500);
   }
 }
@@ -6123,6 +6269,7 @@ function applyStyleSnapshot(s,announce){
 function syncCloneControls(){
   var cf=$("cloneFont");if(!cf)return;
   cf.value=state.font;$("cloneFont2").value=state.font2;$("font2Sel").value=state.font2;
+  if(typeof paintFontPreview==="function")paintFontPreview();
   $("cloneSize").value=Math.round(state.sizeMul*100);
   $("clonePos").value=Math.round(state.posY*100);
   $("animSpeedRange").value=Math.round(state.animSpeed*100);
@@ -6144,6 +6291,7 @@ function syncCloneControls(){
   $("cloneShadowTgl").classList.toggle("on",state.shadow);
   /* keep step-3 controls showing the same values */
   $("fontSel").value=state.font;
+  if(typeof paintFontPreview==="function")paintFontPreview();
   $("sizeRange").value=Math.round(state.sizeMul*100);
   $("posRange").value=Math.round(state.posY*100);
   /* styles sheet wale size/position sliders bhi hamesha sync rahen */
@@ -10275,8 +10423,8 @@ function paintQuality(){
       ?(window.acsQuality==="720"?"720×720":"1080×1080")
       :(window.acsQuality==="720"?"720×1280":"1080×1920");
   $("expQualityStatus").innerHTML=window.acsQuality==="720"
-    ?"<b>720p chuna hai ("+dims+")</b> — quality HD se kam hai, file halki hogi. <b>Best results ke liye HD 1080p rakho;</b> 720 sirf tab rakho jab phone slow ho ya HD export ruk raha ho."
-    :"<b>HD 1080p on hai ("+dims+")</b> — preview aur export dono aik hi best quality par hain, green-screen bhi HD mein jayega. File thori bari hogi, yehi best result hai.";
+    ?"<b>720p ("+dims+")</b> — halki file, quality HD se kam."
+    :"<b>HD 1080p ("+dims+") — best quality ✓</b>";
   if(typeof paintExpFormat==="function")paintExpFormat();
 }
 document.querySelectorAll("#expQualitySeg button").forEach(function(b){
@@ -11594,6 +11742,74 @@ requestAnimationFrame(updateSsScroll);
     }finally{btn.disabled=false;}
   });
 
+  /* --- Fast / Free model (Studio wala Fast — ElevenLabs Scribe) ---
+     Key kabhi yahan nazar nahi aati: sirf API Settings (menu) mein
+     save hoti hai; yahan sirf saved key chup-chaap use hoti hai. */
+  Q.engine=(function(){var k=($("scribeKey")&&$("scribeKey").value.trim())||(typeof lsGet==="function"?lsGet(LS_KEY):null);return k?"scribe":"whisper";})();
+  function qgenKey(){return ($("scribeKey")&&$("scribeKey").value.trim())||(typeof lsGet==="function"?lsGet(LS_KEY)||"":"");}
+  function paintQEngine(){
+    document.querySelectorAll("#qgenEngineSeg button").forEach(function(b){
+      b.classList.toggle("on",b.dataset.qengine===Q.engine);
+    });
+    var note=$("qgenEngineNote");if(!note)return;
+    var hasKey=!!qgenKey();
+    if(Q.engine==="scribe"&&hasKey)note.innerHTML="<b>Fast model on hai</b> — captions seconds mein baneinge.";
+    else if(Q.engine==="scribe")note.innerHTML="<b>Fast model ke liye key chahiye</b> — <button type=\"button\" class=\"linklike\" id=\"qgenKeyLink\">API Settings mein key dalo</button>, ya <b>Free model</b> chuno.";
+    else note.innerHTML="<b>Free model:</b> pehli dafa ~80 MB download hoga (Wi-Fi best), phir cache se chalega.";
+  }
+  document.querySelectorAll("#qgenEngineSeg button").forEach(function(b){
+    b.addEventListener("click",function(){
+      Q.engine=b.dataset.qengine;paintQEngine();
+      if(Q.engine==="whisper"&&typeof preloadWhisper==="function")preloadWhisper();
+    });
+  });
+  $("qgenEngineNote").addEventListener("click",function(e){
+    if(e.target&&e.target.id==="qgenKeyLink"&&typeof openApiSettings==="function")openApiSettings();
+  });
+  paintQEngine();
+  window.qgenPaintEngine=paintQEngine;
+  /* Fast model (Scribe): 16kHz WAV bhejo, word timestamps lo — Studio ke
+     transcribeScribe wala hi rasta (model scribe_v3, word granularity). */
+  async function qgenTranscribeScribe(key){
+    setStatus("<b>Fast model ko awaz bheji ja rahi hai…</b> transcript aam tor par seconds mein aa jata hai.");
+    var form=new FormData();
+    form.append("file",wavBlob(),"quran-voice.wav");
+    form.append("model_id","scribe_v3");
+    form.append("timestamps_granularity","word");
+    form.append("diarize","false");
+    form.append("tag_audio_events","false");
+    /* reciter = Urdu tarjuma (Studio ka LANG_CONF wala code);
+       upload = auto-detect (language_code bheja hi nahi). */
+    if(Q.method!=="upload")form.append("language_code",LANG_CONF["roman-urdu"].scribe||"ur");
+    var res=await scribeUpload(form,key,function(frac){
+      setStatus("<b>Awaz upload ho rahi hai… "+Math.round(frac*100)+"%</b> (Fast model)");
+    });
+    var data=null;try{data=JSON.parse(res.text)}catch(e){}
+    if(res.status<200||res.status>=300){
+      var detail="";
+      if(data){var d=data.detail||data.message||data.error||"";detail=typeof d==="string"?d:JSON.stringify(d);}
+      if(/payment_required/i.test(detail))throw new Error("Fast model account ka payment pending hai (payment_required) — billing clear karne ke baad Fast model chalega");
+      if(res.status===401||res.status===403)throw new Error("Pro key qabool nahi hui ("+res.status+") — key theek hai aur us par caption permission hai, ye check karo"+(detail?": "+detail.slice(0,120):""));
+      if(res.status===429)throw new Error("Fast model limit lag gayi (429) — thori der baad try karo ya credits check karo");
+      throw new Error("Fast model ne error diya ("+res.status+")"+(detail?": "+detail.slice(0,140):""));
+    }
+    var tokens=(data&&data.words)||[],words=[];
+    tokens.forEach(function(tok){
+      if(tok.type&&tok.type!=="word")return;
+      var text=String(tok.text||"").trim();if(!text)return;
+      text=toRomanUrdu(text);
+      var start=Number(tok.start)||0,end=(tok.end!=null?Number(tok.end):Number(tok.start)||0);
+      if(end<=start)end=start+.3;
+      var parts=text.split(/\s+/).filter(Boolean),totalLen=parts.join("").length||1,cur=start;
+      parts.forEach(function(part){
+        var dur=Math.max(.06,(end-start)*part.length/totalLen);
+        words.push({text:part,start:cur,end:Math.min(end,cur+dur),imp:false,energy:0});
+        cur+=dur;
+      });
+    });
+    if(!words.length){var e2=new Error("Fast model ko awaz samajh nahi aayi — saaf Urdu bolna zaroori hai");e2.noFallback=true;throw e2;}
+    return words;
+  }
   /* --- STEP 3: analyze (Whisper word timestamps + breaks + energy) --- */
   var STARTERS={albatta:1,aur:1,lekin:1,magar:1,jab:1,agar:1,phir:1,to:1,kyun:1,isliye:1,ke:1};
   var VERBNEXT={kare:1,karta:1,karti:1,karte:1,rakha:1,banane:1,kaafi:1,hoga:1,hogi:1,hai:1};
@@ -11718,11 +11934,35 @@ requestAnimationFrame(updateSsScroll);
     el.innerHTML=html;
     paintSceneNeed();paintScenes();paintSfx();
   }
+  /* lafz milne ke baad: energy, breaks, groups, scenes, SFX — Whisper aur
+     Fast model dono isi raste se guzarte hain. */
+  function qgenAfterWords(words){
+      qgenAfterWords(words);
+  }
   $("qgenAnalyze").addEventListener("click",async function(){
     if(!Q.audio16||!Q.audioDur){setStatus("<b>Pehle voice lao</b> — upload karo ya reciter se lao.");return;}
     var btn=$("qgenAnalyze");btn.disabled=true;
     var oldCb=window.whisperProgressCb;
     try{
+      /* Fast model pehle: key ho to Scribe se seconds mein lafz lo;
+         na chale to Free model khud start ho jata hai (neeche). */
+      if(Q.engine==="scribe"){
+        var qk=qgenKey();
+        if(!qk){
+          Q.engine="whisper";paintQEngine();
+          setStatus("<b>Fast model key save nahi hai</b> — is liye <b>Free model</b> chal raha hai. Key daal do (menu → API Settings) to agli dafa Fast model chalega.");
+        }else{
+          try{
+            var sw=await qgenTranscribeScribe(qk);
+            qgenAfterWords(sw);
+            return;
+          }catch(se){
+            if(se&&se.noFallback)throw se;
+            Q.engine="whisper";paintQEngine();
+            setStatus("<b>Fast model nahi chala</b> ("+esc(String(se&&se.message||se).slice(0,200))+") — waqt zaya na ho, is liye <b>Free model khud start kar diya hai</b>, captions phone par ban rahe hain.");
+          }
+        }
+      }
       setStatus("<b>AI sun raha hai…</b> Whisper model (pehli dafa ~80 MB download, phir cache).");
       window.whisperProgressCb=function(p){
         if(p&&p.status==="progress"&&p.total)
@@ -12121,6 +12361,7 @@ requestAnimationFrame(updateSsScroll);
   });
   /* --- STEP 7: GENERATE -> MP4 (app ka WebCodecs+Mp4Muxer rasta) --- */
   function setProg(p,txt){
+    if(typeof acsExpOverlaySet==="function")acsExpOverlaySet(p,txt);
     var b=$("qgenProgBar");if(b)b.style.width=Math.round(p*100)+"%";
     var el=$("qgenProg");if(el)el.textContent=txt||"";
   }
@@ -12143,6 +12384,7 @@ requestAnimationFrame(updateSsScroll);
     if(!window.VideoEncoder||!window.VideoFrame){setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Chrome/Edge mein kholo — ya server version ka intezar karo.");return;}
     Q.generating=true;
     var btn=$("qgenGenerate");btn.disabled=true;
+    if(typeof acsExpOverlayShow==="function")acsExpOverlayShow();
     stopPreview();
     try{
       setProg(0.02,"Muxer tayyar ho raha hai…");
@@ -12249,6 +12491,7 @@ requestAnimationFrame(updateSsScroll);
       setStatus("<b>Generate nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,140))+"). Dobara try karo — ya server version ka intezar karo.");
     }finally{
       Q.generating=false;btn.disabled=false;
+      if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
     }
   });
   /* initial paint */
@@ -13700,9 +13943,10 @@ requestAnimationFrame(updateSsScroll);
 
 
 <script>
-/* Studio menu: kholo/band karo, backdrop + Esc + kisi bhi item par band */
+/* Studio menu: LOGO tap se kholo/band karo (hamburger ki jagah ab Export
+   button hai) — backdrop + Esc + kisi bhi item par band */
 (function(){
-  var btn=document.getElementById("studioMenuBtn"),menu=document.getElementById("studioMenu"),
+  var btn=document.querySelector(".toolbar .studio-brand"),menu=document.getElementById("studioMenu"),
       back=document.getElementById("studioMenuBackdrop"),closeBtn=document.getElementById("studioMenuClose");
   if(!btn||!menu)return;
   function setOpen(open){
@@ -13713,11 +13957,11 @@ requestAnimationFrame(updateSsScroll);
     if(open&&closeBtn)closeBtn.focus({preventScroll:true});
     if(!open&&document.body.getAttribute("data-page")==="studio")btn.focus({preventScroll:true});
   }
-  btn.addEventListener("click",function(){setOpen(!document.body.classList.contains("studio-menu-open"))});
+  btn.addEventListener("click",function(e){e.preventDefault();setOpen(!document.body.classList.contains("studio-menu-open"))});
   if(closeBtn)closeBtn.addEventListener("click",function(){setOpen(false)});
   if(back)back.addEventListener("click",function(){setOpen(false)});
   menu.querySelectorAll("a,button").forEach(function(el){
-    if(el===closeBtn)return;
+    if(el===closeBtn||el.closest("#apiSettings"))return;
     el.addEventListener("click",function(){setOpen(false)});
   });
   document.addEventListener("keydown",function(e){
@@ -13755,5 +13999,15 @@ requestAnimationFrame(updateSsScroll);
   });
 })();
 </script>
+
+<!-- Export progress overlay — CapCut jaisa: poori screen blur, bara % + baaki time -->
+<div class="exp-overlay" id="expOverlay" hidden aria-live="polite">
+  <div class="exp-overlay-card">
+    <div class="exp-overlay-pct" id="expOverlayPct">0%</div>
+    <div class="exp-overlay-bar"><i id="expOverlayBar"></i></div>
+    <div class="exp-overlay-eta" id="expOverlayEta">Tayyar ho raha hai…</div>
+    <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
+  </div>
+</div>
 </body>
 </html>
