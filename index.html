@@ -1419,6 +1419,48 @@ footer{color:var(--muted)}
   .side-menu,.side-backdrop,.side-nav a,.menu-btn i{transition:none}
   .side-nav a{opacity:1;transform:none}
 }
+/* --- style card previews live play: har card apni animation chalata hai,
+   pehli line phir doosri line, bilkul caption ki tarah. Sirf screen par
+   nazar aane wale cards animate hote hain (.live, neeche wala script). --- */
+.tpl .prev{overflow:hidden}
+.tpl.live .prev .t>span{animation-duration:2.4s;animation-iteration-count:infinite;
+  animation-timing-function:cubic-bezier(.22,1.36,.36,1);animation-delay:var(--d,0s);
+  will-change:transform,opacity}
+.tpl.live .prev .t>span:last-child{animation-delay:calc(var(--d,0s) + .42s)}
+.tpl.live[data-anim="pop"] .prev .t>span,
+.tpl.live[data-anim="box"] .prev .t>span{animation-name:tplPop}
+.tpl.live[data-anim="bounce"] .prev .t>span{animation-name:tplBounce}
+.tpl.live[data-anim="fade"] .prev .t>span,
+.tpl.live[data-anim="type"] .prev .t>span{animation-name:tplFade}
+.tpl.live[data-anim="slide"] .prev .t>span,
+.tpl.live[data-anim="rise"] .prev .t>span{animation-name:tplSlide}
+.tpl.live[data-anim="wave"] .prev .t>span{animation-name:tplWave}
+.tpl.live[data-anim="glow"] .prev .t>span{animation-name:tplGlow}
+.tpl.live[data-anim="stacked"] .prev .t>span{animation-name:tplStacked}
+.tpl.live[data-anim="karaoke"] .prev .t>span{animation-name:tplKaraoke}
+@keyframes tplPop{0%{opacity:0;transform:scale(.55)}14%{opacity:1;transform:scale(1.13)}
+  24%,86%{opacity:1;transform:scale(1)}96%,100%{opacity:0;transform:scale(.92)}}
+@keyframes tplBounce{0%{opacity:0;transform:translateY(16px) scale(.8)}
+  16%{opacity:1;transform:translateY(-6px) scale(1.05)}28%{transform:translateY(3px)}
+  38%,86%{opacity:1;transform:translateY(0) scale(1)}96%,100%{opacity:0;transform:translateY(-4px)}}
+@keyframes tplFade{0%{opacity:0;transform:translateY(8px)}22%,86%{opacity:1;transform:translateY(0)}
+  96%,100%{opacity:0;transform:translateY(-4px)}}
+@keyframes tplSlide{0%{opacity:0;transform:translateX(-26px)}20%,86%{opacity:1;transform:translateX(0)}
+  96%,100%{opacity:0;transform:translateX(10px)}}
+@keyframes tplWave{0%{opacity:0;transform:translateY(10px) rotate(-2deg)}
+  18%{opacity:1;transform:translateY(-4px) rotate(1.5deg)}34%{transform:translateY(3px) rotate(-1deg)}
+  50%,86%{opacity:1;transform:translateY(0) rotate(0)}96%,100%{opacity:0}}
+@keyframes tplGlow{0%{opacity:0;transform:scale(.9)}20%{opacity:1;transform:scale(1.05)}
+  45%{transform:scale(1)}65%{transform:scale(1.03)}86%{opacity:1;transform:scale(1)}
+  96%,100%{opacity:0;transform:scale(.94)}}
+@keyframes tplStacked{0%{opacity:0;transform:translateY(14px) scale(.82)}
+  18%{opacity:1;transform:translateY(-3px) scale(1.06)}30%,86%{opacity:1;transform:translateY(0) scale(1)}
+  96%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes tplKaraoke{0%,8%{opacity:.25;transform:scale(.96)}26%{opacity:1;transform:scale(1.04)}
+  40%,86%{opacity:1;transform:scale(1)}96%,100%{opacity:.25;transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){
+  .tpl.live .prev .t>span{animation:none}
+}
 </style>
 </head>
 <body data-page="home">
@@ -1434,7 +1476,7 @@ footer{color:var(--muted)}
   <button class="pill" id="topCredits" title="Credits aur free videos">◆ <span id="creditCount">0</span> credits</button>
   <button class="pill" id="topLogin" type="button">Login</button>
   <button class="pill" id="topAdmin" data-owner-only>Admin</button>
-  <button class="pill primary" id="topExport">Export</button>
+  <button class="add-ref-btn" id="ssAddRef" type="button"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
 </div>
 
 
@@ -1514,7 +1556,7 @@ footer{color:var(--muted)}
     <p class="chapter">Chapter 02 — Caption styles</p>
     <h2>86 styles, har mood ke liye</h2>
     <p class="lead">Viral word-by-word, saaf minimalist, ya dostana casual — tap karo, preview mein lag gaya.</p>
-    <div class="style-strip"><span>Gulshaan Special</span><span>Quran Gulshaan</span><span>Creator Blue</span><span>Chai Time</span><span>Dostana</span><span>Vlog Daily</span><span>Notebook</span><span>Bubble Talk</span><span>+ 78 aur</span></div>
+    <div class="style-strip"><span>Gulshaan Special</span><span>Quran Gulshaan</span><span>Creator Blue</span><span>Word by Word</span><span>Kinetic Rush</span><span>Gradient Pop</span><span>Aura Glow</span><span>Chai Time</span><span>+ 78 aur</span></div>
   </section>
   <section class="final-cta" data-page-sec="home" aria-label="Shuru karo">
     <p class="chapter">Ab shuru karo</p>
@@ -1639,7 +1681,7 @@ footer{color:var(--muted)}
 
     <div class="panel" id="step2">
       <h2><span class="step-num">2</span> Caption style chuno</h2>
-      <p class="sub">86 styles — sab se popular sab se oopar: <b>Gulshaan Special</b>, <b>Quran Gulshaan</b>, <b>Creator Blue</b> aur viral creator styles, naye <b>Casual</b> styles, phir minimalist aur <b>Duo Combo</b>. Style tap karo, preview mein foran lag jayega.</p>
+      <p class="sub">86 styles — sab se popular sab se oopar: <b>Gulshaan Special</b>, <b>Quran Gulshaan</b>, <b>Creator Blue</b>, phir viral word-by-word styles. Har card ka preview live play hota hai — style tap karo, oopar preview mein foran lag jayega.</p>
       <div class="multi-row">
         <div class="multi-txt">
           <strong>Multi style</strong>
@@ -2039,8 +2081,8 @@ footer{color:var(--muted)}
       <button class="sheet-close" id="ssClose" aria-label="Styles band karo">✕</button>
     </div>
     <div class="ss-ref-row">
-      <button class="add-ref-btn" id="ssAddRef" type="button"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
-      <span class="add-ref-hint">Video ke rang match karo — Intensity + Brightness live preview mein</span>
+      <button class="pill primary" id="topExport" type="button" style="min-height:48px;padding:12px 22px">Export</button>
+      <span class="add-ref-hint">Style pasand aa gaya? Seedha export par jao</span>
     </div>
     <div class="ss-tools" id="ssTools">
       <div class="seg" id="ssFilter">
@@ -2221,7 +2263,7 @@ footer{color:var(--muted)}
       <div id="authForms">
         <div class="auth-tabs" role="tablist" aria-label="Login ya signup">
           <button type="button" id="authTabLogin" class="on">Login</button>
-          <button type="button" id="authTabSignup">Signup — channel ki free video</button>
+          <button type="button" id="authTabSignup">Signup</button>
         </div>
         <form id="loginForm" novalidate>
           <div class="f-field"><label for="liEmail">Email</label><input type="email" id="liEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
@@ -2234,7 +2276,7 @@ footer{color:var(--muted)}
           <div class="f-field"><label for="asEmail">Email (lazmi)</label><input type="email" id="asEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
           <div class="f-field"><label for="asWa">WhatsApp number (lazmi)</label><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
           <div class="f-field"><label for="asPass">Password (lazmi, kam se kam 6 harf)</label><input type="password" id="asPass" autocomplete="new-password" placeholder="Naya password"></div>
-          <button class="btn primary" type="submit" id="signupSubmit" style="width:100%;min-height:56px;font-weight:900">Account banao, channel ki free video</button>
+          <button class="btn primary" type="submit" id="signupSubmit" style="width:100%;min-height:56px;font-weight:900">Account banao</button>
         </form>
         <form id="profileForm" novalidate hidden>
           <p class="status" style="margin-top:0"><b>Bas aik step baqi hai.</b> Apna naam aur WhatsApp number do — is ke baghair captions nahi baneinge.</p>
@@ -2459,6 +2501,104 @@ var TEMPLATES=[
 {n:"Launch Duo",f:"Space Grotesk",w:700,f2:"Titan One",dm:"hook",duo:1,c:"#ffffff",a:"#2ee66b",anim:"pop",lay:"duo",g:5,s:.92,up:1,sample:["NEW","launch"]},
 {n:"Script Hook Duo",f:"Inter",w:800,f2:"Pacifico",dm:"hook",duo:1,c:"#ffffff",a:"#ff5c8a",anim:"pop",lay:"duo",g:5,s:.88,low:1,sample:["watch this","magic"]},
 ];
+/* Sab se achay / sab se popular styles sab se oopar — dono style lists
+   (step 2 grid + neeche wali Styles sheet) isi order mein dikhti hain. */
+var POPULAR_ORDER=[
+"Gulshaan Special",
+"Quran Gulshaan",
+"Creator Blue",
+"Word by Word",
+"Kinetic Rush",
+"Gradient Pop",
+"Aura Glow",
+"Devin Jatho",
+"IShowSpeed",
+"Real Shamani",
+"Trading Bro",
+"Business",
+"Ramish",
+"New Delhi",
+"Fire",
+"Wildfire",
+"Neon Nights",
+"Sticker Pop",
+"Punchline Pro",
+"Shadow Text",
+"Luxury Minimal",
+"Chrome Wave",
+"Tech Bro",
+"Choreo",
+"Kalakarglow",
+"Gamer",
+"Podcast",
+"Chai Time",
+"Dostana",
+"Bubble Talk",
+"Vlog Daily",
+"Gupshup",
+"Fresh Dost",
+"Pyara Sa",
+"Soft Smile",
+"Sticker Dost",
+"Halka Phulka",
+"Sunday Mood",
+"Notebook",
+"Minimal Cream",
+"Sage Calm",
+"Dusty Blue",
+"Blush Serif",
+"Mint Fresh",
+"Quiet Serif",
+"Stone Clean",
+"Sand Dune",
+"Lavender Soft",
+"Peach Soft",
+"Slate Bar",
+"Mono Minimal",
+"Viral",
+"Bouncy Trendy",
+"Attention",
+"Green Pop",
+"Spotlight",
+"Frame Pop",
+"Trendy 2",
+"Afterglow",
+"Headline Duo",
+"Speaker Duo",
+"Script Hook Duo",
+"Event Duo",
+"Launch Duo",
+"Quote Duo",
+"Lower Third Duo",
+"Breaking Duo",
+"Foodie",
+"Foodie 2.0",
+"Marker",
+"Creative",
+"Tokyo",
+"Elite",
+"Risk Taker",
+"Gaming",
+"Ripple",
+"Skyline",
+"Focus",
+"Simple",
+"Glass",
+"Duo",
+"Ink Card",
+"Portugal",
+"After Edit",
+"Transparent",
+"Crazy"
+];
+var tplRankMap={};POPULAR_ORDER.forEach(function(n,i){tplRankMap[n]=i});
+function sortedTemplates(){
+  return TEMPLATES.slice().sort(function(a,b){
+    var ra=tplRankMap[a.n]==null?999:tplRankMap[a.n];
+    var rb=tplRankMap[b.n]==null?999:tplRankMap[b.n];
+    return ra-rb;
+  });
+}
 var KEYWORDS="stop watch secret never always money free viral hook mistake truth finally first best worst how why love hate win grow sales business success million followers views subscribers comment share follow subscribe link bio now today warning shocking impossible ruko dekho suno zaroor lazmi paisa paise kamai kamana seekho ghalti sach jhoot khaas naya tareeqa";
 var state={
   words:[], template:TEMPLATES[0], mode:"full", aspect:"9:16",
@@ -3640,12 +3780,14 @@ function buildTemplates(){
   var grid=$("tplGrid");grid.innerHTML="";
   var filter=document.querySelector("#tplFilter .on").dataset.f;
   var q=$("tplSearch").value.trim().toLowerCase();
-  TEMPLATES.forEach(function(tpl){
+  var tplIdx=0;
+  sortedTemplates().forEach(function(tpl){
     if(filter==="popular"&&!tpl.pop)return;
     if(filter==="casual"&&!tpl.casual)return;
     if(filter==="duo"&&!tpl.duo)return;
     if(q&&tpl.n.toLowerCase().indexOf(q)<0)return;
-    var b=document.createElement("div");b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");b.dataset.name=tpl.n;
+    var b=document.createElement("div");b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");b.dataset.name=tpl.n;b.dataset.anim=tpl.anim||"pop";
+    b.style.setProperty("--d",(-(tplIdx++%9)*.27)+"s");
     if(tpl===state.template)b.classList.add("on");
     var mainBtn=document.createElement("button");mainBtn.className="tpl-main";mainBtn.type="button";
     mainBtn.setAttribute("aria-label",tpl.n+" style lagao");
@@ -3827,7 +3969,7 @@ function loadSample(){
 }
 $("sampleBtn").addEventListener("click",loadSample);
 $("topSample").addEventListener("click",function(){loadSample();window.scrollTo({top:0,behavior:"smooth"})});
-$("topExport").addEventListener("click",function(){$("step5").scrollIntoView({behavior:"smooth"})});
+$("topExport").addEventListener("click",function(){if(typeof closeStyleSheet==="function")closeStyleSheet();$("step5").scrollIntoView({behavior:"smooth"})});
 /* upload — hardened for mobile Chrome / in-app webviews:
    the file input is a VISIBLE native control and is NOT wrapped in a
    <label>. Wrapping it in a label made Android webviews fire the label
@@ -9777,7 +9919,7 @@ function ssBadge(tpl,meta){
 function ssCard(tpl){
   var b=document.createElement("div");
   b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");
-  b.dataset.name=tpl.n;
+  b.dataset.name=tpl.n;b.dataset.anim=tpl.anim||"pop";
   var mainBtn=document.createElement("button");mainBtn.className="tpl-main";mainBtn.type="button";
   mainBtn.setAttribute("aria-label",tpl.n+" style lagao");
   var prev=document.createElement("div");prev.className="prev";
@@ -9832,12 +9974,15 @@ function buildStyleSheet(){
   var grid=$("ssGrid");if(!grid)return;
   var q=$("ssSearch").value.trim().toLowerCase();
   grid.innerHTML="";
-  TEMPLATES.forEach(function(tpl){
+  var ssIdx=0;
+  sortedTemplates().forEach(function(tpl){
     if(ssFilter==="popular"&&!tpl.pop)return;
     if(ssFilter==="casual"&&!tpl.casual)return;
     if(ssFilter==="duo"&&!tpl.duo)return;
     if(q&&tpl.n.toLowerCase().indexOf(q)<0)return;
-    grid.appendChild(ssCard(tpl));
+    var card=ssCard(tpl);
+    card.style.setProperty("--d",(-(ssIdx++%9)*.27)+"s");
+    grid.appendChild(card);
   });
   if(!grid.children.length)grid.innerHTML="<p class='status'>Is naam ka koi style nahi mila.</p>";
   paintStyleSheet();
@@ -10491,6 +10636,12 @@ requestAnimationFrame(updateSsScroll);
   window.acsOwnerEmail="gulshaankhan2@gmail.com";
   window.acsIsOwner=false;
   window.acsAuthKnown=false;
+  /* Studio gate: login confirm honay tak Studio nahi khulta.
+     acsLoggedIn auth script set karta hai (profile complete ke baad);
+     tab tak Studio ki koshish par Home dikhta hai, Studio flash nahi hota. */
+  window.acsLoggedIn=false;
+  window.acsStudioAuthKnown=false;
+  window.acsPendingStudio=false;
   var titles={home:"Free Roman Urdu Videos Caption Generator | Lafzo",
     studio:"Studio — Lafzo",pricing:"Pricing — Lafzo",
     guides:"Guides — Roman Urdu Captions | Lafzo",
@@ -10523,8 +10674,22 @@ requestAnimationFrame(updateSsScroll);
     }
     var page=titles[h]?h:"home";
     if(h&&!titles[h]&&h!=="")page="studio";
+    if(page==="studio"&&!window.acsLoggedIn){
+      window.acsPendingStudio=true;
+      paint("home");
+      if(window.acsStudioAuthKnown){
+        if(location.hash!=="#/")location.hash="#/";
+        if(window.acsOnStudioBlocked)window.acsOnStudioBlocked();
+      }
+      return;
+    }
     paint(page);
   }
+  window.acsSetAuth=function(loggedIn){
+    window.acsLoggedIn=!!loggedIn;
+    window.acsStudioAuthKnown=true;
+    route();
+  };
   window.acsSetOwner=function(isOwner){
     window.acsIsOwner=!!isOwner;
     window.acsAuthKnown=true;
@@ -10600,7 +10765,32 @@ requestAnimationFrame(updateSsScroll);
     else setStatus("");
     $("authModal").classList.add("open");
   }
-  function closeAuth(){$("authModal").classList.remove("open")}
+  function closeAuth(){
+    $("authModal").classList.remove("open");
+    /* login kiye baghair popup band kiya to Studio ki koshish khatam —
+       user Home par rehta hai, Studio phir bhi nahi khulta */
+    if(window.acsPendingStudio&&!(currentUser&&!needsProfile))
+      window.acsPendingStudio=false;
+  }
+  function syncStudioAuth(){
+    if(window.acsSetAuth)window.acsSetAuth(!!currentUser&&!needsProfile);
+  }
+  function maybeStudioAfterAuth(){
+    if(window.acsPendingStudio&&currentUser&&!needsProfile){
+      window.acsPendingStudio=false;
+      syncStudioAuth();
+      closeAuth();
+      if(location.hash!=="#/studio")location.hash="#/studio";
+      return true;
+    }
+    return false;
+  }
+  /* Studio kholne ki koshish login ke baghair — pehle login/signup screen */
+  window.acsOnStudioBlocked=function(){
+    openAuth(currentUser?"signup":"login",
+      currentUser?"<b>Bas WhatsApp number de do</b> — phir Studio khul jayega."
+        :"<b>Studio ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Studio khul jayega.");
+  };
   $("authClose").addEventListener("click",closeAuth);
   $("authModal").addEventListener("click",function(e){if(e.target===$("authModal"))closeAuth()});
   $("authTabLogin").addEventListener("click",function(){showTab("login");setStatus("")});
@@ -10712,19 +10902,19 @@ requestAnimationFrame(updateSsScroll);
       currentUser=user;authReady=true;syncOwner();
       if(user){
         afterLogin(false).then(function(){
-          paintAuthButtons();
-          if($("authModal").classList.contains("open")&&!needsProfile){
+          paintAuthButtons();syncStudioAuth();
+          if(needsProfile){
+            openAuth("signup","<b>Bas WhatsApp number de do</b> — phir Studio khul jayega.");
+          }else if(!maybeStudioAfterAuth()&&$("authModal").classList.contains("open")){
             setStatus("<b>Login ho gaya.</b> Ab video banao — channel ki free video milti hai.");
             setTimeout(closeAuth,900);
-          }else if(needsProfile){
-            openAuth("signup","<b>Bas WhatsApp number de do</b> — phir captions aur export dono khul jayenge.");
           }
-        });
+        },function(){syncStudioAuth()});
       }else{
-        profile=null;needsProfile=false;paintAuthButtons();
+        profile=null;needsProfile=false;paintAuthButtons();syncStudioAuth();
       }
     });
-  }else{authReady=true;syncOwner()}
+  }else{authReady=true;syncOwner();syncStudioAuth()}
 
   $("authSignupForm").addEventListener("submit",function(e){
     e.preventDefault();
@@ -10741,14 +10931,15 @@ requestAnimationFrame(updateSsScroll);
       return cred.user.updateProfile({displayName:name}).catch(function(){})
         .then(function(){return afterLogin(true,name,wa)});
     }).then(function(){
-      busy("signupSubmit",false,"Account banao, channel ki free video");
-      if(!needsProfile){
+      busy("signupSubmit",false,"Account banao");
+      syncStudioAuth();
+      if(!needsProfile&&!maybeStudioAfterAuth()){
         setStatus("<b>Account ban gaya, 1 bonus credit mil gaya.</b> Channel ki free video banao.");
         setTimeout(closeAuth,1100);
       }
     }).catch(function(err){
       pendingSignup=null;
-      busy("signupSubmit",false,"Account banao, channel ki free video");
+      busy("signupSubmit",false,"Account banao");
       setStatus(errText(err));
     });
   });
@@ -10765,7 +10956,8 @@ requestAnimationFrame(updateSsScroll);
       return afterLogin(false);
     }).then(function(){
       busy("loginSubmit",false,"Login karo");
-      if(!needsProfile){
+      syncStudioAuth();
+      if(!needsProfile&&!maybeStudioAfterAuth()){
         setStatus("<b>Login ho gaya.</b> Ab video banao.");
         setTimeout(closeAuth,800);
       }
@@ -10786,10 +10978,10 @@ requestAnimationFrame(updateSsScroll);
     syncProfile(extra).then(function(ok){
       busy("profileSubmit",false,"Save karo aur shuru karo");
       profile=Object.assign({},profile||{},extra);
-      needsProfile=false;paintAuthButtons();
+      needsProfile=false;paintAuthButtons();syncStudioAuth();
       if(window.acsApplyGrowth)window.acsApplyGrowth({name:name,wa:wa,signedUp:true});
       setStatus(ok?"<b>Save ho gaya.</b> Ab video banao.":"<b>Save ho gaya is device par.</b> Server par save nahi hua — admin ko Firestore rules ka batao.");
-      setTimeout(closeAuth,900);
+      if(!maybeStudioAfterAuth())setTimeout(closeAuth,900);
     });
   });
 
@@ -10804,7 +10996,7 @@ requestAnimationFrame(updateSsScroll);
 
   $("authLogout").addEventListener("click",function(){
     if(auth)auth.signOut();
-    currentUser=null;profile=null;needsProfile=false;syncOwner();paintAuthButtons();closeAuth();
+    currentUser=null;profile=null;needsProfile=false;syncOwner();syncStudioAuth();paintAuthButtons();closeAuth();
   });
 
   /* ---- admin: total users + list ---- */
@@ -10900,5 +11092,31 @@ requestAnimationFrame(updateSsScroll);
 })();
 </script>
 
+<script>
+/* Style card previews live play — sirf jo card screen par nazar aa raha hai
+   wahi animate hota hai, baaki rukay rehte hain taake phone slow na ho.
+   Grid dobara bane (filter/search) to naye cards bhi watch ho jate hain. */
+(function(){
+  var grids=[document.getElementById("tplGrid"),document.getElementById("ssGrid")]
+    .filter(function(g){return !!g});
+  if(!grids.length)return;
+  if(!("IntersectionObserver" in window)){
+    grids.forEach(function(grid){
+      grid.querySelectorAll(".tpl").forEach(function(el){el.classList.add("live")});
+    });
+    return;
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){e.target.classList.toggle("live",e.isIntersecting)});
+  },{rootMargin:"120px 0px",threshold:.08});
+  function watch(grid){
+    grid.querySelectorAll(".tpl").forEach(function(el){io.observe(el)});
+  }
+  grids.forEach(function(grid){
+    watch(grid);
+    new MutationObserver(function(){watch(grid)}).observe(grid,{childList:true});
+  });
+})();
+</script>
 </body>
 </html>
