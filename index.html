@@ -715,7 +715,7 @@ footer{max-width:1320px}
   .project-name{min-width:92px}
   #topHistory{font-size:0;width:46px;padding:9px 0;text-align:center}
   #topHistory::before{content:"\25F7";font-size:17px}
-  .stage.a916{max-height:39dvh;width:min(100%,calc(39dvh * 9 / 16))}
+  .stage.a916{max-height:32dvh;width:min(100%,calc(32dvh * 9 / 16))}
   .stage.a11{max-height:39dvh;width:min(100%,39dvh)}
   #contrastHint,.add-ref-hint{display:none}
   .styles-cta{min-height:50px}
@@ -993,6 +993,19 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
 .pub-login{background:#fff;color:#141812;font-weight:900;border:1px solid #d9ded2;padding:10px 16px;border-radius:999px;font-size:14px;min-height:44px}
 .rules-pre{background:#0d0d14;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre;color:#cfd2e0}
 @media(max-width:760px){.toolbar{flex-wrap:wrap}#topSample{display:none}}
+/* Studio top row (mobile): project naam full-width CHHOTA button upar,
+   ADD REFERENCE uske neeche — dono ek saath squeeze nahi hote. Quran
+   route par iska asar nahi (:not se bahar; wahan project-name pehle se
+   hidden hai aur toolbar apni compact layout mein rehta hai). */
+@media(max-width:760px){
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .spacer{display:none}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand{order:1}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .toolbar-sep{order:1}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #topCredits{order:2}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-menu-btn{order:3}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .project-name{flex:1 1 100%;order:4;max-width:none;min-height:34px;padding:4px 10px;font-size:14px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef{flex:1 1 100%;order:5;justify-content:center;min-height:44px}
+}
 
 /* ===== Studio Dark theme — warm dark cinema (Gulshaan Studio Dark type) =====
    bg #0a0908 · cream #f2e9d8 · amber #e2a63d/#f4c96a
@@ -1743,8 +1756,8 @@ body[data-route="quran"] .save-line{display:none}
   body[data-route="quran"] .toolbar .project-name{display:none}
   body[data-route="quran"] .layout{padding:6px 8px 12px;gap:12px}
   body[data-route="quran"] .stage-wrap{padding:7px;scroll-margin-top:54px}
-  body[data-route="quran"] .stage{--q-stage-h:clamp(205px,calc(100vh - 410px),48vh);
-    --q-stage-h:clamp(205px,calc(100dvh - 410px),48dvh)}
+  body[data-route="quran"] .stage{--q-stage-h:clamp(180px,calc(100vh - 520px),34vh);
+    --q-stage-h:clamp(180px,calc(100dvh - 520px),34dvh)}
   body[data-route="quran"].ss-open .stage{--q-stage-h:30dvh}
   body[data-route="quran"].cm-open .stage{--q-stage-h:25dvh}
   body[data-route="quran"] .transport{margin-top:5px}
@@ -10608,10 +10621,12 @@ window.acsWebCodecsExport=async function(opts){
   var vCfg=null;
   var codecs=["avc1.64002a","avc1.640028","avc1.4d402a","avc1.42002a","avc1.42E01E"];
   var hwModes=["prefer-hardware","no-preference","prefer-software"];
-  /* constant bitrate: gallery/CapCut/WhatsApp mein playback smooth rehta
-     hai, bitrate ke achanak spike par video rukti nahi. Phone support
-     na kare to aam mode par wapas. */
-  var brModes=["constant",null];
+  /* VARIABLE bitrate pehle: 12 Mbps target wahi, lekin aasan frames par
+     encoder kam data likhta hai (constant mode har frame ko 12 Mbps tak
+     bharne par majboor karta tha) — is liye encode tez hota hai, quality
+     waisi hi rehti hai (resolution/fps/frames same, koi frame skip nahi).
+     Phone support na kare to constant, phir aam mode par wapas. */
+  var brModes=["variable","constant",null];
   for(var bi2=0;bi2<brModes.length&&!vCfg;bi2++){
     for(var ci=0;ci<codecs.length&&!vCfg;ci++){
       for(var hi=0;hi<hwModes.length&&!vCfg;hi++){
@@ -11590,20 +11605,44 @@ requestAnimationFrame(updateSsScroll);
     var sum=0;for(var i=s0;i<s1;i++){var v=a[i];sum+=v*v;}
     return Math.sqrt(sum/(s1-s0));
   }
+  /* scene ko chhote padosi mein milana (merge helper — qgenGroups use karta hai) */
+  function qgenMergeNeighbour(gs,i){
+    if(gs.length<2)return gs;
+    if(i===0){gs[1]=gs[0].concat(gs[1]);gs.splice(0,1);}
+    else if(i===gs.length-1){gs[i-1]=gs[i-1].concat(gs[i]);gs.splice(i,1);}
+    else{
+      var dL=gs[i-1][gs[i-1].length-1].end-gs[i-1][0].start,
+          dR=gs[i+1][gs[i+1].length-1].end-gs[i+1][0].start;
+      if(dL<=dR){gs[i-1]=gs[i-1].concat(gs[i]);gs.splice(i,1);}
+      else{gs[i]=gs[i].concat(gs[i+1]);gs.splice(i+1,1);}
+    }
+    return gs;
+  }
   function qgenGroups(words){
     var gs=[],cur=[];
+    /* SCENE FIX: pehle har chhota pause/punctuation par naya scene kat
+       jata tha — 14s voice ke 30+ scenes, kuch sirf 0.1s. Ab naya scene
+       sirf tab jab pichla scene kam se kam ~2.2s ka ho (ya 12 lafz);
+       18 lafz / 96 harf ki hard cap ab bhi foran kaat-ti hai taake
+       caption block zyada lamba na ho. */
+    var MIN_SCENE_DUR=2.2,MIN_SCENE_WORDS=12;
+    function curDur(){return cur.length?cur[cur.length-1].end-cur[0].start:0;}
     function flush(){if(cur.length){gs.push(cur);cur=[];}}
     words.forEach(function(w,i){
       if(cur.length){
         var prev=cur[cur.length-1],gap=w.start-prev.end;
         var chars=cur.map(function(x){return x.text;}).join(" ").length;
         var punct=/[.!?۔،]$/.test(prev.text);
-        if(gap>0.85||punct||STARTERS[cleanQ(w)]||cur.length>=18||chars>=96)flush();
+        var hardCap=cur.length>=18||chars>=96;
+        var longEnough=curDur()>=MIN_SCENE_DUR||cur.length>=MIN_SCENE_WORDS;
+        if(hardCap||(longEnough&&(gap>0.85||punct||STARTERS[cleanQ(w)])))flush();
       }
       cur.push(w);
     });
     flush();
-    /* ayat boundaries (reciter method) force a cut */
+    /* ayat boundaries (reciter method) force a cut — lekin sirf tab jab
+       dono taraf kam se kam ~0.8s ho, warna 0.1s wale tukre (timing
+       artifact) nahi bante. */
     if(Q.ayahStarts&&Q.ayahStarts.length>1){
       var out=[];
       gs.forEach(function(g){
@@ -11614,12 +11653,35 @@ requestAnimationFrame(updateSsScroll);
         if(!cut){out.push(g);return;}
         var part=[];
         g.forEach(function(w){
-          if(Q.ayahStarts.some(function(at){return Math.abs(w.start-at)<0.25;})&&part.length){out.push(part);part=[];}
+          if(Q.ayahStarts.some(function(at){return Math.abs(w.start-at)<0.25;})&&part.length){
+            var partDur=part[part.length-1].end-part[0].start,
+                restDur=g[g.length-1].end-w.start;
+            if(partDur>=0.8&&restDur>=0.8){out.push(part);part=[];}
+          }
           part.push(w);
         });
         if(part.length)out.push(part);
       });
       gs=out;
+    }
+    /* chhote scenes (<0.8s) padosi mein mila do, phir total count cap
+       karo — 14s voice ke ~4–6 scenes hon, 30+ kabhi na hon. */
+    var changed=true;
+    while(changed&&gs.length>1){
+      changed=false;
+      for(var mi=0;mi<gs.length;mi++){
+        var md=gs[mi][gs[mi].length-1].end-gs[mi][0].start;
+        if(md<0.8){qgenMergeNeighbour(gs,mi);changed=true;break;}
+      }
+    }
+    var qDur=Q.audioDur||(words.length?words[words.length-1].end:0),
+        maxG=Math.max(4,Math.min(60,Math.ceil(qDur/2.5)));
+    while(gs.length>maxG){
+      var si=0;
+      for(var si2=1;si2<gs.length;si2++){
+        if(gs[si2][gs[si2].length-1].end-gs[si2][0].start<gs[si][gs[si].length-1].end-gs[si][0].start)si=si2;
+      }
+      qgenMergeNeighbour(gs,si);
     }
     return gs.map(function(ws){
       var start=ws[0].start,end=ws[ws.length-1].end;
@@ -11670,7 +11732,11 @@ requestAnimationFrame(updateSsScroll);
       var transcriber=await getWhisperTranscriber(conf);
       window.whisperProgressCb=null;
       setStatus("<b>AI video sun raha hai (Urdu)…</b> lafz aur un ki timing nikal raha hai.");
-      var out=await transcriber(Q.audio16,{return_timestamps:"word",chunk_length_s:30,stride_length_s:5,task:"transcribe",language:"ur"});
+      /* reciter = Urdu tarjuma (zabaan pakki "ur"); upload = koi bhi voice ho sakti hai
+         (Arabic tilawat waghera) — us par "ur" zabardasti lagane se Whisper ghalat
+         English/Japanese lafz likhta hai ("businessman", "ambassador" waghera),
+         is liye upload par auto-detect. */
+      var out=await transcriber(Q.audio16,{return_timestamps:"word",chunk_length_s:30,stride_length_s:5,task:"transcribe",language:Q.method==="upload"?undefined:"ur"});
       var chunks=(out&&out.chunks)||[],words=[];
       chunks.forEach(function(c){
         var text=String(c.text||"").trim();if(!text)return;
@@ -12087,11 +12153,16 @@ requestAnimationFrame(updateSsScroll);
       var vCfg=null;
       var codecs=["avc1.64002a","avc1.640028","avc1.4d402a","avc1.42002a","avc1.42E01E"];
       var hwModes=["prefer-hardware","no-preference","prefer-software"];
+      /* variable bitrate pehle (main export jaisa) — 10 Mbps target wahi,
+         aasan frames par kam data = tez encode, quality same. */
+      var qbrModes=["variable","constant"];
+      for(var bi3=0;bi3<qbrModes.length&&!vCfg;bi3++){
       for(var ci=0;ci<codecs.length&&!vCfg;ci++){
         for(var hi=0;hi<hwModes.length&&!vCfg;hi++){
-          var cand={codec:codecs[ci],width:W,height:H,bitrate:10000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:"constant"};
+          var cand={codec:codecs[ci],width:W,height:H,bitrate:10000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3]};
           try{var sup=await VideoEncoder.isConfigSupported(cand);if(sup&&sup.supported)vCfg=sup.config||cand;}catch(e){}
         }
+      }
       }
       if(!vCfg)throw new Error("phone ka H.264 encoder 1080×1920 support nahi karta");
       var aCfg=null;
