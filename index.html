@@ -875,17 +875,20 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-wm-pos button.on{border-color:var(--accent);background:rgba(226,166,61,.16);color:var(--amber-hi)}
 .qgen-wm-pos label{flex:1;min-width:180px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
 .qgen-wm-pos input[type=range]{flex:1;min-height:44px;accent-color:var(--accent)}
-/* v57: floating chat button — neeche right, har page par, mobile nav se upar */
-#chatFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:2px solid var(--amber-hi);background:linear-gradient(180deg,var(--amber-hi),var(--accent));color:#1a1409;font-size:26px;line-height:1;cursor:pointer;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
-#chatFab:active{transform:scale(.94)}
-/* v58: AI chat panel — mobile bottom sheet, desktop floating card */
-#aiChatOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:none;align-items:flex-end;justify-content:center}
-#aiChatOverlay.open{display:flex}
-#aiChatPanel{width:100%;max-width:480px;height:70vh;background:var(--panel,#15120e);border:1px solid var(--hair);border-bottom:0;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 32px rgba(0,0,0,.5)}
-@media(min-width:601px){
-  #aiChatOverlay{align-items:flex-end;justify-content:flex-end}
-  #aiChatPanel{width:380px;max-width:380px;height:min(72vh,640px);margin:0 16px 88px 0;border-radius:14px;border-bottom:1px solid var(--hair)}
-}
+/* v64: EK HI Voice button + bareek player patti (Step 1) — kam jagah */
+.qgen-voice{flex:1;min-width:0;display:grid;gap:4px}
+.qgen-voice-btn{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:7px 10px}
+.qgen-voice-main{font-size:15px;font-weight:800;line-height:1.15}
+.qgen-voice-sub{font-size:11.5px;font-weight:600;opacity:.85;line-height:1.25;max-width:100%}
+.qgen-voice-player{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 2px}
+.qgen-vp-play{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--accent);background:rgba(226,166,61,.16);color:var(--amber-hi);font-size:14px;cursor:pointer}
+.qgen-voice-player input[type=range]{flex:1;min-width:0;min-height:28px;accent-color:var(--accent)}
+.qgen-vp-time{flex:none;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+/* v64: AI chat — Quran tab ke neeche inline box (owner-only). Floating
+   chat button aur floating panel hata diye — chat ab sirf Quran tab mein
+   dikhta hai, neeche box ki shakal mein. */
+#aiChatPanel{width:100%;max-width:none;height:auto;background:var(--panel,#15120e);border:1px solid var(--hair);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);margin-top:14px}
+#aiChatPanel #aiChatMsgs{max-height:420px}
 .ai-chat-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--hair)}
 .ai-key-hint{padding:8px 14px;font-size:13px;background:rgba(226,166,61,.12);border-bottom:1px solid var(--hair);color:var(--text)}
 .ai-key-hint button{margin-left:6px;min-height:32px;padding:2px 10px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--amber-hi,#f4c96a),var(--accent,#e2a63d));color:#1a1409;font-weight:800;font-size:12.5px;cursor:pointer}
@@ -932,9 +935,6 @@ body[data-route="quran"] #studioControls{display:none}
   .preview-controls>*{min-width:0}
   .qgen-wm-pos label{min-width:0}
   .qgen-row select,.qgen-row input[type=number]{min-width:0}
-}
-@media(max-width:760px){
-  #chatFab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 }
 .linklike{background:none;border:0;padding:0;color:var(--amber-hi,#f4c96a);font-weight:800;text-decoration:underline;cursor:pointer;font-size:inherit;font-family:inherit}
 .sm-api{padding:2px 0 10px;display:grid;gap:8px}
@@ -2526,7 +2526,7 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
           <div class="qgen-step" id="qgenAiBox">
             <b>💬 AI se poochho — kis baare mein reel banani hai?</b>
             <div class="qgen-row">
-              <button type="button" class="btn primary" id="qgenAiOpen" style="flex:1;min-height:52px">💬 AI Chat kholo — topic likho ya chip dabao</button>
+              <button type="button" class="btn primary" id="qgenAiOpen" style="flex:1;min-height:52px">💬 AI Chat — neeche topic likho ya chip dabao</button>
             </div>
             <span class="qgen-hint">AI is device par chalta hai — surah, ayat, reciter aur hook khud chunta hai. Foran jawab — koi intezar nahi. Random kabhi repeat nahi hota.</span>
           </div>
@@ -2552,11 +2552,19 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
                   <option value="alafasy">Mishary Alafasy — Arabic tilawat</option>
                   <option value="basit">Abdul Basit Murattal — Arabic tilawat</option>
                 </select>
-                <button type="button" class="btn primary" id="qgenFetchVoice">Voice lao</button>
-                <button type="button" class="btn qgen-cancel" id="qgenFetchCancel" hidden>✕ Roko</button>
-                <button type="button" class="btn" id="qgenSuno" aria-label="Voice suno">▶ Suno</button>
+                <div class="qgen-voice" id="qgenVoiceBox">
+                  <button type="button" class="btn primary qgen-voice-btn" id="qgenFetchVoice" aria-label="Voice lao ya roko">
+                    <span class="qgen-voice-main" id="qgenVoiceLabel">⬇ Voice lao</span>
+                    <span class="qgen-voice-sub" id="qgenVoiceSub" hidden></span>
+                  </button>
+                  <div class="qgen-voice-player" id="qgenVoicePlayer" hidden>
+                    <button type="button" class="qgen-vp-play" id="qgenVoicePlay" aria-label="Voice suno ya roko">▶</button>
+                    <input type="range" id="qgenVoiceSeek" min="0" max="1000" value="0" aria-label="Voice seek">
+                    <span class="qgen-vp-time" id="qgenVoiceTime">0:00 / 0:00</span>
+                  </div>
+                </div>
               </div>
-              <span class="qgen-hint">Voice: Shamshad Ali Khan (Urdu tarjuma) · Mishary Alafasy / Abdul Basit (Arabic tilawat) — everyayah.com (per-ayah MP3). Internet chahiye. ▶ Suno dabao to chuni hui voice sun sakte ho.</span>
+              <span class="qgen-hint">Voice: Shamshad Ali Khan (Urdu tarjuma) · Mishary Alafasy / Abdul Basit (Arabic tilawat) — everyayah.com (per-ayah MP3). Internet chahiye. Voice aate hi neeche bareek patti se sun sakte ho — play dabao.</span>
             </div>
           </div>
           <div class="qgen-step">
@@ -2630,6 +2638,20 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
             <span class="qgen-hint">Browser export: 1080×1920 · 30fps · H.264 + AAC — exact 60fps + CRF 16 + loudnorm −16 LUFS server version mein.</span>
           </div>
           <div class="qgen-status" id="qgenStatus"></div>
+          <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
+          <div id="aiChatPanel" role="region" aria-label="AI Chat" data-owner-only>
+            <div class="ai-chat-head">
+              <div><b>💬 AI Chat</b><span class="ai-chat-sub">Quran video idea · Foran jawab — koi intezar nahi</span></div>
+              <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
+            </div>
+            <div class="ai-key-hint" id="aiKeyHint" hidden>AI key lagao — free hai <button type="button" id="aiKeyHintBtn">API Settings kholo</button></div>
+            <div id="aiChatMsgs"></div>
+            <div class="ai-chips" id="aiChatChips"></div>
+            <div class="ai-chat-foot">
+              <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: sabr, rizq, roza)" aria-label="Apna topic likho">
+              <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
+            </div>
+          </div>
         </div>
         <div class="save-line" id="saveStatus"><b>Auto-save on hai</b> — video ya captions aate hi project History mein save ho jayega, galti se back ho jaye to wahan se wapas khul jayega.</div>
       </div>
@@ -12260,57 +12282,79 @@ requestAnimationFrame(updateSsScroll);
     }
     return null;
   }
-  var qfc=$("qgenFetchCancel");
-  if(qfc)qfc.addEventListener("click",function(){
-    voiceCancelled=true;
-    if(voiceAbort){try{voiceAbort.abort();}catch(e){}}
-    setStatus("<b>Voice lana rok diya.</b> Dobara <b>Voice lao</b> dabao ya apni MP3 upload karo.");
-  });
+  /* --- v64: EK HI Voice button — fetch + live status + stop, sab usi mein;
+     neeche bareek player patti (play + seek + time). Teen alag buttons
+     (Voice lao / Roko / Suno) hata diye. --- */
+  var voiceFetching=false;
+  function voiceSub(html){
+    var s=$("qgenVoiceSub");if(!s)return;
+    if(html){s.innerHTML=html;s.hidden=false;}else{s.hidden=true;s.innerHTML="";}
+  }
+  function voiceLabel(t){var l=$("qgenVoiceLabel");if(l)l.textContent=t;}
   $("qgenFetchVoice").addEventListener("click",async function(){
-    var rg=readRange(),btn=$("qgenFetchVoice");
-    btn.disabled=true;
-    voiceCancelled=false;var fcb=$("qgenFetchCancel");if(fcb)fcb.hidden=false;
+    if(voiceFetching){voiceCancelled=true;if(voiceAbort){try{voiceAbort.abort();}catch(e){}}return;}
+    var rg=readRange();
+    voiceFetching=true;voiceCancelled=false;
+    voiceLabel("✕ Roko");voiceSub("Finding your audio…");
     var r=RECITERS[Q.reciter];
     setStatus("<b>Voice la rahe hain…</b> "+esc(r.name)+" — Surah "+rg.s[1]+" ayat "+rg.from+"–"+rg.to+". Internet chahiye (har ayat ~100–300 KB).");
     try{
       var bufs=[],got=0;
       for(var a=rg.from;a<=rg.to;a++){
         if(voiceCancelled)break;
+        voiceSub("Finding your audio… ayat "+a+"/"+rg.to+" ("+esc(r.name)+")");
         setStatus("<b>Voice la rahe hain…</b> ayat "+a+"/"+rg.to+" ("+esc(r.name)+")");
         var d=await fetchAyahAudio(rg.s[0],a);
         if(voiceCancelled)break;
-        if(!d){setStatus("<b>Ayat "+a+" download nahi hui.</b> "+(got?("Pehli "+got+" ayat mil gayi — un se video ban sakta hai, ya net check karke dobara try karo."):"Net check karke dobara try karo, ya apni MP3 upload karo."));break;}
+        if(!d){voiceSub("Ayat "+a+" download nahi hui — net check karo.");setStatus("<b>Ayat "+a+" download nahi hui.</b> "+(got?("Pehli "+got+" ayat mil gayi — un se video ban sakta hai, ya net check karke dobara try karo."):"Net check karke dobara try karo, ya apni MP3 upload karo."));break;}
         bufs.push(d);got++;
       }
-      if(voiceCancelled)return;
+      if(voiceCancelled){voiceLabel("⬇ Voice lao");voiceSub("Rok diya — dobara Voice lao dabao.");setStatus("<b>Voice lana rok diya.</b> Dobara <b>Voice lao</b> dabao ya apni MP3 upload karo.");return;}
       if(!bufs.length)throw new Error("koi ayat download nahi hui");
       await setVoiceFromBuffers(bufs);
       Q.voiceKey=Q.reciter+"|"+rg.s[0]+":"+rg.from+"-"+rg.to;
       Q.ayahStarts=[];var t0=0;
       (Q.lastBufs||bufs).forEach(function(b,i){Q.ayahStarts.push(t0);t0+=b.duration;});
+      voiceLabel("⬇ Voice lao");voiceSub("Voice mil gayi · "+got+" ayat · "+fmtT(Q.audioDur));
+      showVoicePlayer();
       setStatus("<b>Voice mil gayi:</b> "+esc(r.name)+", "+got+" ayat, "+fmtT(Q.audioDur)+". Ab <b>Analyze karo</b> dabao. <span class=\"qgen-hint\">"+esc(r.credit)+"</span>");
     }catch(e){
+      voiceLabel("⬇ Voice lao");voiceSub("Voice nahi mili — dobara try karo.");
       setStatus("<b>Voice nahi mili</b> ("+esc(String(e&&e.message||e).slice(0,100))+"). Net slow hai ya voice nahi mili — dobara try karo ya apni MP3 upload karo.");
-    }finally{btn.disabled=false;var fcb2=$("qgenFetchCancel");if(fcb2)fcb2.hidden=true;}
+    }finally{voiceFetching=false;}
   });
 
-  /* --- ▶ Suno: chuni hui voice suno (reciter/surah/ayah ki asal audio) ---
-     Voice pehle se laayi hui hai aur selection wahi hai to wahi bajao;
-     warna ayat ki audio la kar bajao (Analyze ki voice ko haath nahi).
-     Reciter/surah/ayah badlo to preview ruk jata hai. */
-  var sunoCtx=null,sunoSrc=null,sunoOn=false;
-  function sunoStop(){
+  /* --- Bareek player patti: fetched voice suno (play/pause + seek + time).
+     WebAudio hi use hota hai (Analyze ki voice ko haath nahi); pause
+     wahin se dobara chalta hai, seek dobara start karta hai. --- */
+  var sunoCtx=null,sunoSrc=null,sunoOn=false,sunoBuf=null,sunoOff=0,sunoT0=0,sunoTimer=null;
+  function sunoPaint(){
+    var p=$("qgenVoicePlay");if(p)p.textContent=sunoOn?"⏸":"▶";
+    var sk=$("qgenVoiceSeek"),tm=$("qgenVoiceTime");
+    var dur=sunoBuf?sunoBuf.duration:(Q.audioDur||0);
+    var pos=sunoOn&&sunoCtx?(sunoOff+(sunoCtx.currentTime-sunoT0)):sunoOff;
+    if(dur>0&&pos>dur)pos=dur;
+    if(sk)sk.value=dur>0?Math.round(pos/dur*1000):0;
+    if(tm)tm.textContent=fmtT(pos)+" / "+fmtT(dur);
+  }
+  function sunoTick(){
+    if(sunoTimer)clearInterval(sunoTimer);
+    sunoTimer=setInterval(function(){if(!sunoOn){clearInterval(sunoTimer);sunoTimer=null;return;}sunoPaint();},200);
+  }
+  function sunoStop(reset){
     if(sunoSrc){try{sunoSrc.stop();}catch(e){}}
     if(sunoCtx){try{sunoCtx.close();}catch(e){}}
     sunoSrc=null;sunoCtx=null;sunoOn=false;
-    var b=$("qgenSuno");if(b)b.textContent="▶ Suno";
+    if(reset)sunoOff=0;
+    if(sunoTimer){clearInterval(sunoTimer);sunoTimer=null;}
+    sunoPaint();
   }
+  function showVoicePlayer(){var p=$("qgenVoicePlayer");if(p)p.hidden=false;sunoPaint();}
   async function sunoPlay(){
-    var b=$("qgenSuno");
-    if(sunoOn){sunoStop();return;}
+    if(sunoOn){if(sunoCtx)sunoOff=sunoOff+(sunoCtx.currentTime-sunoT0);sunoStop(false);return;}
     var rg=readRange(),r=RECITERS[Q.reciter];
     if(!r)return;
-    if(b)b.textContent="⏳ La raha hoon…";
+    var pb=$("qgenVoicePlay");if(pb)pb.textContent="⏳";
     try{
       var buf=null;
       if(Q.voice48&&Q.voiceKey===Q.reciter+"|"+rg.s[0]+":"+rg.from+"-"+rg.to){
@@ -12327,21 +12371,37 @@ requestAnimationFrame(updateSsScroll);
         bufs.forEach(function(x){var s2=off.createBufferSource();s2.buffer=x;s2.connect(off.destination);s2.start(o48/48000);o48+=Math.ceil(x.duration*48000);});
         buf=await off.startRendering();
       }
-      sunoStop();
+      sunoBuf=buf;
+      if(sunoOff>=buf.duration-0.05)sunoOff=0;
+      sunoStop(false);
       var ctx=ac();sunoCtx=ctx;
       var src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);
-      src.onended=function(){sunoStop();};
-      sunoSrc=src;sunoOn=true;
-      if(b)b.textContent="⏸ Roko";
-      src.start(0);
+      src.onended=function(){if(sunoSrc!==src)return;if(sunoOn){sunoOn=false;sunoOff=0;sunoStop(true);}};
+      sunoSrc=src;sunoOn=true;sunoT0=ctx.currentTime;
+      showVoicePlayer();
+      src.start(0,sunoOff);
+      sunoPaint();sunoTick();
     }catch(e){
-      sunoStop();
+      sunoStop(true);
       setStatus("<b>Voice sun nahi saki</b> ("+esc(String(e&&e.message||e).slice(0,80))+"). Net check karke dobara try karo.");
     }
   }
-  $("qgenSuno").addEventListener("click",sunoPlay);
+  var qvp=$("qgenVoicePlay");if(qvp)qvp.addEventListener("click",sunoPlay);
+  var qvs=$("qgenVoiceSeek");
+  if(qvs)qvs.addEventListener("input",function(){
+    var dur=sunoBuf?sunoBuf.duration:(Q.audioDur||0);if(!dur)return;
+    var pos=Number(qvs.value)/1000*dur;
+    if(sunoOn){
+      sunoOff=pos;
+      if(sunoSrc){try{sunoSrc.stop();}catch(e){}}
+      if(sunoCtx){try{sunoCtx.close();}catch(e){}}
+      sunoSrc=null;sunoCtx=null;sunoOn=false;
+      if(sunoTimer){clearInterval(sunoTimer);sunoTimer=null;}
+      sunoPlay();
+    }else{sunoOff=pos;sunoPaint();}
+  });
   ["qgenSurah","qgenFrom","qgenTo"].forEach(function(id){
-    var el=$(id);if(el)el.addEventListener("change",sunoStop);
+    var el=$(id);if(el)el.addEventListener("change",function(){sunoStop(true);});
   });
 
   /* --- Fast / Free model (Studio wala Fast — ElevenLabs Scribe) ---
@@ -13512,15 +13572,16 @@ requestAnimationFrame(updateSsScroll);
       });
     }catch(e){finish(null,pk);}
   }
+  /* v64: AI chat ab Quran tab ke neeche inline box hai (owner-only) —
+     koi floating panel nahi. "Kholo" matlab: box tak scroll karo. */
   function openAiChat(){
-    var ov=$("aiChatOverlay");if(!ov)return;
-    ov.classList.add("open");ov.setAttribute("aria-hidden","false");chatRender();
-    if(window.innerWidth>760){var inp=$("aiChatInput");if(inp)inp.focus();}
+    if(!window.acsIsOwner)return;
+    var p=$("aiChatPanel");if(!p)return;
+    if((document.body.getAttribute("data-route")||"")!=="quran"){location.hash="#/quran";}
+    chatRender();
+    setTimeout(function(){try{p.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}if(window.innerWidth>760){var inp=$("aiChatInput");if(inp)inp.focus();}},120);
   }
-  function closeAiChat(){
-    var ov=$("aiChatOverlay");if(!ov)return;
-    ov.classList.remove("open");ov.setAttribute("aria-hidden","true");
-  }
+  function closeAiChat(){/* inline box — band karne ki zaroorat nahi */}
   window.lafzoOpenAiChat=openAiChat;
   var AI_CHIPS=[["Namaz","namaz"],["Sabr","sabr"],["Shukr","shukr"],["Rizq","rizq"],["Maa Baap","maa baap"],["Dua","dua"],["Roza","roza"],["Mushkil","mushkil"],["Khushi","khushi"],["Gussa","gussa"],["Mehnat","mehnat"],["Dosti","dosti"],["Taqwa","taqwa"],["Shifa","shifa"],["Waqt","waqt"],["🎲 Koi achi si","koi achi si"]];
   function buildChips(){
@@ -13528,6 +13589,7 @@ requestAnimationFrame(updateSsScroll);
     row.innerHTML=AI_CHIPS.map(function(c){return '<button type="button" class="ai-chip" data-q="'+c[1]+'">'+esc(c[0])+'</button>';}).join("");
   }
   buildChips();
+  chatRender(); /* v64: inline box — greeting + chips tab khulte hi dikho */
   var chipRow=$("aiChatChips");
   if(chipRow)chipRow.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest(".ai-chip"):null;
@@ -13536,10 +13598,8 @@ requestAnimationFrame(updateSsScroll);
   var aiSend=$("aiChatSend");if(aiSend)aiSend.addEventListener("click",function(){var i=$("aiChatInput");chatSend(i?i.value:"");});
   var aiIn2=$("aiChatInput");if(aiIn2)aiIn2.addEventListener("keydown",function(e){if(e.key==="Enter")chatSend(aiIn2.value);});
   var aiOpen=$("qgenAiOpen");if(aiOpen)aiOpen.addEventListener("click",openAiChat);
-  var aiClose=$("aiChatClose");if(aiClose)aiClose.addEventListener("click",closeAiChat);
-  var aiOv=$("aiChatOverlay");if(aiOv)aiOv.addEventListener("click",function(e){if(e.target===aiOv)closeAiChat();});
   var aiClr=$("aiChatClear");if(aiClr)aiClr.addEventListener("click",function(){try{lsSet(CHAT_KEY,"[]");}catch(e){}chatRender();});
-  var aiKeyBtn=$("aiKeyHintBtn");if(aiKeyBtn)aiKeyBtn.addEventListener("click",function(){closeAiChat();if(typeof openApiSettings==="function")openApiSettings();});
+  var aiKeyBtn=$("aiKeyHintBtn");if(aiKeyBtn)aiKeyBtn.addEventListener("click",function(){if(typeof openApiSettings==="function")openApiSettings();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAiChat();});
   var msgsBox=$("aiChatMsgs");
   if(msgsBox)msgsBox.addEventListener("click",function(e){
@@ -13629,7 +13689,8 @@ requestAnimationFrame(updateSsScroll);
       Q.playFrom=0;
       try{src.start(0,from);}catch(e){src.start(0);from=0;}
       Q.playT0=ctx2.currentTime-from;
-      try{var stw=document.querySelector(".stage-wrap");if(stw)stw.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+      /* v64: Play dabate hi preview box screen par rahe — stage upar se dikhe (block start), aur playback ke dauraan kahin na jaye. */
+      try{var stw=document.querySelector(".stage-wrap");if(stw)stw.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}
       src.onended=function(){stopPreview();};
       Q.playSrc=src;
       var cvs=$("qgenCanvas");
@@ -13653,6 +13714,10 @@ requestAnimationFrame(updateSsScroll);
         var _now=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
         if(_now-(Q._lastDrawMs||0)>=33){Q._lastDrawMs=_now;qgenDraw(t);}
         if(typeof qgenSyncTransport==="function")qgenSyncTransport();
+        /* v64: playback ke dauraan preview box screen par hi rahe — agar
+           stage poora screen se bahar chala jaye to wapas le aao (1s mein
+           aik dafa se zyada nahi). */
+        if(_now-(Q._lastStayMs||0)>=1000){Q._lastStayMs=_now;try{var stw2=document.querySelector(".stage-wrap");if(stw2){var r2=stw2.getBoundingClientRect();if(r2.bottom<0||r2.top>window.innerHeight)stw2.scrollIntoView({behavior:"smooth",block:"start"});}}catch(e){}}
         Q.raf=requestAnimationFrame(loop);
       })();
     }catch(e){
@@ -15346,30 +15411,5 @@ requestAnimationFrame(updateSsScroll);
     <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
   </div>
 </div>
-<!-- v58: AI chat panel — asli chat (mobile bottom sheet / desktop card) -->
-<div id="aiChatOverlay" aria-hidden="true">
-  <div id="aiChatPanel" role="dialog" aria-label="AI Chat">
-    <div class="ai-chat-head">
-      <div><b>💬 AI Chat</b><span class="ai-chat-sub">Quran video idea · Foran jawab — koi intezar nahi</span></div>
-      <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
-      <button type="button" class="ai-close" id="aiChatClose" aria-label="Band karo">✕</button>
-    </div>
-    <div class="ai-key-hint" id="aiKeyHint" hidden>AI key lagao — free hai <button type="button" id="aiKeyHintBtn">API Settings kholo</button></div>
-    <div id="aiChatMsgs"></div>
-    <div class="ai-chips" id="aiChatChips"></div>
-    <div class="ai-chat-foot">
-      <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: sabr, rizq, roza)" aria-label="Apna topic likho">
-      <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
-    </div>
-  </div>
-</div>
-<!-- v57: floating chat button — neeche right, har page par -->
-<button type="button" id="chatFab" aria-label="AI se poochho — chat kholo">💬</button>
-<script>
-(function(){
-  var fab=document.getElementById("chatFab");if(!fab)return;
-  fab.addEventListener("click",function(){if(window.lafzoOpenAiChat)window.lafzoOpenAiChat();});
-})();
-</script>
 </body>
 </html>
