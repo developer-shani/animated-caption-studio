@@ -5994,7 +5994,12 @@ async function detectWhisperLanguage(transcriber,audio){
   try{
     var logits=out&&out.logits;
     if(!logits)return null;
-    var data=await logits.getData();
+    /* v79: transformers 3.8.1 ke Tensor par getData() hota hi nahi —
+       .data hi Float32Array hai. getData() TypeError phenkta tha, jo
+       transcribeWhisper mein chup-chaap pakda jata tha — detection
+       hamesha null, English default. (Node repro: real model + Urdu
+       audio par .data se "ar"/"ur" top-2, 2.4s mein detect hua.) */
+    var data=logits.data;
     var vocab=logits.dims[logits.dims.length-1];
     var offset=data.length-vocab,best=null,bestScore=-Infinity;
     Object.keys(gc.lang_to_id).forEach(function(token){
@@ -7014,16 +7019,28 @@ document.querySelectorAll("#expCloudSeg button").forEach(function(b){
 });
 paintExpCloud();
 
+/* v79: configured server try hua aur fail hua to ye flag local export ke
+   progress status mein note laga kar rakhta hai — warna "Server export
+   nahi ho rahi" wala message local progress se foran overwrite ho kar
+   kabhi paint hi nahi hota tha (50ms sampling se proven). Skip cases
+   (server set nahi / sample video) par flag nahi lagta. */
+var acsSrvFailed=false;
+function acsSrvFailNote(){
+  return acsSrvFailed?"<b>Server export nahi ho rahi — local se ho raha hai.</b> ":"";
+}
+
 async function exportVideo(green,bgColor){
   if(state.exporting)return;
   if(!captionsGuard())return;
+  acsSrvFailed=false;
   var cloudOff=false;
   try{cloudOff=(typeof acsCloudMode==="function"&&acsCloudMode()==="local")}catch(e){}
   if(window.acsTryServerExport&&!cloudOff){
     try{
       var srv=await window.acsTryServerExport({green:green});
       if(srv&&srv.done)return; // server export complete — local nahi chahiye
-    }catch(e){ /* server fail -> neeche local export chalega */ }
+      if(srv&&srv.error)acsSrvFailed=true; // asal failure — skip nahi
+    }catch(e){ acsSrvFailed=true; /* server fail -> neeche local export chalega */ }
   }
   if(!window.VideoEncoder&&(!window.MediaRecorder||!cv.captureStream)){
     $("expStatus").textContent="Ye browser video export support nahi karta — Chrome mein kholo.";return;
@@ -7044,7 +7061,7 @@ async function exportVideo(green,bgColor){
     if(expFormat==="mp4"&&window.acsWebCodecsExport){
       try{
         $("expProg").classList.add("show");$("expProgBar").style.width="2%";
-        $("expStatus").innerHTML="<b>MP4 export ho raha hai…</b> screen on rakho, tab band na karo.";
+        $("expStatus").innerHTML=acsSrvFailNote()+"<b>MP4 export ho raha hai…</b> screen on rakho, tab band na karo.";
         /* v70 BUG 1: seedha encoder aik dafa fail ho to dobara try karo —
            slow phone/headless par encoder stall transient hota hai; sirf
            transient errors par retry (config error deterministic hai). */
@@ -7055,7 +7072,7 @@ async function exportVideo(green,bgColor){
               onProgress:function(p,label){
                 acsExpOverlaySet(p,label);
                 $("expProgBar").style.width=Math.max(2,Math.min(99,Math.round(p*100)))+"%";
-                $("expStatus").innerHTML="<b>"+escHtml(label||"MP4 export ho raha hai…")+"</b> "+
+                $("expStatus").innerHTML=acsSrvFailNote()+"<b>"+escHtml(label||"MP4 export ho raha hai…")+"</b> "+
                   Math.round(p*100)+"% · screen on rakho, tab band na karo.";
               }});
           }catch(wcRetryErr){
@@ -7155,7 +7172,7 @@ async function exportVideo(green,bgColor){
       var t=currentTime();
       acsExpOverlaySet(dur?t/dur:0);
       $("expProgBar").style.width=clamp(100*t/dur,0,100)+"%";
-      $("expStatus").innerHTML="<b>"+fmtLabel+" export ho raha hai…</b> "+t.toFixed(0)+" / "+dur.toFixed(0)+
+      $("expStatus").innerHTML=acsSrvFailNote()+"<b>"+fmtLabel+" export ho raha hai…</b> "+t.toFixed(0)+" / "+dur.toFixed(0)+
         " second · tab khula aur screen on rakho.";
     },250);
     seekTo(0);
@@ -7193,7 +7210,7 @@ async function exportVideo(green,bgColor){
          reject karta hai — is liye hamesha standard MP4 (H.264+AAC,
          faststart) bana kar do, chahe recording kisi format mein hui ho */
       $("expProgBar").style.width="5%";
-      $("expStatus").innerHTML="<b>CapCut-ready MP4 ban raha hai…</b> recording "+
+      $("expStatus").innerHTML=acsSrvFailNote()+"<b>CapCut-ready MP4 ban raha hai…</b> recording "+
         rawExt.toUpperCase()+" mein hui thi, ab standard MP4 (H.264 + AAC) mein convert ho rahi hai. Screen on rakho, tab band na karo.";
       try{
         if(!window.acsMakeCapCutMp4)throw new Error("converter missing");
@@ -14012,7 +14029,10 @@ requestAnimationFrame(updateSsScroll);
         /* v59c: scene transition — pehle 0.4s, sirf t ka function (preview = export) */
         var anim=(g.scene&&g.scene.anim)||"fade";
         var ap=Math.max(0,Math.min(1,(t-g.start)/0.4));
-        var zx=anim==="zoom"?(1+0.08*(1-ap)):1;
+        /* v79: zoom 100% se shuru hota hai (pehle 108% se shuru hota tha —
+           start frame sirf ~93% dikhta tha, 0.4s mein 100% hota tha). Ab
+           zoom-IN hai: 100% -> 108%, frame kabhi 100% se neeche nahi jata. */
+        var zx=anim==="zoom"?(1+0.08*ap):1;
         var sx=anim==="slide"?((1-ap)*W):0;
         var dw=iw*sc*drift*zx,dh=ih*sc*drift*zx;
         ctx2.save();
