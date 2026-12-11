@@ -886,6 +886,9 @@ body[data-route="quran"] #studioControls{display:none}
   #aiChatPanel{width:380px;max-width:380px;height:min(72vh,640px);margin:0 16px 88px 0;border-radius:14px;border-bottom:1px solid var(--hair)}
 }
 .ai-chat-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--hair)}
+.ai-key-hint{padding:8px 14px;font-size:13px;background:rgba(226,166,61,.12);border-bottom:1px solid var(--hair);color:var(--text)}
+.ai-key-hint button{margin-left:6px;min-height:32px;padding:2px 10px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--amber-hi,#f4c96a),var(--accent,#e2a63d));color:#1a1409;font-weight:800;font-size:12.5px;cursor:pointer}
+.ai-cancel{margin-left:8px;min-height:32px;padding:2px 10px;border:1px solid var(--hair);border-radius:16px;background:transparent;color:var(--amber-hi);font-weight:800;font-size:12.5px;cursor:pointer}
 .ai-chat-head b{font-size:16px}
 .ai-chat-sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .ai-clear{margin-left:auto;background:none;border:0;color:var(--muted);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
@@ -2164,24 +2167,31 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
 .setup-box p{color:var(--muted);line-height:1.65;margin:0 0 10px}
 
 /* v60: Caption Style button + Size box — page ke sab se oopar, preview se pehle.
-   Quran stage: flex row — canvas baaqi width (9:16), right rail mein EXPORT button.
+   v61: Quran stage — canvas CENTERED, darmiyana size (v59 chhota, v60 bara tha).
+   v62: Style button + Size aik hi row mein (style pehle, aspect ratio uske
+   baad) — extra Export button hata diya (header wala hi kaafi hai).
    Chat FAB kabhi button/text par na aaye — neeche padding. Header ek saaf row. */
-.top-controls{display:grid;gap:8px;margin-bottom:10px}
-.top-controls .row{display:flex;gap:10px;align-items:center}
-.top-controls .row .seg{flex:1}
-.top-controls .styles-cta{width:100%}
+.top-controls{display:block;margin-bottom:10px}
+.top-controls .row{display:flex;gap:8px;align-items:stretch}
+.top-controls .row .seg{flex:1;min-width:0}
+.top-controls .row .styles-cta{flex:0 0 auto;width:auto;min-height:38px;padding:0 10px;font-size:12px;white-space:nowrap}
+.top-controls .row .styles-cta .aa{font-size:20px}
+/* v62: ONE preview — Quran route par upar wala stage hi preview hai */
+body[data-route="quran"] .qgen-stage{display:none}
+body[data-route="quran"] .transport{display:none}
+body[data-route="quran"] #sampleChip{display:none}
+#qgenPosSize{display:none;gap:14px;margin:10px 0 2px}
+body[data-route="quran"] #qgenPosSize{display:flex}
+#qgenPosSize label{flex:1;min-width:0;display:grid;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+#qgenPosSize label b{color:var(--text);font-size:13px}
+#qgenPosSize input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
 .q-stage-row{display:block}
-.q-stage-rail{display:none}
-body[data-route="quran"] .q-stage-row{display:flex;gap:10px;align-items:stretch}
-body[data-route="quran"] .q-stage-row .stage{flex:1 1 0;min-width:0;margin:0;width:auto;max-width:none;max-height:none}
-body[data-route="quran"] .q-stage-rail{display:flex;flex:0 0 92px;flex-direction:column;justify-content:center;align-items:stretch}
-body[data-route="quran"] #qStageExportBtn{min-height:72px;font-size:15px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:14px;line-height:1.2}
-body[data-route="quran"] #qStageExportBtn span{font-size:13px;letter-spacing:.08em}
+body[data-route="quran"] .q-stage-row{display:block}
+body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;max-height:none}
 @media(max-width:760px){
   body[data-route="quran"] .top-controls{gap:6px;margin-bottom:8px}
-  body[data-route="quran"] .top-controls .styles-cta{min-height:44px;font-size:12px}
+  body[data-route="quran"] .top-controls .styles-cta{min-height:38px;font-size:12px;padding:0 8px}
   body[data-route="quran"] .top-controls .seg button{min-height:36px;padding:6px 4px;font-size:11px}
-  body[data-route="quran"] .q-stage-rail{flex-basis:84px}
   body[data-page="studio"][data-route="quran"] .layout{padding-bottom:160px}
   body[data-page="studio"]:not([data-route="quran"]) .layout{padding-bottom:160px}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar{gap:6px}
@@ -2240,6 +2250,14 @@ body[data-route="quran"] #qStageExportBtn span{font-size:13px;letter-spacing:.08
         <button class="btn" id="scribeKeyClear" type="button">Key clear karo</button>
       </div>
       <div class="status" id="scribeKeyStatus">Key is device par save ho jayegi — agli dafa dobara nahi daalni padegi.</div>
+    </div>
+    <div class="scribe-panel" id="geminiPanel">
+      <div class="field-row">
+        <label class="lbl" for="geminiKey">Gemini AI key (Free)</label>
+        <input type="password" id="geminiKey" placeholder="Free AI key yahan paste karo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini AI key">
+        <button class="btn" id="geminiKeyClear" type="button">Key clear karo</button>
+      </div>
+      <div class="status" id="geminiKeyStatus">Free key Google AI Studio (aistudio.google.com) se milti hai — card nahi chahiye. AI Chat ki key sirf is device par save hoti hai.</div>
     </div>
   </div>
   <p class="side-eyebrow">Caption settings</p>
@@ -2429,8 +2447,8 @@ body[data-route="quran"] #qStageExportBtn span{font-size:13px;letter-spacing:.08
   <!-- PREVIEW -->
   <section class="preview-col">
     <div class="top-controls">
-      <button class="styles-cta" id="openStylesBtn" type="button" aria-expanded="false"><span class="aa">Aa</span> Caption style yahin se badlo</button>
-      <div class="row"><span class="lbl">Size</span>
+      <div class="row">
+        <button class="styles-cta" id="openStylesBtn" type="button" aria-expanded="false"><span class="aa">Aa</span> Style badlo</button>
         <div class="seg" id="aspectSeg">
           <button data-aspect="9:16" class="on">9:16 Reel</button>
           <button data-aspect="16:9">16:9 Video</button>
@@ -2444,7 +2462,10 @@ body[data-route="quran"] #qStageExportBtn span{font-size:13px;letter-spacing:.08
         <canvas id="cv" width="1080" height="1920"></canvas>
         <div class="sample-chip" id="sampleChip">SAMPLE</div>
       </div>
-      <div class="q-stage-rail"><button type="button" class="btn primary" id="qStageExportBtn" aria-label="Export par jao">⬆<span>Export</span></button></div>
+      </div>
+      <div class="qgen-pos-size" id="qgenPosSize">
+        <label><span>Caption position &#8593;&#8595; <b id="qgenCapPosVal">45%</b></span><input type="range" id="qgenCapPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche"></label>
+        <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
       </div>
       <div class="transport">
         <button class="play-btn" id="playBtn" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
@@ -2669,7 +2690,7 @@ body[data-route="quran"] #qStageExportBtn span{font-size:13px;letter-spacing:.08
         <div class="ctrl"><label for="sizeRange">Caption size</label>
           <input type="range" id="sizeRange" min="55" max="170" value="100"></div>
         <div class="ctrl"><label for="posRange">Position (upar ↔ neeche)</label>
-          <input type="range" id="posRange" min="30" max="92" value="78"></div>
+          <input type="range" id="posRange" min="0" max="100" value="78"></div>
         <div class="ctrl"><label>Text colour</label>
           <div class="swatches" id="colorSw"></div></div>
         <div class="ctrl"><label>Highlight colour</label>
@@ -3225,7 +3246,7 @@ body[data-route="quran"] #qStageExportBtn span{font-size:13px;letter-spacing:.08
         <input type="range" id="ssSize" min="55" max="170" value="100" aria-label="Caption size">
         <b id="ssSizeVal">100%</b></label>
       <label class="ss-slider"><span>Position ↑↓</span>
-        <input type="range" id="ssPos" min="30" max="92" value="78" aria-label="Caption position upar neeche">
+        <input type="range" id="ssPos" min="0" max="100" value="78" aria-label="Caption position upar neeche">
         <b id="ssPosVal">78%</b></label>
     </div>
     <div class="ss-grid-wrap">
@@ -4790,9 +4811,9 @@ function drawCaptions(tRaw){
        bohat lamba phrase 1 line mein na aaye. */
     while(bpQ.lines.length>1&&postPx>30){postPx-=2;bpQ=buildPost(postPx)}
     while(bpQ.lines.length>2&&postPx>16){postPx-=2;bpQ=buildPost(postPx)}
-    /* keyword center fixed center/upper-center mein — position slider
-       ya purana saved project block ko neeche nahi le ja sakta */
-    var cyQ=clamp(state.posY,.44,.485)*H;
+    /* v62: keyword center user ki marzi se — position slider poori
+       azadi se upar-neeche le ja sakta hai (pehle .44-.485 par band tha) */
+    var cyQ=state.posY*H;
     var keyCap=keyPxQ*(tpl.qcap||.72);
     if(preQ.length){
       var topY=cyQ-keyCap/2-W*.058*qScale-topPx*.36;
@@ -4979,6 +5000,10 @@ function loop(ts){
      beech mein dobara render na kare — yahi double kaam export ko
      laggy banata tha */
   if(window.acsExportDriving){requestAnimationFrame(loop);return}
+  /* v62: Quran route par aik hi preview — upar wala stage Quran preview
+     dikhata hai (qgenDraw mirror karta hai); Studio loop yahan #cv par
+     demo na banaye, warna mirror ke upar aa jayega. */
+  if(document.body.getAttribute("data-route")==="quran"){requestAnimationFrame(loop);return;}
   if(state.playing&&!state.hasVideo){
     state.demoT+=dt;
     if(state.demoT>totalDuration())state.demoT=0;
@@ -5015,7 +5040,7 @@ function loop(ts){
 "use strict";
 var SWATCHES=["#ffffff","#ffd60a","#c8f542","#2ee66b","#ff5c39","#ff3131","#ff4fd8","#00e5ff","#4da3ff","#b388ff","#111111"];
 function setStatus(html){$("status").innerHTML=html}
-var LS_KEY="acs_elevenlabs_key",LS_STYLES="acs_saved_styles",LS_LAST="acs_last_style",LS_CONTRAST="acs_contrast";
+var LS_KEY="acs_elevenlabs_key",LS_STYLES="acs_saved_styles",LS_LAST="acs_last_style",LS_CONTRAST="acs_contrast",LS_GEMINI="acs_gemini_key";
 function paintContrastToggle(){
   var b=$("contrastToggle");if(!b)return;
   b.classList.toggle("on",!!state.contrast);
@@ -5131,7 +5156,9 @@ function applyTemplate(tpl,announce){
   /* auto-apply: style badalte hi preview foran dobara bane — koi manual
      re-apply nahi. Loop key saaf karo + isi waqt ka frame banao. */
   loopLastKey="";
-  try{render(currentTime());}catch(e){}
+  /* v62: Quran route par Studio render na karo — upar wala stage Quran
+     preview dikhata hai (qgenDraw mirror); wahan render() demo chhupa dega. */
+  if(document.body.getAttribute("data-route")!=="quran"){try{render(currentTime());}catch(e){}}
 }
 function buildTemplates(){
   var grid=$("tplGrid");grid.innerHTML="";
@@ -5318,8 +5345,8 @@ font2Sel.addEventListener("change",function(){state.font2=font2Sel.value;syncClo
   t.addEventListener("click",function(){setStep3(!p.classList.contains("step3-open"))});
   if(h)h.addEventListener("click",function(){setStep3(!p.classList.contains("step3-open"))});
 })();
-$("sizeRange").addEventListener("input",function(){state.sizeMul=Number($("sizeRange").value)/100;syncCloneControls()});
-$("posRange").addEventListener("input",function(){state.posY=Number($("posRange").value)/100;if(state.template.quran)state.posY=clamp(state.posY,.44,.485);syncCloneControls()});
+$("sizeRange").addEventListener("input",function(){state.sizeMul=Number($("sizeRange").value)/100;syncCloneControls();if(document.body.getAttribute("data-route")==="quran"&&typeof window.acsSetCap==="function")window.acsSetCap(null,Number($("sizeRange").value));});
+$("posRange").addEventListener("input",function(){state.posY=Number($("posRange").value)/100;syncCloneControls();if(document.body.getAttribute("data-route")==="quran"&&typeof window.acsSetCap==="function")window.acsSetCap(Number($("posRange").value),null);});
 [["tglStroke","stroke"],["tglUpper","upper"],["tglShadow","shadow"]].forEach(function(pair){
   $(pair[0]).addEventListener("click",function(){
     state[pair[1]]=!state[pair[1]];
@@ -5765,6 +5792,32 @@ $("scribeKeyClear").addEventListener("click",function(){
   if(window.qgenPaintEngine)window.qgenPaintEngine();
   $("scribeKey").focus();
 });
+/* Gemini AI key (Free) — AI Chat ke liye; key sirf is device par rehti hai
+   (localStorage), kabhi code mein nahi — sirf Gemini API ko bheji jati hai */
+function geminiKey(){try{return (lsGet(LS_GEMINI)||"").trim();}catch(e){return"";}}
+(function geminiKeySetup(){
+  var gkInput=$("geminiKey");if(!gkInput)return;
+  gkInput.addEventListener("input",function(){
+    var v=gkInput.value.trim();
+    if(v){lsSet(LS_GEMINI,v);
+      $("geminiKeyStatus").innerHTML="<b>Key save ho gayi is device par</b> — AI Chat ab asli jawab dega. Key kabhi kisi ko nazar nahi aati.";
+    }else{lsSet(LS_GEMINI,null);
+      $("geminiKeyStatus").innerHTML="Free key Google AI Studio (aistudio.google.com) se milti hai — card nahi chahiye. AI Chat ki key sirf is device par save hoti hai.";
+    }
+    if(typeof chatRender==="function"){try{chatRender();}catch(e){}}
+  });
+  var gkClear=$("geminiKeyClear");
+  if(gkClear)gkClear.addEventListener("click",function(){
+    gkInput.value="";lsSet(LS_GEMINI,null);
+    $("geminiKeyStatus").textContent="Key clear ho gayi — is device se bhi delete ho gayi hai.";
+    if(typeof chatRender==="function"){try{chatRender();}catch(e){}}
+    gkInput.focus();
+  });
+  var saved=geminiKey();
+  if(saved){gkInput.value=saved;
+    $("geminiKeyStatus").innerHTML="<b>Key save hai is device par</b> — AI Chat tayyar hai.";
+  }
+})();
 (function restoreKey(){
   var saved=lsGet(LS_KEY);
   if(!saved){transcribeEngine="whisper";paintEngine()}
@@ -6527,8 +6580,7 @@ function applyStyleSnapshot(s,announce){
   if(typeof s.low==="boolean")state.low=s.low;
   function num(v,lo,hi,def){v=Number(v);return isFinite(v)?clamp(v,lo,hi):def}
   state.sizeMul=num(s.sizeMul,.55,1.7,1);
-  state.posY=num(s.posY,.3,.92,.78);
-  if(state.template.quran)state.posY=clamp(state.posY,.44,.485);
+  state.posY=num(s.posY,0,1,.78);
   if(/^#[0-9a-f]{6}$/i.test(s.color||""))state.color=s.color;
   if(/^#[0-9a-f]{6}$/i.test(s.accent||""))state.accent=s.accent;
   state.stroke=s.stroke!==false;state.upper=!!s.upper;
@@ -11651,12 +11703,13 @@ $("ssSize").addEventListener("input",function(){
   state.sizeMul=Number($("ssSize").value)/100;
   $("ssSizeVal").textContent=$("ssSize").value+"%";
   syncCloneControls();
+  if(document.body.getAttribute("data-route")==="quran"&&typeof window.acsSetCap==="function")window.acsSetCap(null,Number($("ssSize").value));
 });
 $("ssPos").addEventListener("input",function(){
   state.posY=Number($("ssPos").value)/100;
-  if(state.template.quran)state.posY=clamp(state.posY,.44,.485);
   $("ssPosVal").textContent=$("ssPos").value+"%";
   syncCloneControls();
+  if(document.body.getAttribute("data-route")==="quran"&&typeof window.acsSetCap==="function")window.acsSetCap(Number($("ssPos").value),null);
 });
 $("ssSearchBtn").addEventListener("click",function(){
   var tools=$("ssTools"),open=tools.classList.toggle("search-open");
@@ -11722,6 +11775,9 @@ window.acsOpenQuran=function(){
   state.quranCycle=true;
   applyTemplate(tpl,true);
   paintStyleSheet();
+  /* v62: Quran route khulte hi aik hi preview (upar wala stage) Quran
+     captions dikhaye — mirror yahin se banta hai. */
+  if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
 };
 function updateSsScroll(){
   var grid=$("ssGrid"),track=$("ssScroll"),thumb=$("ssScrollThumb");
@@ -12458,6 +12514,10 @@ requestAnimationFrame(updateSsScroll);
     planSfxAuto();
     paintAnalysis();
     setStatus("<b>Analyze ho gaya — "+(secs!=null?secs+" second mein mukammal ho gaya":"")+".</b> "+Q.groups.length+" scenes lagne hain — neeche scenes bhej do, phir <b>GENERATE</b> dabao.");
+    /* v62: Analyze mukammal hote hi captions screen par dikhao — user ko
+       dobara tap nahi karna. Pehle phrase ke beech ka waqt lo taake lafz
+       poori tarah nazar aayen (shuru mein fade-in hota hai). */
+    try{var g0=Q.groups[0];if(g0){Q.lastT=(g0.start+g0.end)/2;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}}catch(e){}
   }
   $("qgenAnalyze").addEventListener("click",async function(){
     if(!Q.audio16||!Q.audioDur){setStatus("<b>Pehle voice lao</b> — upload karo ya reciter se lao.");return;}
@@ -12708,6 +12768,9 @@ requestAnimationFrame(updateSsScroll);
       if(slot<0){pooled++;return;}
       plan.push({slot:slot,file:f});
     });
+    /* v62: bulk mein pehli slot upload hote hi preview — baaki slots dobara preview na chalayen; 8s mein flag saaf */
+    Q.autoPreviewSlot=plan.length?plan[0].slot:-2;
+    setTimeout(function(){Q.autoPreviewSlot=null;},8000);
     plan.forEach(function(p){addSceneFile(p.file,p.slot);});
     /* zyada wali pool mein (slot wali pehle plan mein aa gayin) */
     var used=new Set(plan.map(function(p){return p.file;}));
@@ -12719,6 +12782,35 @@ requestAnimationFrame(updateSsScroll);
     addSceneFilesBulk(this.files);
     this.value="";
   });
+  /* v62: scene upload hote hi preview mein wohi scene dikhao + chalao.
+     Pehle us scene ka frame + captions banao (autoplay block ho to bhi
+     frame nazar aaye), phir preview us scene ke waqt se chalao. */
+  function qgenAutoPreview(slot){
+    if(!Q.analyzed||!Q.groups.length)return;
+    var g=Q.groups[slot]||Q.groups[0];
+    if(!g||!g.scene)return;
+    Q.playFrom=g.start||0;
+    try{Q.lastT=(g.start+g.end)/2;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}catch(e){}
+    try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+    try{var pb=$("qgenPlay");if(pb&&!Q.playing)pb.click();}catch(e){}
+  }
+  /* v62: Quran caption position + size sliders — preview ke neeche, oninput
+     foran redraw (koi Apply nahi). Studio sliders se bhi sync rehta hai. */
+  (function(){
+    var qp=$("qgenCapPos"),qs=$("qgenCapSize");
+    if(qp)qp.addEventListener("input",function(){
+      Q.capPos=Number(qp.value);if(typeof state!=="undefined")state.posY=Q.capPos/100;
+      var v=$("qgenCapPosVal");if(v)v.textContent=qp.value+"%";
+      if(typeof syncCloneControls==="function")syncCloneControls();
+      if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+    });
+    if(qs)qs.addEventListener("input",function(){
+      Q.capSize=Number(qs.value);if(typeof state!=="undefined")state.sizeMul=Q.capSize/100;
+      var v=$("qgenCapSizeVal");if(v)v.textContent=qs.value+"%";
+      if(typeof syncCloneControls==="function")syncCloneControls();
+      if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+    });
+  })();
   function addSceneFile(f,slot){
     var url=URL.createObjectURL(f);
     Q.groups[slot].loading=true;paintSceneStatus();
@@ -12729,6 +12821,8 @@ requestAnimationFrame(updateSsScroll);
         var sc={kind:"video",el:v,url:url,name:f.name,color:"#FFD400",anim:"fade"};
         Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
         paintScenes();paintSceneNeed();
+        var ap=Q.autoPreviewSlot;
+        if(ap==null||ap===slot){qgenAutoPreview(slot);Q.autoPreviewSlot=-2;}
       });
     }else{
       var im=new Image();
@@ -12736,6 +12830,8 @@ requestAnimationFrame(updateSsScroll);
         var sc={kind:"img",el:im,url:url,name:f.name,color:sampleColor(im),anim:"fade"};
         Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
         paintScenes();paintSceneNeed();
+        var ap=Q.autoPreviewSlot;
+        if(ap==null||ap===slot){qgenAutoPreview(slot);Q.autoPreviewSlot=-2;}
       };
       im.src=url;
     }
@@ -12840,44 +12936,63 @@ requestAnimationFrame(updateSsScroll);
   }
   paintSfx();
   /* --- render: Quran card (spec pattern) on the generator canvas --- */
+  /* v60: fitFont cache — keyword har frame dobara measure nahi hota;
+     key mein text/font/weight/maxW + fonts.status hai, style badle to
+     acsRedrawQuran cache saaf karta hai (neeche) */
+  var qgenFitCache={};
   function fitFont(ctx2,text,font,weight,maxW,startPx){
+    var fk=text+"|"+font+"|"+weight+"|"+maxW+"|"+startPx+"|"+((document.fonts&&document.fonts.status)||"");
+    if(qgenFitCache[fk]!=null)return qgenFitCache[fk];
     var px=startPx;
     ctx2.font=weight+" "+px+"px "+font;
     while(px>14&&ctx2.measureText(text).width>maxW){px-=2;ctx2.font=weight+" "+px+"px "+font;}
+    qgenFitCache[fk]=px;
     return px;
   }
+  /* v60: line layout cache — lafzon ki chauraai/font har frame dobara
+     measure nahi hoti; alpha waqt ka function hai is liye woh har frame
+     taza lagta hai. Shadow bhi aik dafa per line (pehle har lafz par). */
+  var qgenLineCache={};
   function drawWordsLine(ctx2,words,y,maxW,fontPx,opts){
-    var items=words.map(function(w){
-      var isScript=opts.scriptWord&&w===opts.scriptWord;
-      return {w:w,isScript:isScript,a:opts.alpha(w)};
-    });
-    var px=fontPx,gap=px*0.28;
-    function measure(){
-      var total=0;
-      var sFont=opts.scriptFont||"Great Vibes",sWt=opts.scriptWeight||400;
-      var wFont=opts.wordFont||"Archivo",wWt=opts.wordWeight||800;
-      items.forEach(function(it){
-        var f=it.isScript?sWt+" "+Math.round(px*1.9)+"px \""+sFont+"\", cursive":wWt+" "+px+"px \""+wFont+"\", sans-serif";
-        ctx2.font=f;
-        it.f=f;it.wd=ctx2.measureText(it.isScript?toTitle(it.w.text):it.w.text.toUpperCase()).width;
-        total+=it.wd+gap;
+    var sFont=opts.scriptFont||"Great Vibes",sWt=opts.scriptWeight||400;
+    var wFont=opts.wordFont||"Archivo",wWt=opts.wordWeight||800;
+    var lk=words.map(function(w){return w.text;}).join(" ")+"|"+fontPx+"|"+maxW+"|"+sFont+"|"+sWt+"|"+wFont+"|"+wWt+"|"+(opts.scriptWord&&opts.scriptWord.text||"")+"|"+((document.fonts&&document.fonts.status)||"");
+    var lay=qgenLineCache[lk];
+    if(!lay){
+      var items=words.map(function(w){
+        var isScript=opts.scriptWord&&w===opts.scriptWord;
+        return {w:w,isScript:isScript};
       });
-      return total-gap;
+      var px=fontPx,gap=px*0.28;
+      function measure(){
+        var total=0;
+        items.forEach(function(it){
+          var f=it.isScript?sWt+" "+Math.round(px*1.9)+"px \""+sFont+"\", cursive":wWt+" "+px+"px \""+wFont+"\", sans-serif";
+          ctx2.font=f;
+          it.f=f;it.wd=ctx2.measureText(it.isScript?toTitle(it.w.text):it.w.text.toUpperCase()).width;
+          total+=it.wd+gap;
+        });
+        return total-gap;
+      }
+      var totalW=measure();
+      while(totalW>maxW&&px>12){px-=2;gap=px*0.28;totalW=measure();}
+      lay={items:items,gap:gap,totalW:totalW};
+      qgenLineCache[lk]=lay;
     }
-    var totalW=measure();
-    while(totalW>maxW&&px>12){px-=2;gap=px*0.28;totalW=measure();}
-    var x=(1080-totalW)/2;
+    var x=(1080-lay.totalW)/2;
     ctx2.textAlign="left";ctx2.textBaseline="middle";
-    items.forEach(function(it){
+    ctx2.save();
+    ctx2.shadowColor="rgba(0,0,0,0.8)";ctx2.shadowBlur=6;ctx2.shadowOffsetY=3;
+    lay.items.forEach(function(it){
       ctx2.save();
-      ctx2.globalAlpha=Math.max(0,Math.min(1,it.a));
+      ctx2.globalAlpha=Math.max(0,Math.min(1,opts.alpha(it.w)));
       ctx2.font=it.f;
       ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
-      ctx2.shadowColor="rgba(0,0,0,0.8)";ctx2.shadowBlur=6;ctx2.shadowOffsetY=3;
       ctx2.fillText(it.isScript?toTitle(it.w.text):it.w.text.toUpperCase(),x,y);
       ctx2.restore();
-      x+=it.wd+gap;
+      x+=it.wd+lay.gap;
     });
+    ctx2.restore();
   }
   function toTitle(s){
     s=String(s||"");
@@ -12900,6 +13015,24 @@ requestAnimationFrame(updateSsScroll);
     /* background: scene (slow drift) */
     if(g&&g.scene&&g.scene.el){
       var img=g.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
+      /* v60: scene video ko lambi side 1920px tak cap karke offscreen par
+         aik dafa scale karo — 4K clip har frame poora scale nahi hota.
+         Offscreen tab hi dobara banta hai jab video ka frame badle
+         (preview 60fps par aik frame do dafa draw hota tha). Geometry
+         wahi rehti hai: neeche wala hisaab canvas ki size se chalta hai. */
+      if(g.scene.kind==="video"&&iw&&ih){
+        var vt=img.currentTime||0;
+        if(!g.scene._v60c||Math.abs((g.scene._v60t||-1)-vt)>0.001){
+          var s2=Math.min(1,1920/Math.max(iw,ih));
+          var cw=Math.max(2,Math.round(iw*s2)),ch=Math.max(2,Math.round(ih*s2));
+          var oc=g.scene._v60c;
+          if(!oc){oc=document.createElement("canvas");g.scene._v60c=oc;}
+          if(oc.width!==cw||oc.height!==ch){oc.width=cw;oc.height=ch;}
+          oc.getContext("2d").drawImage(img,0,0,cw,ch);
+          g.scene._v60t=vt;g.scene._v60w=cw;g.scene._v60h=ch;
+        }
+        img=g.scene._v60c;iw=g.scene._v60w;ih=g.scene._v60h;
+      }
       if(iw&&ih){
         var sc=Math.max(W/iw,H/ih)*1.02,drift=1+0.05*Math.min(1,(t-g.start)/Math.max(1,(g.end-g.start)));
         /* v59c: scene transition — pehle 0.4s, sirf t ka function (preview = export) */
@@ -12931,9 +13064,12 @@ requestAnimationFrame(updateSsScroll);
       ctx2.font="700 34px Archivo, sans-serif";
       ctx2.fillText(Q.headerText,W/2,96);
     }
-    /* caption block: centre 55% from bottom => cy = 45% from top */
+    /* caption block: centre = Q.capPos (v62: user poori azadi se upar-neeche
+       kar sakta hai, default 45%); size = Q.capSize (default 100%) */
     if(g){
-      var cy=H*0.45;
+      var qcs=(Q.capSize==null?100:Q.capSize)/100;
+      var cy=H*((Q.capPos==null?45:Q.capPos)/100);
+      ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs,qcs);ctx2.translate(-W/2,-cy);
       var alpha=function(w){return Math.max(0,Math.min(1,(t-w.start)/0.3));};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
@@ -12971,6 +13107,7 @@ requestAnimationFrame(updateSsScroll);
           drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*52,W*0.9,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha});
         }
       }
+      ctx2.restore();
     }
     /* watermark: text/position/size/opacity settings se (upar ho aur
        ayat number on ho to header se neeche, warna header ki jagah) */
@@ -12979,11 +13116,28 @@ requestAnimationFrame(updateSsScroll);
     ctx2.fillStyle="rgba(255,255,255,"+wm.opacity+")";
     ctx2.font="700 "+Math.round(26*wm.size)+"px Archivo, sans-serif";
     ctx2.fillText(wm.text||"QURAN WITH GULSHAAN",W/2,wy);
+    /* v62: ONE preview — Quran route par yahi frame upar wale stage (#cv)
+       par bhi dikhao (neeche wala qgen-stage chhupa hai); export ke waqt
+       mirror band (Q.generating) taake encode par bojh na pare. */
+    if(!Q.generating){
+      var rt=document.body.getAttribute("data-route")||"";
+      if(rt==="quran"||(location.hash||"").indexOf("#/quran")===0){
+        try{var cv2=$("cv");if(cv2){var x2=cv2.getContext("2d");x2.clearRect(0,0,cv2.width,cv2.height);x2.drawImage(cvs,0,0);}}catch(e){}
+      }
+    }
   }
   /* v59: style tap par Quran preview foran dobara banao — paused bhi,
      aakhri preview time par (warna style badlo to kuch nazar na aaye) */
   window.acsRedrawQuran=function(){
+    qgenFitCache={};qgenLineCache={}; /* v60: style badla to cached measures ghalat na rahen */
     try{qgenDraw((Q&&typeof Q.lastT==="number")?Q.lastT:0);}catch(e){}
+  };
+  /* v62: caption position/size — Studio sliders se bhi Quran preview
+     chalao (Q IIFE ke andar hai, is liye window setter). */
+  window.acsSetCap=function(pos,size){
+    if(typeof pos==="number")Q.capPos=Math.max(0,Math.min(100,pos));
+    if(typeof size==="number")Q.capSize=Math.max(50,Math.min(150,size));
+    if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
   };
   /* --- BG Music library: aik waqt par aik track, halki awaz (bed) ---
      Track #1 Halaal Beats (0–55s). Naye tracks aayenge to BG_TRACKS mein
@@ -13108,11 +13262,13 @@ requestAnimationFrame(updateSsScroll);
   function chatSave(m){try{lsSet(CHAT_KEY,JSON.stringify(m.slice(-30)));}catch(e){}}
   function chatRender(){
     var box=$("aiChatMsgs");if(!box)return;
+    var hint=document.getElementById("aiKeyHint");
+    if(hint){try{hint.hidden=!!(typeof geminiKey==="function"&&geminiKey());}catch(e){hint.hidden=true;}}
     var msgs=chatLoad(),html="";
     if(!msgs.length){html+='<div class="ai-bubble ai">Assalam-o-Alaikum! Kis baare mein reel banani hai? Neeche chip dabao ya apna topic likho — jaise <b>sabr</b>, <b>rizq</b> ya <b>roza</b>.</div>';}
     msgs.forEach(function(m){
       if(m.role==="user"){html+='<div class="ai-bubble user">'+esc(m.text)+'</div>';}
-      else if(m.pick){html+='<div class="ai-bubble ai">'+aiAnswerHtml(m.pick,m.q||"")+'</div>';}
+      else if(m.pick){html+='<div class="ai-bubble ai">'+(m.text?esc(m.text)+'<br><br>':"")+aiAnswerHtml(m.pick,m.q||"")+'</div>';}
       else{html+='<div class="ai-bubble ai">'+esc(m.text)+'</div>';}
     });
     box.innerHTML=html;box.scrollTop=box.scrollHeight;
@@ -13120,21 +13276,68 @@ requestAnimationFrame(updateSsScroll);
   function chatTyping(on){
     var box=$("aiChatMsgs");if(!box)return;
     var t=document.getElementById("aiChatTyping");
-    if(on&&!t){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai ai-typing" id="aiChatTyping"><span>soch raha hoon…</span><i></i><i></i><i></i></div>');}
+    if(on&&!t){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai ai-typing" id="aiChatTyping"><span>soch raha hoon…</span><i></i><i></i><i></i><button type="button" class="ai-cancel" id="aiChatCancel">✕ Roko</button></div>');}
     else if(!on&&t){t.remove();}
     box.scrollTop=box.scrollHeight;
+  }
+  /* v61: AI Chat — asli jawab. Key ho to Gemini (free) se poochho, warna
+     on-device topics. Jawab hamesha aata hai — kabhi khaali nahi. */
+  var AI_MODELS=["gemini-2.5-flash","gemini-2.5-flash-lite"];
+  var aiAbort=null,aiCancelled=false,aiCancelFn=null;
+  function aiGeminiReply(q,cb){
+    var key="";try{key=(typeof geminiKey==="function"?geminiKey():"");}catch(e){}
+    if(!key){cb(null);return;}
+    aiCancelled=false;
+    var sys="Tum Quran video ideas banane mein madad karte ho. Jawab hamesha Roman Urdu mein do, chhota aur seedha. Har idea mein ye do: pehle 3 second ka hook, Surah aur ayat number, reciter ka naam (Shamshad Ali Khan, Mishary Alafasy ya Abdul Basit Abdul Samad), aur video ki length. Aakhir mein ek line mein batao ke is idea par video kaise banaye. Agar sawal Quran ya video se hat kar ho to bhi Roman Urdu mein chhota jawab do, phir Quran video ka idea do.";
+    var hist=chatLoad().slice(-10),contents=[];
+    hist.forEach(function(m){
+      if(m.role==="user")contents.push({role:"user",parts:[{text:m.text||""}]});
+      else contents.push({role:"model",parts:[{text:m.pick?("Idea: "+m.pick.topic+" — "+m.pick.hook):(m.text||"")}]});
+    });
+    contents.push({role:"user",parts:[{text:q}]});
+    var body={systemInstruction:{parts:[{text:sys}]},contents:contents};
+    var tried=0;
+    function tryModel(){
+      var model=AI_MODELS[tried];
+      var ctl=null;try{ctl=new AbortController();}catch(e){}
+      aiAbort=ctl;
+      var to=setTimeout(function(){if(ctl){try{ctl.abort();}catch(e){}}},20000);
+      fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+      .then(function(r){clearTimeout(to);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+      .then(function(j){
+        var txt="";
+        try{txt=j.candidates[0].content.parts.map(function(p){return p.text||"";}).join("").trim();}catch(e){}
+        cb(txt||null);
+      })
+      .catch(function(){
+        clearTimeout(to);
+        if(aiCancelled){cb(null);return;}
+        tried++;
+        if(tried<AI_MODELS.length)tryModel();else cb(null);
+      });
+    }
+    tryModel();
   }
   function chatSend(text){
     var q=(text||"").trim();if(!q)return;
     var msgs=chatLoad();msgs.push({role:"user",text:q});chatSave(msgs);chatRender();chatTyping(true);
     var inp=$("aiChatInput");if(inp)inp.value="";
-    setTimeout(function(){
-      chatTyping(false);
-      var pk=aiPickFor(q.toLowerCase()),m2=chatLoad();
-      if(pk){m2.push({role:"ai",q:q,pick:pk});}
-      else{m2.push({role:"ai",text:"Ye samajh nahi aaya — ye try karo: namaz, sabr, shukr, rizq, roza, mushkil… ya neeche wali chips mein se koi dabao."});}
+    var done=false,pk=aiPickFor(q.toLowerCase());
+    function finish(replyText,pick){
+      if(done)return;done=true;
+      aiCancelFn=null;chatTyping(false);
+      var m2=chatLoad();
+      if(pick){var mm={role:"ai",q:q,pick:pick};if(replyText)mm.text=replyText;m2.push(mm);}
+      else if(replyText){m2.push({role:"ai",text:replyText});}
+      else{m2.push({role:"ai",text:"Is baare mein thora aur batao — kis cheez par reel banani hai? Jaise namaz, sabr, rizq, roza… ya neeche wali chips mein se koi dabao, main foran idea deta hoon."});}
       chatSave(m2);chatRender();
-    },300);
+    }
+    aiCancelFn=function(){aiCancelled=true;if(aiAbort){try{aiAbort.abort();}catch(e){}}finish(null,pk);};
+    aiGeminiReply(q,function(txt){
+      if(txt){finish(txt,pk||null);}
+      else if(pk){finish(null,pk);}
+      else{finish(null,null);}
+    });
   }
   function openAiChat(){
     var ov=$("aiChatOverlay");if(!ov)return;
@@ -13163,9 +13366,12 @@ requestAnimationFrame(updateSsScroll);
   var aiClose=$("aiChatClose");if(aiClose)aiClose.addEventListener("click",closeAiChat);
   var aiOv=$("aiChatOverlay");if(aiOv)aiOv.addEventListener("click",function(e){if(e.target===aiOv)closeAiChat();});
   var aiClr=$("aiChatClear");if(aiClr)aiClr.addEventListener("click",function(){try{lsSet(CHAT_KEY,"[]");}catch(e){}chatRender();});
+  var aiKeyBtn=$("aiKeyHintBtn");if(aiKeyBtn)aiKeyBtn.addEventListener("click",function(){closeAiChat();if(typeof openApiSettings==="function")openApiSettings();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAiChat();});
   var msgsBox=$("aiChatMsgs");
   if(msgsBox)msgsBox.addEventListener("click",function(e){
+    var cb=e.target.closest?e.target.closest("#aiChatCancel"):null;
+    if(cb){var f=aiCancelFn;aiCancelFn=null;if(f)f();return;}
     var b=e.target.closest?e.target.closest(".ai-apply"):null;
     if(!b)return;
     var tp=b.getAttribute("data-topic"),pk=null;
@@ -13217,9 +13423,18 @@ requestAnimationFrame(updateSsScroll);
       var mix=await qgenMix();
       var ctx2=ac();Q.playCtx=ctx2;
       var src=ctx2.createBufferSource();src.buffer=mix;src.connect(ctx2.destination);
-      Q.playT0=ctx2.currentTime;Q.playing=true;
+      /* v60: preview clock audio clock hi hai (mix isi AudioContext par
+         bajta hai — yahan koi <audio> element nahi); t0 ab src.start ke
+         saath lagta hai taake pehla frame audio ke start se mile */
+      Q.playing=true;
       $("qgenPlay").textContent="⏸ Preview roko";
-      src.start(0);
+      /* v62: scene upload se preview — us scene ke waqt se shuru karo
+         (aam preview hamesha 0 se chalta hai) */
+      var from=(typeof Q.playFrom==="number"&&Q.playFrom>0)?Math.min(Q.playFrom,Math.max(0,Q.audioDur-0.05)):0;
+      Q.playFrom=0;
+      try{src.start(0,from);}catch(e){src.start(0);from=0;}
+      Q.playT0=ctx2.currentTime-from;
+      try{var stw=document.querySelector(".stage-wrap");if(stw)stw.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
       src.onended=function(){stopPreview();};
       Q.playSrc=src;
       var cvs=$("qgenCanvas");
@@ -13333,19 +13548,35 @@ requestAnimationFrame(updateSsScroll);
           await acsSleep(15);
         }
       }
+      /* v60: export seek — poora seek wait karo, stale frame kabhi encode
+         na karo. 0.02s tolerance; seek 2000ms mein na lage to aik dafa
+         dobara seek karo (pehle 300ms cap par stale frame pakda jata tha
+         aur video ~10fps steps mein atkti thi). */
+      function qgenSeekVideo(vv,lt){
+        function waitOnce(){
+          return new Promise(function(res){
+            var done=false;
+            function fin(){if(done)return;done=true;vv.removeEventListener("seeked",fin);res();}
+            vv.addEventListener("seeked",fin,{once:true});
+            try{vv.currentTime=lt;}catch(e){fin();}
+            setTimeout(fin,2000);
+          });
+        }
+        return waitOnce().then(function(){
+          if(Math.abs(vv.currentTime-lt)>0.02&&vv.readyState>=2)return waitOnce();
+        });
+      }
       var cvs=$("qgenCanvas");
       var totalFrames=Math.max(1,Math.round(dur*fps));
       for(var i=0;i<totalFrames;i++){
         var target=i/fps;
-        /* video scenes: is frame par seek karo (300ms cap) */
+        /* v60: video scenes — seek poora hone ka intezar karo (0.02s
+           tolerance; pehle se sahi jagah par ho to seek chhoro) */
         var hit=groupAt(target);
         if(hit&&hit.g.scene&&hit.g.scene.kind==="video"){
           var vv=hit.g.scene.el,lt=(target-hit.g.start)%(vv.duration||1);
-          if(Math.abs(vv.currentTime-lt)>0.08){
-            try{
-              vv.currentTime=lt;
-              await Promise.race([new Promise(function(r){vv.addEventListener("seeked",r,{once:true});}),acsSleep(300)]);
-            }catch(e){}
+          if(Math.abs(vv.currentTime-lt)>0.02){
+            try{await qgenSeekVideo(vv,lt);}catch(e){}
           }
         }
         qgenDraw(target);
@@ -14877,11 +15108,6 @@ requestAnimationFrame(updateSsScroll);
     },250);
   });
 })();
-/* v60: Quran stage rail EXPORT button — wahi export handler (topExportBtn) chalao, doosra export nahi. */
-(function(){
-  var r=document.getElementById("qStageExportBtn");if(!r)return;
-  r.addEventListener("click",function(){var b=document.getElementById("topExportBtn");if(b)b.click();});
-})();
 </script>
 
 <script>
@@ -14928,6 +15154,7 @@ requestAnimationFrame(updateSsScroll);
       <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
       <button type="button" class="ai-close" id="aiChatClose" aria-label="Band karo">✕</button>
     </div>
+    <div class="ai-key-hint" id="aiKeyHint" hidden>AI key lagao — free hai <button type="button" id="aiKeyHintBtn">API Settings kholo</button></div>
     <div id="aiChatMsgs"></div>
     <div class="ai-chips" id="aiChatChips"></div>
     <div class="ai-chat-foot">
