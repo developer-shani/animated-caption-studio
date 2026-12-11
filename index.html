@@ -1114,18 +1114,38 @@ body:not(.is-owner) [data-owner-only]{display:none!important}
 .pub-login{background:#fff;color:#141812;font-weight:900;border:1px solid #d9ded2;padding:10px 16px;border-radius:999px;font-size:14px;min-height:44px}
 .rules-pre{background:#0d0d14;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre;color:#cfd2e0}
 @media(max-width:760px){.toolbar{flex-wrap:wrap}#topSample{display:none}}
-/* Studio top row (mobile): project naam full-width CHHOTA button upar,
-   ADD REFERENCE uske neeche — dono ek saath squeeze nahi hote. Quran
-   route par iska asar nahi (:not se bahar; wahan project-name pehle se
-   hidden hai aur toolbar apni compact layout mein rehta hai). */
+/* Studio title bar (mobile) — pro App bar pattern (CapCut / Captions.ai /
+   Instagram Edits): EK row — brand + inline project naam + credits +
+   compact reference chip + EK Export (top-right, primary). Project naam
+   aur reference kabhi full-width row nahi bante; naam ellipsis se
+   chhota hota hai, reference chip compact rehta hai. Quran route par
+   iska asar nahi (:not se bahar). */
 @media(max-width:760px){
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar{flex-wrap:nowrap;gap:8px;padding:8px 10px;min-height:56px}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .spacer{display:none}
-  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand{order:1}
-  body[data-page="studio"]:not([data-route="quran"]) .toolbar .toolbar-sep{order:1}
-  body[data-page="studio"]:not([data-route="quran"]) .toolbar #topCredits{order:2}
-  body[data-page="studio"]:not([data-route="quran"]) .toolbar #topExportBtn{order:3}
-  body[data-page="studio"]:not([data-route="quran"]) .toolbar .project-name{flex:1 1 100%;order:4;max-width:none;min-height:34px;padding:4px 10px;font-size:14px}
-  body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef{flex:1 1 100%;order:5;justify-content:center;min-height:44px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand{order:1;flex:none}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .toolbar-sep{display:none}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .project-name{order:2;flex:1 1 auto;min-width:0;max-width:none;min-height:40px;padding:6px 8px;font-size:14px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #topCredits{order:3;flex:none;padding:7px 9px;font-size:11.5px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef{order:4;flex:none;min-height:40px;padding:0 10px;font-size:12px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #topExportBtn{order:5;flex:none;min-height:40px;padding:0 12px;font-size:12px}
+}
+/* <=480px: reference chip icon-only (label chhupao, grade glyph + ON/OFF
+   state) — warna title bar mein jagah nahi banti. Grade sheet mein
+   poora control pehle se hai (inspector panel). */
+@media(max-width:480px){
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef .add-ref-label{display:none}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef::before{content:"◐";font-size:15px;line-height:1}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef{padding:0 7px;gap:5px}
+  /* 390px par jagah: brand sirf L mark (wordmark + caret chhupao — menu
+     phir bhi L mark tap se khulta hai), gap/padding tight, taa ke project
+     naam poora "My Project" dikha sake. */
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar{gap:6px;padding:8px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-menu-hint{display:none}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .project-name{font-size:13px;padding:6px 6px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #topCredits{padding:6px 8px;font-size:11px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar #topExportBtn{padding:0 10px}
 }
 
 /* ===== Studio Dark theme — warm dark cinema (Gulshaan Studio Dark type) =====
@@ -2048,10 +2068,12 @@ body[data-page="studio"] .exp-notes{margin-top:10px}
   body[data-page="studio"] .drop{padding:16px 10px}
   body[data-page="studio"] .tpl .prev{height:84px}
   body[data-page="studio"] .tpl.sig-card .prev{height:104px}
+  /* v80: purani full-width rows khatam — naam + reference ab App bar mein
+     inline rehte hain (1128 wali Studio toolbar block se mutabiq). */
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .project-name{
-    flex:1 1 100%;order:4;max-width:none;min-width:0;min-height:34px;padding:4px 10px;font-size:14px}
+    flex:1 1 auto;order:2;max-width:none;min-width:0;min-height:40px;padding:6px 8px;font-size:14px}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar #ssAddRef{
-    flex:1 1 100%;order:5;justify-content:center;min-height:44px}
+    flex:none;order:4;min-height:40px;padding:0 10px;font-size:12px}
 }
 
 /* ===== v52: credit economy, Earn page, plans, admin shell ===== */
@@ -2591,7 +2613,6 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             <button data-aspect="1:1">1:1 Post</button>
           </div>
         </div>
-        <button type="button" class="btn primary top-row-export" id="topRowExportBtn">⬆ Export</button>
       </div>
     </div>
     <div class="stage-wrap">
