@@ -2162,6 +2162,32 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
 .setup-box h4{margin:0 0 8px;font-family:Oswald,sans-serif;letter-spacing:.12em;
   text-transform:uppercase;font-size:14px;color:var(--amber-hi)}
 .setup-box p{color:var(--muted);line-height:1.65;margin:0 0 10px}
+
+/* v60: Caption Style button + Size box — page ke sab se oopar, preview se pehle.
+   Quran stage: flex row — canvas baaqi width (9:16), right rail mein EXPORT button.
+   Chat FAB kabhi button/text par na aaye — neeche padding. Header ek saaf row. */
+.top-controls{display:grid;gap:8px;margin-bottom:10px}
+.top-controls .row{display:flex;gap:10px;align-items:center}
+.top-controls .row .seg{flex:1}
+.top-controls .styles-cta{width:100%}
+.q-stage-row{display:block}
+.q-stage-rail{display:none}
+body[data-route="quran"] .q-stage-row{display:flex;gap:10px;align-items:stretch}
+body[data-route="quran"] .q-stage-row .stage{flex:1 1 0;min-width:0;margin:0;width:auto;max-width:none;max-height:none}
+body[data-route="quran"] .q-stage-rail{display:flex;flex:0 0 92px;flex-direction:column;justify-content:center;align-items:stretch}
+body[data-route="quran"] #qStageExportBtn{min-height:72px;font-size:15px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:14px;line-height:1.2}
+body[data-route="quran"] #qStageExportBtn span{font-size:13px;letter-spacing:.08em}
+@media(max-width:760px){
+  body[data-route="quran"] .top-controls{gap:6px;margin-bottom:8px}
+  body[data-route="quran"] .top-controls .styles-cta{min-height:44px;font-size:12px}
+  body[data-route="quran"] .top-controls .seg button{min-height:36px;padding:6px 4px;font-size:11px}
+  body[data-route="quran"] .q-stage-rail{flex-basis:84px}
+  body[data-page="studio"][data-route="quran"] .layout{padding-bottom:160px}
+  body[data-page="studio"]:not([data-route="quran"]) .layout{padding-bottom:160px}
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar{gap:6px}
+  body[data-page="studio"]:not([data-route="quran"]) .studio-brand .brand-sub{display:none}
+  body[data-page="studio"]:not([data-route="quran"]) .studio-brand{gap:6px}
+}
 </style>
 </head>
 <body data-page="home" data-route="home">
@@ -2402,10 +2428,23 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
 <main class="layout" id="tool">
   <!-- PREVIEW -->
   <section class="preview-col">
+    <div class="top-controls">
+      <button class="styles-cta" id="openStylesBtn" type="button" aria-expanded="false"><span class="aa">Aa</span> Caption style yahin se badlo</button>
+      <div class="row"><span class="lbl">Size</span>
+        <div class="seg" id="aspectSeg">
+          <button data-aspect="9:16" class="on">9:16 Reel</button>
+          <button data-aspect="16:9">16:9 Video</button>
+          <button data-aspect="1:1">1:1 Post</button>
+        </div>
+      </div>
+    </div>
     <div class="stage-wrap">
+      <div class="q-stage-row">
       <div class="stage a916" id="stage">
         <canvas id="cv" width="1080" height="1920"></canvas>
         <div class="sample-chip" id="sampleChip">SAMPLE</div>
+      </div>
+      <div class="q-stage-rail"><button type="button" class="btn primary" id="qStageExportBtn" aria-label="Export par jao">⬆<span>Export</span></button></div>
       </div>
       <div class="transport">
         <button class="play-btn" id="playBtn" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
@@ -2413,14 +2452,6 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
         <div class="time" id="timeLbl">0.0 / 0.0s</div>
       </div>
       <div class="preview-controls">
-        <button class="styles-cta" id="openStylesBtn" type="button" aria-expanded="false"><span class="aa">Aa</span> Caption style yahin se badlo</button>
-        <div class="row"><span class="lbl">Size</span>
-          <div class="seg" id="aspectSeg">
-            <button data-aspect="9:16" class="on">9:16 Reel</button>
-            <button data-aspect="16:9">16:9 Video</button>
-            <button data-aspect="1:1">1:1 Post</button>
-          </div>
-        </div>
         <div class="status" id="nowTemplate" style="margin:0"></div>
         <div class="quran-panel" id="quranPanel" hidden>
           <strong>Quran style — script lafz ka rang</strong>
@@ -14845,6 +14876,11 @@ requestAnimationFrame(updateSsScroll);
       if(s)s.scrollIntoView({behavior:"smooth",block:"start"});
     },250);
   });
+})();
+/* v60: Quran stage rail EXPORT button — wahi export handler (topExportBtn) chalao, doosra export nahi. */
+(function(){
+  var r=document.getElementById("qStageExportBtn");if(!r)return;
+  r.addEventListener("click",function(){var b=document.getElementById("topExportBtn");if(b)b.click();});
 })();
 </script>
 
