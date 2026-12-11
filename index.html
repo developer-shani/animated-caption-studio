@@ -2241,6 +2241,86 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
 @media(max-width:480px){
   body[data-route="quran"] .q-stage-row .stage{width:min(88%,560px)}
 }
+/* ===== v76 Awwwards motion system =====
+   Tokens + feedback + living page. Transform/opacity only (except the one
+   sanctioned .stage width transition for the Color Match / style sheet,
+   never during playback). Every new animation is gated by the
+   prefers-reduced-motion block at the end. No new colours/fonts/copy. */
+:root{
+  --ease:cubic-bezier(0.22,1,0.36,1);
+  --t-fast:150ms; --t-med:300ms; --t-slow:550ms; --t-hero:800ms;
+}
+/* P0.1 — button press states */
+.btn{transition:transform var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),filter var(--t-fast) var(--ease)}
+.btn:active{transform:scale(.98)}
+.pub-cta,.side-cta,.side-login{transition:transform var(--t-fast) var(--ease),filter var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.pub-cta:active,.side-cta:active,.side-login:active{transform:scale(.98)}
+/* P0.2 — modal/sheet open-close: backdrop fades, panel slides up */
+.modal-backdrop{display:flex;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity var(--t-med) var(--ease),visibility 0s linear var(--t-med)}
+.modal-backdrop.open{opacity:1;visibility:visible;pointer-events:auto;
+  transition:opacity var(--t-med) var(--ease),visibility 0s}
+.modal-backdrop .sheet{transform:translateY(12px);opacity:0;
+  transition:transform var(--t-med) var(--ease),opacity var(--t-med) var(--ease)}
+.modal-backdrop.open .sheet{transform:translateY(0);opacity:1}
+/* P0.3 — segment tabs: active state crossfades, tap presses */
+.seg button{transition:background-color 200ms var(--ease),color 200ms var(--ease),transform 150ms var(--ease)}
+.seg button:active{transform:scale(.97)}
+/* P0.4 — sliders: thumb grows while dragging */
+.gs-slider input[type=range]::-webkit-slider-thumb,.ss-slider input[type=range]::-webkit-slider-thumb{transition:transform 150ms var(--ease)}
+.gs-slider input[type=range]::-moz-range-thumb,.ss-slider input[type=range]::-moz-range-thumb{transition:transform 150ms var(--ease)}
+.gs-slider input[type=range]:active::-webkit-slider-thumb,.ss-slider input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.gs-slider input[type=range]:active::-moz-range-thumb,.ss-slider input[type=range]:active::-moz-range-thumb{transform:scale(1.15)}
+.transport input[type=range],.ctrl input[type=range],.qgen-wm-pos input[type=range],.qgen-voice-player input[type=range],#qgenTransport input[type=range],#qgenPosSize input[type=range]{transition:opacity 150ms var(--ease)}
+.transport input[type=range]:active,.ctrl input[type=range]:active,.qgen-wm-pos input[type=range]:active,.qgen-voice-player input[type=range]:active,#qgenTransport input[type=range]:active,#qgenPosSize input[type=range]:active{opacity:.75}
+/* P0.5 — Color Match + style sheet entrance; stage size transition (cm/ss only) */
+@keyframes gradeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.grade-sheet:not([hidden]),.style-sheet:not([hidden]){animation:gradeIn var(--t-med) var(--ease)}
+body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:max-height var(--t-med) var(--ease),width var(--t-med) var(--ease)}
+/* P0.6 — word-edit input focus ring + saved-word pulse */
+#wordEditInput{transition:border-color 150ms var(--ease),box-shadow 150ms var(--ease)}
+#wordEditInput:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(226,166,61,.25)}
+@keyframes wordSel{from{opacity:.5}to{opacity:1}}
+.word.sel{animation:wordSel 300ms var(--ease)}
+/* P0.7 — Earn estimator outputs crossfade */
+@keyframes rpmPop{from{opacity:.3;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+.rpm-pop{animation:rpmPop 300ms var(--ease)}
+/* P1.8 — hero entrance, first paint only (JS adds .hero-enter/.hero-done) */
+@keyframes heroIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.hero.hero-enter>div>.hero-eyebrow,.hero.hero-enter>div>h1{animation:heroIn var(--t-hero) var(--ease) both}
+.hero.hero-enter>div>.hero-tagline,.hero.hero-enter>div>.hero-sub{animation:heroIn var(--t-hero) var(--ease) 80ms both}
+.hero.hero-enter>div>.hero-cta{animation:heroIn var(--t-hero) var(--ease) 160ms both}
+.hero.hero-enter>div>.hero-chips{animation:heroIn var(--t-hero) var(--ease) 240ms both}
+.hero.hero-done>div>*{animation:none}
+/* P1.9 — reveal-on-scroll, landing sections only (JS adds .reveal/.reveal-in) */
+.land-sec.reveal{opacity:0;transform:translateY(20px);transition:opacity 700ms var(--ease),transform 700ms var(--ease)}
+.land-sec.reveal.reveal-in{opacity:1;transform:translateY(0)}
+/* P1.10 — style cards: hover lift, tap press, selected ring */
+.tpl{transition:transform 200ms var(--ease),border-color 200ms var(--ease),box-shadow 200ms var(--ease)}
+.tpl:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tpl:active{transform:scale(.97)}
+/* P2.12 — preview crossfade on style change (never during playback); play pulse */
+#cv{transition:opacity 200ms var(--ease)}
+#cv.stage-xfade{opacity:0}
+@keyframes playPulse{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.play-btn.play-pulse{animation:playPulse 150ms var(--ease)}
+/* P2.14 — status text fade on change (JS adds .status-pop, throttled) */
+@keyframes statusIn{from{opacity:.25;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+.status-pop{animation:statusIn 200ms var(--ease)}
+/* v76 reduced motion — every new animation off */
+@media(prefers-reduced-motion:reduce){
+  .btn,.pub-cta,.side-cta,.side-login,.seg button,.tpl,#wordEditInput,#cv{transition:none}
+  .gs-slider input[type=range]::-webkit-slider-thumb,.gs-slider input[type=range]::-moz-range-thumb,
+  .ss-slider input[type=range]::-webkit-slider-thumb,.ss-slider input[type=range]::-moz-range-thumb,
+  .transport input[type=range],.ctrl input[type=range],.qgen-wm-pos input[type=range],.qgen-voice-player input[type=range],#qgenTransport input[type=range],#qgenPosSize input[type=range]{transition:none}
+  .modal-backdrop,.modal-backdrop .sheet{transition:none}
+  .modal-backdrop .sheet{transform:none;opacity:1}
+  .grade-sheet:not([hidden]),.style-sheet:not([hidden]){animation:none}
+  .hero.hero-enter>div>*{animation:none}
+  .land-sec.reveal{opacity:1;transform:none;transition:none}
+  .word.sel,.rpm-pop,.play-btn.play-pulse,.status-pop{animation:none}
+  body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
+}
 </style>
 </head>
 <body data-page="home" data-route="home">
@@ -4452,6 +4532,10 @@ function gradeOpenSheet(){
   if(typeof closeStyleSheet==="function")closeStyleSheet();
   sheet.hidden=false;
   document.body.classList.add("cm-open");
+  /* v76: stage shrink snap na kare — transition ke liye cm-anim rakho. */
+  document.body.classList.add("cm-anim");
+  if(window.acsCmAnimT)clearTimeout(window.acsCmAnimT);
+  window.acsCmAnimT=setTimeout(function(){document.body.classList.remove("cm-anim")},350);
   var gb=$("ssAddRef");if(gb)gb.setAttribute("aria-expanded","true");
   gradePaint();
   document.querySelector(".stage-wrap").scrollIntoView({behavior:"smooth",block:"start"});
@@ -4460,6 +4544,10 @@ function gradeCloseSheet(){
   var sheet=$("gradeSheet");if(!sheet)return;
   sheet.hidden=true;
   document.body.classList.remove("cm-open");
+  /* v76: stage wapas aate waqt bhi transition rahe. */
+  document.body.classList.add("cm-anim");
+  if(window.acsCmAnimT)clearTimeout(window.acsCmAnimT);
+  window.acsCmAnimT=setTimeout(function(){document.body.classList.remove("cm-anim")},350);
   var btn=$("ssAddRef");if(btn)btn.setAttribute("aria-expanded","false");
 }
 window.acsCloseGrade=gradeCloseSheet;
@@ -5265,6 +5353,10 @@ function persistLastStyle(){
   },300);
 }
 function applyTemplate(tpl,announce){
+  /* v76: style badalne se pehle playing state yaad rakho — neeche demo
+     auto-play (togglePlay(true)) playing ko true kar deta hai, aur
+     crossfade ka faisla us se pehle wali state par hona chahiye. */
+  var _wasPlaying=state.playing;
   state.template=tpl;state.font=tpl.f;state.font2=tpl.f2||tpl.f;
   state.weight=tpl.w||FONT_W[tpl.f]||800;
   state.color=tpl.c;state.accent=tpl.a;
@@ -5306,7 +5398,27 @@ function applyTemplate(tpl,announce){
   /* v62: Quran route par Studio render na karo — upar wala stage Quran
      preview dikhata hai (qgenDraw mirror); wahan render() demo chhupa dega. */
   if(document.body.getAttribute("data-route")!=="quran"){try{render(currentTime());}catch(e){}}
+  /* v76: style badalne par preview ka halka crossfade — sirf tab jab
+     style badalne se pehle video paused thi (playback ke doran nahi). */
+  if(!_wasPlaying){
+    var _cv=$("cv");
+    if(_cv){
+      _cv.classList.add("stage-xfade");
+      if(window.acsXfadeT)clearTimeout(window.acsXfadeT);
+      window.acsXfadeT=setTimeout(function(){_cv.classList.remove("stage-xfade")},140);
+    }
+  }
 }
+/* v76: "All 93" label — asal count dikhao (non-owner ko 85 cards milte hain,
+   8 Quran styles chhupay hote hain). */
+window.acsPaintAllCount=function(){
+  try{
+    var all=sortedTemplates();
+    var vis=all.filter(function(t){return !t.quran}).length;
+    var n=window.acsIsOwner?all.length:vis;
+    document.querySelectorAll("#tplFilter [data-f=\"all\"],#ssFilter [data-f=\"all\"]").forEach(function(b){b.textContent="All "+n});
+  }catch(e){}
+};
 function buildTemplates(){
   var grid=$("tplGrid");grid.innerHTML="";
   var filter=document.querySelector("#tplFilter .on").dataset.f;
@@ -5374,6 +5486,7 @@ function buildTemplates(){
     grid.appendChild(b);
   });
   if(!grid.children.length)grid.innerHTML="<p class='status'>Is naam ka koi style nahi mila.</p>";
+  if(window.acsPaintAllCount)window.acsPaintAllCount();
 }
 function paintSwatches(){
   [["colorSw","color"],["accentSw","accent"]].forEach(function(pair){
@@ -5405,7 +5518,12 @@ function buildWords(){
       state.selected=i;$("wordEditInput").value=w.text;
       $("wordStatus").textContent="Lafz "+(i+1)+" · "+w.start.toFixed(2)+"s – "+w.end.toFixed(2)+"s"+
         (w.imp?" · ★ Important":"");
-      seekTo(w.start+.01);buildWords();
+      seekTo(w.start+.01);
+      /* v76: lafz tap par preview nazar aaye — agar .stage-wrap screen se
+         bahar ho to usay view mein le aao (sirf tab, har dafa nahi). */
+      var _sw=document.querySelector(".stage-wrap");
+      if(_sw){var _r=_sw.getBoundingClientRect();if(_r.bottom<=0||_r.top>=window.innerHeight)_sw.scrollIntoView({behavior:"smooth",block:"start"});}
+      buildWords();
     });
     box.appendChild(b);
   });
@@ -5440,6 +5558,9 @@ function togglePlay(force){
   state.playing=want;
   if(state.hasVideo){if(want)video.play();else video.pause()}
   paintPlayBtn(want);
+  /* v76: play/pause par halka pulse. */
+  var _pb=$("playBtn");
+  if(_pb){_pb.classList.remove("play-pulse");void _pb.offsetWidth;_pb.classList.add("play-pulse");}
 }
 /* wiring */
 $("playBtn").addEventListener("click",function(){togglePlay()});
@@ -12139,6 +12260,7 @@ function buildStyleSheet(){
   });
   if(!grid.children.length)grid.innerHTML="<p class='status'>Is naam ka koi style nahi mila.</p>";
   paintStyleSheet();
+  if(window.acsPaintAllCount)window.acsPaintAllCount();
 }
 
 /* Landing page par bhi wohi popular captions — Studio wale order mein,
@@ -12242,6 +12364,10 @@ function openStyleSheet(){
   var sheet=$("styleSheet");
   sheet.hidden=false;
   document.body.classList.add("ss-open");
+  /* v76: stage shrink snap na kare. */
+  document.body.classList.add("ss-anim");
+  if(window.acsSsAnimT)clearTimeout(window.acsSsAnimT);
+  window.acsSsAnimT=setTimeout(function(){document.body.classList.remove("ss-anim")},350);
   $("navStyles").setAttribute("aria-expanded","true");
   $("openStylesBtn").setAttribute("aria-expanded","true");
   buildStyleSheet();
@@ -12253,6 +12379,10 @@ function openStyleSheet(){
 function closeStyleSheet(){
   $("styleSheet").hidden=true;
   document.body.classList.remove("ss-open");
+  /* v76: stage wapas aate waqt bhi transition rahe. */
+  document.body.classList.add("ss-anim");
+  if(window.acsSsAnimT)clearTimeout(window.acsSsAnimT);
+  window.acsSsAnimT=setTimeout(function(){document.body.classList.remove("ss-anim")},350);
   $("navStyles").setAttribute("aria-expanded","false");
   $("openStylesBtn").setAttribute("aria-expanded","false");
 }
@@ -14751,9 +14881,16 @@ requestAnimationFrame(updateSsScroll);
       if($("rpmHigh"))$("rpmHigh").textContent=money(high);
       if($("rpmRange"))$("rpmRange").textContent=money(low)+" – "+money(high);
     }
+    function flashOutputs(){
+      ["rpmViewsOut","rpmViewsLbl","rpmLow","rpmHigh","rpmRange"].forEach(function(id){
+        var el=$(id);if(!el)return;
+        el.classList.remove("rpm-pop");void el.offsetWidth;el.classList.add("rpm-pop");
+      });
+    }
     sl.addEventListener("input",paint);
+    sl.addEventListener("change",flashOutputs);
     var presets=document.querySelectorAll(".rpm-preset");
-    presets.forEach(function(b){b.addEventListener("click",function(){sl.value=b.getAttribute("data-views");paint()})});
+    presets.forEach(function(b){b.addEventListener("click",function(){sl.value=b.getAttribute("data-views");paint();flashOutputs()})});
     paint();
   })();
   if($("authCopyLink"))$("authCopyLink").addEventListener("click",function(){
@@ -15119,7 +15256,11 @@ requestAnimationFrame(updateSsScroll);
         }
         window.acsPendingOwnerRoute=null;
         if(location.hash!=="#/")location.hash="#/";
-        paint("home");return;
+        paint("home");
+        /* v76: Quran gate — logged-out tap par login modal khole (Studio gate jaisa),
+           sirf Home par redirect nahi. */
+        if(window.acsOpenAuth)window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
+        return;
       }
       if(h==="admin"){
         paint("home");
@@ -15135,7 +15276,10 @@ requestAnimationFrame(updateSsScroll);
           /* v69 BUG 8: URL bhi #/ par le jao; deep-link pending rakho. */
           window.acsPendingOwnerRoute="#/quran";
           if(location.hash!=="#/")location.hash="#/";
-          paint("home");return;
+          paint("home");
+          /* v76: Quran gate — logged-out tap par login modal khole (Studio gate jaisa). */
+          if(window.acsOpenAuth)window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
+          return;
         }
         paint("studio","quran");
         if(!quranActive){
@@ -15171,6 +15315,9 @@ requestAnimationFrame(updateSsScroll);
       var pr2=window.acsPendingOwnerRoute;window.acsPendingOwnerRoute=null;
       if(!location.hash||location.hash==="#/"||location.hash==="#"){location.hash=pr2}
     }
+    /* v76: seedha #/quran link kholne par bhi (logged-out) login modal khole. */
+    if(!loggedIn&&window.acsPendingOwnerRoute==="#/quran"&&window.acsOpenAuth)
+      window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
   };
   window.acsSetOwner=function(isOwner){
     window.acsIsOwner=!!isOwner;
@@ -15285,6 +15432,11 @@ requestAnimationFrame(updateSsScroll);
     $("authTitle").textContent=needsProfile?"WhatsApp number do":(login?"Login karo":"Account banao");
   }
   function openAuth(tab,reason){
+    /* v76: login modal hamesha page ke top par khule — neeche scrolled
+       page ke peeche modal na khule (audit: page ~426-599px neeche rehta tha).
+       Instant jump — html par scroll-behavior:smooth hai, warna scrollTop
+       animate hota aur modal ke peeche page hilta rehta. */
+    try{window.scrollTo({top:0,left:0,behavior:"instant"})}catch(e){document.documentElement.scrollTop=0;document.body.scrollTop=0;}
     if(currentUser&&!needsProfile){
       $("authForms").hidden=true;$("authAccount").hidden=false;
       $("authTitle").textContent="Tumhara account";
@@ -15307,6 +15459,7 @@ requestAnimationFrame(updateSsScroll);
     else setStatus("");
     $("authModal").classList.add("open");
   }
+  window.acsOpenAuth=openAuth;
   function closeAuth(){
     $("authModal").classList.remove("open");
     /* login kiye baghair popup band kiya to Studio ki koshish khatam —
@@ -15353,6 +15506,11 @@ requestAnimationFrame(updateSsScroll);
     if(!(e.target&&e.target.closest&&e.target.closest(GATE)))return;
     if(currentUser&&!needsProfile)return;
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
+    /* v76: gated export button par Export panel mein bhi wajah dikhao. */
+    var _gx=e.target.closest("#expBurn,#expGreen,#expSrt,#expVtt");
+    if(_gx&&$("expStatus"))$("expStatus").innerHTML=currentUser
+      ?"<b>Bas WhatsApp number de do.</b> Export ke liye profile mukammal karo."
+      :"<b>Pehle login karo.</b> Export ke liye login zaroori hai — login karte hi export khul jayega.";
     openAuth(currentUser?"signup":"login",
       currentUser?"<b>Bas WhatsApp number de do</b> — phir captions aur export dono khul jayenge."
         :"<b>Pehle login karo.</b> Account nahi hai to Signup karo — signup par 25 credits free (5 videos).");
@@ -16181,5 +16339,59 @@ requestAnimationFrame(updateSsScroll);
     <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
   </div>
 </div>
+<script>
+/* v76 Awwwards motion — hero entrance, scroll-reveal, status fade. */
+(function(){
+  /* P1.8 hero entrance — first paint only. */
+  try{
+    var hero=document.querySelector(".hero");
+    if(hero&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      hero.classList.add("hero-enter");
+      setTimeout(function(){hero.classList.add("hero-done")},1100);
+    }
+  }catch(e){}
+  /* P1.9 reveal-on-scroll — landing sections only (.land-sec). */
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function armReveals(){
+    if(reduce||!("IntersectionObserver" in window))return;
+    var io=armReveals._io;
+    if(!io){
+      io=armReveals._io=new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(en.isIntersecting){en.target.classList.add("reveal-in");io.unobserve(en.target);}
+        });
+      },{threshold:.12});
+    }
+    document.querySelectorAll(".land-sec").forEach(function(s){
+      if(s.classList.contains("reveal")||s.classList.contains("reveal-in"))return;
+      if(!s.getClientRects().length)return;
+      if(s.getBoundingClientRect().top>window.innerHeight*.85){
+        s.classList.add("reveal");io.observe(s);
+      }else{
+        s.classList.add("reveal-in");
+      }
+    });
+  }
+  window.acsArmReveals=armReveals;
+  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",armReveals);}
+  else{armReveals();}
+  window.addEventListener("hashchange",function(){setTimeout(armReveals,80)});
+  /* P2.14 status lines fade on change (wordStatus / expStatus / gradeStatus). */
+  try{
+    var last={};
+    function flash(el){
+      var now=Date.now();
+      if(now-(last[el.id]||0)<400)return;
+      last[el.id]=now;
+      el.classList.remove("status-pop");void el.offsetWidth;el.classList.add("status-pop");
+    }
+    ["wordStatus","expStatus","gradeStatus"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(!el)return;
+      new MutationObserver(function(){flash(el)}).observe(el,{childList:true,characterData:true,subtree:true});
+    });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
