@@ -19,7 +19,7 @@
 {"@context":"https://schema.org","@type":"WebApplication","name":"Lafzo — Free Roman Urdu Videos Caption Generator","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"PKR"},"description":"Captions for every kind of video, all languages supported, with auto-detect language, 93 animated caption styles and no watermark."}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this captions generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Signup gives 25 free credits (1 video = 5 credits, so 5 free videos), and you can earn more credits by referring friends."}},{"@type":"Question","name":"Do the captions have a watermark?","acceptedAnswer":{"@type":"Answer","text":"No. Exported videos have no watermark."}},{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"All languages supported. Auto-detect is the default, so captions are generated in the language spoken in the video. Roman Urdu and Urdu script options are also available."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kya Lafzo waqai free hai?","acceptedAnswer":{"@type":"Answer","text":"Haan. Signup par 25 credits free milte hain (1 video = 5 credits, matlab 5 free videos), aur doston ko refer karke aur credits kama sakte ho."}},{"@type":"Question","name":"Kya captions par watermark hota hai?","acceptedAnswer":{"@type":"Answer","text":"Nahi. Export ki hui videos par koi watermark nahi hota."}},{"@type":"Question","name":"Kaun si languages supported hain?","acceptedAnswer":{"@type":"Answer","text":"Sab languages supported hain. Auto-detect default hai — video mein jo zuban boli jaye, captions usi mein bante hain. Roman Urdu aur Urdu script options bhi hain."}}]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -760,9 +760,12 @@ footer{max-width:1320px}
 .reel-count{font-family:Oswald,sans-serif;letter-spacing:.14em;font-size:13px;color:var(--muted)}
 .reel-arrow{width:44px;height:44px;border:1px solid var(--hair);background:transparent;color:var(--text);font-size:18px;cursor:pointer;border-radius:2px;transition:background .25s,color .25s,border-color .25s}
 .reel-arrow:hover{background:var(--accent);color:var(--on-amber);border-color:var(--accent)}
-.reel-viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;touch-action:pan-x pan-y;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);padding:22px 16px 14px;scroll-padding-inline:16px}
+.reel-viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);padding:22px 16px 14px;scroll-padding-inline:16px}
 .reel-viewport::-webkit-scrollbar{display:none}
 .reel-viewport.dragging{scroll-snap-type:none;cursor:grabbing}
+/* v69 BUG 12: drag karte waqt card scale/fade band — warna beech mein
+   card chhota/madda parta hai aur carousel atka hua lagta hai. */
+.reel-viewport.dragging .reel-card{transition:none}
 .reel-track{display:flex;gap:14px;width:max-content;position:relative}
 .reel-card{width:clamp(236px,66vw,300px);flex:0 0 auto;scroll-snap-align:center;transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .55s;opacity:.55;transform:scale(.94)}
 .reel-card.on{opacity:1;transform:scale(1)}
@@ -2991,10 +2994,10 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
   <section class="land-sec" data-page-sec="earn" aria-label="Views se kitni kamai — RPM estimator">
     <p class="chapter">Chapter 04 — Views se kitni kamai</p>
     <h2>More than $1 per 1000 views</h2>
-    <p class="lead">Apni videos par views lao, Lafzo se captions banao — aur har 1000 views par <b>$1 se zyada</b> kamao. Neeche apne views chuno aur dekho kitni kamai ban sakti hai.</p>
+    <p class="lead">Apni videos par views lao, Lafzo se captions banao — aur har 1000 views par <b>$0.30 se $1.00 tak</b> kamao. Neeche apne views chuno aur dekho kitni kamai ban sakti hai.</p>
     <div class="earn-panel">
       <h3>Views se kamai — estimator</h3>
-      <p>Average RPM <b>$0.30</b> se professional RPM <b>$1</b> tak. Apne views chuno:</p>
+      <p>Average <b>$0.30</b> · Professional up to <b>$1.00</b> per 1000 views. Apne views chuno:</p>
       <div class="f-field"><label for="rpmViews">Views — <b id="rpmViewsOut">100,000</b></label>
       <input type="range" id="rpmViews" min="1000" max="10000000" step="1000" value="100000" style="width:100%;accent-color:var(--amber-hi);min-height:44px" aria-label="Views"></div>
       <div class="rpm-presets">
@@ -7274,6 +7277,27 @@ $("askReject").addEventListener("click",async function(){
   var cb=acsConfirmCb;acsCloseConfirm();
   if(cb&&cb.onReject)await cb.onReject();
 });
+/* v69 BUG 2: navigation guard — sirf tab jab Studio mein WAQAI unsaved
+   kaam ho (acsDirty). Router ka route() guard navigation SE PEHLE rokta
+   hai, phir ye dialog dikhata hai. STAY = sirf dialog band, Studio par
+   raho; SAVE = save karke destination par jao; REJECT = discard karke jao. */
+window.acsHasUnsavedWork=function(){return !!(acsDirty&&acsHasWork())};
+window.acsNavGo=function(dest){
+  window.acsNavBypass=true;
+  location.hash=dest;
+};
+window.acsShowNavGuard=function(dest){
+  acsConfirm({
+    title:"Kaam abhi adhoora hai!",
+    text:"Studio mein unsaved kaam hai — save karke jao ge to ye project History mein mehfooz rahega.",
+    stayLabel:"NAHI, YAHIN RAHO — KAAM JAARI RAKHO",
+    saveLabel:"SAVE KARKE BACK JAO",
+    rejectLabel:"Bina save kiye jao",
+    onStay:function(){/* sirf dialog band — Studio par hi raho */},
+    onSave:async function(){await acsSaveProject();window.acsNavGo(dest)},
+    onReject:async function(){await acsDiscardCurrent();window.acsNavGo(dest)}
+  });
+};
 function acsGuardDestructive(action,opts){
   opts=opts||{};
   var busy=state.exporting||(state.hasVideo&&$("transcribeBtn").disabled);
@@ -7362,29 +7386,33 @@ var acsBypassOnce=false;
    (acsHandleChosenFiles) — yahan capture intercept nahi, warna select ki
    hui file do jagah ruk jati thi aur Choose file khaali lagta tha. */
 /* browser / phone back button */
-window.addEventListener("popstate",function(){
-  if(acsBypassBack){acsBypassBack=false;return}
-  if(!acsHasWork())return;
-  acsBackArmed=false;
-  acsConfirm({
-    title:"Kya waqai back / reject karna chahte ho?",
-    text:"Galti se back dab gaya ho to 'Nahi' dabao — aapka kaam waisa ka waisa rahega, dobara karna nahi padega. Save karke back jaoge to project History mein mehfooz rahega.",
-    stayLabel:"Nahi, yahin raho — kaam jaari rakho",
-    saveLabel:"Save karke back jao",
-    rejectLabel:"Haan, reject karke back jao",
-    onStay:function(){
-      try{history.pushState({acsGuard:1},"")}catch(err){}
-      acsBackArmed=true;
-    },
-    onSave:async function(){await acsSaveProject();acsBypassBack=true;history.back()},
-    onReject:async function(){await acsDiscardCurrent();acsBypassBack=true;history.back()}
-  });
-});
+/* v69 BUG 2: popstate dialog HATA diya — ye navigation KE BAAD aata tha,
+   is liye STAY/SAVE ulta lagte thay. Ab router ka route() guard navigation
+   SE PEHLE rokta hai (acsShowNavGuard). Yahan kuch nahi karna. */
+window.addEventListener("popstate",function(){});
 window.addEventListener("beforeunload",function(e){
+  /* v69 BUG 2: asal path wale SEO page (footer link) par jate waqt
+     leave-confirmation nahi — wo Studio navigation nahi hai. */
+  if(window.acsBypassUnload)return;
   if((acsDirty&&acsHasWork())||state.exporting){
     e.preventDefault();e.returnValue="";
   }
 });
+/* v69 BUG 2: same-origin asal-path link click (#/... nahi) par
+   beforeunload bypass flag lagao, 2s baad hata do. */
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+  if(!a)return;
+  var href=a.getAttribute("href")||"";
+  if(href.charAt(0)==="#"||/^javascript:/i.test(href))return;
+  try{
+    var u=new URL(a.href,location.href);
+    if(u.origin===location.origin&&u.hash.indexOf("#/")!==0){
+      window.acsBypassUnload=true;
+      setTimeout(function(){window.acsBypassUnload=false},2000);
+    }
+  }catch(err){}
+},true);
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="hidden"&&acsDirty)acsSaveProject();
 });
@@ -7610,9 +7638,8 @@ setInterval(function(){
     }
   }
   if(acsHasWork()){
-    if(!acsBackArmed){
-      try{history.pushState({acsGuard:1},"");acsBackArmed=true}catch(e){}
-    }
+    /* v69 BUG 2: guard history entry push karna band — ye har page par
+       junk entries daalta tha aur back button kharab karta tha. */
     var fp=acsFingerprint();
     if(fp!==acsLastFingerprint&&!acsSaving){
       acsLastFingerprint=fp;
@@ -10575,10 +10602,10 @@ window.acsPresentExport=function(blob,name,label,opts){
     if(btn){btn.disabled=false;btn.textContent=saveLabel}
     var st=$(ids[1]);
     if(st)st.innerHTML=acsFolderHandle
-      ?"⏳ <b>Abhi save nahi hua</b> — oopar wala bara button dabao, file seedha <b>'"+ACS_FOLDER_NAME+"'</b> folder mein jayegi."
+      ?"✓ <b>Video tayyar hai</b> — bara button dabao, file seedha <b>'"+ACS_FOLDER_NAME+"'</b> folder mein save ho jayegi."
       :(shareOk
-        ?"⏳ <b>Abhi save nahi hua</b> — oopar wala bara button dabao, share sheet mein <b>Files</b> chuno aur <b>"+ACS_FOLDER_NAME+"</b> folder select karo."
-        :"⏳ <b>Abhi download nahi hua</b> — oopar wala bara button dabao.");
+        ?"✓ <b>Video tayyar hai</b> — bara button dabao, share sheet mein <b>Files</b> chuno aur <b>"+ACS_FOLDER_NAME+"</b> folder select karo."
+        :"✓ <b>Video tayyar hai</b> — bara button dabao, file download ho jayegi.");
     var more=$(ids[2]);if(more)more.hidden=true;
     var tog=$(ids[3]);if(tog)tog.textContent="Doosre tareeqe ▾";
   });
@@ -10742,9 +10769,21 @@ async function acsSavePrimary(btn,statusEl,dlLinkId,moreId){
   }
   if(last.limited){
     acsPauseAllVideos();
+    /* v69 BUG 6: pehle asal download ki koshish karo (anchor click) —
+       pehle sirf player khulta tha, file download hoti hi nahi thi. */
+    var dlOk=false;
+    try{
+      var dlA=document.createElement("a");
+      dlA.href=last.url;dlA.download=last.name;
+      document.body.appendChild(dlA);dlA.click();dlA.remove();dlOk=true;
+    }catch(e){}
     var w=null;
     try{w=window.open(last.url,"_blank")}catch(e){}
-    if(w){
+    if(dlOk){
+      acsDlDone("Download ki koshish ho gayi ✓",
+        fmtSize(last.blob.size)+" file — Files → Downloads mein dekho. Agar wahan na mile to video khul gayi hai, us mein ⋮ menu ya long-press se Download / Save chuno.");
+      statusEl.innerHTML="✓ <b>Download ki koshish ho gayi</b> — file <b>Files → Downloads</b> mein dekho. Agar wahan na mile to video khul gayi hai, us mein ⋮ menu ya long-press se <b>Download / Save</b> chuno.";
+    }else if(w){
       acsDlDone((last.blob.type.indexOf("video/")===0?"Video":"File")+" khul gayi ✓",
         fmtSize(last.blob.size)+" file player mein khul gayi hai · wahan ⋮ menu ya long-press se Download / Save chuno — save ki progress wahi player ya download notification dikhayega.");
       statusEl.innerHTML="▶ <b>Video khul gayi hai</b> — wahan ⋮ menu ya long-press se <b>Download / Save</b> chuno. Wahan save na ho to neeche <b>Doosre tareeqe</b> mein Chrome wala tareeqa dekho.";
@@ -11513,10 +11552,16 @@ function acsExportMetas(){
       var req=db.transaction("exports","readonly").objectStore("exports").openCursor();
       req.onsuccess=function(){
         var cur=req.result;
-        if(!cur){resolve(out);return}
+        if(!cur){
+          /* v69 BUG 7: sirf apni entries — nayi entries uid se match,
+             purani (uid nahi) sirf owner ko dikhen, logged-out ko kuch nahi. */
+          var uid=window.acsCurrentUid||"",owner=!!window.acsIsOwner;
+          out=out.filter(function(v){return v.uid?v.uid===uid:owner});
+          resolve(out);return;
+        }
         var v=cur.value||{};
         if(v.blob)out.push({id:v.id,name:v.name,label:v.label,type:v.type,
-          size:v.size,createdAt:v.createdAt});
+          size:v.size,createdAt:v.createdAt,uid:v.uid||"",email:v.email||""});
         cur.continue();
       };
       req.onerror=function(){reject(req.error)};
@@ -11526,7 +11571,8 @@ function acsExportMetas(){
 function acsRecordExport(blob,name,label){
   var item={id:"exp"+Date.now()+"-"+Math.random().toString(36).slice(2,8),
     name:name,label:label||name,type:acsPlainType(blob,name),
-    size:blob.size,createdAt:Date.now(),blob:blob};
+    size:blob.size,createdAt:Date.now(),blob:blob,
+    uid:window.acsCurrentUid||"",email:window.acsCurrentEmail||""};
   acsPut("exports",item).then(function(){
     return acsExportMetas();
   }).then(function(all){
@@ -12053,10 +12099,18 @@ requestAnimationFrame(updateSsScroll);
     cards.forEach(function(c,i){var d=document.createElement("button");d.type="button";d.className="reel-dot";d.setAttribute("aria-label","Slide "+(i+1));d.addEventListener("click",function(){goTo(i);});dots.appendChild(d);});
     var dotEls=Array.prototype.slice.call(dots.children);
     function maxI(){return cards.length-1;}
-    function centerX(c){var r=c.getBoundingClientRect();return r.left+r.width/2;}
-    function vpMid(){var r=vp.getBoundingClientRect();return r.left+r.width/2;}
+    /* v69 BUG 12: getBoundingClientRect har scroll frame par layout
+       parhta tha (7 cards) — offsetLeft/scrollLeft se wahi hisaab
+       bina layout-thrash ke (track position:relative hai). */
+    function centerX(c){return c.offsetLeft+c.offsetWidth/2;}
+    function vpMid(){return vp.scrollLeft+vp.clientWidth/2;}
     function nearest(){var mid=vpMid(),best=0,bd=1e9;cards.forEach(function(c,i){var d=Math.abs(centerX(c)-mid);if(d<bd){bd=d;best=i;}});return best;}
-    function paint(){var i=nearest();cards.forEach(function(c,j){c.classList.toggle("on",j===i);});dotEls.forEach(function(d,j){d.classList.toggle("on",j===i);});var max=vp.scrollWidth-vp.clientWidth;prog.style.width=(max>0?(vp.scrollLeft/max*100):0)+"%";if(cnt)cnt.textContent=("0"+(i+1)).slice(-2)+" / "+("0"+cards.length).slice(-2);}
+    var activeIdx=-1;
+    function paint(){var i=nearest();
+      /* v69 BUG 12: lafz-cycle SIRF active card par — pehle 2-3 cards
+         aik saath chamakte thay, strip kachra lagta tha. */
+      if(i!==activeIdx){var pv=activeIdx;activeIdx=i;if(pv>=0&&cards[pv])stopCycle(cards[pv]);if(reelVisible&&cards[i])startCycle(cards[i]);}
+      cards.forEach(function(c,j){c.classList.toggle("on",j===i);});dotEls.forEach(function(d,j){d.classList.toggle("on",j===i);});var max=vp.scrollWidth-vp.clientWidth;prog.style.width=(max>0?(vp.scrollLeft/max*100):0)+"%";if(cnt)cnt.textContent=("0"+(i+1)).slice(-2)+" / "+("0"+cards.length).slice(-2);}
     function goTo(i){i=Math.max(0,Math.min(maxI(),i));var c=cards[i];vp.scrollTo({left:vp.scrollLeft+(centerX(c)-vpMid()),behavior:"smooth"});}
     function snapNear(){var c=cards[nearest()];vp.scrollTo({left:vp.scrollLeft+(centerX(c)-vpMid()),behavior:"smooth"});}
     $("reelPrev").addEventListener("click",function(){goTo(nearest()-1);});
@@ -12078,12 +12132,28 @@ requestAnimationFrame(updateSsScroll);
     var timers={};
     function stopCycle(card){var t=timers[card.dataset.reel];if(t){clearTimeout(t);timers[card.dataset.reel]=null;}var ws=card.querySelectorAll(".reel-cap .w");ws.forEach(function(w){w.classList.remove("on");});}
     function startCycle(card){var cap=card.querySelector(".reel-cap");if(!cap)return;var ws=Array.prototype.slice.call(cap.querySelectorAll(".w"));if(!ws.length)return;var i=0;stopCycle(card);(function tick(){ws.forEach(function(w,j){w.classList.toggle("on",j===i);});i=(i+1)%ws.length;timers[card.dataset.reel]=setTimeout(tick,520);})();}
-    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){startCycle(en.target);}else{stopCycle(en.target);}});},{root:vp,threshold:.35});
-    cards.forEach(function(c){io.observe(c);});
+    /* v69 BUG 12: cycle ab paint() chalata hai (sirf active card).
+       Ye observer sirf ye dekhta hai ke poora carousel page par nazar
+       aa raha hai ya nahi — bahar ho to auto-advance + cycle dono ruken. */
+    var reelVisible=false;
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(es){
+        es.forEach(function(en){
+          reelVisible=en.isIntersecting;
+          if(reelVisible){
+            if(!dragging)startAuto();
+            if(activeIdx>=0&&cards[activeIdx]&&!timers[cards[activeIdx].dataset.reel])startCycle(cards[activeIdx]);
+          }else{pauseAuto();cards.forEach(function(c){stopCycle(c)});}
+        });
+      },{threshold:.12}).observe(vp);
+    }else{reelVisible=true;}
     var autoT=null,idleT=null;
     function pauseAuto(){if(autoT){clearInterval(autoT);autoT=null;}if(idleT){clearTimeout(idleT);idleT=null;}}
     function resumeAuto(){if(reduce)return;if(idleT)clearTimeout(idleT);idleT=setTimeout(function(){startAuto();},6000);}
-    function startAuto(){if(autoT||reduce)return;autoT=setInterval(function(){if(document.hidden)return;var n=nearest();goTo(n>=maxI()?0:n+1);},4500);}
+    /* v69 BUG 12: auto-advance SIRF jab carousel waqai screen par ho —
+       pehle scrolled-away / doosre route par bhi har 4.5s scroll karta
+       rehta tha, phone par lag + khud-ba-khud hilna. */
+    function startAuto(){if(autoT||reduce||!reelVisible)return;autoT=setInterval(function(){if(document.hidden||!reelVisible)return;var n=nearest();goTo(n>=maxI()?0:n+1);},4500);}
     vp.addEventListener("pointerenter",function(){pauseAuto();});
     vp.addEventListener("pointerleave",function(){resumeAuto();});
     startAuto();
@@ -14562,6 +14632,22 @@ requestAnimationFrame(updateSsScroll);
   }
   function route(){
     var h=(location.hash||"#/").replace(/^#\/?/,"").split("?")[0];
+    /* v69 BUG 2: Studio se bahar jane se PEHLE roko — sirf jab WAQAI
+       unsaved kaam ho. Navigation abhi hui nahi, is liye STAY/SAVE
+       seedha kaam karte hain (purana popstate dialog navigation ke
+       BAAD aata tha, is liye buttons ulta lagte thay). */
+    if(window.acsNavBypass){window.acsNavBypass=false}
+    else{
+      var curRoute=document.body.getAttribute("data-route")||"";
+      var leavingStudio=(curRoute==="studio"||curRoute==="quran")&&
+        h!=="studio"&&h!=="quran"&&h!=="reset-password";
+      if(leavingStudio&&window.acsHasUnsavedWork&&window.acsHasUnsavedWork()){
+        window.acsPendingRoute="#/"+h;
+        location.hash="#/studio";
+        if(window.acsShowNavGuard)window.acsShowNavGuard(window.acsPendingRoute);
+        return;
+      }
+    }
     if(h!=="quran")quranActive=false;
     if(h==="reset-password"){
       /* Email wala Firebase reset link yahin khulta hai:
@@ -14573,7 +14659,15 @@ requestAnimationFrame(updateSsScroll);
     }
     if(h==="compare"||h==="admin"||h==="quran"){
       if(!window.acsIsOwner){
-        if(!window.acsAuthKnown){paint("home");return}
+        if(!window.acsAuthKnown){
+          /* v69 BUG 8: URL bhi #/ par le jao — warna homepage dikhe
+             aur address bar #/quran par reh jaye. Owner ka deep-link
+             pending mein rakho, login ke baad wapas khule ga. */
+          window.acsPendingOwnerRoute="#/"+h;
+          if(location.hash!=="#/")location.hash="#/";
+          paint("home");return;
+        }
+        window.acsPendingOwnerRoute=null;
         if(location.hash!=="#/")location.hash="#/";
         paint("home");return;
       }
@@ -14587,7 +14681,12 @@ requestAnimationFrame(updateSsScroll);
       if(h==="quran"){
         /* Quran tab = Studio exact Quran style ke saath. Login confirm
            honay tak Home — auth aate hi route dobara chalega. */
-        if(!window.acsLoggedIn){paint("home");return}
+        if(!window.acsLoggedIn){
+          /* v69 BUG 8: URL bhi #/ par le jao; deep-link pending rakho. */
+          window.acsPendingOwnerRoute="#/quran";
+          if(location.hash!=="#/")location.hash="#/";
+          paint("home");return;
+        }
         paint("studio","quran");
         if(!quranActive){
           quranActive=true;
@@ -14614,6 +14713,11 @@ requestAnimationFrame(updateSsScroll);
     window.acsLoggedIn=!!loggedIn;
     window.acsStudioAuthKnown=true;
     route();
+    /* v69 BUG 8: owner login mukammal ho to pending deep-link wapas kholo. */
+    if(window.acsIsOwner&&window.acsPendingOwnerRoute){
+      var pr2=window.acsPendingOwnerRoute;window.acsPendingOwnerRoute=null;
+      if(!location.hash||location.hash==="#/"||location.hash==="#"){location.hash=pr2}
+    }
   };
   window.acsSetOwner=function(isOwner){
     window.acsIsOwner=!!isOwner;
@@ -14635,6 +14739,12 @@ requestAnimationFrame(updateSsScroll);
     try{if(window.acsPaintMarquee)window.acsPaintMarquee()}catch(e){}
     try{if(window.acsPaintWallet)window.acsPaintWallet()}catch(e){}
     route();
+    /* v69 BUG 8: owner ka pending deep-link (misal #/quran) wapas kholo —
+       sirf tab jab user kahin aur navigate na kar chuka ho. */
+    if(window.acsIsOwner&&window.acsPendingOwnerRoute){
+      var pr=window.acsPendingOwnerRoute;window.acsPendingOwnerRoute=null;
+      if(!location.hash||location.hash==="#/"||location.hash==="#"){location.hash=pr}
+    }
   };
   window.addEventListener("hashchange",route);route();
 })();
@@ -14665,6 +14775,21 @@ requestAnimationFrame(updateSsScroll);
   function syncOwner(){if(window.acsSetOwner)window.acsSetOwner(isOwnerUser(currentUser))}
 
   function growth(){try{return window.acsGrowthSnapshot?window.acsGrowthSnapshot():{}}catch(e){return{}}}
+  /* v69 BUG 1: signup/launch grant device-local bhi pakka do — Firestore
+     rules publish nahi hue to profile parhna/save hona fail hota hai aur
+     grant kabhi nahi milta tha. Ye grant asal hai (local + Firestore sync
+     jab rules allow karein); applyProfile Math.max se milata hai, is liye
+     double grant nahi hota. */
+  function acsGrantLocal(kind){
+    var g=growth();
+    if(g.signupGrantV52||g.launchGrantV52)return false;
+    var patch={credits:Number(g.credits||0)+25,signedUp:true};
+    if(kind==="signup")patch.signupGrantV52=true;else patch.launchGrantV52=true;
+    if(window.acsApplyGrowth)window.acsApplyGrowth(patch);
+    return true;
+  }
+  window.acsGrantSignupLocal=function(){return acsGrantLocal("signup")};
+  window.acsGrantLaunchLocal=function(){return acsGrantLocal("launch")};
   function setStatus(html){if($("authStatus"))$("authStatus").innerHTML=html||""}
 
   function paintAuthButtons(){
@@ -14859,7 +14984,7 @@ requestAnimationFrame(updateSsScroll);
         name:name||currentUser.displayName||g.name||"",
         whatsapp:wa||g.wa||"",createdAt:Date.now(),
         /* signup grant: 25 credits free + referral code bonus 5 */
-        credits:Number(g.credits||0)+25+(refCode?5:0),
+        credits:Number(g.credits||0)+(g.signupGrantV52||g.launchGrantV52?0:25)+(refCode?5:0),
         videos:Number(g.videos||0),
         planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
         plan:g.plan||"Free",code:g.code||"",referredBy:refCode,
@@ -14872,10 +14997,14 @@ requestAnimationFrame(updateSsScroll);
         return applyProfile(doc);
       }).catch(function(err){
         profile=doc;needsProfile=!validWa(doc.whatsapp);paintAuthButtons();
+        if(window.acsGrantSignupLocal)window.acsGrantSignupLocal();
         setStatus("<b>Login ho gaya.</b> Lekin profile save nahi hui — admin ko batao ke Firestore rules mein acs_users ki permission lagaye. ("+esc((err&&err.code)||"")+")");
       });
     }).catch(function(){
-      /* rules ki wajah se profile parh nahi sakay — login phir bhi chalega */
+      /* rules ki wajah se profile parh nahi sakay — login phir bhi chalega.
+         v69 BUG 1: purane user ka aik-dafa launch grant yahin device par
+         do, warna wo hamesha 0 credits par rehta. */
+      if(window.acsGrantLaunchLocal)window.acsGrantLaunchLocal();
       needsProfile=false;profile=profile||{name:currentUser.displayName||""};paintAuthButtons();
     }).then(function(){
       /* referral unlock check + apni earning collect karo */
@@ -15036,7 +15165,11 @@ requestAnimationFrame(updateSsScroll);
 
   if(auth){
     auth.onAuthStateChanged(function(user){
-      currentUser=user;authReady=true;syncOwner();
+      currentUser=user;authReady=true;
+      /* v69 BUG 7: Export History per-account — har entry par uid/email. */
+      window.acsCurrentUid=user?user.uid:"";
+      window.acsCurrentEmail=user?user.email||"":"";
+      syncOwner();
       if(user){
         afterLogin(false).then(function(){
           paintAuthButtons();syncStudioAuth();
@@ -15048,10 +15181,12 @@ requestAnimationFrame(updateSsScroll);
           }
         },function(){syncStudioAuth()});
       }else{
-        profile=null;needsProfile=false;paintAuthButtons();syncStudioAuth();
+        profile=null;needsProfile=false;
+        window.acsCurrentUid="";window.acsCurrentEmail="";
+        paintAuthButtons();syncStudioAuth();
       }
     });
-  }else{authReady=true;syncOwner();syncStudioAuth()}
+  }else{authReady=true;window.acsCurrentUid="";window.acsCurrentEmail="";syncOwner();syncStudioAuth()}
 
   $("authSignupForm").addEventListener("submit",function(e){
     e.preventDefault();
@@ -15070,6 +15205,9 @@ requestAnimationFrame(updateSsScroll);
     pendingSignup={name:name,wa:wa,refCode:refCode};
     auth.createUserWithEmailAndPassword(email,pass).then(function(cred){
       currentUser=cred.user;
+      /* v69 BUG 1: 25-credit signup grant foran device par do — Firestore
+         read fail ho to bhi naya account 0 credits par na rahe. */
+      if(window.acsGrantSignupLocal)window.acsGrantSignupLocal();
       if(cred.user.sendEmailVerification)cred.user.sendEmailVerification().catch(function(){});
       return cred.user.updateProfile({displayName:name}).catch(function(){})
         .then(function(){return afterLogin(true,name,wa)});
@@ -15263,7 +15401,9 @@ requestAnimationFrame(updateSsScroll);
 
   $("authLogout").addEventListener("click",function(){
     if(auth)auth.signOut();
-    currentUser=null;profile=null;needsProfile=false;syncOwner();syncStudioAuth();paintAuthButtons();closeAuth();
+    currentUser=null;profile=null;needsProfile=false;
+    window.acsCurrentUid="";window.acsCurrentEmail="";
+    syncOwner();syncStudioAuth();paintAuthButtons();closeAuth();
   });
 
   /* ---- admin: saare users (table) + referrals + sales ---- */
