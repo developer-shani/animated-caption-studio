@@ -2556,6 +2556,7 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
               <div class="qgen-row">
                 <select id="qgenReciterSel" aria-label="Reciter">
                   <option value="shamshad">Shamshad Ali Khan — Urdu tarjuma (sab se popular)</option>
+                  <option value="farhat">Dr Farhat Hashmi — Urdu tarjuma (lafzi, word-by-word)</option>
                   <option value="alafasy">Mishary Alafasy — Arabic tilawat</option>
                   <option value="basit">Abdul Basit Murattal — Arabic tilawat</option>
                 </select>
@@ -2571,7 +2572,7 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
                   </div>
                 </div>
               </div>
-              <span class="qgen-hint">Voice: Shamshad Ali Khan (Urdu tarjuma) · Mishary Alafasy / Abdul Basit (Arabic tilawat) — everyayah.com (per-ayah MP3). Internet chahiye. Voice aate hi neeche bareek patti se sun sakte ho — play dabao.</span>
+              <span class="qgen-hint">Voice: Shamshad Ali Khan (Urdu tarjuma) · Dr Farhat Hashmi (Urdu tarjuma, lafzi) · Mishary Alafasy / Abdul Basit (Arabic tilawat) — everyayah.com (per-ayah MP3). Internet chahiye. Voice aate hi neeche bareek patti se sun sakte ho — play dabao.</span>
             </div>
           </div>
           <div class="qgen-step">
@@ -5485,6 +5486,7 @@ $("wordStarBtn").addEventListener("click",function(){
   $("wordStatus").textContent=w.imp?"★ Important mein shamil ho gaya.":"Important se nikal gaya.";
 });
 function loadSample(){
+  window.acsAppliedManualText="";
   state.words=demoWords();state.demo=true;state.hasVideo=false;state.videoFile=null;state.demoT=0;state.selected=-1;
   state.captionsSource="demo";
   $("sampleChip").style.display="";$("transcribeBtn").disabled=true;
@@ -5616,6 +5618,7 @@ $("manualBtn").addEventListener("click",function(){
   var txt=$("manualText").value.trim();if(!txt){setStatus("Pehle script likho, phir button dabao.");return}
   var arr=txt.split(/\s+/),dur=totalDuration(),per=dur/arr.length;
   state.words=arr.map(function(w,i){return{text:w,start:i*per,end:(i+1)*per-.02,imp:false}});
+  window.acsAppliedManualText=txt; /* v71 BUG 3: ye text captions mein lag gaya — ab unapplied nahi */
   markImportant(state.words);state.selected=-1;state.captionsSource="manual";
   $("transcribeBtn").classList.remove("ready");
   buildWords();seekTo(0);togglePlay(true);
@@ -6464,9 +6467,210 @@ function acsAnalyzeHide(){
   var o=$("expOverlay");if(o)o.hidden=true;
   var sub=$("expOverlaySub");if(sub)sub.textContent="Screen on rakho, tab band na karo";
 }
+/* ============================================================================
+   LAFZO SERVER EXPORT — CLIENT PATCH (Phase 1: Cloud Run, free tier)
+   ----------------------------------------------------------------------------
+   Ye snippet index.html mein paste karna hai — PATCH-INSTRUCTIONS.md dekho
+   (exact anchor points + line numbers). index.html ko haath se edit NAHI
+   karna — builder subagent se lagwana hai.
+
+   LOGIC (user ka faisla, 2026-12-11 04:09 PKT):
+     1. Pehle SERVER try karo (Cloud Run).
+     2. Server na chale / fail ho / timeout ho -> LOCAL export khud-ba-khud
+        shuru ho jaye — user ki video KISI HAAL mein export ho.
+     3. User ko SAAF message dikhao: "Server export nahi ho rahi, yahan se
+        kar lo" — chhupa kar local par mat daalo. Local = LAST RESORT backup.
+     4. Priority list: Server (Cloud Run) -> Local (last had).
+        Phase 2 mein Oracle beech mein aayega: Cloud Run -> Oracle -> Local.
+        Us ke liye sirf `endpoints` list mein ek line add karni hai.
+
+   Server set nahi hai (URL khaali / PASTE-YOUR...) to chup-chaap local
+   chalta hai — koi error message NAHI (server "fail" nahi hua, bas set
+   nahi hai). Error message SIRF tab jab configured server try hua aur fail hua.
+   ========================================================================== */
+
+/* --- CONFIG: deploy ke baad yahan apna Cloud Run URL likho --- */
+window.ACS_SERVER_EXPORT = {
+  enabled: true,
+  key: "", // agar server par EXPORT_KEY set hai to wahi key yahan likho
+  endpoints: [
+    { name: "Cloud Run", url: "https://PASTE-YOUR-CLOUD-RUN-URL" },
+    // Phase 2 (Oracle VM) — jab Oracle server tayyar ho to ye line uncomment karo:
+    // { name: "Oracle", url: "https://PASTE-YOUR-ORACLE-URL" },
+  ],
+  timeoutMs: 60000,   // ek request (POST/GET) ka timeout — cold start (10-30s) ke liye
+  uploadTimeoutMs: 600000, // video upload ka timeout (slow net ke liye 10 min)
+  pollMs: 2000,       // status check har 2 second
+  maxWaitMs: 600000,  // poori render ka max wait (10 min)
+};
+
+function acsServerEndpoints() {
+  var cfg = window.ACS_SERVER_EXPORT || {};
+  // localStorage override (testing ke liye): acsServerUrl
+  try {
+    var ov = localStorage.getItem("acsServerUrl");
+    if (ov && ov.indexOf("http") === 0) return [{ name: "Cloud Run (override)", url: ov }];
+  } catch (e) {}
+  return (cfg.endpoints || []).filter(function (e) {
+    return e && e.url && e.url.indexOf("http") === 0 && e.url.indexOf("PASTE-YOUR") < 0;
+  });
+}
+
+function acsServerJobPayload(green) {
+  var tpl = state.template || {};
+  return {
+    words: (state.words || []).map(function (w) {
+      return { text: w.text, start: w.start, end: w.end, imp: !!w.imp };
+    }),
+    style: {
+      template: tpl.n, layout: tpl.lay || "phrase",
+      font: state.font, font2: state.font2, font3: tpl.f3,
+      weight: state.weight, weight3: tpl.w3,
+      size: tpl.s || 1, sizeMul: state.sizeMul || 1,
+      color: state.color, accent: state.accent,
+      posY: state.posY, upper: !!state.upper, low: !!state.low, italic: !!state.italic,
+      stroke: !!state.stroke, shadow: state.shadow !== false, contrast: !!state.contrast,
+      wordsPerLine: state.wordsPerLine, mode: state.mode, g: tpl.g,
+      dm: tpl.dm, sig: !!tpl.sig, clone: !!tpl.clone,
+      l1s: tpl.l1s, l2s: tpl.l2s,
+      qk: tpl.qk, qkw: tpl.qkw, qkx: tpl.qkx, qs: tpl.qs, qt: tpl.qt, qb: tpl.qb,
+      qcyc: tpl.qcyc, qcap: tpl.qcap, quranCycle: state.quranCycle !== false
+    },
+    settings: {
+      aspect: state.aspect, quality: window.acsQuality || "1080",
+      green: !!green, bgColor: state.screenBg || "#00b140", loudnorm: false
+    }
+  };
+}
+
+function acsServerFetch(url, opts, timeoutMs) {
+  var cfg = window.ACS_SERVER_EXPORT || {};
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = null;
+  if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || cfg.timeoutMs || 30000);
+  var headers = Object.assign({}, (opts && opts.headers) || {});
+  if (cfg.key) headers["x-lafzo-key"] = cfg.key;
+  return fetch(url, Object.assign({}, opts || {}, {
+    headers: headers, signal: ctrl ? ctrl.signal : undefined
+  })).finally(function () { if (timer) clearTimeout(timer); });
+}
+
+function acsServerSetProgress(pct, label) {
+  try {
+    var bar = $("expProgBar"), st = $("expStatus"), box = $("expProg");
+    if (box) box.classList.add("show");
+    if (bar) bar.style.width = Math.max(2, Math.min(99, Math.round(pct))) + "%";
+    if (st) st.innerHTML = "<b>" + label + "</b> " + Math.round(pct) + "%";
+  } catch (e) {}
+}
+
+/* Ek endpoint par poora server export try karo. done:true = file mil gayi. */
+async function acsTryOneServerEndpoint(ep, payload, green) {
+  var cfg = window.ACS_SERVER_EXPORT || {};
+  var base = ep.url.replace(/\/$/, "");
+  // 1. Job banao
+  var r1 = await acsServerFetch(base + "/export", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!r1.ok) throw new Error("job create HTTP " + r1.status);
+  var j1 = await r1.json();
+  if (!j1.jobId) throw new Error("jobId nahi mila");
+  // 2. Video upload (green mein nahi chahiye)
+  if (j1.uploadUrl) {
+    acsServerSetProgress(2, "Server par upload ho raha hai…");
+    await new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("PUT", base + j1.uploadUrl, true);
+      if (cfg.key) xhr.setRequestHeader("x-lafzo-key", cfg.key);
+      xhr.timeout = cfg.uploadTimeoutMs || 600000;
+      xhr.upload.onprogress = function (ev) {
+        if (ev.lengthComputable) acsServerSetProgress(ev.loaded / ev.total * 30, "Server par upload ho raha hai…");
+      };
+      xhr.onload = function () {
+        if (xhr.status >= 200 && xhr.status < 300) resolve();
+        else reject(new Error("upload HTTP " + xhr.status));
+      };
+      xhr.onerror = function () { reject(new Error("upload network error")); };
+      xhr.ontimeout = function () { reject(new Error("upload timeout")); };
+      xhr.send(state.videoFile);
+    });
+  }
+  // 3. Poll karo jab tak done / error / maxWait
+  var t0 = Date.now();
+  while (Date.now() - t0 < (cfg.maxWaitMs || 600000)) {
+    var r2 = await acsServerFetch(base + "/export/" + j1.jobId, { method: "GET" });
+    if (!r2.ok) throw new Error("status HTTP " + r2.status);
+    var j2 = await r2.json();
+    if (j2.status === "done" && j2.downloadUrl) {
+      acsServerSetProgress(96, "Server se download ho raha hai…");
+      var r3 = await acsServerFetch(base + j2.downloadUrl, { method: "GET" }, 120000);
+      if (!r3.ok) throw new Error("download HTTP " + r3.status);
+      return { blob: await r3.blob() };
+    }
+    if (j2.status === "error") throw new Error("server render error: " + (j2.error || "?"));
+    acsServerSetProgress(30 + Math.round((j2.progress || 0) * 65), "Server par render ho raha hai…");
+    await new Promise(function (r) { setTimeout(r, cfg.pollMs || 2000); });
+  }
+  throw new Error("server render timeout");
+}
+
+/* Server export: endpoints tartib se try karo. Local = last resort. */
+async function acsTryServerExport(opts) {
+  opts = opts || {};
+  var cfg = window.ACS_SERVER_EXPORT || {};
+  var eps = acsServerEndpoints();
+  // Server set hi nahi / demo mode (video file nahi) -> chup-chaap local
+  if (!cfg.enabled || !eps.length) return { done: false, skipped: true };
+  if (!state.videoFile && !opts.green) return { done: false, skipped: true };
+  if (!state.words || !state.words.length) return { done: false, skipped: true };
+  var payload;
+  try { payload = acsServerJobPayload(opts.green); }
+  catch (e) { return { done: false, skipped: true }; }
+  var lastErr = null;
+  for (var i = 0; i < eps.length; i++) {
+    try {
+      var out = await acsTryOneServerEndpoint(eps[i], payload, opts.green);
+      if (out && out.blob) {
+        // Download (local export jaisa naam + history record)
+        var now = new Date(), pad = function (n) { return String(n).padStart(2, "0"); };
+        var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
+          "-" + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+        var screen = state.screenBg === "#0047ff" ? "blue-screen" :
+          state.screenBg === "#ff00ff" ? "magenta-screen" :
+          state.screenBg === "#000000" ? "black-screen" : "green-screen";
+        var name = (opts.green ? "captions-" + screen : "video-with-captions") + "-" + stamp + ".mp4";
+        try {
+          var bar = $("expProgBar"); if (bar) bar.style.width = "100%";
+          var st = $("expStatus");
+          if (st) st.innerHTML = "<b>Server export complete ✓</b> Video tayyar hai — server par render hui (1080p, 30fps, standard MP4).";
+        } catch (e) {}
+        download(out.blob, name, opts.green ? screen + " captions overlay" : "Video with captions", { recordExport: true });
+        return { done: true, endpoint: eps[i].name };
+      }
+    } catch (e) {
+      lastErr = e;
+      try { console.warn("[server-export]", eps[i].name, "fail:", e && e.message); } catch (err) {}
+    }
+  }
+  // Sab server fail — user ko SAAF batao, phir local (last resort) chalega
+  try {
+    var st2 = $("expStatus");
+    if (st2) st2.innerHTML = "<b>Server export nahi ho rahi, yahan se kar lo</b> — local export shuru ho raha hai (" +
+      (lastErr && lastErr.message ? lastErr.message : "server jawab nahi de raha").slice(0, 80) + ").";
+  } catch (e) {}
+  return { done: false, error: lastErr };
+}
+
 async function exportVideo(green,bgColor){
   if(state.exporting)return;
   if(!captionsGuard())return;
+  if(window.acsTryServerExport){
+    try{
+      var srv=await window.acsTryServerExport({green:green});
+      if(srv&&srv.done)return; // server export complete — local nahi chahiye
+    }catch(e){ /* server fail -> neeche local export chalega */ }
+  }
   if(!window.VideoEncoder&&(!window.MediaRecorder||!cv.captureStream)){
     $("expStatus").textContent="Ye browser video export support nahi karta — Chrome mein kholo.";return;
   }
@@ -7112,6 +7316,10 @@ var currentProjectId=null,acsCreatedAt=null,acsDirty=false,acsSaving=false,acsSa
 acsLastFingerprint="",acsLastVideoFile=null,acsVideoSavedFor=null,acsPendingWords=null,
 acsConfirmCb=null,acsBackArmed=false,acsBypassBack=false,acsUndoStack=[],acsHistoryCache=[],
 acsThumbCache={},acsSaveTimer=null;
+/* v71 BUG 3 (re-QA #2): manual textbox ka text jo captions mein nahi aaya —
+   ye auto-save mein nahi aata (acsMeta mein nahi), is liye iska alag
+   track rakho; guard isi se faisla karta hai. */
+window.acsAppliedManualText="";
 function acsId(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function acsHasWork(){
   return !!(state.hasVideo||state.videoFile||
@@ -7289,6 +7497,7 @@ async function acsDiscardCurrent(){
 /* v70 BUG 3/16: draft ko screen se hatao — sample par wapas (REJECT par
    bhi, account badalne par bhi). Saved copy delete NAHI karta. */
 function acsDetachDraft(){
+  window.acsAppliedManualText="";
   try{loadSample()}catch(e){}
   currentProjectId=null;acsCreatedAt=null;acsVideoSavedFor=null;acsPendingWords=null;
   acsLastVideoFile=null;acsDirty=false;
@@ -7343,7 +7552,16 @@ $("askReject").addEventListener("click",async function(){
    kaam ho (acsDirty). Router ka route() guard navigation SE PEHLE rokta
    hai, phir ye dialog dikhata hai. STAY = sirf dialog band, Studio par
    raho; SAVE = save karke destination par jao; REJECT = discard karke jao. */
-window.acsHasUnsavedWork=function(){return !!(acsDirty&&acsHasWork())};
+/* v71 BUG 3 (re-QA #2): manual textbox mein likha text bhi unsaved kaam hai —
+   type karte hi dirty hota hai, lekin auto-save isko capture nahi karta
+   (acsMeta mein manualText nahi), is liye guard seedha textbox bhi dekhe.
+   Jo text captions mein lag chuka (manualBtn), wo applied hai — us par
+   guard nahi aana chahiye. */
+window.acsHasUnappliedManual=function(){
+  var mt="";try{mt=$("manualText").value.trim()}catch(e){}
+  return !!(mt&&mt!==String(window.acsAppliedManualText||""));
+};
+window.acsHasUnsavedWork=function(){return !!((acsDirty&&acsHasWork())||window.acsHasUnappliedManual())};
 window.acsNavGo=function(dest){
   window.acsNavBypass=true;
   location.hash=dest;
@@ -7371,7 +7589,7 @@ function acsGuardDestructive(action,opts){
       saveLabel:null,rejectLabel:null});
     return false;
   }
-  if(!acsHasWork()){action();return true}
+  if(!acsHasWork()&&!window.acsHasUnappliedManual()){action();return true}
   acsConfirm({
     title:opts.title||"Kya waqai reject karna chahte ho?",
     text:opts.text||"Galti se click ho gaya ho to 'Nahi' dabao — aapka kaam waisa ka waisa rahega. Save karke aage jaoge to ye project History mein mehfooz rahega.",
@@ -7416,7 +7634,7 @@ document.addEventListener("click",function(e){
     return;
   }
   if(t.id==="sampleBtn"||t.id==="topSample"){
-    if(!acsHasWork())return;
+    if(!acsHasWork()&&!window.acsHasUnappliedManual())return;
     e.preventDefault();e.stopPropagation();
     acsGuardDestructive(acsResetToNewProject,{
       title:"Sample chalun? Abhi wala kaam hat jayega",
@@ -7456,7 +7674,7 @@ window.addEventListener("beforeunload",function(e){
   /* v69 BUG 2: asal path wale SEO page (footer link) par jate waqt
      leave-confirmation nahi — wo Studio navigation nahi hai. */
   if(window.acsBypassUnload)return;
-  if((acsDirty&&acsHasWork())||state.exporting){
+  if((window.acsHasUnsavedWork&&window.acsHasUnsavedWork())||state.exporting){
     e.preventDefault();e.returnValue="";
   }
 });
@@ -7480,6 +7698,16 @@ document.addEventListener("visibilitychange",function(){
 });
 window.addEventListener("pagehide",function(){if(acsDirty)acsSaveProject()});
 $("projectName").addEventListener("input",function(){acsScheduleSave()});
+/* v71 BUG 3 (re-QA #2): manual textbox mein type karna bhi kaam hai — pehle
+   is par koi listener nahi tha, is liye acsDirty kabhi true nahi hota tha
+   aur guard kabhi nahi aata tha. Text khaali ho jaye aur fingerprint
+   saved jaisa ho to dirty wapas false (warna khaali sample par bhi guard
+   aane lagta). */
+$("manualText").addEventListener("input",function(){
+  var mt=$("manualText").value.trim();
+  if(mt){acsDirty=true}
+  else if(acsFingerprint()===acsLastFingerprint){acsDirty=false}
+});
 /* lafz edit se pehle undo snapshot */
 document.addEventListener("click",function(e){
   var t=e.target&&e.target.closest?e.target.closest("#wordSaveBtn,#wordStarBtn"):null;
@@ -12254,6 +12482,10 @@ requestAnimationFrame(updateSsScroll);
       credit:"Voice: Shamshad Ali Khan — everyayah.com",
       url:function(s,a,g){return "https://cdn.islamic.network/quran/audio/64/ur.khan/"+g+".mp3";},
       alt:function(s,a,g){return "https://huggingface.co/datasets/maqra-project/ur-shamshad-ali-khan-46kbps/resolve/main/"+pad3(s)+pad3(a)+".mp3";}},
+    farhat:{name:"Dr Farhat Hashmi",lang:"ur",note:"Urdu tarjuma — lafzi (word-by-word) · apni tarjuma",
+      credit:"Voice: Dr Farhat Hashmi — everyayah.com",
+      url:function(s,a,g){return "https://everyayah.com/data/translations/urdu_farhat_hashmi/"+pad3(s)+pad3(a)+".mp3";},
+      alt:function(s,a,g){return "https://huggingface.co/datasets/maqra-project/ur-farhat-hashmi-32kbps/resolve/main/"+pad3(s)+pad3(a)+".mp3";}},
     /* Arabic tilawat — per-ayah audio verified (everyayah + AlQuran Cloud
        CDN, CORS *). In ki captions Arabic mein aayengi (tilawat hai,
        Urdu tarjuma nahi) — Whisper/Scribe ko language "ar" milti hai. */
@@ -14202,6 +14434,34 @@ requestAnimationFrame(updateSsScroll);
     for(var i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];
     G.code="ACS-"+c;
   }
+  /* v71 BUG 18 (re-QA #2): oopar wala code DEVICE ka hai (localStorage) —
+     is browser par owner aur test user dono ko wahi code milta tha
+     (ACS-CWBKNU). Har account ka apna STABLE code uid se derive karo —
+     kabhi nahi badlega, aur do accounts kabhi share nahi karenge. */
+  function acsRefCodeForUid(uid){
+    var h=2166136261;uid=String(uid||"");
+    for(var i=0;i<uid.length;i++){h^=uid.charCodeAt(i);h=Math.imul(h,16777619)}
+    h>>>=0;
+    var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c="";
+    for(var j=0;j<6;j++){
+      if(!h)h=((2166136261^((j+1)*2654435761))>>>0)||1;
+      c+=chars.charAt(h%chars.length);h=Math.floor(h/chars.length);
+    }
+    return "ACS-"+c;
+  }
+  window.acsRefCodeForUid=acsRefCodeForUid;
+  window.acsEnsureUserRefCode=function(uid){
+    uid=uid||window.acsCurrentUid||"";
+    if(!uid)return "";
+    var code=acsRefCodeForUid(uid);
+    try{
+      var stored=lsGet("acs_refcode_"+uid);
+      if(stored&&/^ACS-[A-Z0-9]{6}$/.test(stored))code=stored;
+      else lsSet("acs_refcode_"+uid,code);
+    }catch(e){}
+    if(G.code!==code){G.code=code;saveG()}
+    return code;
+  };
   if(!G.affiliate)G.affiliate={refs:0,sales:0,pending:0,approved:0};
   if(!Array.isArray(G.usedCoupons))G.usedCoupons=[];
   /* one-time launch grant: purane signed-up users ko 25 credits, sirf aik dafa */
@@ -14771,7 +15031,9 @@ requestAnimationFrame(updateSsScroll);
     if(h&&!titles[h]&&h!=="")page="studio";
     if(page==="studio"&&!window.acsLoggedIn){
       window.acsPendingStudio=true;
-      paint("home");
+      /* v71 BUG 8: auth settle hone se pehle home paint mat karo — veil
+         ke neeche home+LOGIN flash ka ek aur rasta band hota hai. */
+      if(window.acsStudioAuthKnown)paint("home");
       if(window.acsStudioAuthKnown){
         if(location.hash!=="#/")location.hash="#/";
         if(window.acsOnStudioBlocked)window.acsOnStudioBlocked();
@@ -14811,7 +15073,10 @@ requestAnimationFrame(updateSsScroll);
     try{if(window.acsPaintMarquee)window.acsPaintMarquee()}catch(e){}
     try{if(window.acsPaintWallet)window.acsPaintWallet()}catch(e){}
     route();
-    if(window.acsHideBootVeil)window.acsHideBootVeil();
+    /* v71 BUG 8 (re-QA #2): veil yahan NAHI hatana — acsSetOwner auth se
+       PEHLE chalta hai (afterLogin/profile read abhi baaki), aur veil
+       hatne par homepage+LOGIN flash dikhta hai. Veil sirf acsSetAuth
+       (auth settle) ya timeout guard se hate ga. */
     /* v69 BUG 8: owner ka pending deep-link (misal #/quran) wapas kholo —
        sirf tab jab user kahin aur navigate na kar chuka ho. */
     if(window.acsIsOwner&&window.acsPendingOwnerRoute){
@@ -14823,7 +15088,15 @@ requestAnimationFrame(updateSsScroll);
   /* v70 BUG 17: pehle paint par homepage + LOGIN flash na dikhe — auth +
      route settle hone tak neutral loading dikhao. */
   window.acsHideBootVeil=function(){var v=document.getElementById("acsBootVeil");if(v)v.style.display="none"};
-  setTimeout(window.acsHideBootVeil,5000);
+  /* v71 BUG 8 (re-QA #2): 5s timeout veil ko tab bhi hata deta tha jab auth
+     abhi settle nahi hua tha (profile read chal rahi) — homepage+LOGIN
+     flash. Timeout sirf tab veil hataye jab auth known ho, warna 2s baad
+     dobara check kare (15s cap — veil kabhi stuck na rahe). */
+  window.acsBootVeilT0=Date.now();
+  (function acsBootVeilGuard(){
+    if(window.acsStudioAuthKnown||Date.now()-window.acsBootVeilT0>15000){window.acsHideBootVeil();return}
+    setTimeout(acsBootVeilGuard,2000);
+  })();
 })();
 </script>
 
@@ -15020,6 +15293,9 @@ requestAnimationFrame(updateSsScroll);
   function applyProfile(doc){
     profile=doc||{};
     var g=growth();
+    /* v71 BUG 18: profile ka purana device code (ACS-CWBKNU) override karo —
+       uid se derived code hi canonical hai. */
+    var myCode=(currentUser&&window.acsRefCodeForUid)?window.acsRefCodeForUid(currentUser.uid):"";
     var credits=Math.max(Number(g.credits||0),Number(profile.credits||0));
     var launch=false;
     /* one-time launch grant: har purane account ko 25 credits, sirf aik dafa */
@@ -15035,7 +15311,7 @@ requestAnimationFrame(updateSsScroll);
       planUntil:Math.max(Number(g.planUntil||0),Number(profile.planUntil||0)),
       plan:profile.plan||g.plan||"Free",
       name:profile.name||g.name||"",wa:profile.whatsapp||g.wa||"",
-      code:profile.code||g.code||"",referredBy:profile.referredBy||g.referredBy||"",
+      code:myCode||profile.code||g.code||"",referredBy:profile.referredBy||g.referredBy||"",
       affiliate:profile.affiliate||g.affiliate,
       launchGrantV52:!!(profile.launchGrantV52||g.launchGrantV52||launch),
       signupGrantV52:!!(profile.signupGrantV52||g.signupGrantV52),
@@ -15048,6 +15324,9 @@ requestAnimationFrame(updateSsScroll);
   }
 
   function afterLogin(isNew,name,wa){
+    /* v71 BUG 18: referral code per-account — signup/login ke seedhe
+       raste (onAuthStateChanged se pehle) par bhi uid wala code lage. */
+    if(currentUser&&window.acsEnsureUserRefCode)window.acsEnsureUserRefCode(currentUser.uid);
     if(afterLoginPromise)return afterLoginPromise;
     if(pendingSignup){name=name||pendingSignup.name;wa=wa||pendingSignup.wa;isNew=true}
     if(!db){needsProfile=false;paintAuthButtons();return Promise.resolve()}
@@ -15246,6 +15525,10 @@ requestAnimationFrame(updateSsScroll);
       /* v69 BUG 7: Export History per-account — har entry par uid/email. */
       window.acsCurrentUid=user?user.uid:"";
       window.acsCurrentEmail=user?user.email||"":"";
+      /* v71 BUG 18: referral code per-account — uid se derive, taake is
+         browser par do accounts ek code share na karein. afterLogin se
+         PEHLE, taake naya profile bhi sahi code se bane. */
+      if(user&&window.acsEnsureUserRefCode)window.acsEnsureUserRefCode(user.uid);
       /* v70 BUG 16: account badla to pehle wale ka draft screen se hatao —
          warna doosre user ko pehle wale ki edit dikhti hai. */
       var acsNewUid=user?user.uid:"";
