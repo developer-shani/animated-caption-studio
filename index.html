@@ -2841,6 +2841,14 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
         </div>
       </div>
       <div class="status" id="expQualityStatus" style="margin:0 0 12px"></div>
+      <div class="field-row" style="margin:0 0 12px">
+        <span class="lbl">Export kahan ho</span>
+        <div class="seg" id="expCloudSeg" style="flex:1;min-width:200px">
+          <button data-cloud="cloud" class="on">☁ Cloud — server par</button>
+          <button data-cloud="local">Is device par</button>
+        </div>
+      </div>
+      <div class="status" id="expCloudStatus" style="margin:0 0 12px"></div>
       <div id="saveFolderCard" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px">
         <button class="btn" id="saveFolderBtn" type="button">📁 Save folder</button>
         <span id="saveFolderText" class="qgen-hint">Har export aik hi folder mein save hoga.</span>
@@ -5509,6 +5517,12 @@ $("wordSaveBtn").addEventListener("click",function(){
   var v=$("wordEditInput").value.trim();if(!v)return;
   state.words[state.selected].text=v;buildWords();
   $("wordStatus").textContent="Ho gaya — spelling badal gayi, timing wahi rahi.";
+  /* BUG 23: save ke baad preview wapas lao — keyboard band karo aur
+     preview (.stage-wrap) wapas scroll karo, bulk save jaisa. Quran par
+     bhi yahi .stage-wrap hai (preview #cv par mirror hota hai). */
+  try{$("wordEditInput").blur()}catch(e){}
+  var sw=document.querySelector(".stage-wrap");
+  if(sw)sw.scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("wordStarBtn").addEventListener("click",function(){
   if(state.selected<0||!state.words[state.selected]){$("wordStatus").textContent="Pehle upar se ek lafz chuno.";return}
@@ -6594,8 +6608,9 @@ function acsServerSetProgress(pct, label) {
   } catch (e) {}
 }
 
-/* Ek endpoint par poora server export try karo. done:true = file mil gayi. */
-async function acsTryOneServerEndpoint(ep, payload, green) {
+/* Ek endpoint par poora server export try karo. done:true = file mil gayi.
+   upFile = upload karne wali video file (state.videoFile ya uska backup). */
+async function acsTryOneServerEndpoint(ep, payload, green, upFile) {
   var cfg = window.ACS_SERVER_EXPORT || {};
   var base = ep.url.replace(/\/$/, "");
   // 1. Job banao
@@ -6623,7 +6638,7 @@ async function acsTryOneServerEndpoint(ep, payload, green) {
       };
       xhr.onerror = function () { reject(new Error("upload network error")); };
       xhr.ontimeout = function () { reject(new Error("upload timeout")); };
-      xhr.send(state.videoFile);
+      xhr.send(upFile);
     });
   }
   // 3. Poll karo jab tak done / error / maxWait
@@ -6645,22 +6660,31 @@ async function acsTryOneServerEndpoint(ep, payload, green) {
   throw new Error("server render timeout");
 }
 
-/* Server export: endpoints tartib se try karo. Local = last resort. */
+/* Server export: endpoints tartib se try karo. Local = last resort.
+   BUG 22: video file ka backup (acsLastVideoFile) bhi use karo — kisi flow
+   mein state.videoFile chhoot jaye to bhi server try ho. Skip hamesha
+   reason ke saath + console mein warn, taake chup-chaap skip kabhi na chhupe. */
 async function acsTryServerExport(opts) {
   opts = opts || {};
   var cfg = window.ACS_SERVER_EXPORT || {};
   var eps = acsServerEndpoints();
-  // Server set hi nahi / demo mode (video file nahi) -> chup-chaap local
-  if (!cfg.enabled || !eps.length) return { done: false, skipped: true };
-  if (!state.videoFile && !opts.green) return { done: false, skipped: true };
-  if (!state.words || !state.words.length) return { done: false, skipped: true };
+  function acsSrvSkip(reason) {
+    try { console.warn("[server-export] skipped:", reason); } catch (e) {}
+    return { done: false, skipped: true, reason: reason };
+  }
+  // Server set hi nahi -> chup-chaap local (pehle wala faisla)
+  if (!cfg.enabled || !eps.length) return acsSrvSkip(!cfg.enabled ? "disabled" : "no-endpoints");
+  // Video file: pehle state.videoFile, phir uska backup acsLastVideoFile
+  var upFile = state.videoFile || window.acsLastVideoFile || null;
+  if (!upFile && !opts.green) return acsSrvSkip("no-video-file");
+  if (!state.words || !state.words.length) return acsSrvSkip("no-words");
   var payload;
   try { payload = acsServerJobPayload(opts.green); }
-  catch (e) { return { done: false, skipped: true }; }
+  catch (e) { return acsSrvSkip("payload-error"); }
   var lastErr = null;
   for (var i = 0; i < eps.length; i++) {
     try {
-      var out = await acsTryOneServerEndpoint(eps[i], payload, opts.green);
+      var out = await acsTryOneServerEndpoint(eps[i], payload, opts.green, upFile);
       if (out && out.blob) {
         // Download (local export jaisa naam + history record)
         var now = new Date(), pad = function (n) { return String(n).padStart(2, "0"); };
@@ -6692,10 +6716,44 @@ async function acsTryServerExport(opts) {
   return { done: false, error: lastErr };
 }
 
+/* Cloud export option (Export panel) — user ko dikhe ke export server par
+   ho rahi hai. Mode: "cloud" (default, jab server configured ho) ya "local"
+   (user ne is device par chuna, ya server set nahi). Ye sirf asal server
+   state dikhata hai — fake toggle nahi: Cloud button tab hi on hota hai
+   jab acsServerEndpoints() mein asal endpoint ho. */
+var acsExportCloud="cloud";
+function acsCloudMode(){return acsExportCloud}
+function acsCloudServerName(){
+  try{var eps=acsServerEndpoints();return eps.length?eps[0].name:""}catch(e){return""}
+}
+function paintExpCloud(){
+  var configured=!!acsCloudServerName();
+  if(!configured&&acsExportCloud==="cloud")acsExportCloud="local";
+  var seg=$("expCloudSeg"),st=$("expCloudStatus");
+  if(seg)seg.querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.cloud===acsExportCloud);
+    if(b.dataset.cloud==="cloud")b.disabled=!configured;
+  });
+  if(st)st.innerHTML=!configured
+    ?"<b>Cloud server set nahi hai</b> — export is device par hogi."
+    :acsExportCloud==="cloud"
+    ?"<b>☁ Cloud ON</b> — export <b>"+escHtml(acsCloudServerName())+" server</b> par render hogi (1080p, 30fps). Phone free rahega."
+    :"<b>Is device par export</b> — phone par slow ho sakti hai. Cloud par karni ho to upar Cloud chuno.";
+}
+document.querySelectorAll("#expCloudSeg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(b.disabled)return;
+    acsExportCloud=b.dataset.cloud;paintExpCloud();
+  });
+});
+paintExpCloud();
+
 async function exportVideo(green,bgColor){
   if(state.exporting)return;
   if(!captionsGuard())return;
-  if(window.acsTryServerExport){
+  var cloudOff=false;
+  try{cloudOff=(typeof acsCloudMode==="function"&&acsCloudMode()==="local")}catch(e){}
+  if(window.acsTryServerExport&&!cloudOff){
     try{
       var srv=await window.acsTryServerExport({green:green});
       if(srv&&srv.done)return; // server export complete — local nahi chahiye
