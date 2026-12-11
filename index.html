@@ -2235,6 +2235,7 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
 </style>
 </head>
 <body data-page="home" data-route="home">
+<div id="acsBootVeil" style="position:fixed;inset:0;background:#0a0908;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#f2e9d8"><div style="font-family:Georgia,serif;font-size:34px;letter-spacing:6px">LAFZO</div><div style="font-size:14px;opacity:.7">Khul raha hai…</div></div>
 
 <div class="toolbar">
   <a class="studio-brand" href="#/" aria-label="Lafzo home — menu kholo" title="Menu kholo"><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span><span class="brand-menu-hint" aria-hidden="true">▾</span></a>
@@ -2993,7 +2994,7 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
 
   <section class="land-sec" data-page-sec="earn" aria-label="Views se kitni kamai — RPM estimator">
     <p class="chapter">Chapter 04 — Views se kitni kamai</p>
-    <h2>More than $1 per 1000 views</h2>
+    <h2>Up to $1 per 1000 views</h2>
     <p class="lead">Apni videos par views lao, Lafzo se captions banao — aur har 1000 views par <b>$0.30 se $1.00 tak</b> kamao. Neeche apne views chuno aur dekho kitni kamai ban sakti hai.</p>
     <div class="earn-panel">
       <h3>Views se kamai — estimator</h3>
@@ -3199,7 +3200,7 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
   <footer class="land-foot">
     <span class="foot-mark">Lafzo<em aria-hidden="true">لفظو</em></span>
     <span><b>Lafzo</b> — har video ke captions, all languages supported.</span>
-    <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a> · <a href="#/earn">Earn — 30% commission</a></span>
+    <span><a href="/urdu-captions/">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a> · <a href="#/earn">Earn — 30% commission</a></span>
     <span>Free tools: <a href="/free-roman-urdu-captions/">Roman Urdu captions</a> · <a href="/urdu-captions/">Urdu captions</a> · <a href="/hindi-captions/">Hindi captions</a> · <a href="/auto-captions/">Auto captions</a> · <a href="/captions-for-reels/">Reels captions</a></span>
     <span>Alternatives: <a href="/submagic-alternative/">Submagic alternative</a> · <a href="/captions-ai-alternative/">Captions.ai alternative</a> · <a href="/capcut-alternative/">CapCut alternative</a> · <a href="/veed-alternative/">VEED alternative</a> · <a href="/zapcap-alternative/">ZapCap alternative</a></span>
     <span>93 styles · no watermark · <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a></span>
@@ -6486,13 +6487,28 @@ async function exportVideo(green,bgColor){
       try{
         $("expProg").classList.add("show");$("expProgBar").style.width="2%";
         $("expStatus").innerHTML="<b>MP4 export ho raha hai…</b> screen on rakho, tab band na karo.";
-        var wc=await window.acsWebCodecsExport({green:green,dur:dur,
-          onProgress:function(p,label){
-            acsExpOverlaySet(p,label);
-            $("expProgBar").style.width=Math.max(2,Math.min(99,Math.round(p*100)))+"%";
-            $("expStatus").innerHTML="<b>"+escHtml(label||"MP4 export ho raha hai…")+"</b> "+
-              Math.round(p*100)+"% · screen on rakho, tab band na karo.";
-          }});
+        /* v70 BUG 1: seedha encoder aik dafa fail ho to dobara try karo —
+           slow phone/headless par encoder stall transient hota hai; sirf
+           transient errors par retry (config error deterministic hai). */
+        var wc=null;
+        for(var wcTry=0;wcTry<2&&!wc;wcTry++){
+          try{
+            wc=await window.acsWebCodecsExport({green:green,dur:dur,
+              onProgress:function(p,label){
+                acsExpOverlaySet(p,label);
+                $("expProgBar").style.width=Math.max(2,Math.min(99,Math.round(p*100)))+"%";
+                $("expStatus").innerHTML="<b>"+escHtml(label||"MP4 export ho raha hai…")+"</b> "+
+                  Math.round(p*100)+"% · screen on rakho, tab band na karo.";
+              }});
+          }catch(wcRetryErr){
+            var wcMsg=String(wcRetryErr&&wcRetryErr.message||wcRetryErr||"");
+            if(wcTry===0&&/encoder ruk gaya|encoder flush timeout|video ka frame export|bani hui MP4 check/.test(wcMsg)){
+              $("expStatus").innerHTML="<b>MP4 encoder dobara try ho raha hai…</b> screen on rakho.";
+              continue;
+            }
+            throw wcRetryErr;
+          }
+        }
         var wcScreen=state.screenBg==="#0047ff"?"blue-screen":
           state.screenBg==="#ff00ff"?"magenta-screen":
           state.screenBg==="#000000"?"black-screen":"green-screen";
@@ -6515,6 +6531,7 @@ async function exportVideo(green,bgColor){
           "<b>CapCut accept karega:</b> neeche Share dabakar CapCut chuno, ya CapCut mein Downloads se ye .mp4 file import karo.";
         return;
       }catch(wcErr){
+        window.acsLastWcErr=wcErr;
         $("expStatus").innerHTML="<b>Seedha MP4 encoder is phone par nahi chala</b> ("+
           escHtml(String(wcErr&&wcErr.message||wcErr||"unknown").slice(0,90))+
           "). Doosray tareeqay se export try ho raha hai — screen on rakho.";
@@ -6543,8 +6560,14 @@ async function exportVideo(green,bgColor){
         dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);hasAudio=true});
       }catch(e){}
     }
+    /* v70 BUG 1: MP4 rasta fail ho to WebM mein dobara record karo — khaali
+       haath wapas aane se behtar hai ke kaam ki WebM file mile (saaf
+       likha hoga ke MP4 converter kyun nahi chala). */
+    var expAttempt=0,expDone=false,webmFallback=false;
+    for(expAttempt=0;expAttempt<2&&!expDone;expAttempt++){
+    var forceWebm=(expAttempt===1);
     /* chosen format first, other format only as fallback */
-    var mime=supportedMime(expFormat,hasAudio);
+    var mime=forceWebm?supportedMime("webm",hasAudio):supportedMime(expFormat,hasAudio);
     var fellBack=false;
     if(!mime){mime=supportedMime(expFormat==="mp4"?"webm":"mp4",hasAudio);fellBack=!!mime}
     var rec=null,lastErr=null,usedBitrate=0;
@@ -6607,7 +6630,7 @@ async function exportVideo(green,bgColor){
     var rawType=(rec.mimeType||mime||"video/webm").split(";")[0].trim().toLowerCase();
     var rawExt=rawType.indexOf("mp4")>=0?"mp4":"webm";
     var blob=new Blob(chunks,{type:rawType}),ext=rawExt,converted=false,convertFailed=false;
-    if(expFormat==="mp4"){
+    if(expFormat==="mp4"&&!forceWebm){
       /* CapCut WebM aur fragmented MP4 dono "File not supported" keh kar
          reject karta hai — is liye hamesha standard MP4 (H.264+AAC,
          faststart) bana kar do, chahe recording kisi format mein hui ho */
@@ -6624,7 +6647,7 @@ async function exportVideo(green,bgColor){
             "Screen on rakho, tab band na karo — khatam hote hi file neeche aa jayegi.";
         },(!green&&!hasAudio&&state.videoFile)?state.videoFile:null);
         ext="mp4";converted=true;
-      }catch(convErr){convertFailed=true}
+      }catch(convErr){convertFailed=true;window.acsLastConvertErr=convErr}
     }
     var screenName=state.screenBg==="#0047ff"?"blue-screen":
       state.screenBg==="#ff00ff"?"magenta-screen":
@@ -6638,9 +6661,20 @@ async function exportVideo(green,bgColor){
        dikhti hai aur CapCut "File not supported" kehta hai */
     if(ext==="mp4"&&window.acsValidateMp4){
       var chk=await window.acsValidateMp4(blob,dur);
-      if(!chk.ok)throw new Error("MP4 file sahi nahi bani ("+chk.reason+
-        ") — kharab 0:00 wali file nahi di gayi. Dobara export karo; "+
-        "phir bhi na ho to quality 720p karke try karo ya page Chrome mein kholo");
+      if(!chk.ok){
+        if(!forceWebm){
+          /* MP4 recording + converter dono fail — WebM mein dobara
+             record karo, taake file to mile. */
+          webmFallback=true;
+          $("expStatus").innerHTML="<b>MP4 converter nahi chala</b> ("+escHtml(chk.reason)+") — WebM mein dobara record ho raha hai, file to milegi…";
+          continue;
+        }
+        throw new Error("MP4 file sahi nahi bani ("+chk.reason+
+          ") — kharab 0:00 wali file nahi di gayi. Dobara export karo; "+
+          "phir bhi na ho to quality 720p karke try karo ya page Chrome mein kholo"+
+          (window.acsLastWcErr?" Seedha encoder: "+String(window.acsLastWcErr.message||window.acsLastWcErr).slice(0,60)+".":"")+
+          (window.acsLastConvertErr?" Converter: "+String(window.acsLastConvertErr.message||window.acsLastConvertErr).slice(0,60)+".":""));
+      }
     }
     download(blob,fileName,green?screenName+" captions overlay":"Video with captions",
       {recordExport:true});
@@ -6655,10 +6689,13 @@ async function exportVideo(green,bgColor){
           ?"<b>MP4 conversion is dafa nahi ho saka</b>, is liye asal "+rawExt.toUpperCase()+
             " file mili hai — CapCut isay \"File not supported\" keh sakta hai. Dobara export karo (internet on rakho, converter pehli dafa download hota hai), ya page Chrome mein khol kar export karo."
           :"<b>WebM hai — CapCut isay \"File not supported\" kahega.</b> CapCut ke liye format MP4 karke dobara export karo."));
+    if(webmFallback)$("expStatus").innerHTML="<b>MP4 converter is dafa nahi chala, is liye WebM file di gayi hai</b> (CapCut mein nahi chalegi — dobara MP4 try karo, internet tez karke). "+$("expStatus").innerHTML;
+    expDone=true;
+    } /* v70 BUG 1: expAttempt loop khatam */
   }catch(err){
     togglePlay(false);
     $("expStatus").innerHTML="<b>Export nahi ho saka</b> ("+
-      escHtml(String(err&&err.message||err||"unknown error").slice(0,100))+
+      escHtml(String(err&&err.message||err||"unknown error").slice(0,260))+
       "). App chal raha hai — dobara try karo, ya format badal kar export karo.";
   }finally{
     if(tick)clearInterval(tick);
@@ -7113,7 +7150,8 @@ function acsDb(){
       if(!db.objectStoreNames.contains("exports"))db.createObjectStore("exports",{keyPath:"id"});
     };
     req.onsuccess=function(){resolve(req.result)};
-    req.onerror=function(){reject(req.error)};
+    req.onerror=function(){acsDbPromise=null;reject(req.error)};
+    req.onblocked=function(){acsDbPromise=null;reject(new Error("storage blocked — doosra tab band karo"))};
   });
   return acsDbPromise;
 }
@@ -7158,6 +7196,7 @@ function acsMeta(){
   var style=snapshotStyle(state.template.n);
   return{
     id:currentProjectId,
+    uid:window.acsCurrentUid||"",email:window.acsCurrentEmail||"",
     name:$("projectName").value.trim()||"My Project",
     createdAt:acsCreatedAt||Date.now(),
     updatedAt:Date.now(),
@@ -7185,11 +7224,21 @@ async function acsSaveProject(){
     acsLastFingerprint=acsFingerprint();
     acsSaveLine("<b>✓ Auto-save ho gaya</b> · "+acsTimeLabel(meta.updatedAt)+
       " — History se kabhi bhi wapas kholo, kaam kharab nahi hoga.");
+    window.acsSaveWarned=false;
     acsPrune();
     if($("historyModal").classList.contains("open"))acsRenderHistory();
     return true;
   }catch(e){
-    acsSaveLine("<b>Auto-save nahi ho saka</b> — device storage full ho sakti hai. Kaam screen par hai, export kar lo ya History se purane projects delete karo.");
+    /* v70 BUG 14: har error "storage full" nahi hota — asal wajah likho;
+       permanent failure (IndexedDB band) par banner aik dafa hi dikhao,
+       warna har edit par dobara aata hai. */
+    var em=String((e&&e.message)||e||"");
+    var msg;
+    if(!window.indexedDB)msg="<b>Auto-save nahi ho saka</b> — is browser mein device storage (IndexedDB) available nahi hai. Kaam screen par hai, export kar lo.";
+    else if(/quota/i.test(em))msg="<b>Auto-save nahi ho saka</b> — device storage full ho gayi hai. History se purane projects delete karke jagah banao.";
+    else if(/blocked/i.test(em))msg="<b>Auto-save nahi ho saka</b> — storage kisi aur tab ne band ki hui hai. Doosra tab band karke dobara try karo.";
+    else msg="<b>Auto-save nahi ho saka</b> ("+escHtml(em.slice(0,60))+") — kaam screen par hai, export kar lo.";
+    if(!window.acsSaveWarned){window.acsSaveWarned=true;acsSaveLine(msg)}
     return false;
   }finally{
     acsSaving=false;
@@ -7232,6 +7281,19 @@ async function acsDiscardCurrent(){
   if(id){
     try{await acsDel("projects",id);await acsDel("videos",id)}catch(e){}
   }
+  /* v70 BUG 3: sirf saved copy delete karna kafi nahi — screen par
+     draft (manual script textbox + words) bhi wapas sample par lao,
+     warna wapas aane par discarded text dikhta rehta hai. */
+  if(typeof acsDetachDraft==="function")acsDetachDraft();
+}
+/* v70 BUG 3/16: draft ko screen se hatao — sample par wapas (REJECT par
+   bhi, account badalne par bhi). Saved copy delete NAHI karta. */
+function acsDetachDraft(){
+  try{loadSample()}catch(e){}
+  currentProjectId=null;acsCreatedAt=null;acsVideoSavedFor=null;acsPendingWords=null;
+  acsLastVideoFile=null;acsDirty=false;
+  try{$("projectName").value="My Project"}catch(e){}
+  try{$("manualText").value=""}catch(e){}
 }
 /* purane captions ki copy history mein, phir naye captions banao */
 async function acsArchiveCopy(){
@@ -7455,6 +7517,10 @@ async function acsRenderHistory(){
   var all=[];
   try{all=await acsAll("projects")}catch(e){}
   all.sort(function(a,b){return b.updatedAt-a.updatedAt});
+  /* v70 BUG 16: sirf apne projects — naye (uid wale) sirf apne uid se
+     match, purane (uid nahi) sirf owner ko dikhen, logged-out ko kuch nahi. */
+  var puid=window.acsCurrentUid||"",powner=!!window.acsIsOwner;
+  all=all.filter(function(m){return m.uid?m.uid===puid:powner});
   acsHistoryCache=all;
   all.forEach(function(m){if(m.thumb)acsThumbCache[m.id]=m.thumb});
   box.innerHTML="";
@@ -7561,6 +7627,11 @@ async function acsRestoreProject(id){
   }catch(e){}
   if(!meta){
     setStatus("<b>Ye project nahi mila</b> — shayad delete ho gaya hai. History dobara kholo.");
+    acsRenderHistory();return;
+  }
+  /* v70 BUG 16: doosre account ka project is account mein kholne mat do. */
+  if(meta.uid&&meta.uid!==window.acsCurrentUid&&!window.acsIsOwner){
+    setStatus("<b>Ye project kisi aur account ka hai</b> — apne account se apne projects kholo.");
     acsRenderHistory();return;
   }
   closeHistory();
@@ -11060,7 +11131,7 @@ function acsGetFfmpeg(){
           wasmURL:await toBlobURL(coreBases[bi]+"/ffmpeg-core.wasm","application/wasm")
         });
         await Promise.race([loadPromise,new Promise(function(_,reject){
-          setTimeout(function(){reject(new Error("converter load timeout"))},120000);
+          setTimeout(function(){reject(new Error("converter load timeout"))},240000);
         })]);
         acsFfmpeg=ff;
         return ff;
@@ -11494,7 +11565,7 @@ window.acsWebCodecsExport=async function(opts){
     encodeAudioUntil(dur);
     onProgress(0.99,"MP4 file mukammal ho rahi hai…");
     await Promise.race([vEnc.flush(),
-      acsSleep(60000).then(function(){throw new Error("encoder flush timeout")})]);
+      acsSleep(240000).then(function(){throw new Error("encoder flush timeout")})]);
     if(aEnc)await aEnc.flush();
     if(encErr)throw encErr;
     muxer.finalize();
@@ -11582,7 +11653,7 @@ function acsRecordExport(blob,name,label){
   }).then(function(){renderExportHistory()})
   .catch(function(){
     var note=$("exportHistoryNote");
-    if(note)note.innerHTML="<b>Export History mein save nahi ho saka</b> — device storage full ho sakti hai. File oopar wale bare button se download kar lo, purane exports delete karke jagah banao.";
+    if(note)note.innerHTML="<b>Export History mein save nahi ho saka</b> — device storage (IndexedDB) is browser mein available nahi hai ya full hai. File oopar wale bare button se download kar lo.";
   });
 }
 function acsExportKindLabel(item){
@@ -14046,7 +14117,7 @@ requestAnimationFrame(updateSsScroll);
       }
       encodeAudioUntil(dur);
       setProg(0.99,"MP4 file mukammal ho rahi hai…");
-      await Promise.race([vEnc.flush(),acsSleep(60000).then(function(){throw new Error("encoder flush timeout");})]);
+      await Promise.race([vEnc.flush(),acsSleep(240000).then(function(){throw new Error("encoder flush timeout");})]);
       if(aEnc)await aEnc.flush();
       if(encErr)throw encErr;
       /* P0 FIX: Muxer.finalize() kuch return NAHI karta (void — mp4-muxer
@@ -14713,6 +14784,7 @@ requestAnimationFrame(updateSsScroll);
     window.acsLoggedIn=!!loggedIn;
     window.acsStudioAuthKnown=true;
     route();
+    if(window.acsHideBootVeil)window.acsHideBootVeil();
     /* v69 BUG 8: owner login mukammal ho to pending deep-link wapas kholo. */
     if(window.acsIsOwner&&window.acsPendingOwnerRoute){
       var pr2=window.acsPendingOwnerRoute;window.acsPendingOwnerRoute=null;
@@ -14739,6 +14811,7 @@ requestAnimationFrame(updateSsScroll);
     try{if(window.acsPaintMarquee)window.acsPaintMarquee()}catch(e){}
     try{if(window.acsPaintWallet)window.acsPaintWallet()}catch(e){}
     route();
+    if(window.acsHideBootVeil)window.acsHideBootVeil();
     /* v69 BUG 8: owner ka pending deep-link (misal #/quran) wapas kholo —
        sirf tab jab user kahin aur navigate na kar chuka ho. */
     if(window.acsIsOwner&&window.acsPendingOwnerRoute){
@@ -14747,6 +14820,10 @@ requestAnimationFrame(updateSsScroll);
     }
   };
   window.addEventListener("hashchange",route);route();
+  /* v70 BUG 17: pehle paint par homepage + LOGIN flash na dikhe — auth +
+     route settle hone tak neutral loading dikhao. */
+  window.acsHideBootVeil=function(){var v=document.getElementById("acsBootVeil");if(v)v.style.display="none"};
+  setTimeout(window.acsHideBootVeil,5000);
 })();
 </script>
 
@@ -15169,6 +15246,11 @@ requestAnimationFrame(updateSsScroll);
       /* v69 BUG 7: Export History per-account — har entry par uid/email. */
       window.acsCurrentUid=user?user.uid:"";
       window.acsCurrentEmail=user?user.email||"":"";
+      /* v70 BUG 16: account badla to pehle wale ka draft screen se hatao —
+         warna doosre user ko pehle wale ki edit dikhti hai. */
+      var acsNewUid=user?user.uid:"";
+      if(window.acsLastUid&&window.acsLastUid!==acsNewUid&&typeof acsDetachDraft==="function")acsDetachDraft();
+      window.acsLastUid=acsNewUid;
       syncOwner();
       if(user){
         afterLogin(false).then(function(){
