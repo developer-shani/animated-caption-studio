@@ -820,7 +820,6 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-hint{color:var(--muted);font-size:12.5px;line-height:1.5}
 .qgen-filebtn{display:inline-flex;align-items:center;min-height:44px;border:1px dashed var(--hair);border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer}
 .qgen-scene{display:flex;gap:10px;border:1px solid var(--hair);border-radius:12px;padding:8px;align-items:center;background:var(--panel);cursor:grab;position:relative}
-#qgenAiInput{flex:1;min-width:180px}
 .qgen-wm{margin-top:10px;border:1px solid var(--hair);border-radius:12px;padding:8px 10px;background:var(--panel)}
 .qgen-wm summary{cursor:pointer;font-weight:800}
 .qgen-wm .qgen-row{margin-top:8px}
@@ -839,6 +838,11 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-scene-meta span{color:var(--muted);font-size:12px}
 .qgen-moves{display:flex;gap:6px}
 .qgen-moves button{width:34px;height:30px;border:1px solid var(--hair);background:var(--panel);color:var(--text);border-radius:6px;cursor:pointer}
+.qgen-anim{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qgen-anim span{color:var(--muted);font-size:12px}
+.qgen-anim button{min-height:36px;padding:0 12px;border:1.5px solid var(--hair);background:var(--panel);color:var(--text);border-radius:8px;font-weight:700;cursor:pointer}
+.qgen-anim button.on{background:var(--accent);border-color:var(--accent);color:#0a0908}
+.qgen-anim button:disabled{opacity:.45;cursor:default}
 .qgen-sfx-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--hair);border-radius:10px;padding:7px 10px;background:var(--panel)}
 .qgen-sfx-row span{flex:1;min-width:150px;font-size:13px}
 .qgen-sfx-row select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
@@ -848,6 +852,75 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-progress{height:4px;background:var(--hair);border-radius:4px;overflow:hidden}
 .qgen-progress span{display:block;height:100%;width:0;background:var(--accent)}
 .qgen-status{border-top:1px solid var(--hair);padding-top:10px;margin-top:10px;font-size:13.5px;line-height:1.55}
+/* ===== v57: buttons saaf nazar aayen — dark-on-dark band ===== */
+.btn{min-height:48px;border:1.5px solid #6b5f45;background:#241f16;color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(180deg,var(--amber-hi),var(--accent));color:var(--on-amber);border-color:var(--accent)}
+.qgen-cancel{border:1.5px solid #8a3a28;background:transparent;color:#ffb199}
+.qgen-filebtn{border:1.5px solid var(--accent);background:rgba(226,166,61,.14);color:var(--amber-hi)}
+.qgen-filebtn:hover{background:rgba(226,166,61,.24)}
+.qgen-method{border-color:#6b5f45}
+.seg button{color:var(--text)}
+.qgen-moves button{border-color:#6b5f45}
+.qgen-sfx-row button{border-color:#6b5f45}
+.qgen-bulk-big{display:flex;width:100%;justify-content:center;min-height:56px;font-size:16px;background:linear-gradient(180deg,var(--amber-hi),var(--accent));color:var(--on-amber);border:2px solid var(--accent);border-radius:12px}
+.qgen-scene-status{font-size:13px;line-height:1.7;margin-top:6px}
+.qgen-scene-status .ok{color:#7ddc8a;font-weight:800}
+.qgen-scene-status .bad{color:#ff9a7a;font-weight:800}
+.qgen-scene-status .load{color:var(--amber-hi);font-weight:800}
+.qgen-wm-pos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.qgen-wm-pos>b{font-size:13.5px}
+.qgen-wm-pos button{min-height:44px;padding:8px 14px;border:1.5px solid #6b5f45;background:var(--panel);color:var(--text);border-radius:10px;font-weight:800;cursor:pointer}
+.qgen-wm-pos button.on{border-color:var(--accent);background:rgba(226,166,61,.16);color:var(--amber-hi)}
+.qgen-wm-pos label{flex:1;min-width:180px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.qgen-wm-pos input[type=range]{flex:1;min-height:44px;accent-color:var(--accent)}
+/* v57: floating chat button — neeche right, har page par, mobile nav se upar */
+#chatFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:2px solid var(--amber-hi);background:linear-gradient(180deg,var(--amber-hi),var(--accent));color:#1a1409;font-size:26px;line-height:1;cursor:pointer;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+#chatFab:active{transform:scale(.94)}
+/* v58: AI chat panel — mobile bottom sheet, desktop floating card */
+#aiChatOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:none;align-items:flex-end;justify-content:center}
+#aiChatOverlay.open{display:flex}
+#aiChatPanel{width:100%;max-width:480px;height:70vh;background:var(--panel,#15120e);border:1px solid var(--hair);border-bottom:0;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 32px rgba(0,0,0,.5)}
+@media(min-width:601px){
+  #aiChatOverlay{align-items:flex-end;justify-content:flex-end}
+  #aiChatPanel{width:380px;max-width:380px;height:min(72vh,640px);margin:0 16px 88px 0;border-radius:14px;border-bottom:1px solid var(--hair)}
+}
+.ai-chat-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--hair)}
+.ai-chat-head b{font-size:16px}
+.ai-chat-sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.ai-clear{margin-left:auto;background:none;border:0;color:var(--muted);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+.ai-close{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--hair);background:var(--panel,#15120e);color:var(--text);font-size:18px;cursor:pointer}
+#aiChatMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ai-bubble{max-width:85%;padding:10px 12px;border-radius:14px;font-size:14.5px;line-height:1.55;word-wrap:break-word}
+.ai-bubble.user{align-self:flex-end;background:var(--accent,#e2a63d);color:#1a1409;border-bottom-right-radius:4px;font-weight:600}
+.ai-bubble.ai{align-self:flex-start;background:#f2e9d8;color:#241f18;border-bottom-left-radius:4px}
+.ai-typing{display:inline-flex;gap:4px;padding:12px 14px;align-items:center}
+.ai-typing span{font-size:13px;color:#8a7d63}
+.ai-typing i{width:8px;height:8px;border-radius:50%;background:#8a7d63;animation:aiBlink 1s infinite}
+.ai-typing i:nth-child(2){animation-delay:.2s}
+.ai-typing i:nth-child(3){animation-delay:.4s}
+@keyframes aiBlink{0%,100%{opacity:.3}50%{opacity:1}}
+.ai-apply{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:10px;background:linear-gradient(180deg,var(--amber-hi,#f4c96a),var(--accent,#e2a63d));color:#1a1409;font-weight:800;font-size:15px;cursor:pointer}
+.ai-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-top:1px solid var(--hair);scrollbar-width:none}
+.ai-chips::-webkit-scrollbar{display:none}
+.ai-chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--accent);background:transparent;color:var(--amber-hi);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ai-chip:active{background:rgba(226,166,61,.16)}
+.ai-chat-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--hair)}
+#aiChatInput{flex:1;min-width:0;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0a0908;color:var(--text);padding:0 12px;font-size:15px}
+.ai-send{flex:none;min-width:72px;min-height:48px;border:0;border-radius:10px;background:linear-gradient(180deg,var(--amber-hi,#f4c96a),var(--accent,#e2a63d));color:#1a1409;font-weight:800;font-size:15px;cursor:pointer}
+@media(max-width:600px){
+  .qgen-step .btn,.qgen-step .qgen-filebtn{width:100%;justify-content:center}
+  .qgen-stage{width:100%}
+  .qgen-scene{flex-wrap:wrap}
+  .qgen-scene-thumb{width:44px;height:78px}
+  .qgen-row select,.qgen-row input[type=number]{flex:1;min-width:120px}
+  #qgenReciterSel{min-width:0}
+  .qgen-method{min-width:120px}
+  .seg button{padding:10px 4px;font-size:12px}
+}
+@media(max-width:760px){
+  #chatFab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+}
 .linklike{background:none;border:0;padding:0;color:var(--amber-hi,#f4c96a);font-weight:800;text-decoration:underline;cursor:pointer;font-size:inherit;font-family:inherit}
 .sm-api{padding:2px 0 10px;display:grid;gap:8px}
 .sm-api>b{font-size:14px}
@@ -2341,12 +2414,6 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
       </div>
       <div class="preview-controls">
         <button class="styles-cta" id="openStylesBtn" type="button" aria-expanded="false"><span class="aa">Aa</span> Caption style yahin se badlo</button>
-        <div class="row"><span class="lbl">Mode</span>
-          <div class="seg" id="modeSeg">
-            <button data-mode="full" class="on">Full Captions</button>
-            <button data-mode="important">Important Captions</button>
-          </div>
-        </div>
         <div class="row"><span class="lbl">Size</span>
           <div class="seg" id="aspectSeg">
             <button data-aspect="9:16" class="on">9:16 Reel</button>
@@ -2370,11 +2437,9 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
           <div class="qgen-step" id="qgenAiBox">
             <b>💬 AI se poochho — kis baare mein reel banani hai?</b>
             <div class="qgen-row">
-              <input type="text" id="qgenAiInput" placeholder="Masalan: namaz par powerful reel, 30 second ki" aria-label="AI se poochho">
-              <button type="button" class="btn primary" id="qgenAiAsk">Batao</button>
+              <button type="button" class="btn primary" id="qgenAiOpen" style="flex:1;min-height:52px">💬 AI Chat kholo — topic likho ya chip dabao</button>
             </div>
-            <div id="qgenAiAnswer"></div>
-            <span class="qgen-hint">AI is device par chalta hai — surah, ayat, reciter aur hook khud chunta hai. Random kabhi repeat nahi hota.</span>
+            <span class="qgen-hint">AI is device par chalta hai — surah, ayat, reciter aur hook khud chunta hai. Foran jawab — koi intezar nahi. Random kabhi repeat nahi hota.</span>
           </div>
           <div class="qgen-step">
             <b>1 · Tareeqa chuno</b>
@@ -2398,7 +2463,8 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
                   <option value="alafasy">Mishary Alafasy — Arabic tilawat</option>
                   <option value="basit">Abdul Basit Murattal — Arabic tilawat</option>
                 </select>
-                <button type="button" class="btn" id="qgenFetchVoice">Voice lao</button>
+                <button type="button" class="btn primary" id="qgenFetchVoice">Voice lao</button>
+                <button type="button" class="btn qgen-cancel" id="qgenFetchCancel" hidden>✕ Roko</button>
                 <button type="button" class="btn" id="qgenSuno" aria-label="Voice suno">▶ Suno</button>
               </div>
               <span class="qgen-hint">Voice: Shamshad Ali Khan (Urdu tarjuma) · Mishary Alafasy / Abdul Basit (Arabic tilawat) — everyayah.com (per-ayah MP3). Internet chahiye. ▶ Suno dabao to chuni hui voice sun sakte ho.</span>
@@ -2420,15 +2486,16 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
               <button type="button" data-qengine="whisper">Free model<small>phone par chalta hai · bilkul free</small></button>
             </div>
             <div class="status qgen-engine-note" id="qgenEngineNote"></div>
-            <button type="button" class="btn" id="qgenAnalyze">Analyze karo — lafz, breaks aur strong lafz nikalo</button>
+            <button type="button" class="btn primary" id="qgenAnalyze">Analyze karo — lafz, breaks aur strong lafz nikalo</button>
             <div id="qgenAnalysis"></div>
           </div>
           <div class="qgen-step">
             <b>4 · Scenes — har break par aik scene</b>
             <p id="qgenSceneNeed"></p>
+            <label class="qgen-filebtn qgen-bulk-big">📁 Saare scenes aik saath upload karo — 4 scenes hon to 4 aik saath<input type="file" id="qgenBulkScenes" accept="image/*,video/*" multiple hidden></label>
             <div id="qgenScenes"></div>
+            <div id="qgenSceneStatus" class="qgen-scene-status"></div>
             <div class="qgen-row">
-              <label class="qgen-filebtn">📁 Scenes aik saath upload karo<input type="file" id="qgenBulkScenes" accept="image/*,video/*" multiple hidden></label>
               <button type="button" class="btn" id="qgenRandom">Random scenes</button>
             </div>
             <span class="qgen-hint">Aik saath kai scenes chuno — pehli wali Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi. Number ko pakad kar kheenchna (touch par bhi) ya ◀ ▶ se order badlo. Zyada scenes pool mein reh jayengi.</span>
@@ -2445,14 +2512,20 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
             <b>6 · Preview + GENERATE</b>
             <div class="qgen-stage"><canvas id="qgenCanvas" width="1080" height="1920"></canvas></div>
             <div class="qgen-row">
-              <button type="button" class="btn" id="qgenPlay">▶ Preview chalao</button>
-              <button type="button" class="btn" id="qgenGenerate">GENERATE — video banao</button>
+              <button type="button" class="btn primary" id="qgenPlay">▶ Preview chalao</button>
+              <button type="button" class="btn primary" id="qgenGenerate">GENERATE — video banao</button>
+            </div>
+            <div class="qgen-wm-pos" id="qgenWmPosBox">
+              <b>Watermark jagah</b>
+              <button type="button" data-wmpos="top">Upar</button>
+              <button type="button" data-wmpos="middle">Beech</button>
+              <button type="button" data-wmpos="bottom" class="on">Neeche</button>
+              <label>Upar–Neeche <input type="range" id="qgenWmDy" min="-300" max="300" value="0"></label>
             </div>
             <details class="qgen-wm" id="qgenWmBox">
               <summary>Watermark aur ayat number</summary>
               <div class="qgen-row">
                 <label>Watermark likha <input type="text" id="qgenWmText" value="QURAN WITH GULSHAAN"></label>
-                <label>Position <select id="qgenWmPos"><option value="bottom">Neeche</option><option value="top">Upar</option></select></label>
               </div>
               <div class="qgen-row">
                 <label>Size <input type="range" id="qgenWmSize" min="70" max="140" value="100"></label>
@@ -5168,18 +5241,9 @@ $("playBtn").addEventListener("click",function(){togglePlay()});
 $("scrub").addEventListener("input",function(){
   seekTo(totalDuration()*Number($("scrub").value)/1000);
 });
-document.querySelectorAll("#modeSeg button").forEach(function(b){
-  b.addEventListener("click",function(){
-    document.querySelectorAll("#modeSeg button").forEach(function(x){x.classList.remove("on")});
-    b.classList.add("on");state.mode=b.dataset.mode;
-    $("nowTemplate").innerHTML="Style: <b style='color:var(--text)'>"+state.template.n+"</b>"+
-      (state.template.pop?" · most popular":"")+" · "+(state.mode==="important"?"Important":"Full")+" captions";
-    if(typeof runSelfCheck==="function")runSelfCheck(false);
-    setStatus(state.mode==="important"
-      ?"<b>Important Captions:</b> sirf hook, key points aur CTA wale lafz bare dikhenge. ★ tap karke lafz badlo."
-      :"<b>Full Captions:</b> har lafz timing ke saath dikhega.");
-  });
-});
+/* v57: Mode choice hata di — Full Captions hamesha default (user order).
+   state.mode hamesha "full" rehta hai; "Important" mode ab UI mein nahi.
+   Full Captions ka hint ab bhi style line mein dikhta hai (applyTemplate). */
 document.querySelectorAll("#aspectSeg button").forEach(function(b){
   b.addEventListener("click",function(){
     document.querySelectorAll("#aspectSeg button").forEach(function(x){x.classList.remove("on")});
@@ -7277,10 +7341,7 @@ async function acsRestoreProject(id){
   currentProjectId=id;
   acsCreatedAt=meta.createdAt||Date.now();
   $("projectName").value=meta.name||"My Project";
-  state.mode=meta.mode==="important"?"important":"full";
-  document.querySelectorAll("#modeSeg button").forEach(function(b){
-    b.classList.toggle("on",b.dataset.mode===state.mode);
-  });
+  state.mode="full"; /* v57: Full Captions hamesha */
   setAspect(meta.aspect||"9:16");
   document.querySelectorAll("#aspectSeg button").forEach(function(b){
     b.classList.toggle("on",b.dataset.aspect===state.aspect);
@@ -11395,7 +11456,7 @@ function ssCard(tpl){
   meta.appendChild(nameSpan);ssBadge(tpl,meta);
   mainBtn.appendChild(prev);
   b.appendChild(mainBtn);b.appendChild(meta);
-  mainBtn.addEventListener("click",function(){applyTemplate(tpl,true);paintStyleSheet()});
+  mainBtn.addEventListener("click",function(){applyTemplate(tpl,true);paintStyleSheet();if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();});
   var sel=document.createElement("button");
   sel.type="button";sel.className="select-btn";
   sel.innerHTML='<span class="check-box"></span>';
@@ -11598,6 +11659,7 @@ applyStyleSnapshot=function(s,announce){
   if(ok&&s){
     if(typeof s.quranCycle==="boolean")state.quranCycle=s.quranCycle;
     paintStyleSheet();
+    if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
   }
   return ok;
 };
@@ -11625,10 +11687,7 @@ window.acsOpenQuran=function(){
   if(typeof acsMultiOn!=="undefined"&&acsMultiOn){
     acsMultiOn=false;persistMulti();paintMulti();
   }
-  if(state.mode!=="full"){
-    var fullBtn=document.querySelector('#modeSeg button[data-mode="full"]');
-    if(fullBtn)fullBtn.click();
-  }
+  state.mode="full"; /* v57: Full Captions hamesha */
   state.quranCycle=true;
   applyTemplate(tpl,true);
   paintStyleSheet();
@@ -11847,28 +11906,34 @@ requestAnimationFrame(updateSsScroll);
     playing:false,playCtx:null,playSrc:null,playT0:0,raf:null,analyzed:false,
     headerText:"65:3 · SURAH AT-TALAQ",generating:false};
   /* watermark/ayah-number settings — device par save, Reset se default */
-  var WM_DEF={text:"QURAN WITH GULSHAAN",pos:"bottom",size:1,opacity:0.85,ayahNo:true};
+  var WM_DEF={text:"QURAN WITH GULSHAAN",pos:"bottom",dy:0,size:1,opacity:0.85,ayahNo:true};
   function wmLoad(){try{var v=JSON.parse(lsGet("lafzo_qgen_wm")||"null");if(v&&typeof v==="object")return Object.assign({},WM_DEF,v);}catch(e){}return Object.assign({},WM_DEF);}
   Q.wm=wmLoad();
   function wmSave(){lsSet("lafzo_qgen_wm",JSON.stringify(Q.wm));}
   function wmPaint(){
     var t=$("qgenWmText");if(t)t.value=Q.wm.text;
-    var pp=$("qgenWmPos");if(pp)pp.value=Q.wm.pos;
+    var dy=$("qgenWmDy");if(dy)dy.value=Q.wm.dy||0;
+    document.querySelectorAll("#qgenWmPosBox [data-wmpos]").forEach(function(b){b.classList.toggle("on",b.dataset.wmpos===Q.wm.pos);});
     var sz=$("qgenWmSize");if(sz)sz.value=Math.round(Q.wm.size*100);
     var op=$("qgenWmOp");if(op)op.value=Math.round(Q.wm.opacity*100);
     var an=$("qgenWmAyah");if(an)an.checked=!!Q.wm.ayahNo;
   }
   function wmApply(){
     var t=$("qgenWmText");if(t)Q.wm.text=t.value.trim()||"QURAN WITH GULSHAAN";
-    var pp=$("qgenWmPos");if(pp)Q.wm.pos=pp.value;
+    var dy=$("qgenWmDy");if(dy)Q.wm.dy=Math.max(-300,Math.min(300,Number(dy.value)||0));
     var sz=$("qgenWmSize");if(sz)Q.wm.size=Math.max(.7,Math.min(1.4,Number(sz.value)/100));
     var op=$("qgenWmOp");if(op)Q.wm.opacity=Math.max(.3,Math.min(1,Number(op.value)/100));
     var an=$("qgenWmAyah");if(an)Q.wm.ayahNo=!!an.checked;
     wmSave();
-    try{qgenDraw(0);}catch(e){}
+    try{qgenDraw((Q&&typeof Q.lastT==="number")?Q.lastT:0);}catch(e){}
   }
-  ["qgenWmText","qgenWmPos","qgenWmSize","qgenWmOp","qgenWmAyah"].forEach(function(id){
+  ["qgenWmText","qgenWmDy","qgenWmSize","qgenWmOp","qgenWmAyah"].forEach(function(id){
     var el=$(id);if(el)el.addEventListener("input",wmApply);
+  });
+  /* v57: watermark position presets (Upar/Beech/Neeche) — slider ke saath,
+     details khole baghair, seedha Preview ke neeche */
+  document.querySelectorAll("#qgenWmPosBox [data-wmpos]").forEach(function(b){
+    b.addEventListener("click",function(){Q.wm.pos=b.dataset.wmpos;wmSave();wmPaint();wmApply();});
   });
   var wr=$("qgenWmReset");if(wr)wr.addEventListener("click",function(){Q.wm=Object.assign({},WM_DEF);wmSave();wmPaint();wmApply();});
   wmPaint();
@@ -12023,32 +12088,54 @@ requestAnimationFrame(updateSsScroll);
     }
   });
   /* --- STEP 1b: reciter voice auto (per-ayah fetch) --- */
+  /* v57: har ayat par 20s timeout (AbortController) + Roko button —
+     slow net par "Voice la rahe hain…" hamesha ke liye atakna band. */
+  var voiceAbort=null,voiceCancelled=false;
+  function fetchWithTimeout(url,ms){
+    var ctl=new AbortController();voiceAbort=ctl;
+    var to=setTimeout(function(){try{ctl.abort();}catch(e){}},ms);
+    return fetch(url,{signal:ctl.signal}).finally(function(){clearTimeout(to);});
+  }
   async function fetchAyahAudio(s,a){
+    if(voiceCancelled)return null;
     var r=RECITERS[Q.reciter],g=globalAyah(s,a);
     var urls=[r.url(s,a,g)];if(r.alt)urls.push(r.alt(s,a,g));
     for(var i=0;i<urls.length;i++){
+      if(voiceCancelled)return null;
       try{
-        var res=await fetch(urls[i]);
+        var res=await fetchWithTimeout(urls[i],20000);
         if(!res.ok)continue;
         var buf=await res.arrayBuffer();
         return await decodeBuf(buf);
-      }catch(e){}
+      }catch(e){
+        if(voiceCancelled)return null;
+      }
     }
     return null;
   }
+  var qfc=$("qgenFetchCancel");
+  if(qfc)qfc.addEventListener("click",function(){
+    voiceCancelled=true;
+    if(voiceAbort){try{voiceAbort.abort();}catch(e){}}
+    setStatus("<b>Voice lana rok diya.</b> Dobara <b>Voice lao</b> dabao ya apni MP3 upload karo.");
+  });
   $("qgenFetchVoice").addEventListener("click",async function(){
     var rg=readRange(),btn=$("qgenFetchVoice");
     btn.disabled=true;
+    voiceCancelled=false;var fcb=$("qgenFetchCancel");if(fcb)fcb.hidden=false;
     var r=RECITERS[Q.reciter];
     setStatus("<b>Voice la rahe hain…</b> "+esc(r.name)+" — Surah "+rg.s[1]+" ayat "+rg.from+"–"+rg.to+". Internet chahiye (har ayat ~100–300 KB).");
     try{
       var bufs=[],got=0;
       for(var a=rg.from;a<=rg.to;a++){
+        if(voiceCancelled)break;
         setStatus("<b>Voice la rahe hain…</b> ayat "+a+"/"+rg.to+" ("+esc(r.name)+")");
         var d=await fetchAyahAudio(rg.s[0],a);
+        if(voiceCancelled)break;
         if(!d){setStatus("<b>Ayat "+a+" download nahi hui.</b> "+(got?("Pehli "+got+" ayat mil gayi — un se video ban sakta hai, ya net check karke dobara try karo."):"Net check karke dobara try karo, ya apni MP3 upload karo."));break;}
         bufs.push(d);got++;
       }
+      if(voiceCancelled)return;
       if(!bufs.length)throw new Error("koi ayat download nahi hui");
       await setVoiceFromBuffers(bufs);
       Q.voiceKey=Q.reciter+"|"+rg.s[0]+":"+rg.from+"-"+rg.to;
@@ -12056,8 +12143,8 @@ requestAnimationFrame(updateSsScroll);
       (Q.lastBufs||bufs).forEach(function(b,i){Q.ayahStarts.push(t0);t0+=b.duration;});
       setStatus("<b>Voice mil gayi:</b> "+esc(r.name)+", "+got+" ayat, "+fmtT(Q.audioDur)+". Ab <b>Analyze karo</b> dabao. <span class=\"qgen-hint\">"+esc(r.credit)+"</span>");
     }catch(e){
-      setStatus("<b>Voice nahi mili</b> ("+esc(String(e&&e.message||e).slice(0,100))+"). Net check karo ya apni MP3 upload karo.");
-    }finally{btn.disabled=false;}
+      setStatus("<b>Voice nahi mili</b> ("+esc(String(e&&e.message||e).slice(0,100))+"). Net slow hai ya voice nahi mili — dobara try karo ya apni MP3 upload karo.");
+    }finally{btn.disabled=false;var fcb2=$("qgenFetchCancel");if(fcb2)fcb2.hidden=true;}
   });
 
   /* --- ▶ Suno: chuni hui voice suno (reciter/surah/ayah ki asal audio) ---
@@ -12423,6 +12510,20 @@ requestAnimationFrame(updateSsScroll);
     el.innerHTML="<b>Is video mein "+Q.groups.length+" scenes lagne hain — scenes bhej do.</b> "+
       (missing?("Abhi "+missing+" scene khali hain."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.");
   }
+  /* v57: har scene ki status line — Scene 1 ✓ OK · Scene 2 … loading ·
+     Scene 3 ✗ khali — taake aik nazar mein pata chale sab scenes OK hain */
+  function paintSceneStatus(){
+    var el=$("qgenSceneStatus");if(!el)return;
+    if(!Q.groups.length){el.innerHTML="";return;}
+    el.innerHTML=Q.groups.map(function(g,i){
+      var s;
+      if(g.loading)s="<span class=\"load\">… loading</span>";
+      else if(!g.scene)s="<span class=\"bad\">✗ khali</span>";
+      else if(g.scene.name==="Quran poster (sample)")s="<span class=\"load\">◐ sample</span>";
+      else s="<span class=\"ok\">✓ OK</span>";
+      return "Scene "+(i+1)+" "+s;
+    }).join(" · ");
+  }
   function sceneThumb(g,i){
     if(!g.scene)return "<span class=\"qgen-slot-empty\">Scene "+(i+1)+" khali — gallery se bhejo</span>";
     if(g.scene.kind==="img")return "<img src=\""+esc(g.scene.url)+"\" alt=\"\">";
@@ -12437,7 +12538,8 @@ requestAnimationFrame(updateSsScroll);
       d.innerHTML="<span class=\"qgen-num\" title=\"Pakad kar kheenchna — order badlo\">"+(i+1)+"</span><div class=\"qgen-scene-thumb\">"+sceneThumb(g,i)+"</div>"+
         "<div class=\"qgen-scene-meta\"><b>Scene "+(i+1)+"</b><span>"+fmtT(g.start)+" – "+fmtT(g.end)+" · "+esc(g.key?g.key.text:"")+"</span>"+
         "<label class=\"qgen-filebtn\">Gallery se scene bhejo<input type=\"file\" accept=\"image/*,video/*\" hidden></label>"+
-        "<span class=\"qgen-moves\"><button type=\"button\" data-mv=\"-1\" title=\"Pehle\">◀</button><button type=\"button\" data-mv=\"1\" title=\"Baad mein\">▶</button></span></div>";
+        "<span class=\"qgen-moves\"><button type=\"button\" data-mv=\"-1\" title=\"Pehle\">◀</button><button type=\"button\" data-mv=\"1\" title=\"Baad mein\">▶</button></span>"+
+        "<div class=\"qgen-anim\"><span>Animation:</span>"+["none","fade","slide","zoom"].map(function(a){var lbl=a==="none"?"None":a==="fade"?"Fade In":a==="slide"?"Slide":"Zoom";var on=g.scene&&((g.scene.anim||"fade")===a);return "<button type=\"button\" data-anim=\""+a+"\" class=\""+(on?"on":"")+"\""+(g.scene?"":" disabled")+">"+lbl+"</button>";}).join("")+"</div></div>";
       var inp=d.querySelector("input[type=file]");
       inp.addEventListener("change",function(){
         var f=this.files&&this.files[0];if(!f)return;
@@ -12449,6 +12551,14 @@ requestAnimationFrame(updateSsScroll);
           if(j<0||j>=Q.groups.length)return;
           var tmp=Q.groups[i].scene;Q.groups[i].scene=Q.groups[j].scene;Q.groups[j].scene=tmp;
           paintScenes();paintSceneNeed();
+        });
+      });
+      /* v59c: scene animation picker — aik tap par us scene ki transition */
+      d.querySelectorAll(".qgen-anim [data-anim]").forEach(function(b){
+        b.addEventListener("click",function(){
+          if(!g.scene)return;
+          g.scene.anim=b.dataset.anim;
+          paintScenes();
         });
       });
       d.addEventListener("dragstart",function(e){e.dataTransfer.setData("text/plain",String(i));d.classList.add("drag");});
@@ -12467,6 +12577,7 @@ requestAnimationFrame(updateSsScroll);
       if(num)num.addEventListener("pointerdown",function(e){if(e.pointerType==="touch")startQgenTouchDrag(e,d,i);});
       box.appendChild(d);
     });
+    paintSceneStatus();
   }
   /* TOUCH DRAG: badge se kheenchna — card ungli ke saath chalta hai,
      neeche wala card highlight hota hai; chhorne par scene us number
@@ -12527,15 +12638,15 @@ requestAnimationFrame(updateSsScroll);
     var url=URL.createObjectURL(f);
     if(f.type.indexOf("video")===0){
       var v=document.createElement("video");
-      v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
+      v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
       v.addEventListener("loadeddata",function(){
-        Q.pool.push({kind:"video",el:v,url:url,name:f.name,color:"#FFD400"});
+        Q.pool.push({kind:"video",el:v,url:url,name:f.name,color:"#FFD400",anim:"fade"});
         paintSceneNeed();
       });
     }else{
       var im=new Image();
       im.onload=function(){
-        Q.pool.push({kind:"img",el:im,url:url,name:f.name,color:sampleColor(im)});
+        Q.pool.push({kind:"img",el:im,url:url,name:f.name,color:sampleColor(im),anim:"fade"});
         paintSceneNeed();
       };
       im.src=url;
@@ -12579,19 +12690,20 @@ requestAnimationFrame(updateSsScroll);
   });
   function addSceneFile(f,slot){
     var url=URL.createObjectURL(f);
+    Q.groups[slot].loading=true;paintSceneStatus();
     if(f.type.indexOf("video")===0){
       var v=document.createElement("video");
-      v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
+      v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
       v.addEventListener("loadeddata",function(){
-        var sc={kind:"video",el:v,url:url,name:f.name,color:"#FFD400"};
-        Q.groups[slot].scene=sc;Q.pool.push(sc);
+        var sc={kind:"video",el:v,url:url,name:f.name,color:"#FFD400",anim:"fade"};
+        Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
         paintScenes();paintSceneNeed();
       });
     }else{
       var im=new Image();
       im.onload=function(){
-        var sc={kind:"img",el:im,url:url,name:f.name,color:sampleColor(im)};
-        Q.groups[slot].scene=sc;Q.pool.push(sc);
+        var sc={kind:"img",el:im,url:url,name:f.name,color:sampleColor(im),anim:"fade"};
+        Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
         paintScenes();paintSceneNeed();
       };
       im.src=url;
@@ -12711,8 +12823,10 @@ requestAnimationFrame(updateSsScroll);
     var px=fontPx,gap=px*0.28;
     function measure(){
       var total=0;
+      var sFont=opts.scriptFont||"Great Vibes",sWt=opts.scriptWeight||400;
+      var wFont=opts.wordFont||"Archivo",wWt=opts.wordWeight||800;
       items.forEach(function(it){
-        var f=it.isScript?"400 "+Math.round(px*1.9)+"px \"Great Vibes\", cursive":"800 "+px+"px Archivo, sans-serif";
+        var f=it.isScript?sWt+" "+Math.round(px*1.9)+"px \""+sFont+"\", cursive":wWt+" "+px+"px \""+wFont+"\", sans-serif";
         ctx2.font=f;
         it.f=f;it.wd=ctx2.measureText(it.isScript?toTitle(it.w.text):it.w.text.toUpperCase()).width;
         total+=it.wd+gap;
@@ -12757,8 +12871,22 @@ requestAnimationFrame(updateSsScroll);
       var img=g.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
       if(iw&&ih){
         var sc=Math.max(W/iw,H/ih)*1.02,drift=1+0.05*Math.min(1,(t-g.start)/Math.max(1,(g.end-g.start)));
-        var dw=iw*sc*drift,dh=ih*sc*drift;
-        ctx2.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
+        /* v59c: scene transition — pehle 0.4s, sirf t ka function (preview = export) */
+        var anim=(g.scene&&g.scene.anim)||"fade";
+        var ap=Math.max(0,Math.min(1,(t-g.start)/0.4));
+        var zx=anim==="zoom"?(1+0.08*(1-ap)):1;
+        var sx=anim==="slide"?((1-ap)*W):0;
+        var dw=iw*sc*drift*zx,dh=ih*sc*drift*zx;
+        ctx2.save();
+        if(anim==="fade")ctx2.globalAlpha=ap;
+        ctx2.drawImage(img,(W-dw)/2+sx,(H-dh)/2,dw,dh);
+        ctx2.restore();
+      }else if(g.scene.kind==="video"){
+        /* v57: video abhi decode nahi hui — frozen frame ki jagah saaf
+           "loading…" dikhao, kabhi atki hui tasveer nahi */
+        ctx2.fillStyle="rgba(255,255,255,0.85)";
+        ctx2.font="700 44px Archivo, sans-serif";ctx2.textAlign="center";ctx2.textBaseline="middle";
+        ctx2.fillText("Scene "+(Q.groups.indexOf(g)+1)+" loading…",W/2,H/2);
       }
     }
     /* soft dark gradient behind the whole caption block */
@@ -12776,38 +12904,56 @@ requestAnimationFrame(updateSsScroll);
     if(g){
       var cy=H*0.45;
       var alpha=function(w){return Math.max(0,Math.min(1,(t-w.start)/0.3));};
-      /* keyword: huge white 70%, ~85% width */
+      /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
-      var kpx=fitFont(ctx2,keyTxt,"Anton, Archivo, sans-serif","400",W*0.85,300);
+      var qtpl=(typeof state!=="undefined"&&state.template)||{};
+      var keyFont=qtpl.f||"Anton",keyWt=String(qtpl.w||400),keyCol=qtpl.c||"#FFFFFF";
+      var kpx=fitFont(ctx2,keyTxt,"\""+keyFont+"\", Archivo, sans-serif",keyWt,W*0.85,300);
+      var qcyc=qtpl.qcyc&&qtpl.qcyc.length?qtpl.qcyc:null;
+      var scriptCol=qcyc?((typeof state!=="undefined"&&state.quranCycle===false)?(state.accent||qtpl.a||g.color||"#FFD400"):qcyc[(hit?hit.i:0)%qcyc.length]):(qtpl.a||g.color||"#FFD400");
+      /* v59b: compact rhythm — post lines keyword ke visual bottom se ~20px
+         neeche (pehle kpx*0.62+40 tha — bara khaali gap); poora block zone centre mein */
+      var keyHalf=kpx*0.36;
+      var post=g.post||[];
+      var nLines=post.length?Math.ceil(post.length/5):0;
       var ky=cy;
+      var topY=ky-keyHalf-42;
+      var postY=ky+keyHalf+40;
+      var blockTop=topY-30;
+      var blockBottom=nLines?(postY+(nLines-1)*52+20):(ky+keyHalf);
+      ky+=cy-(blockTop+blockBottom)/2;
+      topY=ky-keyHalf-42;
+      postY=ky+keyHalf+40;
       ctx2.save();
       ctx2.globalAlpha=0.7*Math.max(0,Math.min(1,(t-g.key.start)/0.3));
-      ctx2.font="400 "+kpx+"px Anton, Archivo, sans-serif";
+      ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;
-      ctx2.fillStyle="#FFFFFF";
+      ctx2.fillStyle=keyCol;
       ctx2.fillText(keyTxt,W/2,ky);
       ctx2.restore();
-      /* top line: small words + script (gold, Great Vibes, Title Case) */
-      var topY=ky-kpx*0.62-46;
-      drawWordsLine(ctx2,g.pre,topY,W*0.9,44,{t:t,scriptWord:g.script,scriptColor:g.color||"#FFD400",alpha:alpha});
-      /* bottom lines: baaqi chhote lafz — har line max 5 lafz (7–8 lafz
-         ek line mein cram karna band; zyada hon to teesri line bhi) */
-      var post=g.post;
+      /* top line: small words + script (template font + script rang) */
+      drawWordsLine(ctx2,g.pre,topY,W*0.9,44,{t:t,scriptWord:g.script,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha});
+      /* bottom lines: baaqi chhote lafz — har line max 5 lafz */
       if(post.length){
         for(var li=0;li<post.length;li+=5){
-          drawWordsLine(ctx2,post.slice(li,li+5),ky+kpx*0.62+40+Math.floor(li/5)*52,W*0.9,40,{t:t,alpha:alpha});
+          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*52,W*0.9,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha});
         }
       }
     }
     /* watermark: text/position/size/opacity settings se (upar ho aur
        ayat number on ho to header se neeche, warna header ki jagah) */
-    var wm=Q.wm,wy=wm.pos==="top"?(wm.ayahNo?150:96):H-72;
+    var wm=Q.wm,baseY=wm.pos==="top"?(wm.ayahNo?150:96):(wm.pos==="middle"?Math.round(H/2):H-72),wy=Math.max(40,Math.min(H-40,baseY+(wm.dy||0)));
     ctx2.textAlign="center";ctx2.textBaseline="middle";
     ctx2.fillStyle="rgba(255,255,255,"+wm.opacity+")";
     ctx2.font="700 "+Math.round(26*wm.size)+"px Archivo, sans-serif";
     ctx2.fillText(wm.text||"QURAN WITH GULSHAAN",W/2,wy);
   }
+  /* v59: style tap par Quran preview foran dobara banao — paused bhi,
+     aakhri preview time par (warna style badlo to kuch nazar na aaye) */
+  window.acsRedrawQuran=function(){
+    try{qgenDraw((Q&&typeof Q.lastT==="number")?Q.lastT:0);}catch(e){}
+  };
   /* --- BG Music library: aik waqt par aik track, halki awaz (bed) ---
      Track #1 Halaal Beats (0–55s). Naye tracks aayenge to BG_TRACKS mein
      aik line aur — list/pattern wahi rahega, redesign nahi. */
@@ -12864,10 +13010,10 @@ requestAnimationFrame(updateSsScroll);
      Default 1 minute se kam; lambi mangi to chat mein saaf bata deta
      hai. Random kabhi repeat nahi hota (history device par save). */
   var AI_TOPICS=[
-    {keys:["namaz","salah","prayer"],topic:"Namaz",surah:29,from:45,to:45,reciter:"shamshad",hook:"Namaz burai se rokti hai — yehi baat pehle 3 second mein."},
-    {keys:["sabr","patience"],topic:"Sabr",surah:2,from:153,to:153,reciter:"shamshad",hook:"Sabr aur namaz se madad mango — mushkil mein yehi rasta hai."},
-    {keys:["shukr","grateful","shukrana"],topic:"Shukr",surah:14,from:7,to:7,reciter:"shamshad",hook:"Shukr karo ge to aur milega — Allah ka waada."},
-    {keys:["rizq","rozi","money","paisa"],topic:"Rizq",surah:65,from:2,to:3,reciter:"shamshad",hook:"Rizq wahan se aayega jahan se guman bhi na ho."},
+    {keys:["namaz","namaaz","salah","prayer"],topic:"Namaz",surah:29,from:45,to:45,reciter:"shamshad",hook:"Namaz burai se rokti hai — yehi baat pehle 3 second mein."},
+    {keys:["sabr","sabar","patience"],topic:"Sabr",surah:2,from:153,to:153,reciter:"shamshad",hook:"Sabr aur namaz se madad mango — mushkil mein yehi rasta hai."},
+    {keys:["shukr","shukar","grateful","shukrana"],topic:"Shukr",surah:14,from:7,to:7,reciter:"shamshad",hook:"Shukr karo ge to aur milega — Allah ka waada."},
+    {keys:["rizq","rizk","rozi","money","paisa"],topic:"Rizq",surah:65,from:2,to:3,reciter:"shamshad",hook:"Rizq wahan se aayega jahan se guman bhi na ho."},
     {keys:["tawakkul","bharosa","trust"],topic:"Tawakkul",surah:65,from:3,to:3,reciter:"shamshad",hook:"Jo Allah par bharosa kare, Allah us ke liye kaafi hai."},
     {keys:["maa","baap","parents","walidain","maan"],topic:"Maa Baap",surah:17,from:23,to:24,reciter:"shamshad",hook:"Maa baap ke saath husn-e-sulook — yehi pehla farz hai."},
     {keys:["maut","death"],topic:"Maut",surah:3,from:185,to:185,reciter:"shamshad",hook:"Har jaan ko maut ka maza chakhna hai — phir kya?"},
@@ -12875,7 +13021,22 @@ requestAnimationFrame(updateSsScroll);
     {keys:["dua","pray"],topic:"Dua",surah:2,from:186,to:186,reciter:"shamshad",hook:"Main dua karne wale ki dua qubool karta hoon."},
     {keys:["ilm","knowledge","parho","seekh"],topic:"Ilm",surah:96,from:1,to:5,reciter:"shamshad",hook:"Parho — apne Rab ke naam se. Pehli wahi, pehla hukm."},
     {keys:["jannat","heaven"],topic:"Jannat",surah:2,from:25,to:25,reciter:"shamshad",hook:"Jannat ki khushkhabri — iman walon ke liye."},
-    {keys:["tauba","gunah","maafi"],topic:"Tauba",surah:66,from:8,to:8,reciter:"shamshad",hook:"Sacche dil se tauba karo — Allah maaf karne wala hai."}
+    {keys:["tauba","gunah","maafi"],topic:"Tauba",surah:66,from:8,to:8,reciter:"shamshad",hook:"Sacche dil se tauba karo — Allah maaf karne wala hai."},
+    {keys:["roza","rozay","rozaa","fast","roze"],topic:"Roza",surah:2,from:183,to:183,reciter:"shamshad",hook:"Roza sirf bhook nahi — ye taqwa ki training hai."},
+    {keys:["zakat","zakaat","sadaqah","sadqa","khairat"],topic:"Zakat",surah:2,from:43,to:43,reciter:"shamshad",hook:"Namaz qaim karo, zakat do — yehi asli kamyabi ka rasta hai."},
+    {keys:["mehnat","koshish"],topic:"Mehnat",surah:53,from:39,to:39,reciter:"shamshad",hook:"Insan ko wahi milta hai jis ki wo koshish karta hai."},
+    {keys:["gussa","ghussa","gussah"],topic:"Gussa",surah:3,from:134,to:134,reciter:"shamshad",hook:"Gussa peene wala Allah ko sab se pyara hai."},
+    {keys:["dosti","bhai","dost"],topic:"Dosti",surah:49,from:10,to:10,reciter:"shamshad",hook:"Momin aapas mein bhai bhai hain — dil jodne wali baat."},
+    {keys:["sach","haq","sachai"],topic:"Sach",surah:17,from:81,to:81,reciter:"shamshad",hook:"Haq aa gaya, batil mit gaya — sach hamesha jeetta hai."},
+    {keys:["hasad","jalan"],topic:"Hasad",surah:113,from:5,to:5,reciter:"shamshad",hook:"Hasad karne wale ke shar se Allah ki panah."},
+    {keys:["mushkil","pareshani","takleef","mushkilat"],topic:"Mushkil",surah:94,from:6,to:6,reciter:"shamshad",hook:"Har mushkil ke saath aasani hai — ye Allah ka waada hai."},
+    {keys:["khushi","khush","khushiyan"],topic:"Khushi",surah:10,from:58,to:58,reciter:"shamshad",hook:"Allah ke fazl aur rehmat par khush ho jao."},
+    {keys:["hajj","haj"],topic:"Hajj",surah:3,from:97,to:97,reciter:"shamshad",hook:"Hajj — Allah ka bulawa, har momin ka khwab."},
+    {keys:["akhlaq","character","ikhlaq"],topic:"Akhlaq",surah:68,from:4,to:4,reciter:"shamshad",hook:"Aap ka akhlaq sab se buland hai — yehi asli pehchan hai."},
+    {keys:["waqt","time","zamanah"],topic:"Waqt",surah:103,from:1,to:3,reciter:"shamshad",hook:"Waqt ki qasam — insan ghaate mein hai, siwa un ke jo iman laye."},
+    {keys:["shifa","bimari","bimaari","sehat"],topic:"Shifa",surah:17,from:82,to:82,reciter:"shamshad",hook:"Quran shifa hai — dilon aur jismon ke liye."},
+    {keys:["taqwa","parhezgari","taqwaa"],topic:"Taqwa",surah:49,from:13,to:13,reciter:"shamshad",hook:"Allah ke nazdeek sab se izzat wala wahi hai jo sab se zyada parhezgar hai."},
+    {keys:["khauf","dar","darr"],topic:"Khauf",surah:2,from:62,to:62,reciter:"shamshad",hook:"Jo iman laye aur neki kare — un par na khauf hai na gham."}
   ];
   function aiRandomPick(){
     var hist=[];try{hist=JSON.parse(lsGet("lafzo_qgen_ai_hist")||"[]");}catch(e){}
@@ -12897,21 +13058,90 @@ requestAnimationFrame(updateSsScroll);
     $("qgenFetchVoice").click();
     $("qgenReciterBox").scrollIntoView({behavior:"smooth",block:"center"});
   }
-  function aiAsk(){
-    var q=(($("qgenAiInput").value||"").toLowerCase());
-    var ans=$("qgenAiAnswer");if(!ans)return;
-    var pick=null;
-    if(/random|koi achi|koi acchi|koi si|surprise|koi bhi/.test(q))pick=aiRandomPick();
-    else{for(var i=0;i<AI_TOPICS.length&&!pick;i++){var t=AI_TOPICS[i];for(var k=0;k<t.keys.length;k++){if(q.indexOf(t.keys[k])>=0){pick=t;break;}}}}
-    if(!pick){ans.innerHTML="Ye samajh nahi aaya — ye try karo: <b>namaz, sabr, shukr, rizq, maa baap, maut, dua, umeed</b> — ya <b>random</b> likho.";return;}
-    var secs=Math.max(6,(pick.to-pick.from+1)*3);
-    var mins=/(\d+)\s*(min|minute)/.exec(q);
-    var longNote=(mins&&parseInt(mins[1],10)>1)?(" Tum ne "+mins[1]+" minute ki reel mangi — ye pick "+secs+" second ki hai (1 minute se kam). Lambi chahiye to ayat ki range barha lo."):"";
-    ans.innerHTML="<b>Hook (pehle 3 second):</b> "+esc(pick.hook)+"<br><b>Surah:</b> "+esc(surahByN(pick.surah)[1])+" "+pick.surah+":"+pick.from+(pick.to>pick.from?"–"+pick.to:"")+" · <b>Reciter:</b> "+esc((RECITERS[pick.reciter]||{}).name||"")+" · <b>Length:</b> taqreeban "+secs+" second."+longNote+"<br><button type=\"button\" class=\"btn primary\" id=\"qgenAiApply\">▶ Is se video banao</button>";
-    var ap=$("qgenAiApply");if(ap)ap.addEventListener("click",function(){aiApplyPick(pick);});
+  /* --- v58: AI CHAT PANEL — asli chat (bubbles + chips + history) ---
+     On-device smart picker (koi server/LLM nahi) — jawab foran milta hai.
+     Panel kisi bhi page se khulta hai; ek hi chat, ek hi history. */
+  function aiPickFor(q){
+    if(/random|koi achi|koi acchi|koi si|surprise|koi bhi/.test(q))return aiRandomPick();
+    for(var i=0;i<AI_TOPICS.length;i++){var t=AI_TOPICS[i];for(var k=0;k<t.keys.length;k++){if(q.indexOf(t.keys[k])>=0)return t;}}
+    return null;
   }
-  var aiBtn=$("qgenAiAsk");if(aiBtn)aiBtn.addEventListener("click",aiAsk);
-  var aiIn=$("qgenAiInput");if(aiIn)aiIn.addEventListener("keydown",function(e){if(e.key==="Enter")aiAsk();});
+  function aiAnswerHtml(pk,q){
+    var secs=Math.max(6,(pk.to-pk.from+1)*3);
+    var mins=/(\d+)\s*(min|minute)/.exec(q||"");
+    var longNote=(mins&&parseInt(mins[1],10)>1)?(" Tum ne "+mins[1]+" minute ki reel mangi — ye pick "+secs+" second ki hai (1 minute se kam). Lambi chahiye to ayat ki range barha lo."):"";
+    return '<b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">▶ Is par video banao</button>';
+  }
+  var CHAT_KEY="lafzo_ai_chat_hist";
+  function chatLoad(){try{return JSON.parse(lsGet(CHAT_KEY)||"[]");}catch(e){return[];}}
+  function chatSave(m){try{lsSet(CHAT_KEY,JSON.stringify(m.slice(-30)));}catch(e){}}
+  function chatRender(){
+    var box=$("aiChatMsgs");if(!box)return;
+    var msgs=chatLoad(),html="";
+    if(!msgs.length){html+='<div class="ai-bubble ai">Assalam-o-Alaikum! Kis baare mein reel banani hai? Neeche chip dabao ya apna topic likho — jaise <b>sabr</b>, <b>rizq</b> ya <b>roza</b>.</div>';}
+    msgs.forEach(function(m){
+      if(m.role==="user"){html+='<div class="ai-bubble user">'+esc(m.text)+'</div>';}
+      else if(m.pick){html+='<div class="ai-bubble ai">'+aiAnswerHtml(m.pick,m.q||"")+'</div>';}
+      else{html+='<div class="ai-bubble ai">'+esc(m.text)+'</div>';}
+    });
+    box.innerHTML=html;box.scrollTop=box.scrollHeight;
+  }
+  function chatTyping(on){
+    var box=$("aiChatMsgs");if(!box)return;
+    var t=document.getElementById("aiChatTyping");
+    if(on&&!t){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai ai-typing" id="aiChatTyping"><span>soch raha hoon…</span><i></i><i></i><i></i></div>');}
+    else if(!on&&t){t.remove();}
+    box.scrollTop=box.scrollHeight;
+  }
+  function chatSend(text){
+    var q=(text||"").trim();if(!q)return;
+    var msgs=chatLoad();msgs.push({role:"user",text:q});chatSave(msgs);chatRender();chatTyping(true);
+    var inp=$("aiChatInput");if(inp)inp.value="";
+    setTimeout(function(){
+      chatTyping(false);
+      var pk=aiPickFor(q.toLowerCase()),m2=chatLoad();
+      if(pk){m2.push({role:"ai",q:q,pick:pk});}
+      else{m2.push({role:"ai",text:"Ye samajh nahi aaya — ye try karo: namaz, sabr, shukr, rizq, roza, mushkil… ya neeche wali chips mein se koi dabao."});}
+      chatSave(m2);chatRender();
+    },300);
+  }
+  function openAiChat(){
+    var ov=$("aiChatOverlay");if(!ov)return;
+    ov.classList.add("open");ov.setAttribute("aria-hidden","false");chatRender();
+    if(window.innerWidth>760){var inp=$("aiChatInput");if(inp)inp.focus();}
+  }
+  function closeAiChat(){
+    var ov=$("aiChatOverlay");if(!ov)return;
+    ov.classList.remove("open");ov.setAttribute("aria-hidden","true");
+  }
+  window.lafzoOpenAiChat=openAiChat;
+  var AI_CHIPS=[["Namaz","namaz"],["Sabr","sabr"],["Shukr","shukr"],["Rizq","rizq"],["Maa Baap","maa baap"],["Dua","dua"],["Roza","roza"],["Mushkil","mushkil"],["Khushi","khushi"],["Gussa","gussa"],["Mehnat","mehnat"],["Dosti","dosti"],["Taqwa","taqwa"],["Shifa","shifa"],["Waqt","waqt"],["🎲 Koi achi si","koi achi si"]];
+  function buildChips(){
+    var row=$("aiChatChips");if(!row)return;
+    row.innerHTML=AI_CHIPS.map(function(c){return '<button type="button" class="ai-chip" data-q="'+c[1]+'">'+esc(c[0])+'</button>';}).join("");
+  }
+  buildChips();
+  var chipRow=$("aiChatChips");
+  if(chipRow)chipRow.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest(".ai-chip"):null;
+    if(b)chatSend(b.getAttribute("data-q"));
+  });
+  var aiSend=$("aiChatSend");if(aiSend)aiSend.addEventListener("click",function(){var i=$("aiChatInput");chatSend(i?i.value:"");});
+  var aiIn2=$("aiChatInput");if(aiIn2)aiIn2.addEventListener("keydown",function(e){if(e.key==="Enter")chatSend(aiIn2.value);});
+  var aiOpen=$("qgenAiOpen");if(aiOpen)aiOpen.addEventListener("click",openAiChat);
+  var aiClose=$("aiChatClose");if(aiClose)aiClose.addEventListener("click",closeAiChat);
+  var aiOv=$("aiChatOverlay");if(aiOv)aiOv.addEventListener("click",function(e){if(e.target===aiOv)closeAiChat();});
+  var aiClr=$("aiChatClear");if(aiClr)aiClr.addEventListener("click",function(){try{lsSet(CHAT_KEY,"[]");}catch(e){}chatRender();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAiChat();});
+  var msgsBox=$("aiChatMsgs");
+  if(msgsBox)msgsBox.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest(".ai-apply"):null;
+    if(!b)return;
+    var tp=b.getAttribute("data-topic"),pk=null;
+    for(var i=0;i<AI_TOPICS.length;i++){if(AI_TOPICS[i].topic===tp){pk=AI_TOPICS[i];break;}}
+    if(!pk)return;
+    closeAiChat();aiApplyPick(pk);
+  });
 
   /* --- STEP 6: preview (play voice + SFX + captions, right here) --- */
   async function qgenMix(){
@@ -12971,10 +13201,11 @@ requestAnimationFrame(updateSsScroll);
         Q.groups.forEach(function(gg){
           if(gg.scene&&gg.scene.kind==="video"){
             var vv=gg.scene.el;
-            if(hg&&gg===hg.g){if(vv.paused){try{vv.play();}catch(e){}}}
+            if(hg&&gg===hg.g){if(vv.paused&&vv.readyState>=2){try{vv.play();}catch(e){}}}
             else if(!vv.paused){vv.pause();}
           }
         });
+        Q.lastT=t;
         qgenDraw(t);
         Q.raf=requestAnimationFrame(loop);
       })();
@@ -14653,5 +14884,29 @@ requestAnimationFrame(updateSsScroll);
     <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
   </div>
 </div>
+<!-- v58: AI chat panel — asli chat (mobile bottom sheet / desktop card) -->
+<div id="aiChatOverlay" aria-hidden="true">
+  <div id="aiChatPanel" role="dialog" aria-label="AI Chat">
+    <div class="ai-chat-head">
+      <div><b>💬 AI Chat</b><span class="ai-chat-sub">Quran video idea · Foran jawab — koi intezar nahi</span></div>
+      <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
+      <button type="button" class="ai-close" id="aiChatClose" aria-label="Band karo">✕</button>
+    </div>
+    <div id="aiChatMsgs"></div>
+    <div class="ai-chips" id="aiChatChips"></div>
+    <div class="ai-chat-foot">
+      <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: sabr, rizq, roza)" aria-label="Apna topic likho">
+      <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
+    </div>
+  </div>
+</div>
+<!-- v57: floating chat button — neeche right, har page par -->
+<button type="button" id="chatFab" aria-label="AI se poochho — chat kholo">💬</button>
+<script>
+(function(){
+  var fab=document.getElementById("chatFab");if(!fab)return;
+  fab.addEventListener("click",function(){if(window.lafzoOpenAiChat)window.lafzoOpenAiChat();});
+})();
+</script>
 </body>
 </html>
