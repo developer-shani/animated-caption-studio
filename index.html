@@ -4047,6 +4047,10 @@ var state={
   /* Color Match: poori VIDEO ka grade (captions ke rang nahi badalte) */
   grade:{ref:null,palette:[],thumb:"",intensity:.8,brightness:0,src:null,srcFor:"",rev:0,sampling:false},
   quranCycle:true,
+  /* v78: transcription loop-guard + language-detection metadata —
+     loopInfo: guard ne loop pakda/kata (null = clean); langDetected:
+     pehchani hui language code; langDetectFailed: detection nahi hui */
+  loopInfo:null, langDetected:null, langDetectFailed:false,
 };
 function demoWords(){
   var txt="Stop scrolling this one caption style will make your videos impossible to ignore watch every single word pop";
@@ -5679,7 +5683,7 @@ $("wordStarBtn").addEventListener("click",function(){
 function loadSample(){
   window.acsAppliedManualText="";
   state.words=demoWords();state.demo=true;state.hasVideo=false;state.videoFile=null;state.demoT=0;state.selected=-1;
-  state.captionsSource="demo";
+  state.captionsSource="demo";state.loopInfo=null;state.langDetected=null;state.langDetectFailed=false;
   $("sampleChip").style.display="";$("transcribeBtn").disabled=true;
   $("transcribeBtn").classList.remove("ready");
   buildWords();togglePlay(true);
@@ -5781,7 +5785,7 @@ function loadVideo(file){
   }catch(err){uploadError(err);return}
   state.hasVideo=true;state.videoFile=file;state.demo=false;state.playing=false;paintPlayBtn(false);
   /* sample ke lafz real video par kabhi nahi: upload hote hi saaf kar do */
-  state.words=[];state.selected=-1;state.captionsSource="none";buildWords();
+  state.words=[];state.selected=-1;state.captionsSource="none";state.loopInfo=null;state.langDetected=null;state.langDetectFailed=false;buildWords();
   $("sampleChip").style.display="none";
   $("transcribeBtn").disabled=false;$("transcribeBtn").classList.add("ready");
   drop.querySelector("strong").textContent=file.name;
@@ -6200,14 +6204,24 @@ function paintAccuracyReport(){
   }
   var fixed=state.words.filter(function(w){return w.fixed}).length;
   var doubt=state.words.filter(function(w){return w.doubtful});
+  var loopInfo=state.loopInfo;
+  /* v78: loop pakda/kata ho to kabhi "koi doubtful lafz nahi mila ✓"
+     nahi — warning dikhao, chahe doubtful lafz hon ya na hon. */
+  var accNote;
+  if(loopInfo&&loopInfo.loop){
+    accNote=", <b>⚠ transcription mein repeat mila</b> — "+loopInfo.cut+" repeat wale lafz kaat diye ("+loopInfo.kept+" lafz rakhe). Ye captions poori tarah bharosemand nahi — dobara sun kar check kar lo."+
+      (doubt.length?" <b>"+doubt.length+" doubtful</b> lafz bhi peelay <b>?</b> nishan ke saath hain.":"");
+  }else if(doubt.length){
+    accNote=", <b>"+doubt.length+" doubtful</b> lafz peelay <b>?</b> nishan ke saath hain: <b>"+
+      doubt.slice(0,8).map(function(w){return escHtml(w.text)}).join(", ")+
+      (doubt.length>8?"…":"")+"</b> — export se pehle inhen check kar lo.";
+  }else{
+    accNote=", <b>koi doubtful lafz nahi mila</b> ✓";
+  }
   box.hidden=false;
   box.innerHTML="<b>Accuracy check:</b> kul <b>"+state.words.length+" lafz</b>"+
     (fixed?", <b>"+fixed+" auto-theek</b> hue (aam spelling ghaltiyan)":"")+
-    (doubt.length
-      ?", <b>"+doubt.length+" doubtful</b> lafz peelay <b>?</b> nishan ke saath hain: <b>"+
-        doubt.slice(0,8).map(function(w){return escHtml(w.text)}).join(", ")+
-        (doubt.length>8?"…":"")+"</b> — export se pehle inhen check kar lo."
-      :", <b>koi doubtful lafz nahi mila</b> ✓")+
+    accNote+
     '<button class="btn primary" type="button" id="accuracySeeAll">See all captions — saare lafz theek karo</button>'+
     (fixed?'<button class="btn" type="button" id="accuracyUndoFix">↩ Auto-fix undo karo ('+fixed+' lafz asal par wapas)</button>':"");
   var b=$("accuracySeeAll");
@@ -6224,6 +6238,65 @@ function paintAccuracyReport(){
     $("wordStatus").innerHTML="<b>Auto-fix undo ho gaya</b> — lafz asal transcription par wapas aa gaye.";
   });
 }
+/* v78 — transcription loop guard: Free model (greedy decoding, koi loop
+   protection nahi) kabhi kabhi aik hi ~26 lafz ka sequence 11 dafa repeat
+   kar deta hai (282 lafz / 13.8s — wahi "aust, Washreu, fest…" cycle).
+   cleanWords ka adjacent-dedupe is cycle ko nahi pakadta (lafz aik ke
+   baad aik nahi, ~26 lafz ke fasle par repeat hote hain). Ye guard
+   deterministic hai — loop kis wajah se bana, is se farq nahi padta.
+   detectLoop sirf batata hai; guardLoopWords kaat kar wapas deta hai. */
+function detectLoop(words,durS){
+  var n=words.length;
+  if(n<8)return{loop:false};
+  function norm(t){return String(t||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"")}
+  var texts=words.map(function(w){return norm(w.text)});
+  var firstRepeat=null,reason="";
+  /* (a) 8 lafz ka sequence 3+ dafa — pehla repeat = us sequence ki
+     DOOSRI dafa shuru hone ki jagah (pehli dafa asal content hai) */
+  var gramCount={},gramSecond={};
+  for(var i=0;i+8<=n;i++){
+    var key=texts.slice(i,i+8).join(" ");
+    if(gramCount[key]==null){gramCount[key]=1;}
+    else{
+      gramCount[key]++;
+      if(gramCount[key]===2)gramSecond[key]=i;
+    }
+  }
+  Object.keys(gramCount).forEach(function(k){
+    if(gramCount[k]>=3&&gramSecond[k]!=null&&(firstRepeat==null||gramSecond[k]<firstRepeat)){
+      firstRepeat=gramSecond[k];reason="8-gram";
+    }
+  });
+  /* (b) aik hi lafz 8+ dafa — sirf tab jab wo transcript par haavi ho
+     (>12% lafz), warna "hai"/"the" jaisa aam lafz lambi clean transcript
+     mein bhi 8+ dafa aata hai aur ghalat alarm bajta. Cut: 9th dafa ki jagah */
+  var counts={};
+  for(var j=0;j<n;j++){
+    var t=texts[j];if(!t)continue;
+    counts[t]=(counts[t]||0)+1;
+    if(counts[t]===9&&counts[t]/n>0.12&&(firstRepeat==null||j<firstRepeat)){
+      firstRepeat=j;reason="word";
+    }
+  }
+  /* (c) lafz/second bolne ki raftaar se bahar — Urdu ~3/sec, tez bolna
+     ~5/sec; 6/sec se upar namumkin. Sirf lambi list par (n>=30). */
+  var span=(durS!=null&&isFinite(durS)&&durS>0)?durS:0;
+  if(span>=2&&n>=30&&n/span>6){
+    var cap=Math.max(1,Math.floor(span*4));
+    if(firstRepeat==null||cap<firstRepeat){firstRepeat=cap;reason="rate";}
+  }
+  if(firstRepeat==null)return{loop:false};
+  if(firstRepeat<1)firstRepeat=1;
+  if(firstRepeat>n)firstRepeat=n;
+  return{loop:true,reason:reason,firstRepeat:firstRepeat,kept:firstRepeat,cut:n-firstRepeat};
+}
+function guardLoopWords(words,durS){
+  var info=detectLoop(words,durS);
+  if(!info.loop){words.loopInfo=null;return words;}
+  var kept=words.slice(0,info.firstRepeat);
+  kept.loopInfo=info;
+  return kept;
+}
 function cleanWords(words,conf){
   words.sort(function(x,y){return x.start-y.start});
   words=words.filter(function(w,i){
@@ -6238,14 +6311,34 @@ function cleanWords(words,conf){
   if(conf.roman){
     words.forEach(fixRomanWord);
     fixRomanContext(words);
-    markDoubtful(words);
   }
+  /* v78: markDoubtful har language par — pehle sirf Roman (ur/hi) par
+     chalta tha, is liye English/dosri languages par Accuracy check
+     hamesha "koi doubtful lafz nahi mila ✓" kehta tha, chahe lafz
+     kitne bhi ghalat hon. (Roman heuristics Latin-script par hain;
+     Urdu/Devanagari lafz ka core khaali hota hai, is liye wahan
+     sirf conf wala check lagta hai.) */
+  markDoubtful(words);
+  /* v78: loop guard — pipeline ke baad, finalize se pehle. Lafz ki
+     span (aakhri end − pehla start) audio duration ka andaza hai. */
+  var span=words.length>1?words[words.length-1].end-words[0].start:0;
+  words=guardLoopWords(words,span);
   return words;
 }
 function finalizeTranscript(words,conf,note){
   markImportant(words);
   state.words=words;state.selected=-1;state.captionsSource="ai";buildWords();setProgress(100);
-  setStatus("<b>Ho gaya!</b> "+words.length+" lafz <b>"+conf.label+"</b> mein timing ke saath mil gaye"+(note||"")+
+  /* v78: loop + language-detection metadata — Accuracy check aur status
+     isi se warning dikhate hain. Clean transcript par dono clear. */
+  state.loopInfo=(words&&words.loopInfo)||null;
+  state.langDetected=(conf&&(conf.detectedLang||conf.lang))||null;
+  state.langDetectFailed=!!(conf&&conf.detectFailed);
+  var warn="";
+  if(state.loopInfo&&state.loopInfo.loop)
+    warn+=" <b>⚠ Transcription mein repeat mila</b> — "+state.loopInfo.cut+" repeat wale lafz kaat diye ("+state.loopInfo.kept+" lafz rakhe). Ye captions poori tarah bharosemand nahi — dobara sun kar check kar lo, kuch lafz ghalat ho sakte hain";
+  if(state.langDetectFailed)
+    warn+=" <b>⚠ Video ki language pehchani nahi gayi</b> — English mein likha gaya. Agar video Urdu mein hai to language Urdu chuno aur dobara try karo";
+  setStatus("<b>Ho gaya!</b> "+words.length+" lafz <b>"+conf.label+"</b> mein timing ke saath mil gaye"+(note||"")+warn+
     ". Preview chala kar dekho — jo lafz ghalat lage, neeche step 5 mein tap karke theek kar do. Phir style chuno aur export karo.");
   seekTo(0);togglePlay(true);
   if(!$("styleSheet").hidden)setTimeout(acsEnsureStageVisible,450);
@@ -6343,7 +6436,7 @@ async function transcribeScribe(){
     if(!conf.scribe&&data&&data.language_code){
       var dc=String(data.language_code).toLowerCase();
       var roman=(dc==="urd"||dc==="hin"||dc==="ur"||dc==="hi");
-      effConf=Object.assign({},conf,{roman:roman,
+      effConf=Object.assign({},conf,{roman:roman,detectedLang:dc,
         label:detectedLangLabel(dc,roman)});
     }
     var tokens=(data&&data.words)||[],words=[];
@@ -6391,6 +6484,26 @@ async function transcribeScribe(){
     if(fallBack){transcribeEngine="whisper";paintEngine();transcribeWhisper()}
   }
 }
+/* v78: pipeline ke chunks se lafz banana — aik jagah, taake pehli run aur
+   loop-retry dono aik hi code se guzrein. */
+function whisperWordsFromChunks(chunks,effConf,offset){
+  var words=[];
+  (chunks||[]).forEach(function(c){
+    var text=String(c.text||"").trim();
+    if(!text)return;
+    if(effConf.roman)text=toRomanUrdu(text);
+    var start=(c.timestamp[0]||0)+offset;
+    var end=(c.timestamp[1]!=null?c.timestamp[1]:(c.timestamp[0]||0)+.3)+offset;
+    var parts=text.split(/\s+/).filter(Boolean);
+    var totalLen=parts.join("").length||1,cur=start;
+    parts.forEach(function(part){
+      var dur=Math.max(.06,(end-start)*part.length/totalLen);
+      words.push({text:part,start:cur,end:Math.min(end,cur+dur),imp:false});
+      cur+=dur;
+    });
+  });
+  return words;
+}
 async function transcribeWhisper(){
   var btn=$("transcribeBtn");btn.disabled=true;btn.classList.remove("ready");
   var twT0=Date.now();
@@ -6430,8 +6543,14 @@ async function transcribeWhisper(){
       try{detected=await detectWhisperLanguage(transcriber,audio)}catch(detErr){}
       if(detected){
         var roman=(detected==="ur"||detected==="hi");
-        effConf=Object.assign({},conf,{lang:detected,roman:roman,
+        effConf=Object.assign({},conf,{lang:detected,roman:roman,detectedLang:detected,
           label:detectedLangLabel(detected,roman)});
+      }else{
+        /* v78: detection na ho to chup-chaap English default nahi — yehi
+           woh silent failure hai jis ne loop wali video ko English
+           samajh kar Urdu audio par repeat karwaya tha. finalizeTranscript
+           warning dikhata hai aur metadata mein save karta hai. */
+        effConf=Object.assign({},conf,{detectFailed:true});
       }
     }
     var durS=audio.length/16000,startedAt=Date.now();
@@ -6447,34 +6566,34 @@ async function transcribeWhisper(){
     tickStatus();tick=setInterval(tickStatus,4000);
     var opts={return_timestamps:"word",chunk_length_s:30,stride_length_s:5,task:"transcribe"};
     if(effConf.lang)opts.language=effConf.lang;
-    var out;
-    try{
-      out=await transcriber(audio,opts);
-    }catch(infErr){
-      /* cached WebGPU session mar gaya ho to aik dafa wasm par try karo */
-      if(whisperCache.key.indexOf("|wasm")>=0)throw infErr;
-      try{if(transcriber.dispose)await transcriber.dispose()}catch(e){}
-      whisperCache={key:"",promise:null};
-      transcriber=await getWhisperTranscriber(conf,true);
-      out=await transcriber(audio,opts);
+    /* v78: inference aik helper mein — pehli run aur loop-retry dono
+       isi se guzarte hain (wasm fallback same rehta hai). */
+    async function inferOnce(o){
+      try{return await transcriber(audio,o);}
+      catch(infErr){
+        /* cached WebGPU session mar gaya ho to aik dafa wasm par try karo */
+        if(whisperCache.key.indexOf("|wasm")>=0)throw infErr;
+        try{if(transcriber.dispose)await transcriber.dispose()}catch(e){}
+        whisperCache={key:"",promise:null};
+        transcriber=await getWhisperTranscriber(conf,true);
+        return await transcriber(audio,o);
+      }
     }
+    var out=await inferOnce(opts);
     if(tick){clearInterval(tick);tick=null}
-    var chunks=(out&&out.chunks)||[],words=[];
-    chunks.forEach(function(c){
-      var text=String(c.text||"").trim();
-      if(!text)return;
-      if(effConf.roman)text=toRomanUrdu(text);
-      var start=(c.timestamp[0]||0)+offset;
-      var end=(c.timestamp[1]!=null?c.timestamp[1]:(c.timestamp[0]||0)+.3)+offset;
-      var parts=text.split(/\s+/).filter(Boolean);
-      var totalLen=parts.join("").length||1,cur=start;
-      parts.forEach(function(part){
-        var dur=Math.max(.06,(end-start)*part.length/totalLen);
-        words.push({text:part,start:cur,end:Math.min(end,cur+dur),imp:false});
-        cur+=dur;
-      });
-    });
-    words=cleanWords(words,effConf);
+    var words=cleanWords(whisperWordsFromChunks((out&&out.chunks)||[],effConf,offset),effConf);
+    /* v78: loop mila to AIK dafa dobara — greedy decoding ki jagah halki
+       temperature + repetition penalty + no-repeat-ngram, taake repeat
+       attractor toote. Sirf loop par (rare), warna koi extra cost nahi.
+       Retry bhi loop kare to truncated result + warning rehti hai
+       (finalizeTranscript dikhata hai) — teesri dafa retry nahi. */
+    if(words.loopInfo&&words.loopInfo.loop){
+      setStatus("<b>Transcription mein repeat mila</b> — dobara try kar raha hoon (loop se bachne wali setting se)…");
+      if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.6,"Repeat mila — dobara try kar raha hoon…");
+      var opts2=Object.assign({},opts,{temperature:0.2,repetition_penalty:1.1,no_repeat_ngram_size:3});
+      var out2=await inferOnce(opts2);
+      words=cleanWords(whisperWordsFromChunks((out2&&out2.chunks)||[],effConf,offset),effConf);
+    }
     if(!words.length)throw new Error("awaz samajh nahi aayi — video mein saaf bolna zaroori hai");
     if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(1,"Mukammal!");
     finalizeTranscript(words,effConf," (Free model se — "+Math.round((Date.now()-twT0)/1000)+" second mein mukammal)");
