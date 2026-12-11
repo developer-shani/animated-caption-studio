@@ -7949,6 +7949,14 @@ $("navPreview").addEventListener("click",function(){
 $("navHistory").addEventListener("click",openHistory);
 $("navCaptions").addEventListener("click",openCaptions);
 $("navExport").addEventListener("click",function(){
+  /* Quran route par Studio step 5 chhupa hai — wahan GENERATE (step 6) par jao */
+  if(document.body.getAttribute("data-route")==="quran"){
+    var g=document.getElementById("qgenGenerate");
+    var st=g&&g.closest?g.closest(".qgen-step"):null;
+    if(st)st.scrollIntoView({behavior:"smooth",block:"start"});
+    else if(g)g.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
   $("step5").scrollIntoView({behavior:"smooth",block:"start"});
 });
 document.addEventListener("keydown",function(e){
@@ -15491,11 +15499,19 @@ requestAnimationFrame(updateSsScroll);
     if(document.body.classList.contains("studio-menu-open"))setOpen(false);
   });
 })();
-/* Header Export button: seedha Export section (step 5) par le jao —
-   Studio par na hon to pehle Studio kholo, phir scroll karo. */
+/* Header Export button: seedha Export section par le jao —
+   Quran route par Quran ke GENERATE (step 6) par, Studio par step 5 par.
+   Quran se Studio par kabhi nahi jana (purana design khul jata tha). */
 (function(){
   var b=document.getElementById("topExportBtn");if(!b)return;
   b.addEventListener("click",function(){
+    if(document.body.getAttribute("data-route")==="quran"){
+      var g=document.getElementById("qgenGenerate");
+      var st=g&&g.closest?g.closest(".qgen-step"):null;
+      if(st)st.scrollIntoView({behavior:"smooth",block:"start"});
+      else if(g)g.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
     if(document.body.getAttribute("data-route")!=="studio")location.hash="#/studio";
     setTimeout(function(){
       var s=document.getElementById("step5");
