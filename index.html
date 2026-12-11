@@ -800,14 +800,14 @@ footer{max-width:1320px}
 .reel-note{padding:8px 16px 0;color:var(--amber-hi);font-size:13px;min-height:18px}
 @media(min-width:960px){.reel-sec{margin-top:44px}.reel-card{width:clamp(280px,21.5vw,330px)}.reel-track{gap:18px}}
 @media(prefers-reduced-motion:reduce){.reel-card{transition:none}.reel-img.kb{animation:none}}
-/* --- auto quran video generator (owner-only, #/quran) --- */
+/* --- auto quran video generator (logged-in users, #/quran) --- */
 .qgen-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px;margin-top:10px}
 body[data-route="quran"] .preview-controls>.qgen-panel{grid-column:1/-1}
 body[data-route="quran"] .qgen-panel.qgen-on{display:block}
 /* MUTUALLY EXCLUSIVE FLOW: Quran generator khula ho to normal Studio
    steps (Video upload / Export) bilkul na dikhen — sirf GENERATE →
    Download ka ek saaf rasta. Normal Studio par generator waise hi
-   chhupa hai (qgen-on sirf quran route + owner par lagta hai). */
+   chhupa hai (qgen-on sirf quran route + logged-in par lagta hai). */
 body[data-route="quran"] #studioControls{display:none}
 .qgen-panel strong{font-size:15px}
 .qgen-sub{color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 0}
@@ -2385,7 +2385,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/pricing" data-route="pricing"><span class="idx">03</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/earn" data-route="earn"><span class="idx">04</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/guides" data-route="guides"><span class="idx">05</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/quran" data-route="quran" data-owner-only><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/quran" data-route="quran"><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
@@ -2447,7 +2447,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/pricing" data-route="pricing">Pricing</a>
     <a href="#/earn" data-route="earn">Earn</a>
     <a href="#/guides" data-route="guides">Guides</a>
-    <a href="#/quran" data-route="quran" data-owner-only>Quran</a>
+    <a href="#/quran" data-route="quran">Quran</a>
     <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a>
   </nav>
   <button class="pub-login" id="navLogin" type="button">Login</button>
@@ -2468,7 +2468,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/pricing" data-route="pricing"><span class="idx">03</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/earn" data-route="earn"><span class="idx">04</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/guides" data-route="guides"><span class="idx">05</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/quran" data-route="quran" data-owner-only><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/quran" data-route="quran"><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
@@ -2578,7 +2578,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <p class="lead">Har tarah ki video ke captions — lambi setting nahi, seedha kaam.</p>
     <div class="how">
       <div class="how-card"><div class="n">1</div><h3>Video upload karo</h3><p>Apni reel ya short daalo. AI har lafz sun kar exact timing ke saath likhega.</p></div>
-      <div class="how-card"><div class="n">2</div><h3>Style chuno</h3><p>Classic Gold, <span data-owner-only>Quran styles, </span>Creator Blue aur viral styles — tap karo, preview mein lag gaya.</p></div>
+      <div class="how-card"><div class="n">2</div><h3>Style chuno</h3><p>Classic Gold, <span>Quran styles, </span>Creator Blue aur viral styles — tap karo, preview mein lag gaya.</p></div>
       <div class="how-card"><div class="n">3</div><h3>Export karo</h3><p>HD MP4 download karo, bina watermark. Seedha Reels, Shorts ya TikTok par upload.</p></div>
     </div>
   </section>
@@ -2649,7 +2649,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         </div>
         <div class="qgen-panel" id="qgenPanel">
           <strong>Auto Quran Video Generator</strong>
-          <p class="qgen-sub">Poora flow yahin — tareeqa chuno, voice lao, analyze karo, scenes bhejo, GENERATE dabao. Sirf owner (gulshaankhan2@gmail.com) ko nazar aata hai. <a href="#/studio" style="color:var(--accent)">← Studio par wapas jao</a></p>
+          <p class="qgen-sub">Poora flow yahin — tareeqa chuno, voice lao, analyze karo, scenes bhejo, GENERATE dabao. Sab logged-in users ke liye khula hai. <a href="#/studio" style="color:var(--accent)">← Studio par wapas jao</a></p>
           <div class="qgen-step" id="qgenAiBox">
             <b>💬 AI se poochho — kis baare mein reel banani hai?</b>
             <div class="qgen-row">
@@ -2767,7 +2767,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           </div>
           <div class="qgen-status" id="qgenStatus"></div>
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
-          <div id="aiChatPanel" role="region" aria-label="AI Chat" data-owner-only>
+          <div id="aiChatPanel" role="region" aria-label="AI Chat">
             <div class="ai-chat-head">
               <div><b>💬 AI Chat</b><span class="ai-chat-sub">Quran video idea · Foran jawab — koi intezar nahi</span></div>
               <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
@@ -2837,7 +2837,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 
     <div class="panel" id="step2">
       <h2><span class="step-num">2</span> Caption style chuno</h2>
-      <p class="sub">93 styles, popular sab se oopar<span data-owner-only> — <b>Quran styles</b> bhi</span>. Card tap karo, preview mein foran lag jayega.</p>
+      <p class="sub">93 styles, popular sab se oopar<span> — <b>Quran styles</b> bhi</span>. Card tap karo, preview mein foran lag jayega.</p>
       <div class="multi-row">
         <div class="multi-txt">
           <strong>Multi style</strong>
@@ -3678,7 +3678,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <a href="#/studio">Studio</a>
           <a href="#/pricing">Pricing</a>
           <a href="#/earn">Earn</a>
-          <a href="#/quran" data-owner-only>Quran</a>
+          <a href="#/quran">Quran</a>
         </nav>
         <div class="admin-main">
           <div id="adminDash">
@@ -5454,13 +5454,12 @@ function applyTemplate(tpl,announce){
     }
   }
 }
-/* v76: "All 93" label — asal count dikhao (non-owner ko 85 cards milte hain,
-   8 Quran styles chhupay hote hain). */
+/* v81: "All 93" label — asal count dikhao (Quran ab sab logged-in users
+   ke liye khula hai, is liye sab ko 93 styles milte hain). */
 window.acsPaintAllCount=function(){
   try{
     var all=sortedTemplates();
-    var vis=all.filter(function(t){return !t.quran}).length;
-    var n=window.acsIsOwner?all.length:vis;
+    var n=all.length;
     document.querySelectorAll("#tplFilter [data-f=\"all\"],#ssFilter [data-f=\"all\"]").forEach(function(b){b.textContent="All "+n});
   }catch(e){}
 };
@@ -5470,7 +5469,7 @@ function buildTemplates(){
   var q=$("tplSearch").value.trim().toLowerCase();
   var tplIdx=0;
   sortedTemplates().forEach(function(tpl){
-    if(tpl.quran&&!window.acsIsOwner)return;
+    if(tpl.quran&&!window.acsLoggedIn)return;
     if(filter==="popular"&&!tpl.pop)return;
     if(filter==="casual"&&!tpl.casual)return;
     if(filter==="duo"&&!tpl.duo)return;
@@ -8841,7 +8840,7 @@ function acsStyleForTime(t,force){
   if(!force&&bucket===acsLastBucket)return;
   acsLastBucket=bucket;
   var tpl=tplByName(acsSelected[bucket%acsSelected.length]);
-  if(tpl&&tpl.quran&&!window.acsIsOwner)return;
+  if(tpl&&tpl.quran&&!window.acsLoggedIn)return;
   if(tpl&&tpl.n!==state.template.n)applyStyleInternal(tpl);
 }
 var acsPrevRender=render;
@@ -12432,7 +12431,7 @@ function buildStyleSheet(){
   grid.innerHTML="";
   var ssIdx=0;
   sortedTemplates().forEach(function(tpl){
-    if(tpl.quran&&!window.acsIsOwner)return;
+    if(tpl.quran&&!window.acsLoggedIn)return;
     if(ssFilter==="popular"&&!tpl.pop)return;
     if(ssFilter==="casual"&&!tpl.casual)return;
     if(ssFilter==="duo"&&!tpl.duo)return;
@@ -12452,7 +12451,7 @@ function buildLandingPopular(){
   var grid=$("landPopGrid");if(!grid)return;
   grid.innerHTML="";
   var idx=0;
-  sortedTemplates().filter(function(tpl){return !tpl.quran||window.acsIsOwner})
+  sortedTemplates().filter(function(tpl){return !tpl.quran||window.acsLoggedIn})
     .slice(0,12).forEach(function(tpl){
     var b=document.createElement("div");
     b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");
@@ -12526,7 +12525,7 @@ function paintStyleSheet(){
     if(btn){btn.classList.toggle("on",on);
       btn.setAttribute("aria-pressed",on?"true":"false")}
   });
-  var showQuran=!!window.acsIsOwner&&(!!state.template.quran||
+  var showQuran=!!window.acsLoggedIn&&(!!state.template.quran||
     (typeof acsMultiOn!=="undefined"&&acsMultiOn&&
      acsSelected.some(function(nm){var tp=tplByName(nm);return tp&&tp.quran})));
   $("quranPanel").hidden=!showQuran;
@@ -12662,7 +12661,7 @@ document.querySelectorAll("#quranAccents button").forEach(function(btn){
     if(typeof window.acsShowQuranPreview==="function")window.acsShowQuranPreview();
   });
 });
-/* Quran tab (sirf owner): Studio khulta hai exact Quran style ke saath —
+/* Quran tab (sab logged-in users): Studio khulta hai exact Quran style ke saath —
    Full captions, multi style off, script rang auto-cycle
    (laal → narangi → gulabi), koi header/footer nahi. */
 window.acsOpenQuran=function(){
@@ -12866,10 +12865,10 @@ requestAnimationFrame(updateSsScroll);
     vp.addEventListener("pointerenter",function(){pauseAuto();});
     vp.addEventListener("pointerleave",function(){resumeAuto();});
     startAuto();
-    cards.forEach(function(c){c.addEventListener("click",function(){if(moved>6)return;var st=c.getAttribute("data-style");if(!st)return;if(c.getAttribute("data-quran")==="1"&&!window.acsIsOwner){if(note)note.textContent="Quran style sirf owner ke liye hai — login karo (gulshaankhan2@gmail.com).";return;}try{applyTemplate(st);}catch(err){}location.hash="#/studio";});});
+    cards.forEach(function(c){c.addEventListener("click",function(){if(moved>6)return;var st=c.getAttribute("data-style");if(!st)return;try{applyTemplate(tplByName(st));}catch(err){}location.hash="#/studio";});});
     paint();window.addEventListener("resize",paint);
   })();
-/* ---- Auto Quran Video Generator (owner-only, #/quran) ----
+/* ---- Auto Quran Video Generator (sab logged-in users, #/quran) ----
    Flow: method pick (upload MP3/video | Surah+ayah+reciter) -> voice
    (MP3 extract / reciter per-ayah fetch) -> Whisper word timestamps +
    pause/break detection -> scenes per break (user gallery, reorder) ->
@@ -12964,9 +12963,9 @@ requestAnimationFrame(updateSsScroll);
   function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function setStatus(html){var el=$("qgenStatus");if(el)el.innerHTML=html;}
   function fmtT(t){t=Math.max(0,t);var m=Math.floor(t/60),s=(t-m*60).toFixed(1);return m+":"+(s<10?"0":"")+s;}
-  /* --- visibility: owner-only + #/quran route (CSS bhi, JS bhi) --- */
+  /* --- visibility: logged-in + #/quran route (CSS bhi, JS bhi) --- */
   function qgenSyncVis(){
-    var on=!!window.acsIsOwner&&document.body.getAttribute("data-route")==="quran";
+    var on=!!window.acsLoggedIn&&document.body.getAttribute("data-route")==="quran";
     panel.classList.toggle("qgen-on",on);
   }
   qgenSyncVis();
@@ -14508,10 +14507,11 @@ requestAnimationFrame(updateSsScroll);
       });
     }catch(e){finish(null,pk);}
   }
-  /* v64: AI chat ab Quran tab ke neeche inline box hai (owner-only) —
-     koi floating panel nahi. "Kholo" matlab: box tak scroll karo. */
+  /* v64: AI chat ab Quran tab ke neeche inline box hai (sab logged-in
+     users ke liye) — koi floating panel nahi. "Kholo" matlab: box tak
+     scroll karo. Bina Gemini key ke bhi chalta hai (on-device topics). */
   function openAiChat(){
-    if(!window.acsIsOwner)return;
+    if(!window.acsLoggedIn)return;
     var p=$("aiChatPanel");if(!p)return;
     if((document.body.getAttribute("data-route")||"")!=="quran"){location.hash="#/quran";}
     chatRender();
@@ -14829,7 +14829,7 @@ requestAnimationFrame(updateSsScroll);
   window.acsPaintMarquee=function(){
     if(!mq)return;
     var names=["Classic Gold","Quran Gulshaan","Creator Blue","Kinetic Rush","Trading Bro","Word by Word","Chai Time","Dostana","Casual styles","Duo Combo","Minimalist","93 styles","No watermark","Roman Urdu","Urdu script"]
-      .filter(function(n){return n!=="Quran Gulshaan"||window.acsIsOwner});
+      .filter(function(n){return n!=="Quran Gulshaan"||window.acsLoggedIn});
     var half=names.map(function(n){return "<b>"+n+"</b> &nbsp;·&nbsp; "}).join("");
     mq.innerHTML=half+half;
   };
@@ -15384,10 +15384,10 @@ requestAnimationFrame(updateSsScroll);
 
 <script>
 (function(){
-  /* Compare + Admin + Quran tab sirf owner email ke liye — baaki sab
-     ke liye hidden, aur seedha link kholne par Home par wapas. Login
-     state auth script acsSetOwner() se batata hai; tab tak protected
-     page nahi dikhta. */
+  /* Compare + Admin sirf owner email ke liye — baaki sab ke liye hidden,
+     aur seedha link kholne par Home par wapas. Quran tab sab logged-in
+     users ke liye khula hai (v81). Login state auth script acsSetOwner()
+     se batata hai; tab tak protected page nahi dikhta. */
   window.acsOwnerEmail="gulshaankhan2@gmail.com";
   window.acsIsOwner=false;
   window.acsAuthKnown=false;
@@ -15439,12 +15439,12 @@ requestAnimationFrame(updateSsScroll);
       if(window.acsOpenReset)window.acsOpenReset();
       return;
     }
-    if(h==="compare"||h==="admin"||h==="quran"){
+    if(h==="compare"||h==="admin"){
       if(!window.acsIsOwner){
         if(!window.acsAuthKnown){
           /* v69 BUG 8: URL bhi #/ par le jao — warna homepage dikhe
-             aur address bar #/quran par reh jaye. Owner ka deep-link
-             pending mein rakho, login ke baad wapas khule ga. */
+             aur address bar #/compare ya #/admin par reh jaye. Owner ka
+             deep-link pending mein rakho, login ke baad wapas khule ga. */
           window.acsPendingOwnerRoute="#/"+h;
           if(location.hash!=="#/")location.hash="#/";
           paint("home");return;
@@ -15452,7 +15452,7 @@ requestAnimationFrame(updateSsScroll);
         window.acsPendingOwnerRoute=null;
         if(location.hash!=="#/")location.hash="#/";
         paint("home");
-        /* v76: Quran gate — logged-out tap par login modal khole (Studio gate jaisa),
+        /* v76: gate — logged-out tap par login modal khole (Studio gate jaisa),
            sirf Home par redirect nahi. */
         if(window.acsOpenAuth)window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
         return;
@@ -15464,26 +15464,28 @@ requestAnimationFrame(updateSsScroll);
         },60);
         return;
       }
-      if(h==="quran"){
-        /* Quran tab = Studio exact Quran style ke saath. Login confirm
-           honay tak Home — auth aate hi route dobara chalega. */
-        if(!window.acsLoggedIn){
-          /* v69 BUG 8: URL bhi #/ par le jao; deep-link pending rakho. */
-          window.acsPendingOwnerRoute="#/quran";
-          if(location.hash!=="#/")location.hash="#/";
-          paint("home");
-          /* v76: Quran gate — logged-out tap par login modal khole (Studio gate jaisa). */
-          if(window.acsOpenAuth)window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
-          return;
-        }
-        paint("studio","quran");
-        if(!quranActive){
-          quranActive=true;
-          if(window.acsOpenQuran)window.acsOpenQuran();
-        }
+      paint("compare");return;
+    }
+    if(h==="quran"){
+      /* v81: Quran ab sab logged-in users ke liye khula hai — sirf
+         logged-out users ko login modal + Home. Deep-link pending
+         rakho, login ke baad #/quran wapas khule ga. */
+      if(!window.acsLoggedIn){
+        window.acsPendingOwnerRoute="#/quran";
+        if(location.hash!=="#/")location.hash="#/";
+        paint("home");
+        /* v76: Quran gate — logged-out tap par login modal khole (Studio gate jaisa),
+           sirf Home par redirect nahi. Auth abhi settle nahi hui to modal
+           acsSetAuth khole ga (v76 check). */
+        if(window.acsAuthKnown&&window.acsOpenAuth)window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
         return;
       }
-      paint("compare");return;
+      paint("studio","quran");
+      if(!quranActive){
+        quranActive=true;
+        if(window.acsOpenQuran)window.acsOpenQuran();
+      }
+      return;
     }
     var page=titles[h]?h:"home";
     if(h&&!titles[h]&&h!=="")page="studio";
@@ -15503,10 +15505,19 @@ requestAnimationFrame(updateSsScroll);
   window.acsSetAuth=function(loggedIn){
     window.acsLoggedIn=!!loggedIn;
     window.acsStudioAuthKnown=true;
+    /* v81: login state badalte hi grids dobara banao — acsSetOwner auth se
+       PEHLE chalta hai (us waqt acsLoggedIn abhi false hota hai), is liye
+       Quran filters us waqt logged-out state se ban jate hain. Yahan
+       dobara banao to Quran styles sab logged-in users ko foran dikhte
+       hain (landing popular, Studio grid, "All 93" label, marquee). */
+    try{if(window.buildTemplates)buildTemplates()}catch(e){}
+    try{if(window.buildLandingPopular)buildLandingPopular()}catch(e){}
+    try{if(window.acsPaintMarquee)window.acsPaintMarquee()}catch(e){}
     route();
     if(window.acsHideBootVeil)window.acsHideBootVeil();
-    /* v69 BUG 8: owner login mukammal ho to pending deep-link wapas kholo. */
-    if(window.acsIsOwner&&window.acsPendingOwnerRoute){
+    /* v69 BUG 8 / v81: login mukammal ho to pending deep-link wapas kholo —
+       owner ke liye koi bhi route, baaki logged-in users ke liye sirf #/quran. */
+    if(loggedIn&&window.acsPendingOwnerRoute&&(window.acsIsOwner||window.acsPendingOwnerRoute==="#/quran")){
       var pr2=window.acsPendingOwnerRoute;window.acsPendingOwnerRoute=null;
       if(!location.hash||location.hash==="#/"||location.hash==="#"){location.hash=pr2}
     }
@@ -15521,12 +15532,8 @@ requestAnimationFrame(updateSsScroll);
     if(!window.acsIsOwner){
       var m=document.getElementById("adminModal");
       if(m)m.classList.remove("open");
-      /* Quran style laga ho to hata do — ye sirf owner ke liye hai */
-      try{
-        if(window.state&&state.template&&state.template.quran&&
-           window.tplByName&&window.applyTemplate)
-          applyTemplate(tplByName("Classic Gold"),false);
-      }catch(e){}
+      /* v81: Quran style ab sab logged-in users ke liye khula hai —
+         is liye non-owner ka laga hua Quran style nahi hatate. */
     }
     /* Quran card / marquee owner state ke hisab se dobara banein */
     try{if(window.buildTemplates)buildTemplates()}catch(e){}
