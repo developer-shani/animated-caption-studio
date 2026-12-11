@@ -7764,8 +7764,16 @@ function acsFmtClock(s){
   var m=Math.floor(s/60),sec=s-m*60;
   return m+":"+(sec<10?"0":"")+sec.toFixed(1);
 }
+/* v65: Quran route par panel Q.words se chale (window bridge, Quran IIFE
+   se) — Studio panel state.words par chalta hai. */
+var acsCapQuran=false;
+function acsQuranMode(){
+  return document.body.getAttribute("data-route")==="quran"&&
+    typeof window.acsQuranGetWords==="function";
+}
 function openCaptions(){
-  acsCapDraft=JSON.parse(JSON.stringify(state.words||[]));
+  acsCapQuran=acsQuranMode();
+  acsCapDraft=acsCapQuran?(window.acsQuranGetWords()||[]):JSON.parse(JSON.stringify(state.words||[]));
   acsCapDirty=false;
   $("capSearch").value="";
   $("captionsModal").classList.add("open");
@@ -7777,7 +7785,9 @@ function acsRenderCaptions(){
   var q=$("capSearch").value.trim().toLowerCase();
   var visible=0;
   if(!acsCapDraft.length){
-    box.innerHTML="<div class='hist-empty'><b>Abhi captions nahi bane.</b><br>Step 1 mein video upload karke captions banao, phir saare lafz yahan aik jagah theek ho sakenge.</div>";
+    box.innerHTML=acsCapQuran?
+      "<div class='hist-empty'><b>Abhi Quran captions nahi bane.</b><br>Step 1 mein voice lao aur Analyze karo, phir saare lafz yahan aik jagah theek ho sakenge.</div>":
+      "<div class='hist-empty'><b>Abhi captions nahi bane.</b><br>Step 1 mein video upload karke captions banao, phir saare lafz yahan aik jagah theek ho sakenge.</div>";
     $("capStatus").textContent="";
     $("captionsSub").innerHTML="Saare lafz aik jagah — jo ghalat hai us par tap karke theek karo, phir neeche <b>Update captions</b> dabao.";
     return;
@@ -7791,7 +7801,7 @@ function acsRenderCaptions(){
     time.textContent=(i+1)+"\n"+acsFmtClock(w.start);
     time.style.whiteSpace="pre-line";
     time.setAttribute("aria-label","Is lafz se video chalao");
-    time.addEventListener("click",function(){seekTo(w.start+.01);togglePlay(true)});
+    time.addEventListener("click",function(){if(acsCapQuran){if(typeof window.acsQuranSeekPlay==="function")window.acsQuranSeekPlay(w.start+.01);}else{seekTo(w.start+.01);togglePlay(true)}});
     var input=document.createElement("input");input.type="text";input.value=w.text;
     if(w.fixed)input.classList.add("autofixed");
     input.setAttribute("aria-label","Lafz "+(i+1)+" theek karo");
@@ -7833,7 +7843,7 @@ function acsRenderCaptions(){
 }
 $("capSearch").addEventListener("input",acsRenderCaptions);
 $("seeAllBtn").addEventListener("click",openCaptions);
-$("captionsPlay").addEventListener("click",function(){togglePlay()});
+$("captionsPlay").addEventListener("click",function(){if(acsCapQuran){if(typeof window.acsQuranTogglePlay==="function")window.acsQuranTogglePlay();}else{togglePlay()}});
 function acsTryCloseCaptions(){
   if(!acsCapDirty){closeCaptions();return}
   acsConfirm({
@@ -7870,6 +7880,13 @@ $("capUpdate").addEventListener("click",function(){
   });
   if(!cleaned.length){
     $("capStatus").innerHTML="<b>Saare lafz khaali hain</b> — kam se kam ek lafz rakho, ya Cancel karke purane captions rehne do.";
+    return;
+  }
+  if(acsCapQuran&&typeof window.acsQuranSetWords==="function"){
+    window.acsQuranSetWords(cleaned);
+    acsCapDirty=false;
+    closeCaptions();
+    document.querySelector(".stage-wrap").scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
   acsUndoStack.push(JSON.parse(JSON.stringify(state.words)));
@@ -13362,6 +13379,64 @@ requestAnimationFrame(updateSsScroll);
     if(typeof size==="number")Q.capSize=Math.max(50,Math.min(150,size));
     if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
     else if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+  };
+  /* v65: "See all captions" panel — Quran route par panel Q.words se chale.
+     Studio panel state.words par chalta hai, Quran preview Q.groups se
+     banta hai — beech mein koi bridge nahi tha, is liye Quran par edit
+     kabhi lagta hi nahi tha (panel mein purane Studio lafz dikhte thay). */
+  window.acsQuranGetWords=function(){
+    if(!Q.words||!Q.words.length)return null;
+    return JSON.parse(JSON.stringify(Q.words));
+  };
+  window.acsQuranSetWords=function(words){
+    if(!words||!words.length)return 0;
+    /* energy purane lafzon se waqt ke hisaab se wapas lagao (timing wahi
+       hai, is liye start time match karta hai) — SFX plan ko chahiye. */
+    var eByStart={};
+    (Q.words||[]).forEach(function(w){eByStart[w.start.toFixed(3)]=w.energy;});
+    words.forEach(function(w){if(typeof eByStart[w.start.toFixed(3)]==="number")w.energy=eByStart[w.start.toFixed(3)];});
+    /* SFX ki user ki type badli hui ho to bacha lo (plan dobara banta hai) */
+    var sfxType={};
+    (Q.sfx||[]).forEach(function(s){sfxType[Math.round(s.t*10)]=s.type;});
+    /* breaks dobara: gap >0.5s + ayat boundaries (qgenAfterWords jaisa) */
+    var breaks=[];
+    for(var i=0;i+1<words.length;i++){
+      var gap=words[i+1].start-words[i].end;
+      if(gap>0.5)breaks.push({t:words[i].end+gap/2,kind:"pause"});
+    }
+    if(Q.ayahStarts)Q.ayahStarts.forEach(function(at){if(at>0.2&&at<Q.audioDur-0.2)breaks.push({t:at,kind:"ayah"});});
+    breaks.sort(function(a,b){return a.t-b.t;});
+    var oldG=Q.groups||[];
+    Q.words=words;Q.breaks=breaks;
+    Q.groups=qgenGroups(words);
+    /* scenes: naye group ko us purane group ki scene do jis se waqt sab
+       se zyada milta hai — edit se group count badal bhi jaye to scene na khoye */
+    Q.groups.forEach(function(g){
+      var best=null,bestOv=0;
+      oldG.forEach(function(og){
+        if(!og.scene)return;
+        var ov=Math.min(g.end,og.end)-Math.max(g.start,og.start);
+        if(ov>bestOv){bestOv=ov;best=og.scene;}
+      });
+      g.scene=bestOv>0?best:null;
+    });
+    Q.pool=Q.groups.filter(function(g){return g.scene;}).map(function(g){return g.scene;});
+    Q.mixBuf=null;
+    planSfxAuto();
+    (Q.sfx||[]).forEach(function(s){var k=Math.round(s.t*10);if(sfxType[k])s.type=sfxType[k];});
+    paintAnalysis();
+    var g0=Q.groups[0];
+    if(g0)Q.lastT=(g0.start+g0.end)/2;
+    if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+    setStatus("<b>✓ Saare captions update ho gaye</b> ("+words.length+" lafz) — preview mein dekho. Timing wahi hai.");
+    return words.length;
+  };
+  window.acsQuranSeekPlay=function(t){
+    if(Q.playing){stopPreview();Q.playFrom=t;var p=$("qgenPlay");if(p)p.click();}
+    else{Q.lastT=t;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}
+  };
+  window.acsQuranTogglePlay=function(){
+    try{var pb=$("qgenPlay");if(pb)pb.click();}catch(e){}
   };
   /* --- BG Music library: aik waqt par aik track, halki awaz (bed) ---
      Track #1 Halaal Beats (0–55s). Naye tracks aayenge to BG_TRACKS mein
