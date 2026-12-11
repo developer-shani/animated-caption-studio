@@ -11539,7 +11539,7 @@ function ssCard(tpl){
   meta.appendChild(nameSpan);ssBadge(tpl,meta);
   mainBtn.appendChild(prev);
   b.appendChild(mainBtn);b.appendChild(meta);
-  mainBtn.addEventListener("click",function(){applyTemplate(tpl,true);paintStyleSheet();if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();});
+  mainBtn.addEventListener("click",function(){applyTemplate(tpl,true);paintStyleSheet();if(typeof window.acsShowQuranPreview==="function")window.acsShowQuranPreview();else if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();});
   var sel=document.createElement("button");
   sel.type="button";sel.className="select-btn";
   sel.innerHTML='<span class="check-box"></span>';
@@ -11744,6 +11744,9 @@ applyStyleSnapshot=function(s,announce){
     if(typeof s.quranCycle==="boolean")state.quranCycle=s.quranCycle;
     paintStyleSheet();
     if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+    if(announce&&document.body.getAttribute("data-route")==="quran"){
+      try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+    }
   }
   return ok;
 };
@@ -11760,6 +11763,8 @@ document.querySelectorAll("#quranAccents button").forEach(function(btn){
     else{state.quranCycle=false;state.accent=btn.dataset.qc;paintSwatches()}
     paintStyleSheet();persistLastStyle();
     if(typeof acsScheduleSave==="function")acsScheduleSave();
+    /* v62e: rang badlo to preview foran dikhao — pehle redraw hi nahi hota tha */
+    if(typeof window.acsShowQuranPreview==="function")window.acsShowQuranPreview();
   });
 });
 /* Quran tab (sirf owner): Studio khulta hai exact Quran style ke saath —
@@ -12467,6 +12472,27 @@ requestAnimationFrame(updateSsScroll);
         pre.splice(Math.min(1,pre.length),0,script);
         post=post.filter(function(w){return w!==script;});
       }
+      /* v62d: reveal tartib — parhne ki tartib mein (pre -> keyword ->
+         post), ek ek karke, fade-in. Speech timing jahan theek hai wahi,
+         lekin har agla lafz kam se kam 0.08s baad (kabhi aakhri pehle
+         nahi, kabhi sab aik saath nahi); phrase chhota ho to waqt mein
+         barabar baant do — kabhi random nahi. */
+      var _ord=pre.concat([ws[ki]],post),_n=_ord.length,
+          _span=Math.max(0.3,end-start),
+          _step=Math.max(0.08,Math.min(0.25,_span/_n)),_rv=[];
+      _ord.forEach(function(w,i){
+        var b=(typeof w.start==="number"&&isFinite(w.start))?w.start:start+i*_step;
+        _rv.push(Math.max(start,b));
+      });
+      for(var _ri=1;_ri<_n;_ri++){if(_rv[_ri]<_rv[_ri-1]+0.08)_rv[_ri]=_rv[_ri-1]+0.08;}
+      if(_n&&_rv[_n-1]>end-0.05){
+        var _e2=Math.max(start+0.1,end-0.05);
+        for(var _rj=0;_rj<_n;_rj++)_rv[_rj]=start+(_e2-start)*(_n===1?0:_rj/(_n-1));
+      }
+      /* v62f: reveal style cycle — har lafz halki si mukhtalif animation
+         (0 = sirf fade, 1 = fade + halka sa upar, 2 = fade + halka zoom);
+         parhne ki tartib mein, preview = export. */
+      _ord.forEach(function(w,i){w._rev=_rv[i];w._rvi=i%3;});
       return {words:ws,start:start,end:end,key:ws[ki],script:script,pre:pre,post:post,scene:null,color:"#FFD400"};
     });
   }
@@ -12518,6 +12544,7 @@ requestAnimationFrame(updateSsScroll);
        dobara tap nahi karna. Pehle phrase ke beech ka waqt lo taake lafz
        poori tarah nazar aayen (shuru mein fade-in hota hai). */
     try{var g0=Q.groups[0];if(g0){Q.lastT=(g0.start+g0.end)/2;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}}catch(e){}
+    try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   }
   $("qgenAnalyze").addEventListener("click",async function(){
     if(!Q.audio16||!Q.audioDur){setStatus("<b>Pehle voice lao</b> — upload karo ya reciter se lao.");return;}
@@ -12985,7 +13012,15 @@ requestAnimationFrame(updateSsScroll);
     ctx2.shadowColor="rgba(0,0,0,0.8)";ctx2.shadowBlur=6;ctx2.shadowOffsetY=3;
     lay.items.forEach(function(it){
       ctx2.save();
-      ctx2.globalAlpha=Math.max(0,Math.min(1,opts.alpha(it.w)));
+      /* v62f: reveal variety — sirf tab jab revealP diya gaya ho (Quran);
+         Studio calls revealP nahi dete, wahan sab kuch pehle jaisa. */
+      var p=(opts.revealP?opts.revealP(it.w):null);
+      ctx2.globalAlpha=p!=null?p:Math.max(0,Math.min(1,opts.alpha(it.w)));
+      if(p!=null&&p<1){
+        var rvi=it.w._rvi||0;
+        if(rvi===1)ctx2.translate(0,(1-p)*14);
+        else if(rvi===2){var sc2=0.94+0.06*p;ctx2.translate(x+it.wd/2,y);ctx2.scale(sc2,sc2);ctx2.translate(-(x+it.wd/2),-y);}
+      }
       ctx2.font=it.f;
       ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
       ctx2.fillText(it.isScript?toTitle(it.w.text):it.w.text.toUpperCase(),x,y);
@@ -13070,29 +13105,64 @@ requestAnimationFrame(updateSsScroll);
       var qcs=(Q.capSize==null?100:Q.capSize)/100;
       var cy=H*((Q.capPos==null?45:Q.capPos)/100);
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs,qcs);ctx2.translate(-W/2,-cy);
-      var alpha=function(w){return Math.max(0,Math.min(1,(t-w.start)/0.3));};
+      /* v62d: lafz ek ek karke, parhne ki tartib mein, fade-in (0.2s) —
+         kabhi random nahi, kabhi aakhri pehle nahi. _rev qgenGroups mein
+         banta hai (speech timing, monotonic + evenly-spaced fallback). */
+      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);return Math.max(0,Math.min(1,(t-rs)/0.2));};
+      var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
       var qtpl=(typeof state!=="undefined"&&state.template)||{};
       var keyFont=qtpl.f||"Anton",keyWt=String(qtpl.w||400),keyCol=qtpl.c||"#FFFFFF";
       var kpx=fitFont(ctx2,keyTxt,"\""+keyFont+"\", Archivo, sans-serif",keyWt,W*0.85,300);
+      /* v62b: fit ke baad asal draw font se dobara naap lo — font load ya
+         Size scale (qcs) ki wajah se keyword 85% se zyada na ho (pehle
+         export mein kinaron se kat raha tha). */
+      ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
+      var kwm=ctx2.measureText(keyTxt).width*qcs;
+      if(kwm>W*0.85){kpx=Math.max(14,Math.floor(kpx*(W*0.85)/kwm));}
       var qcyc=qtpl.qcyc&&qtpl.qcyc.length?qtpl.qcyc:null;
       var scriptCol=qcyc?((typeof state!=="undefined"&&state.quranCycle===false)?(state.accent||qtpl.a||g.color||"#FFD400"):qcyc[(hit?hit.i:0)%qcyc.length]):(qtpl.a||g.color||"#FFD400");
-      /* v59b: compact rhythm — post lines keyword ke visual bottom se ~20px
-         neeche (pehle kpx*0.62+40 tha — bara khaali gap); poora block zone centre mein */
-      var keyHalf=kpx*0.36;
+      /* v62a: keyword ka ASLI visual top/bottom measure karo (middle
+         baseline + font metrics) — pehle keyHalf=0.36*kpx se top neeche
+         aata tha, is liye upar wali line (khaas taur par script lafz)
+         keyword ke upar chipak jaati thi. Upar wali line keyword ke top
+         se 28px gap + script lafz ki neeche wali lambai ke baad aati hai;
+         neeche wali lines visual bottom se 40px neeche (v59 tight). */
       var post=g.post||[];
       var nLines=post.length?Math.ceil(post.length/5):0;
       var ky=cy;
-      var topY=ky-keyHalf-42;
-      var postY=ky+keyHalf+40;
-      var blockTop=topY-30;
-      var blockBottom=nLines?(postY+(nLines-1)*52+20):(ky+keyHalf);
-      ky+=cy-(blockTop+blockBottom)/2;
-      topY=ky-keyHalf-42;
-      postY=ky+keyHalf+40;
+      ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
+      var km=ctx2.measureText(keyTxt);
+      var fA=km.fontBoundingBoxAscent||kpx*0.75,fD=km.fontBoundingBoxDescent||kpx*0.25;
+      var keyBaseY=ky+(fA-fD)/2;
+      var keyTopY=keyBaseY-(km.actualBoundingBoxAscent||kpx*0.7);
+      var keyBotY=keyBaseY+(km.actualBoundingBoxDescent||0);
+      var scriptDrop=16,scriptRise=30;
+      if(g.script){
+        ctx2.font=(qtpl.sw||400)+" "+Math.round(44*1.9)+"px \""+(qtpl.f2||"Great Vibes")+"\", cursive";
+        var sm=ctx2.measureText(toTitle(g.script.text));
+        var sA=sm.fontBoundingBoxAscent||84*0.8,sD=sm.fontBoundingBoxDescent||84*0.4;
+        scriptDrop=(sA-sD)/2+(sm.actualBoundingBoxDescent||20);
+        scriptRise=(sA-sD)/2+(sm.actualBoundingBoxAscent||60);
+      }
+      var topY=keyTopY-28-scriptDrop;
+      var postY=keyBotY+40;
+      var blockTop=topY-Math.max(30,scriptRise);
+      var blockBottom=nLines?(postY+(nLines-1)*52+20):keyBotY;
+      var shift=cy-(blockTop+blockBottom)/2;
+      ky+=shift;keyTopY+=shift;keyBotY+=shift;
+      topY=keyTopY-28-scriptDrop;
+      postY=keyBotY+40;
       ctx2.save();
-      ctx2.globalAlpha=0.7*Math.max(0,Math.min(1,(t-g.key.start)/0.3));
+      var kp=revP(g.key);
+      ctx2.globalAlpha=0.7*kp;
+      /* v62f: keyword bhi cycle se — rise ya halka zoom (fade ke saath) */
+      if(kp<1){
+        var kr=g.key._rvi||0;
+        if(kr===1)ctx2.translate(0,(1-kp)*16);
+        else if(kr===2){var ks=0.94+0.06*kp;ctx2.translate(W/2,ky);ctx2.scale(ks,ks);ctx2.translate(-W/2,-ky);}
+      }
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;
@@ -13100,11 +13170,11 @@ requestAnimationFrame(updateSsScroll);
       ctx2.fillText(keyTxt,W/2,ky);
       ctx2.restore();
       /* top line: small words + script (template font + script rang) */
-      drawWordsLine(ctx2,g.pre,topY,W*0.9,44,{t:t,scriptWord:g.script,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha});
+      drawWordsLine(ctx2,g.pre,topY,W*0.9/qcs,44,{t:t,scriptWord:g.script,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP});
       /* bottom lines: baaqi chhote lafz — har line max 5 lafz */
       if(post.length){
         for(var li=0;li<post.length;li+=5){
-          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*52,W*0.9,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha});
+          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*52,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP});
         }
       }
       ctx2.restore();
@@ -13126,11 +13196,42 @@ requestAnimationFrame(updateSsScroll);
       }
     }
   }
-  /* v59: style tap par Quran preview foran dobara banao — paused bhi,
-     aakhri preview time par (warna style badlo to kuch nazar na aaye) */
+  /* v62e: Quran preview redraw — hamesha kaam kare. Q.lastT kabhi kisi
+     group ke bahar ho (gap ya shuru) to agle group ke beech ka waqt lo
+     taake captions hamesha nazar aayen; phir upar wale stage (#cv) par
+     foran mirror karo — route check par bharosa nahi (slider sirf Quran
+     route par hai, mirror wahan hamesha sahi hai). */
+  function qgenDisplayT(){
+    var t=(Q&&typeof Q.lastT==="number")?Q.lastT:0;
+    if(Q.groups&&Q.groups.length){
+      var hit=null;try{hit=groupAt(t);}catch(e){}
+      if(!hit){
+        var g=null;
+        for(var i=0;i<Q.groups.length;i++){if(Q.groups[i].end>t){g=Q.groups[i];break;}}
+        if(!g)g=Q.groups[Q.groups.length-1];
+        t=(g.start+g.end)/2;
+      }
+      Q.lastT=t;
+    }
+    return t;
+  }
   window.acsRedrawQuran=function(){
     qgenFitCache={};qgenLineCache={}; /* v60: style badla to cached measures ghalat na rahen */
-    try{qgenDraw((Q&&typeof Q.lastT==="number")?Q.lastT:0);}catch(e){}
+    try{qgenDraw(qgenDisplayT());}catch(e){}
+    /* force mirror — qgenDraw ka andar wala mirror route par chalta hai,
+       yahan seedha #cv par bhi daalo taake static redraw kabhi na khoye */
+    try{
+      if(!Q.generating){
+        var cvs=$("qgenCanvas"),cv2=$("cv");
+        if(cvs&&cv2){var x2=cv2.getContext("2d");x2.clearRect(0,0,cv2.width,cv2.height);x2.drawImage(cvs,0,0);}
+      }
+    }catch(e){}
+  };
+  /* v62e: koi bhi edit ho (style, rang, scene, ayat) — preview foran
+     dikhao aur screen par le aao; user ko Preview dabana na pare. */
+  window.acsShowQuranPreview=function(){
+    if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+    try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   };
   /* v62: caption position/size — Studio sliders se bhi Quran preview
      chalao (Q IIFE ke andar hai, is liye window setter). */
