@@ -1887,6 +1887,11 @@ body[data-page="reset-password"] [data-page-sec="reset-password"]{display:block}
    unchai viewport se hisab hoti hai taake controls neeche na jayein. */
 body[data-route="quran"] .toolbar{min-height:54px;padding:6px 18px;gap:10px}
 body[data-route="quran"] .layout{padding:10px 22px 22px;gap:18px}
+/* v74 responsive: Quran desktop — Studio column hidden hai, is liye ek hi column + preview centre (warna right side khaali rehta hai) */
+@media(min-width:960px){
+  body[data-route="quran"] .layout{grid-template-columns:1fr}
+  body[data-route="quran"] .preview-col{justify-self:center;width:100%;max-width:720px}
+}
 body[data-route="quran"] .preview-col{top:62px}
 body[data-route="quran"] .stage-wrap{padding:10px;scroll-margin-top:62px}
 body[data-route="quran"] .stage{--q-stage-h:clamp(320px,calc(100vh - 320px),62vh);
@@ -2231,6 +2236,10 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
   .top-controls .row .styles-cta{padding:0 8px;font-size:11.5px}
   .top-controls .row .aspect-dd-btn{padding:0 8px;font-size:11.5px}
   .top-controls .row .top-row-export{padding:0 8px;font-size:11.5px}
+}
+/* v74 responsive: phone par Quran preview hero ho — 62% se 88% (tablet/desktop waisa hi rehta hai) */
+@media(max-width:480px){
+  body[data-route="quran"] .q-stage-row .stage{width:min(88%,560px)}
 }
 </style>
 </head>
@@ -13689,6 +13698,20 @@ requestAnimationFrame(updateSsScroll);
       ctx2.fillStyle="rgba(255,255,255,0.92)";
       ctx2.font="700 34px Archivo, sans-serif";
       ctx2.fillText(Q.headerText,W/2,96);
+    }
+    /* v74: khaali preview — koi group/scene nahi to kaala khaali frame
+       nahi, saaf placeholder dikhao (preview mirror + export dono) */
+    if(!Q.groups||!Q.groups.length){
+      ctx2.textAlign="center";ctx2.textBaseline="middle";
+      ctx2.fillStyle="#e2a63d";
+      ctx2.fillRect(W/2-60,H*0.42-130,120,6);
+      ctx2.fillStyle="rgba(255,255,255,0.92)";
+      ctx2.font="700 56px Archivo, sans-serif";
+      ctx2.fillText("Abhi koi scene nahi",W/2,H*0.42-40);
+      ctx2.fillStyle="rgba(255,255,255,0.55)";
+      ctx2.font="400 32px Archivo, sans-serif";
+      ctx2.fillText("Neeche se Surah aur reciter chuno,",W/2,H*0.42+50);
+      ctx2.fillText("Voice lao, phir Analyze karo",W/2,H*0.42+100);
     }
     /* caption block: centre = Q.capPos (v62: user poori azadi se upar-neeche
        kar sakta hai, default 45%); size = Q.capSize (default 100%) */
