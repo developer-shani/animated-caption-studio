@@ -4206,28 +4206,31 @@ function gradeInitGL(){
   }catch(e){gradeGL=null;gradeGLFailed=true}
   return gradeGL;
 }
-function drawGradedVideo(dx,dy,dw,dh){
+/* v73: kisi bhi drawable (video/image/canvas) ko kisi bhi 2D context par
+   grade karke draw karo — Studio (video→ctx) aur Quran (scene→ctx2)
+   dono isi se chalte hain. srcStats na mile to state.grade.src ya
+   default istemal hota hai. */
+function drawGradedDrawable(src,sw,sh,target,dx,dy,dw,dh,srcStats){
   var g=state.grade;
-  var src=g.src||{mean:[.45,.45,.45],std:[.22,.22,.22]};
-  var ref=g.ref||src;
+  var src2=srcStats||g.src||{mean:[.45,.45,.45],std:[.22,.22,.22]};
+  var ref=g.ref||src2;
   var gl=gradeInitGL();
   if(gl){
     try{
-      var vw=video.videoWidth,vh=video.videoHeight;
-      var cap=Math.min(1,1440/Math.max(vw,vh));
-      var gw=Math.max(2,Math.round(vw*cap)),gh=Math.max(2,Math.round(vh*cap));
+      var cap=Math.min(1,1440/Math.max(sw,sh));
+      var gw=Math.max(2,Math.round(sw*cap)),gh=Math.max(2,Math.round(sh*cap));
       if(gradeGLCanvas.width!==gw||gradeGLCanvas.height!==gh){
         gradeGLCanvas.width=gw;gradeGLCanvas.height=gh;gl.viewport(0,0,gw,gh);
       }
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
-      gl.uniform3fv(gradeGLUniforms.uSrcMean,src.mean);
-      gl.uniform3fv(gradeGLUniforms.uSrcStd,src.std);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+      gl.uniform3fv(gradeGLUniforms.uSrcMean,src2.mean);
+      gl.uniform3fv(gradeGLUniforms.uSrcStd,src2.std);
       gl.uniform3fv(gradeGLUniforms.uRefMean,ref.mean);
       gl.uniform3fv(gradeGLUniforms.uRefStd,ref.std);
       gl.uniform1f(gradeGLUniforms.uIntensity,g.ref?g.intensity:0);
       gl.uniform1f(gradeGLUniforms.uBrightness,g.brightness/200);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      ctx.drawImage(gradeGLCanvas,dx,dy,dw,dh);
+      target.drawImage(gradeGLCanvas,dx,dy,dw,dh);
       return true;
     }catch(e){gradeGL=null;gradeGLFailed=true}
   }
@@ -4236,19 +4239,25 @@ function drawGradedVideo(dx,dy,dw,dh){
     var lum=function(m){return .2126*m[0]+.7152*m[1]+.0722*m[2]};
     var stdAvg=function(s){return (s[0]+s[1]+s[2])/3};
     var k=g.ref?g.intensity:0;
-    var bright=(1+g.brightness/100)*(1-k+k*clamp(lum(ref.mean)/Math.max(.05,lum(src.mean)),.6,1.6));
-    var cont=1-k+k*clamp(stdAvg(ref.std)/Math.max(.03,stdAvg(src.std)),.6,1.6);
-    ctx.save();
-    try{ctx.filter="brightness("+bright.toFixed(3)+") contrast("+cont.toFixed(3)+")"}catch(e){}
-    ctx.drawImage(video,dx,dy,dw,dh);
-    ctx.restore();
+    var bright=(1+g.brightness/100)*(1-k+k*clamp(lum(ref.mean)/Math.max(.05,lum(src2.mean)),.6,1.6));
+    var cont=1-k+k*clamp(stdAvg(ref.std)/Math.max(.03,stdAvg(src2.std)),.6,1.6);
+    target.save();
+    try{target.filter="brightness("+bright.toFixed(3)+") contrast("+cont.toFixed(3)+")"}catch(e){}
+    target.drawImage(src,dx,dy,dw,dh);
+    target.restore();
     if(g.ref){
-      ctx.save();ctx.globalCompositeOperation="overlay";ctx.globalAlpha=.4*k;
-      ctx.fillStyle="rgb("+Math.round(ref.mean[0]*255)+","+Math.round(ref.mean[1]*255)+","+Math.round(ref.mean[2]*255)+")";
-      ctx.fillRect(dx,dy,dw,dh);ctx.restore();
+      target.save();target.globalCompositeOperation="overlay";
+      /* bahar wala globalAlpha (Quran fade) bhi mehfooz rahe */
+      target.globalAlpha=.4*k*target.globalAlpha;
+      target.fillStyle="rgb("+Math.round(ref.mean[0]*255)+","+Math.round(ref.mean[1]*255)+","+Math.round(ref.mean[2]*255)+")";
+      target.fillRect(dx,dy,dw,dh);target.restore();
     }
     return true;
   }catch(e){return false}
+}
+/* Studio video ka grade — pehle wala drawGradedVideo, ab thin wrapper */
+function drawGradedVideo(dx,dy,dw,dh){
+  return drawGradedDrawable(video,video.videoWidth,video.videoHeight,ctx,dx,dy,dw,dh,state.grade.src);
 }
 /* kisi bhi image/frame se rangon ka hisaab + palette strip ke rang.
    Upar-neeche ki kaali patti (letterbox) hisaab se bahar rehti hai. */
@@ -4396,6 +4405,18 @@ function gradePaint(){
   var frameBtn=$("gradeFrameBtn");
   if(frameBtn)frameBtn.disabled=!state.hasVideo;
 }
+/* v73: Quran route par grade badle to preview dobara banao (Studio
+   preview khud repaint karta hai, Quran static redraw par chalta hai).
+   Route check zaroori hai — warna Studio mein aik frame Quran ka
+   stage par aa jata. */
+function quranGradeRedraw(){
+  try{
+    var rt=document.body.getAttribute("data-route")||"";
+    if(rt!=="quran"&&(location.hash||"").indexOf("#/quran")!==0)return;
+    if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+    else if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+  }catch(e){}
+}
 function gradeApplyReference(stats,thumb,label){
   if(!stats){gradeSetStatus("Ye reference parha nahi gaya — doosri image try karo.");return}
   var g=state.grade;
@@ -4404,7 +4425,7 @@ function gradeApplyReference(stats,thumb,label){
   gradeBump();gradePaint();gradePersist();
   gradeSetStatus("Video ke rang parhe ja rahe hain…");
   gradeRefreshSource(function(){
-    gradePaint();
+    gradePaint();quranGradeRedraw();
     gradeSetStatus("<b>Color match lag gaya</b> — "+label+" ke rang poori video par aa gaye. "+
       "Intensity se kam-zyada karo, captions ke rang nahi badle. Export mein bhi yehi grade jayega.");
   });
@@ -4436,16 +4457,16 @@ function gradeWire(){
   $("gradeReset").addEventListener("click",function(){
     var g=state.grade;
     g.ref=null;g.palette=[];g.thumb="";g.intensity=.8;g.brightness=0;
-    gradeBump();gradePaint();gradePersist();
+    gradeBump();gradePaint();gradePersist();quranGradeRedraw();
     gradeSetStatus("Reset ho gaya — video apne asal rangon mein wapas aa gayi.");
   });
   $("gradeIntensity").addEventListener("input",function(){
     state.grade.intensity=Number(this.value)/100;
-    gradeBump();gradePaint();gradePersist();
+    gradeBump();gradePaint();gradePersist();quranGradeRedraw();
   });
   $("gradeBrightness").addEventListener("input",function(){
     state.grade.brightness=Number(this.value);
-    gradeBump();gradePaint();gradePersist();
+    gradeBump();gradePaint();gradePersist();quranGradeRedraw();
   });
   $("gradeThumbBtn").addEventListener("click",function(){$("gradeImgInput").click()});
   $("gradeImgBtn").addEventListener("click",function(){$("gradeImgInput").click()});
@@ -13595,6 +13616,19 @@ requestAnimationFrame(updateSsScroll);
     }
     return null;
   }
+  /* v73: Quran scene ka Color Match grade — source stats usi scene ke
+     frame se (per-scene cache, har frame dobara nahi); ref/Intensity/
+     Brightness state.grade se (Studio jaisa hi). gradeStatsFrom null
+     de to drawGradedDrawable state.grade.src/default se chalega. */
+  function qgenGradeScene(scene,img,iw,ih,target,dx,dy,dw,dh){
+    try{
+      if(scene._gradeSrcFor!==img||scene._gradeSrcEl!==scene.el){
+        scene._gradeSrc=gradeStatsFrom(img,iw,ih);
+        scene._gradeSrcFor=img;scene._gradeSrcEl=scene.el;
+      }
+      return drawGradedDrawable(img,iw,ih,target,dx,dy,dw,dh,scene._gradeSrc);
+    }catch(e){return false}
+  }
   function qgenDraw(t){
     var cvs=$("qgenCanvas"),ctx2=cvs.getContext("2d");
     var W=1080,H=1920;
@@ -13632,7 +13666,11 @@ requestAnimationFrame(updateSsScroll);
         var dw=iw*sc*drift*zx,dh=ih*sc*drift*zx;
         ctx2.save();
         if(anim==="fade")ctx2.globalAlpha=ap;
-        ctx2.drawImage(img,(W-dw)/2+sx,(H-dh)/2,dw,dh);
+        /* v73: Color Match grade — scene ke apne rangon (per-scene cache)
+           se match; preview aur export dono yahi qgenDraw chalte hain */
+        var qdx=(W-dw)/2+sx,qdy=(H-dh)/2;
+        if(!(gradeActive()&&qgenGradeScene(g.scene,img,iw,ih,ctx2,qdx,qdy,dw,dh)))
+          ctx2.drawImage(img,qdx,qdy,dw,dh);
         ctx2.restore();
       }else if(g.scene.kind==="video"){
         /* v57: video abhi decode nahi hui — frozen frame ki jagah saaf
