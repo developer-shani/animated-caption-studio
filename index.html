@@ -2276,6 +2276,10 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
 /* P0.5 — Color Match + style sheet entrance; stage size transition (cm/ss only) */
 @keyframes gradeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 .grade-sheet:not([hidden]),.style-sheet:not([hidden]){animation:gradeIn var(--t-med) var(--ease)}
+/* v76 fix: sheet band karte waqt koi animation nahi thi (hidden turant lagta
+   tha — sheet ek dum gayab). Band hone par gradeOut chale, phir hidden lage. */
+@keyframes gradeOut{to{opacity:0;transform:translateY(16px)}}
+.grade-sheet.grade-closing,.style-sheet.style-closing{animation:gradeOut var(--t-med) var(--ease) both}
 body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:max-height var(--t-med) var(--ease),width var(--t-med) var(--ease)}
 /* P0.6 — word-edit input focus ring + saved-word pulse */
 #wordEditInput{transition:border-color 150ms var(--ease),box-shadow 150ms var(--ease)}
@@ -2291,6 +2295,11 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 .hero.hero-enter>div>.hero-tagline,.hero.hero-enter>div>.hero-sub{animation:heroIn var(--t-hero) var(--ease) 80ms both}
 .hero.hero-enter>div>.hero-cta{animation:heroIn var(--t-hero) var(--ease) 160ms both}
 .hero.hero-enter>div>.hero-chips{animation:heroIn var(--t-hero) var(--ease) 240ms both}
+/* v76 fix (veil race): entrance parse time par shuru hoti thi — boot veil ke
+   peeche chal kar khatam ho jati thi, user ko kuch nazar nahi aata tha.
+   Ab .hero-enter lagte hi animation PAUSED rehti hai (hero opacity 0, veil
+   ke peeche chhupa), aur veil hatne par .hero-go lagte hi chalti hai. */
+.hero.hero-enter:not(.hero-go)>div>*{animation-play-state:paused}
 .hero.hero-done>div>*{animation:none}
 /* P1.9 — reveal-on-scroll, landing sections only (JS adds .reveal/.reveal-in) */
 .land-sec.reveal{opacity:0;transform:translateY(20px);transition:opacity 700ms var(--ease),transform 700ms var(--ease)}
@@ -2316,6 +2325,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   .modal-backdrop,.modal-backdrop .sheet{transition:none}
   .modal-backdrop .sheet{transform:none;opacity:1}
   .grade-sheet:not([hidden]),.style-sheet:not([hidden]){animation:none}
+  .grade-sheet.grade-closing,.style-sheet.style-closing{animation:none}
   .hero.hero-enter>div>*{animation:none}
   .land-sec.reveal{opacity:1;transform:none;transition:none}
   .word.sel,.rpm-pop,.play-btn.play-pulse,.status-pop{animation:none}
@@ -4530,6 +4540,9 @@ function gradeApplyReference(stats,thumb,label){
 function gradeOpenSheet(){
   var sheet=$("gradeSheet");if(!sheet)return;
   if(typeof closeStyleSheet==="function")closeStyleSheet();
+  /* v76 fix: band hone wali animation chal rahi ho to cancel karo. */
+  if(window.acsGradeCloseT)clearTimeout(window.acsGradeCloseT);
+  sheet.classList.remove("grade-closing");
   sheet.hidden=false;
   document.body.classList.add("cm-open");
   /* v76: stage shrink snap na kare — transition ke liye cm-anim rakho. */
@@ -4542,13 +4555,20 @@ function gradeOpenSheet(){
 }
 function gradeCloseSheet(){
   var sheet=$("gradeSheet");if(!sheet)return;
-  sheet.hidden=true;
   document.body.classList.remove("cm-open");
   /* v76: stage wapas aate waqt bhi transition rahe. */
   document.body.classList.add("cm-anim");
   if(window.acsCmAnimT)clearTimeout(window.acsCmAnimT);
   window.acsCmAnimT=setTimeout(function(){document.body.classList.remove("cm-anim")},350);
   var btn=$("ssAddRef");if(btn)btn.setAttribute("aria-expanded","false");
+  if(sheet.hidden)return;
+  /* v76 fix: pehle sheet.hidden=true turant lagta tha — sheet ek dum gayab
+     ho jati thi, band hone ki koi animation nahi thi. Ab gradeOut (300ms)
+     chale, phir hidden lage. Reduced motion par turant band karo. */
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){sheet.hidden=true;return;}
+  sheet.classList.add("grade-closing");
+  if(window.acsGradeCloseT)clearTimeout(window.acsGradeCloseT);
+  window.acsGradeCloseT=setTimeout(function(){sheet.hidden=true;sheet.classList.remove("grade-closing");},300);
 }
 window.acsCloseGrade=gradeCloseSheet;
 function gradeWire(){
@@ -5591,7 +5611,13 @@ function closeAspectDd(){var l=$("aspectSeg");if(l)l.hidden=true;var b=$("aspect
 document.querySelectorAll("#tplFilter button").forEach(function(b){
   b.addEventListener("click",function(){
     document.querySelectorAll("#tplFilter button").forEach(function(x){x.classList.remove("on")});
-    b.classList.add("on");buildTemplates();
+    b.classList.add("on");
+    /* v76 fix: buildTemplates() grid rebuild main thread ko ~150ms block karta
+       tha — tab ka 200ms background fade dikhe baghair hi khatam ho jata tha
+       (switch ek dum instant lagta tha). Pehle fade chalne do (220ms), phir
+       grid badlo. Tez tap par purana timer cancel ho jata hai. */
+    if(window.acsTplBuildT)clearTimeout(window.acsTplBuildT);
+    window.acsTplBuildT=setTimeout(buildTemplates,220);
   });
 });
 $("tplSearch").addEventListener("input",function(){buildTemplates()});
@@ -12362,6 +12388,9 @@ function acsEnsureStageVisible(){
 function openStyleSheet(){
   if(window.acsCloseGrade)window.acsCloseGrade();
   var sheet=$("styleSheet");
+  /* v76 fix: band hone wali animation chal rahi ho to cancel karo. */
+  if(window.acsSsCloseT)clearTimeout(window.acsSsCloseT);
+  sheet.classList.remove("style-closing");
   sheet.hidden=false;
   document.body.classList.add("ss-open");
   /* v76: stage shrink snap na kare. */
@@ -12377,7 +12406,7 @@ function openStyleSheet(){
   setTimeout(acsEnsureStageVisible,450);
 }
 function closeStyleSheet(){
-  $("styleSheet").hidden=true;
+  var sheet=$("styleSheet");if(!sheet)return;
   document.body.classList.remove("ss-open");
   /* v76: stage wapas aate waqt bhi transition rahe. */
   document.body.classList.add("ss-anim");
@@ -12385,6 +12414,12 @@ function closeStyleSheet(){
   window.acsSsAnimT=setTimeout(function(){document.body.classList.remove("ss-anim")},350);
   $("navStyles").setAttribute("aria-expanded","false");
   $("openStylesBtn").setAttribute("aria-expanded","false");
+  if(sheet.hidden)return;
+  /* v76 fix: grade sheet ki tarah — band hone par gradeOut chale, phir hidden. */
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){sheet.hidden=true;return;}
+  sheet.classList.add("style-closing");
+  if(window.acsSsCloseT)clearTimeout(window.acsSsCloseT);
+  window.acsSsCloseT=setTimeout(function(){sheet.hidden=true;sheet.classList.remove("style-closing");},300);
 }
 function toggleStyleSheet(){
   if($("styleSheet").hidden)openStyleSheet();else closeStyleSheet();
@@ -16342,12 +16377,31 @@ requestAnimationFrame(updateSsScroll);
 <script>
 /* v76 Awwwards motion — hero entrance, scroll-reveal, status fade. */
 (function(){
-  /* P1.8 hero entrance — first paint only. */
+  /* P1.8 hero entrance — veil ke peeche nahi, veil hatne par shuru ho.
+     v76 fix: pehle .hero-enter parse time par lagta tha; 800ms entrance boot
+     veil (z-index 99999) ke peeche chal kar khatam ho jata tha — user ko
+     hero hamesha bana hua milta tha. Ab entrance paused rehti hai jab tak
+     veil na hate (acsHideBootVeil wrap + poll fallback + 16s cap). */
   try{
     var hero=document.querySelector(".hero");
     if(hero&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       hero.classList.add("hero-enter");
-      setTimeout(function(){hero.classList.add("hero-done")},1100);
+      var heroGo=false;
+      function heroStart(){
+        if(heroGo)return;heroGo=true;
+        hero.classList.add("hero-go");
+        setTimeout(function(){hero.classList.add("hero-done")},1100);
+      }
+      function heroVeilHidden(){var v=document.getElementById("acsBootVeil");return !v||getComputedStyle(v).display==="none";}
+      if(heroVeilHidden()){heroStart();}
+      else{
+        var _heroHide=window.acsHideBootVeil;
+        if(typeof _heroHide==="function"){
+          window.acsHideBootVeil=function(){try{_heroHide();}catch(e){}heroStart();};
+        }
+        var _heroPoll=setInterval(function(){if(heroVeilHidden()){clearInterval(_heroPoll);heroStart();}},100);
+        setTimeout(function(){clearInterval(_heroPoll);heroStart();},16000);
+      }
     }
   }catch(e){}
   /* P1.9 reveal-on-scroll — landing sections only (.land-sec). */
