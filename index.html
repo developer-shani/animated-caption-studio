@@ -2074,6 +2074,9 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
 .earn-stat b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;
   font-size:32px;color:var(--text);line-height:1.1}
 .earn-stat span{color:var(--muted);font-size:12.5px;font-weight:700}
+.rpm-presets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.rpm-presets .btn{min-height:44px;padding:10px 16px}
+.rpm-big{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(44px,9vw,72px);font-weight:500;color:var(--amber-hi);line-height:1.05;margin:6px 0 4px}
 /* --- Earn leaderboard: coloured-initials DP, rank, referrals, last-month earning --- */
 .lb-list{display:grid;gap:10px;margin-top:18px}
 .lb-row{display:flex;align-items:center;gap:14px;border:1px solid var(--line);
@@ -2985,6 +2988,32 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
     </div>
   </section>
 
+  <section class="land-sec" data-page-sec="earn" aria-label="Views se kitni kamai — RPM estimator">
+    <p class="chapter">Chapter 04 — Views se kitni kamai</p>
+    <h2>More than $1 per 1000 views</h2>
+    <p class="lead">Apni videos par views lao, Lafzo se captions banao — aur har 1000 views par <b>$1 se zyada</b> kamao. Neeche apne views chuno aur dekho kitni kamai ban sakti hai.</p>
+    <div class="earn-panel">
+      <h3>Views se kamai — estimator</h3>
+      <p>Average RPM <b>$0.30</b> se professional RPM <b>$1</b> tak. Apne views chuno:</p>
+      <div class="f-field"><label for="rpmViews">Views — <b id="rpmViewsOut">100,000</b></label>
+      <input type="range" id="rpmViews" min="1000" max="10000000" step="1000" value="100000" style="width:100%;accent-color:var(--amber-hi);min-height:44px" aria-label="Views"></div>
+      <div class="rpm-presets">
+        <button class="btn rpm-preset" type="button" data-views="10000">10,000 views</button>
+        <button class="btn rpm-preset" type="button" data-views="100000">100,000 views</button>
+        <button class="btn rpm-preset" type="button" data-views="1000000">1,000,000 views</button>
+        <button class="btn rpm-preset" type="button" data-views="10000000">10,000,000 views</button>
+      </div>
+      <div class="rpm-big" id="rpmRange">$30 – $100</div>
+      <div class="earn-stats">
+        <div class="earn-stat"><b id="rpmLow">$30</b><span>Average RPM $0.30 par</span></div>
+        <div class="earn-stat"><b id="rpmHigh">$100</b><span>Professional RPM $1 par</span></div>
+        <div class="earn-stat"><b id="rpmViewsLbl">100,000</b><span>views par kamai</span></div>
+      </div>
+      <p class="note">Ye andaza hai — asli kamai views, audience aur ads par depend karti hai. Maslan 100,000 views par <b>$30 – $100</b>, aur 1,000,000 views par <b>$300 – $1,000</b>. Har earning ko <b>manual review team</b> check karti hai, aur <b>Gulshaan khud</b> bhi review karta hai — sirf real views aur real creators ko payment milti hai.</p>
+      <div class="hero-cta" style="margin:16px 0 0"><a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">Free video banao — views lao</a></div>
+    </div>
+  </section>
+
   <section class="land-sec" data-page-sec="pricing" id="pricing" aria-label="Plans">
     <p class="chapter">Chapter 01 — Pricing</p>
     <h2>Pricing — seedhi si</h2>
@@ -3168,6 +3197,8 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
     <span class="foot-mark">Lafzo<em aria-hidden="true">لفظو</em></span>
     <span><b>Lafzo</b> — har video ke captions, all languages supported.</span>
     <span><a href="#/studio">Roman Urdu captions</a> · <a href="#/studio">Urdu script captions</a> · <a href="#/guides">Reels captions guide</a> · <a href="#/pricing">Pricing</a> · <a href="#/earn">Earn — 30% commission</a></span>
+    <span>Free tools: <a href="/free-roman-urdu-captions/">Roman Urdu captions</a> · <a href="/urdu-captions/">Urdu captions</a> · <a href="/hindi-captions/">Hindi captions</a> · <a href="/auto-captions/">Auto captions</a> · <a href="/captions-for-reels/">Reels captions</a></span>
+    <span>Alternatives: <a href="/submagic-alternative/">Submagic alternative</a> · <a href="/captions-ai-alternative/">Captions.ai alternative</a> · <a href="/capcut-alternative/">CapCut alternative</a> · <a href="/veed-alternative/">VEED alternative</a> · <a href="/zapcap-alternative/">ZapCap alternative</a></span>
     <span>93 styles · no watermark · <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a></span>
   </footer>
 </div>
@@ -4511,8 +4542,12 @@ function animState(raw,t,appear){
   var dur=Math.max(.05,raw.end-raw.start);
   var isActive=t>=raw.start&&t<=raw.end+.05,isPast=t>raw.end;
   var scale=1,alpha=1,dy=0,dx=0,rot=0;
-  var since=(t-raw.start)/(.16/spd);
-  if(t<raw.start){alpha=appear?0:.34;scale=appear?.7:1}
+  /* v67: word-sync — animation bole gaye waqt par KHATAM ho (0.16s
+     pehle shuru), taake lafz apne bolne ke waqt par poora parhne layak
+     ho; pehle animation start ke BAAD chalti thi, lafz ~0.1s late
+     nazar aata tha. */
+  var _win=.16/spd,since=(t-(raw.start-_win))/_win;
+  if(since<0){alpha=appear?0:.34;scale=appear?.7:1}
   else if(since<1){
     var e=easeOutBack(clamp(since,0,1));
     alpha=clamp(since*1.6,0,1);
@@ -4830,8 +4865,11 @@ function drawCaptions(tRaw){
     var scriptPxQ=W*(tpl.qs||.175)*qScale,gapTop=W*.024*qScale;
     function qSmall(w,pxv){return makeItem(w,pxv,tpl.f3||"Archivo",false,
       tpl.w3||800,"#ffffff",{noKaraoke:true,forceCase:"upper"})}
+    /* v67: word-sync — fade bole gaye waqt par KHATAM ho (dur pehle
+       shuru), taake lafz start par poora parhne layak ho; pehle fade
+       start ke baad 0.30–0.38s chalti thi, lafz late nazar aata tha. */
     function qAlpha(it,dur){
-      it.alpha=clamp((t-it.raw.start)/dur,0,1);it.scale=1;it.dx=0;it.dy=0;
+      it.alpha=clamp((t-(it.raw.start-dur))/dur,0,1);it.scale=1;it.dx=0;it.dy=0;
     }
     function buildPre(spx){
       return preWords.map(function(w){
@@ -12604,23 +12642,19 @@ requestAnimationFrame(updateSsScroll);
         pre.splice(Math.min(1,pre.length),0,script);
         post=post.filter(function(w){return w!==script;});
       }
-      /* v62d: reveal tartib — parhne ki tartib mein (pre -> keyword ->
-         post), ek ek karke, fade-in. Speech timing jahan theek hai wahi,
-         lekin har agla lafz kam se kam 0.08s baad (kabhi aakhri pehle
-         nahi, kabhi sab aik saath nahi); phrase chhota ho to waqt mein
-         barabar baant do — kabhi random nahi. */
+      /* v67: word-sync — har lafz EXACT us ke bole gaye waqt par aaye.
+         _rev = Whisper ka asal start, koi shifting nahi: na 0.08s ka
+         monotonic push (tez bolne par lafz late ho jate thay), na
+         phrase mein barabar baantna (lafz bole jaane se PEHLE ya BAAD
+         mein aa jate thay — yahi early/late bug tha). Start na ho to
+         sirf tab fallback (start + i*step). */
       var _ord=pre.concat([ws[ki]],post),_n=_ord.length,
           _span=Math.max(0.3,end-start),
           _step=Math.max(0.08,Math.min(0.25,_span/_n)),_rv=[];
       _ord.forEach(function(w,i){
         var b=(typeof w.start==="number"&&isFinite(w.start))?w.start:start+i*_step;
-        _rv.push(Math.max(start,b));
+        _rv.push(b);
       });
-      for(var _ri=1;_ri<_n;_ri++){if(_rv[_ri]<_rv[_ri-1]+0.08)_rv[_ri]=_rv[_ri-1]+0.08;}
-      if(_n&&_rv[_n-1]>end-0.05){
-        var _e2=Math.max(start+0.1,end-0.05);
-        for(var _rj=0;_rj<_n;_rj++)_rv[_rj]=start+(_e2-start)*(_n===1?0:_rj/(_n-1));
-      }
       /* v62f: reveal style cycle — har lafz halki si mukhtalif animation
          (0 = sirf fade, 1 = fade + halka sa upar, 2 = fade + halka zoom);
          parhne ki tartib mein, preview = export. */
@@ -13243,10 +13277,12 @@ requestAnimationFrame(updateSsScroll);
       var qcs=(Q.capSize==null?100:Q.capSize)/100;
       var cy=H*((Q.capPos==null?45:Q.capPos)/100);
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs,qcs);ctx2.translate(-W/2,-cy);
-      /* v62d: lafz ek ek karke, parhne ki tartib mein, fade-in (0.2s) —
-         kabhi random nahi, kabhi aakhri pehle nahi. _rev qgenGroups mein
-         banta hai (speech timing, monotonic + evenly-spaced fallback). */
-      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);return Math.max(0,Math.min(1,(t-rs)/0.2));};
+      /* v67: word-sync — fade bole gaye waqt par KHATAM ho (0.2s pehle
+         shuru), taake lafz apne bolne ke waqt par poora parhne layak
+         ho; pehle fade start ke BAAD 0.2s chalti thi, lafz late nazar
+         aata tha. _rev qgenGroups mein banta hai (Whisper start, koi
+         shifting nahi). */
+      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);return Math.max(0,Math.min(1,(t-(rs-0.2))/0.2));};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
@@ -14173,6 +14209,25 @@ requestAnimationFrame(updateSsScroll);
     copyText(G.code,function(){if($("earnStatus"))$("earnStatus").innerHTML="<b>Code copy ho gaya:</b> "+esc(G.code)});
   });
   if($("earnShare"))$("earnShare").addEventListener("click",function(){doShare("earnStatus")});
+
+  /* ---- RPM estimator: views -> $0.30 (average) se $1 (professional) RPM ---- */
+  (function(){
+    var sl=$("rpmViews");if(!sl)return;
+    function money(n){return "$"+(n<10? n.toFixed(2) : Math.round(n).toLocaleString("en-US"))}
+    function paint(){
+      var v=Number(sl.value)||0;
+      var low=v/1000*0.30, high=v/1000*1;
+      if($("rpmViewsOut"))$("rpmViewsOut").textContent=v.toLocaleString("en-US");
+      if($("rpmViewsLbl"))$("rpmViewsLbl").textContent=v.toLocaleString("en-US");
+      if($("rpmLow"))$("rpmLow").textContent=money(low);
+      if($("rpmHigh"))$("rpmHigh").textContent=money(high);
+      if($("rpmRange"))$("rpmRange").textContent=money(low)+" – "+money(high);
+    }
+    sl.addEventListener("input",paint);
+    var presets=document.querySelectorAll(".rpm-preset");
+    presets.forEach(function(b){b.addEventListener("click",function(){sl.value=b.getAttribute("data-views");paint()})});
+    paint();
+  })();
   if($("authCopyLink"))$("authCopyLink").addEventListener("click",function(){
     copyText(refLink(),function(){});
   });
