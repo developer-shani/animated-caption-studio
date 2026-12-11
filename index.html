@@ -31,6 +31,7 @@
   --radius:16px;
 }
 *{box-sizing:border-box}
+html,body{overflow-x:hidden;overflow-x:clip}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Archivo,system-ui,sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
@@ -920,6 +921,17 @@ body[data-route="quran"] #studioControls{display:none}
   #qgenReciterSel{min-width:0}
   .qgen-method{min-width:120px}
   .seg button{padding:10px 4px;font-size:12px}
+  /* v63: Quran page 360px — reciter picker poora screen ke andar, koi
+     side overflow nahi; har control apni line par, full width. */
+  #qgenReciterBox .qgen-row{flex-direction:column;align-items:stretch}
+  #qgenReciterBox .qgen-row>*{width:100%;min-width:0;flex:none}
+  #qgenReciterBox .qgen-row label{display:flex;align-items:center;gap:8px;width:100%}
+  #qgenReciterBox .qgen-row input[type=number]{flex:1;width:auto}
+  #qgenReciterBox .qgen-row .btn{width:100%}
+  .qgen-step>*{min-width:0}
+  .preview-controls>*{min-width:0}
+  .qgen-wm-pos label{min-width:0}
+  .qgen-row select,.qgen-row input[type=number]{min-width:0}
 }
 @media(max-width:760px){
   #chatFab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
@@ -2173,13 +2185,22 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
    Chat FAB kabhi button/text par na aaye — neeche padding. Header ek saaf row. */
 .top-controls{display:block;margin-bottom:10px}
 .top-controls .row{display:flex;gap:8px;align-items:stretch}
-.top-controls .row .seg{flex:1;min-width:0}
+.top-controls .row .aspect-dd{flex:1;min-width:0;display:flex;justify-content:center;position:relative}
+.top-controls .row .aspect-dd-btn{min-height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.top-controls .row .top-row-export{flex:0 0 auto;min-height:38px;padding:0 12px;font-size:12.5px;white-space:nowrap}
+.aspect-dd-list{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:60;min-width:170px;display:grid;gap:4px}
+.aspect-dd-list[hidden]{display:none}
+.aspect-dd-list button{width:100%;text-align:center}
 .top-controls .row .styles-cta{flex:0 0 auto;width:auto;min-height:38px;padding:0 10px;font-size:12px;white-space:nowrap}
 .top-controls .row .styles-cta .aa{font-size:20px}
 /* v62: ONE preview — Quran route par upar wala stage hi preview hai */
 body[data-route="quran"] .qgen-stage{display:none}
 body[data-route="quran"] .transport{display:none}
 body[data-route="quran"] #sampleChip{display:none}
+/* v63: Quran transport — play/pause + progress + time, upar wale preview ke neeche (step-6 stage chhupa hai, transport wapas) */
+#qgenTransport{display:none;align-items:center;gap:10px;margin-top:12px}
+#qgenTransport input[type=range]{flex:1;accent-color:var(--accent);height:36px}
+body[data-route="quran"] #qgenTransport{display:flex}
 #qgenPosSize{display:none;gap:14px;margin:10px 0 2px}
 body[data-route="quran"] #qgenPosSize{display:flex}
 #qgenPosSize label{flex:1;min-width:0;display:grid;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
@@ -2191,12 +2212,19 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
 @media(max-width:760px){
   body[data-route="quran"] .top-controls{gap:6px;margin-bottom:8px}
   body[data-route="quran"] .top-controls .styles-cta{min-height:38px;font-size:12px;padding:0 8px}
-  body[data-route="quran"] .top-controls .seg button{min-height:36px;padding:6px 4px;font-size:11px}
+  body[data-route="quran"] .top-controls .aspect-dd-btn{min-height:36px;padding:6px 10px;font-size:11.5px}
+  body[data-route="quran"] .top-controls .top-row-export{min-height:36px;padding:6px 10px;font-size:11.5px}
   body[data-page="studio"][data-route="quran"] .layout{padding-bottom:160px}
   body[data-page="studio"]:not([data-route="quran"]) .layout{padding-bottom:160px}
   body[data-page="studio"]:not([data-route="quran"]) .toolbar{gap:6px}
   body[data-page="studio"]:not([data-route="quran"]) .studio-brand .brand-sub{display:none}
   body[data-page="studio"]:not([data-route="quran"]) .studio-brand{gap:6px}
+}
+@media(max-width:380px){
+  .top-controls .row{gap:6px}
+  .top-controls .row .styles-cta{padding:0 8px;font-size:11.5px}
+  .top-controls .row .aspect-dd-btn{padding:0 8px;font-size:11.5px}
+  .top-controls .row .top-row-export{padding:0 8px;font-size:11.5px}
 }
 </style>
 </head>
@@ -2449,11 +2477,15 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
     <div class="top-controls">
       <div class="row">
         <button class="styles-cta" id="openStylesBtn" type="button" aria-expanded="false"><span class="aa">Aa</span> Style badlo</button>
-        <div class="seg" id="aspectSeg">
-          <button data-aspect="9:16" class="on">9:16 Reel</button>
-          <button data-aspect="16:9">16:9 Video</button>
-          <button data-aspect="1:1">1:1 Post</button>
+        <div class="aspect-dd" id="aspectDd">
+          <button type="button" class="aspect-dd-btn" id="aspectDdBtn" aria-haspopup="true" aria-expanded="false"><span id="aspectDdLbl">9:16 Reel</span> ▾</button>
+          <div class="seg aspect-dd-list" id="aspectSeg" hidden>
+            <button data-aspect="9:16" class="on">9:16 Reel</button>
+            <button data-aspect="16:9">16:9 Video</button>
+            <button data-aspect="1:1">1:1 Post</button>
+          </div>
         </div>
+        <button type="button" class="btn primary top-row-export" id="topRowExportBtn">⬆ Export</button>
       </div>
     </div>
     <div class="stage-wrap">
@@ -2466,6 +2498,11 @@ body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;
       <div class="qgen-pos-size" id="qgenPosSize">
         <label><span>Caption position &#8593;&#8595; <b id="qgenCapPosVal">45%</b></span><input type="range" id="qgenCapPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche"></label>
         <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
+      </div>
+      <div class="qgen-transport" id="qgenTransport">
+        <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause">▶</button>
+        <input type="range" id="qgenScrub" min="0" max="1000" value="0" aria-label="Seek">
+        <div class="time" id="qgenTimeLbl">0.0 / 0.0s</div>
       </div>
       <div class="transport">
         <button class="play-btn" id="playBtn" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
@@ -3925,6 +3962,9 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 var cv=$("cv"),ctx=cv.getContext("2d"),video=$("srcVideo");
 function setAspect(a){
   state.aspect=a;
+  var dl=document.getElementById("aspectDdLbl");
+  if(dl){var ob=document.querySelector('#aspectSeg button[data-aspect="'+a+'"]');if(ob)dl.textContent=ob.textContent;}
+  document.querySelectorAll("#aspectSeg button").forEach(function(x){x.classList.toggle("on",x.dataset.aspect===a);});
   var stage=$("stage");stage.className="stage "+(a==="9:16"?"a916":a==="16:9"?"a169":"a11");
   /* HD default: preview aur export aik hi resolution par — 1080p best,
      720p sirf tab jab user khud halki quality chune (slow phone) */
@@ -4993,7 +5033,7 @@ function totalDuration(){
   return Math.max(last+.6,1);
 }
 function render(t){ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle="#000";ctx.fillRect(0,0,cv.width,cv.height);drawBackground(t);drawCaptions(t)}
-var loopLastKey="",loopLastScrub=-1,loopLastLbl="";
+var loopLastKey="",loopLastScrub=-1,loopLastLbl="",loopLastRenderMs=0;
 function loop(ts){
   var dt=state.lastTs?Math.min(.05,(ts-state.lastTs)/1000):0;state.lastTs=ts;
   /* export frame-by-frame khud render kar raha ho to preview loop
@@ -5017,8 +5057,12 @@ function loop(ts){
     state.contrast+"|"+state.stroke+"|"+state.shadow+"|"+state.grade.rev+"|"+
     state.upper+"|"+state.low+"|"+state.italic+"|"+state.weight+"|"+state.wordsPerLine+"|"+
     state.animSpeed+"|"+state.popIntensity+"|"+state.timingOffset;
-  if(state.playing||key!==loopLastKey){
-    loopLastKey=key;
+  /* v63: 30fps pacing — khelte hue bhi har rAF par poora render na karo;
+     frame chhoro, clock chalta rahe (laggy feel khatam). */
+  var nowMs=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+  var paceOk=!state.playing||nowMs-(loopLastRenderMs||0)>=33;
+  if((state.playing||key!==loopLastKey)&&paceOk){
+    loopLastKey=key;loopLastRenderMs=nowMs;
     render(t);
     var cc=document.getElementById("cloneCanvas");
     if(cc&&cc.offsetParent!==null){
@@ -5307,8 +5351,19 @@ document.querySelectorAll("#aspectSeg button").forEach(function(b){
     document.querySelectorAll("#aspectSeg button").forEach(function(x){x.classList.remove("on")});
     b.classList.add("on");setAspect(b.dataset.aspect);
     if(typeof syncCloneControls==="function")syncCloneControls();
+    var dl=$("aspectDdLbl");if(dl)dl.textContent=b.textContent;
+    if(typeof closeAspectDd==="function")closeAspectDd();
   });
 });
+/* v63: aspect ratio dropdown — tap par neeche khule, bahar tap / Esc par band */
+function closeAspectDd(){var l=$("aspectSeg");if(l)l.hidden=true;var b=$("aspectDdBtn");if(b)b.setAttribute("aria-expanded","false");}
+(function(){
+  var db=$("aspectDdBtn");if(!db)return;
+  db.addEventListener("click",function(e){e.stopPropagation();var l=$("aspectSeg");if(!l)return;var open=l.hidden;l.hidden=!open;db.setAttribute("aria-expanded",String(open));});
+  document.addEventListener("click",function(e){var dd=$("aspectDd");if(dd&&!dd.contains(e.target))closeAspectDd();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAspectDd();});
+  var trb=$("topRowExportBtn");if(trb)trb.addEventListener("click",function(){var b=document.getElementById("topExportBtn");if(b)b.click();});
+})();
 document.querySelectorAll("#tplFilter button").forEach(function(b){
   b.addEventListener("click",function(){
     document.querySelectorAll("#tplFilter button").forEach(function(x){x.classList.remove("on")});
@@ -12821,6 +12876,13 @@ requestAnimationFrame(updateSsScroll);
     try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
     try{var pb=$("qgenPlay");if(pb&&!Q.playing)pb.click();}catch(e){}
   }
+  /* v63: slider drag ke dauraan har oninput par poora 2MP redraw na karo —
+     aik animation frame mein aik redraw (rAF coalescing), page kabhi lag nahi karta. */
+  var qgenRedrawPending=false;
+  window.acsRedrawQuranSoon=function(){
+    if(qgenRedrawPending)return;qgenRedrawPending=true;
+    requestAnimationFrame(function(){qgenRedrawPending=false;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();});
+  };
   /* v62: Quran caption position + size sliders — preview ke neeche, oninput
      foran redraw (koi Apply nahi). Studio sliders se bhi sync rehta hai. */
   (function(){
@@ -12829,13 +12891,13 @@ requestAnimationFrame(updateSsScroll);
       Q.capPos=Number(qp.value);if(typeof state!=="undefined")state.posY=Q.capPos/100;
       var v=$("qgenCapPosVal");if(v)v.textContent=qp.value+"%";
       if(typeof syncCloneControls==="function")syncCloneControls();
-      if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+      if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
     });
     if(qs)qs.addEventListener("input",function(){
       Q.capSize=Number(qs.value);if(typeof state!=="undefined")state.sizeMul=Q.capSize/100;
       var v=$("qgenCapSizeVal");if(v)v.textContent=qs.value+"%";
       if(typeof syncCloneControls==="function")syncCloneControls();
-      if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+      if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
     });
   })();
   function addSceneFile(f,slot){
@@ -13089,9 +13151,8 @@ requestAnimationFrame(updateSsScroll);
       }
     }
     /* soft dark gradient behind the whole caption block */
-    var grad=ctx2.createLinearGradient(0,H*0.28,0,H*0.62);
-    grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(0.5,"rgba(0,0,0,0.55)");grad.addColorStop(1,"rgba(0,0,0,0)");
-    ctx2.fillStyle=grad;ctx2.fillRect(0,H*0.28,W,H*0.34);
+    if(!qgenDraw._grad){var _g=ctx2.createLinearGradient(0,H*0.28,0,H*0.62);_g.addColorStop(0,"rgba(0,0,0,0)");_g.addColorStop(0.5,"rgba(0,0,0,0.55)");_g.addColorStop(1,"rgba(0,0,0,0)");qgenDraw._grad=_g;}
+    ctx2.fillStyle=qgenDraw._grad;ctx2.fillRect(0,H*0.28,W,H*0.34);
     /* header top: Surah + ayat ref (toggle se band ho sakta hai) */
     if(Q.wm.ayahNo){
       ctx2.textAlign="center";ctx2.textBaseline="middle";
@@ -13226,6 +13287,7 @@ requestAnimationFrame(updateSsScroll);
         if(cvs&&cv2){var x2=cv2.getContext("2d");x2.clearRect(0,0,cv2.width,cv2.height);x2.drawImage(cvs,0,0);}
       }
     }catch(e){}
+    if(typeof qgenSyncTransport==="function")qgenSyncTransport();
   };
   /* v62e: koi bhi edit ho (style, rang, scene, ayat) — preview foran
      dikhao aur screen par le aao; user ko Preview dabana na pare. */
@@ -13238,7 +13300,8 @@ requestAnimationFrame(updateSsScroll);
   window.acsSetCap=function(pos,size){
     if(typeof pos==="number")Q.capPos=Math.max(0,Math.min(100,pos));
     if(typeof size==="number")Q.capSize=Math.max(50,Math.min(150,size));
-    if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+    if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+    else if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
   };
   /* --- BG Music library: aik waqt par aik track, halki awaz (bed) ---
      Track #1 Halaal Beats (0–55s). Naye tracks aayenge to BG_TRACKS mein
@@ -13434,11 +13497,20 @@ requestAnimationFrame(updateSsScroll);
       chatSave(m2);chatRender();
     }
     aiCancelFn=function(){aiCancelled=true;if(aiAbort){try{aiAbort.abort();}catch(e){}}finish(null,pk);};
-    aiGeminiReply(q,function(txt){
-      if(txt){finish(txt,pk||null);}
-      else if(pk){finish(null,pk);}
-      else{finish(null,null);}
-    });
+    /* v63: hard cap — 12s mein koi jawab na aaye to fetch roko aur topics
+       fallback foran do; typing indicator kabhi latka nahi rehta, page
+       kabhi stuck nahi hota (main thread busy ho to bhi). */
+    var chatCap=setTimeout(function(){if(!done){aiCancelled=true;if(aiAbort){try{aiAbort.abort();}catch(e){}}finish(null,pk);}},12000);
+    var _fin=finish;finish=function(a,b){clearTimeout(chatCap);_fin(a,b);};
+    try{
+      aiGeminiReply(q,function(txt){
+        var triedKey=false;try{triedKey=!!geminiKey();}catch(e){}
+        if(txt){finish(txt,pk||null);}
+        else if(pk){finish(triedKey?"AI se jawab nahi mila — ye idea dekho:":null,pk);}
+        else if(triedKey){finish("AI se jawab nahi mila (key ya net check karo). Is baare mein thora aur batao — kis cheez par reel banani hai? Jaise namaz, sabr, rizq, roza… ya neeche wali chips mein se koi dabao, main foran idea deta hoon.",null);}
+        else{finish(null,null);}
+      });
+    }catch(e){finish(null,pk);}
   }
   function openAiChat(){
     var ov=$("aiChatOverlay");if(!ov)return;
@@ -13516,7 +13588,29 @@ requestAnimationFrame(updateSsScroll);
     Q.playing=false;Q.playSrc=null;Q.playCtx=null;
     if(Q.raf){cancelAnimationFrame(Q.raf);Q.raf=null;}
     var pb=$("qgenPlay");if(pb)pb.textContent="▶ Preview chalao";
+    if(typeof qgenSyncTransport==="function")qgenSyncTransport();
   }
+  /* v63: Quran transport (upar wale preview ke neeche) — play/pause +
+     progress + time; step-6 wala qgenPlay hi asal handler hai. */
+  var qgenLastTrScrub=-1,qgenLastTrLbl="";
+  function qgenSyncTransport(){
+    var pb=$("qgenPlayBtn");if(pb)pb.textContent=Q.playing?"⏸":"▶";
+    var dur=(Q&&Q.audioDur)||0,t=(Q&&typeof Q.lastT==="number")?Q.lastT:0;
+    var sv=dur>0?Math.round(1000*Math.max(0,Math.min(1,t/dur))):0;
+    var sc=$("qgenScrub");if(sc&&sv!==qgenLastTrScrub){qgenLastTrScrub=sv;sc.value=sv;}
+    var lbl=t.toFixed(1)+" / "+dur.toFixed(1)+"s";
+    var tl=$("qgenTimeLbl");if(tl&&lbl!==qgenLastTrLbl){qgenLastTrLbl=lbl;tl.textContent=lbl;}
+  }
+  (function(){
+    var pb=$("qgenPlayBtn");if(pb)pb.addEventListener("click",function(){var p=$("qgenPlay");if(p)p.click();setTimeout(qgenSyncTransport,50);});
+    var sc=$("qgenScrub");if(sc)sc.addEventListener("input",function(){
+      var dur=(Q&&Q.audioDur)||0;if(!dur)return;
+      var t=dur*Number(sc.value)/1000;
+      if(Q.playing){stopPreview();Q.playFrom=t;var p=$("qgenPlay");if(p)p.click();}
+      else{Q.lastT=t;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}
+      qgenSyncTransport();
+    });
+  })();
   $("qgenPlay").addEventListener("click",async function(){
     if(Q.playing){stopPreview();return;}
     if(!Q.analyzed||!Q.words.length){setStatus("<b>Pehle Analyze karo</b> — phir preview chalega.");return;}
@@ -13553,7 +13647,12 @@ requestAnimationFrame(updateSsScroll);
           }
         });
         Q.lastT=t;
-        qgenDraw(t);
+        /* v63: 30fps pacing — har rAF par 2MP canvas na banao; frame chhoro,
+           audio clock chalta rehta hai (main thread par bojh kam, chat
+           aur UI kabhi atak te nahi). */
+        var _now=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+        if(_now-(Q._lastDrawMs||0)>=33){Q._lastDrawMs=_now;qgenDraw(t);}
+        if(typeof qgenSyncTransport==="function")qgenSyncTransport();
         Q.raf=requestAnimationFrame(loop);
       })();
     }catch(e){
