@@ -3708,6 +3708,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             <section class="admin-panel" data-adm-panel="users">
         <h4 class="adm-h">Saare users — Firestore (acs_users)</h4>
         <div class="status" id="admUsersStatus" style="margin-top:0">Users load karne ke liye Refresh dabao. List sirf tab aayegi jab tum <b>gulshaankhan2@gmail.com</b> se login ho aur Firestore rules mein <b>acs_users</b> ki permission lagi ho.</div>
+        <div class="admin-stats" id="admUsersSummary" hidden></div>
         <div id="admUsersList"><p class="note">Abhi users load nahi hue.</p></div>
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshUsers" type="button">Users refresh karo</button>
@@ -16263,10 +16264,45 @@ requestAnimationFrame(updateSsScroll);
     var pro=u.pro||Number(u.planUntil||0)>Date.now();
     return pro?(u.plan||"Pro"):"Free";
   }
+  /* users summary dashboard — wohi loaded acs_users data, koi extra read nahi.
+     Owner total mein ginna hai (jaisa admTotalUsers), baqi stats sirf users ke. */
+  function pktDay(t){
+    try{return new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Karachi"})}catch(e){
+      var d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  }
+  function paintUsersSummary(users){
+    var box=$("admUsersSummary");if(!box)return;
+    if(!users.length){box.hidden=true;box.innerHTML="";return}
+    var today=pktDay(Date.now());
+    var naye=0,free=0,paid=0,basic=0,pro=0,life=0,credits=0,videos=0;
+    users.forEach(function(u){
+      if(String(u.email||"").toLowerCase()===OWNER_EMAIL)return;
+      var t=Number(u.createdAt||0);
+      if(!t&&u.createdAt&&u.createdAt.toDate)t=u.createdAt.toDate().getTime();
+      if(t&&pktDay(t)===today)naye++;
+      if(u.pro||Number(u.planUntil||0)>Date.now()){
+        paid++;
+        var pl=String(u.plan||"Pro");
+        if(pl==="Basic")basic++;else if(pl==="Lifetime")life++;else pro++;
+      }else free++;
+      credits+=Number(u.credits||0);
+      videos+=Number(u.videos||0);
+    });
+    function card(n,label){return '<div class="admin-stat"><b>'+n+'</b><span>'+label+'</span></div>'}
+    box.innerHTML=
+      card(users.length,"Total users")+
+      card(naye,"Aaj ke naye users")+
+      card(free,"Free users")+
+      card(paid,"Paid users · Basic "+basic+", Pro "+pro+", Lifetime "+life)+
+      card(credits.toLocaleString(),"Users ke credits")+
+      card(videos.toLocaleString(),"Videos bani (users)");
+    box.hidden=false;
+  }
   function loadAdminUsers(){
     var box=$("admUsersList"),st=$("admUsersStatus");
     if(!box||!isOwnerUser(currentUser))return;
     if(!db){st.innerHTML="<b>Login system load nahi hua</b> — internet check karke page refresh karo.";return}
+    if($("admUsersSummary"))$("admUsersSummary").hidden=true;
     st.textContent="Users load ho rahe hain…";
     var usersP=db.collection("acs_users").orderBy("createdAt","desc").limit(500).get();
     var refsP=db.collection("acs_referrals").get().catch(function(){return null});
@@ -16286,6 +16322,7 @@ requestAnimationFrame(updateSsScroll);
         }
       });
       if($("admTotalUsers"))$("admTotalUsers").textContent=users.length;
+      paintUsersSummary(users);
       if($("admRefTotal"))$("admRefTotal").textContent=res[1]?totalRefs:"–";
       if($("admSalesTotal"))$("admSalesTotal").textContent=res[2]?totalSales:"–";
       st.innerHTML="<b>Total users: "+users.length+"</b>"+(users.length>=500?" (pehle 500 dikh rahe hain)":"")+
@@ -16320,6 +16357,7 @@ requestAnimationFrame(updateSsScroll);
         }).join("")+'</tbody></table></div>';
     }).catch(function(err){
       if($("admTotalUsers"))$("admTotalUsers").textContent="–";
+      if($("admUsersSummary"))$("admUsersSummary").hidden=true;
       st.innerHTML="<b>Users list nahi aayi.</b> Firestore rules abhi publish nahi hue lagte hain.";
       box.innerHTML='<div class="setup-box"><h4>Setup baqi hai — Firestore rules publish karo</h4>'+
         '<p>Ye list sirf tab aayegi jab tum <b>gulshaankhan2@gmail.com</b> se login ho aur Firestore rules mein '+
