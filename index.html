@@ -2431,6 +2431,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/earn" data-route="earn"><span class="idx">05</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
@@ -2516,6 +2517,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/earn" data-route="earn"><span class="idx">05</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
@@ -13178,6 +13180,7 @@ requestAnimationFrame(updateSsScroll);
   window.acsOpenAdmin=openAdmin;
   function closeAdmin(){$("adminModal").classList.remove("open")}
   if($("topAdmin"))$("topAdmin").addEventListener("click",openAdmin);
+  document.querySelectorAll(".menu-admin").forEach(function(b){b.addEventListener("click",function(){setTimeout(openAdmin,120)});});
   if($("adminClose"))$("adminClose").addEventListener("click",closeAdmin);
   if($("admClose2"))$("admClose2").addEventListener("click",closeAdmin);
   $("adminModal").addEventListener("click",function(e){
