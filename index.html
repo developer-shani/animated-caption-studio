@@ -947,7 +947,9 @@ body[data-route="quran"] #studioControls{display:none}
 #qgenEasyControls{border:1px solid rgba(226,166,61,.4);border-radius:18px;padding:16px;background:linear-gradient(165deg,rgba(244,201,106,.09),rgba(255,255,255,.015) 60%);margin-top:12px}
 #qgenEasyControls input[type=range]{accent-color:var(--accent)}
 /* v123: Quran mein ghusne se PEHLE 2 option — pehli screen, andar nahi */
-#qgenModeGate{position:fixed;inset:0;z-index:135;background:radial-gradient(90vmin 60vmin at 50% 0%,rgba(226,166,61,.20),rgba(8,6,4,.97) 62%);display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+#qgenModeGate{position:fixed;inset:0;z-index:9000;background:radial-gradient(90vmin 60vmin at 50% 0%,#2a1f0e,#0a0908 62%);display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.qgen-mode{background:linear-gradient(160deg,rgba(255,246,224,.09),rgba(255,255,255,.03) 55%)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(244,201,106,.28)!important;box-shadow:inset 0 1px 0 rgba(255,246,224,.14),0 18px 44px rgba(0,0,0,.45)}
+.qgen-mode span b{display:inline;font-size:inherit;color:var(--text)}
 .qgen-gate-box{animation:gateIn .45s cubic-bezier(.2,.9,.25,1) both}
 @keyframes gateIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 .qgen-gate-kicker{font-size:11px;font-weight:800;letter-spacing:.34em;color:var(--accent);margin-bottom:8px}
