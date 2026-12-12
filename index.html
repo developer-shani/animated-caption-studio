@@ -1934,6 +1934,18 @@ body[data-route="quran"] #topExportBtn{display:none}
 .exp-overlay-eta{font-size:17px}
 .exp-cancel-btn{margin-top:20px;min-height:50px;padding:0 30px;border-radius:999px;border:1px solid rgba(255,138,138,.55);background:rgba(255,92,92,.08);color:#ff9a9a;font-weight:800;font-size:15px;cursor:pointer;transition:background .18s ease,transform .18s ease}
 .exp-cancel-btn:active{transform:scale(.97);background:rgba(255,92,92,.18)}
+/* v132: export ke dauraan Snake game — banda bore na ho */
+.exp-game{margin-top:18px;border:1px solid rgba(244,201,106,.22);border-radius:18px;padding:12px;background:rgba(0,0,0,.28)}
+.exp-game-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.exp-game-head b{color:var(--amber-hi)}
+#expGameCanvas{display:block;width:100%;height:auto;border-radius:12px;background:#100d09;touch-action:none}
+.exp-game-pad{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.exp-game-pad button{width:52px;height:44px;border-radius:12px;border:1px solid rgba(244,201,106,.35);background:rgba(244,201,106,.08);color:var(--amber-hi);font-size:18px;cursor:pointer}
+.exp-game-pad button:active{background:rgba(244,201,106,.22)}
+.exp-game-hint{margin-top:8px;font-size:11.5px;color:var(--muted)}
+.exp-ring-wrap{width:150px;height:150px}
+.exp-ring{width:150px;height:150px}
+.exp-overlay-pct{font-size:46px}
 /* Export success — khaas moment: animated check + Preview / Edit */
 .exp-cele{display:grid;place-items:center;margin:6px 0 2px}
 .exp-cele-tick{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
@@ -7308,6 +7320,7 @@ function acsExpOverlayShow(){
     acsExpOverlaySet(0,"Tayyar ho raha hai…");
     if(acsExpTick)clearInterval(acsExpTick);
     acsExpTick=setInterval(acsExpEtaPaint,500);
+    acsSnakeStart();
   }
 }
 document.addEventListener("click",function(e){
@@ -7332,7 +7345,88 @@ function acsExpOverlaySet(p,label){
     else if(label){eta.textContent=label;}
   }
 }
-function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;if(acsExpTick){clearInterval(acsExpTick);acsExpTick=null;}}
+function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;if(acsExpTick){clearInterval(acsExpTick);acsExpTick=null;}acsSnakeStop();}
+/* v132: Snake mini-game export/analyze overlay mein */
+var acsSnakeTimer=null,acsSnake=null;
+function acsSnakeReset(){
+  acsSnake={x:10,y:6,dx:1,dy:0,body:[[10,6],[9,6],[8,6]],food:[15,6],score:0,cols:20,rows:12};
+  var sc=$("expGameScore");if(sc)sc.textContent="Score: 0";
+}
+function acsSnakeFood(){
+  var g=acsSnake;
+  while(true){
+    var fx=Math.floor(Math.random()*g.cols),fy=Math.floor(Math.random()*g.rows);
+    if(!g.body.some(function(b){return b[0]===fx&&b[1]===fy;})){g.food=[fx,fy];return;}
+  }
+}
+function acsSnakeDraw(){
+  var cv=$("expGameCanvas");if(!cv||!acsSnake)return;
+  var ctx=cv.getContext("2d"),g=acsSnake,cw=cv.width/g.cols,ch=cv.height/g.rows;
+  ctx.fillStyle="#100d09";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle="rgba(242,233,216,.05)";ctx.lineWidth=1;
+  for(var i=1;i<g.cols;i++){ctx.beginPath();ctx.moveTo(i*cw,0);ctx.lineTo(i*cw,cv.height);ctx.stroke();}
+  for(var j=1;j<g.rows;j++){ctx.beginPath();ctx.moveTo(0,j*ch);ctx.lineTo(cv.width,j*ch);ctx.stroke();}
+  ctx.fillStyle="#f4c96a";
+  ctx.beginPath();ctx.arc(g.food[0]*cw+cw/2,g.food[1]*ch+ch/2,Math.min(cw,ch)*0.34,0,7);ctx.fill();
+  g.body.forEach(function(b,idx){
+    ctx.fillStyle=idx===0?"#fff0c4":"#e2a63d";
+    var pad=idx===0?1:2;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(b[0]*cw+pad,b[1]*ch+pad,cw-pad*2,ch-pad*2,4);else ctx.rect(b[0]*cw+pad,b[1]*ch+pad,cw-pad*2,ch-pad*2);
+    ctx.fill();
+  });
+}
+function acsSnakeStep(){
+  var g=acsSnake;if(!g)return;
+  g.x+=g.dx;g.y+=g.dy;
+  if(g.x<0||g.y<0||g.x>=g.cols||g.y>=g.rows||g.body.some(function(b){return b[0]===g.x&&b[1]===g.y;})){
+    acsSnakeReset();acsSnakeDraw();return;
+  }
+  g.body.unshift([g.x,g.y]);
+  if(g.x===g.food[0]&&g.y===g.food[1]){
+    g.score+=10;var sc=$("expGameScore");if(sc)sc.textContent="Score: "+g.score;
+    acsSnakeFood();
+  }else g.body.pop();
+  acsSnakeDraw();
+}
+function acsSnakeDir(d){
+  var g=acsSnake;if(!g)return;
+  if(d==="left"&&g.dx!==1){g.dx=-1;g.dy=0;}
+  else if(d==="right"&&g.dx!==-1){g.dx=1;g.dy=0;}
+  else if(d==="up"&&g.dy!==1){g.dx=0;g.dy=-1;}
+  else if(d==="down"&&g.dy!==-1){g.dx=0;g.dy=1;}
+}
+function acsSnakeStart(){
+  if(acsSnakeTimer)return;
+  if(!acsSnake)acsSnakeReset();
+  acsSnakeDraw();
+  acsSnakeTimer=setInterval(acsSnakeStep,150);
+}
+function acsSnakeStop(){
+  if(acsSnakeTimer){clearInterval(acsSnakeTimer);acsSnakeTimer=null;}
+}
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest(".exp-game-pad button"):null;
+  if(b)acsSnakeDir(b.getAttribute("data-dir"));
+});
+(function(){
+  var sx=0,sy=0;
+  document.addEventListener("touchstart",function(e){
+    if(e.target&&e.target.id==="expGameCanvas"){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}
+  },{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(e.target&&e.target.id==="expGameCanvas"){
+      var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+      acsSnakeDir(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+    }
+  },{passive:true});
+  document.addEventListener("keydown",function(e){
+    var o=$("expOverlay");if(!o||o.hidden)return;
+    var map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+    if(map[e.key]){e.preventDefault();acsSnakeDir(map[e.key]);}
+  });
+})();
 /* Analyze progress overlay — export wale overlay ka hi pattern (poori
    screen, blur, bara %, baaki waqt), lekin Analyze ke stages ke saath:
    stage saade lafzon mein + % + guzra waqt + baaki waqt. Slow net par
@@ -7341,7 +7435,7 @@ function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;if(acsExpT
 var acsAnT0=0,acsAnTick=null,acsAnP=0;
 function acsAnalyzeShow(label){
   var o=$("expOverlay");if(!o)return;
-  o.hidden=false;acsAnT0=Date.now();acsAnP=0;
+  o.hidden=false;acsAnT0=Date.now();acsAnP=0;acsSnakeStart();
   var sub=$("expOverlaySub");if(sub)sub.textContent=label||"Analyze ho raha hai…";
   acsAnalyzePaint();
   if(acsAnTick)clearInterval(acsAnTick);
@@ -7368,6 +7462,7 @@ function acsAnalyzePaint(){
 }
 function acsAnalyzeHide(){
   if(acsAnTick){clearInterval(acsAnTick);acsAnTick=null;}
+  acsSnakeStop();
   var o=$("expOverlay");if(o)o.hidden=true;
   var sub=$("expOverlaySub");if(sub)sub.textContent="Screen on rakho, tab band na karo";
 }
@@ -17875,6 +17970,17 @@ requestAnimationFrame(updateSsScroll);
     <div class="exp-overlay-bar"><i id="expOverlayBar"></i></div>
     <div class="exp-overlay-eta" id="expOverlayEta">Tayyar ho raha hai…</div>
     <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
+    <div class="exp-game">
+      <div class="exp-game-head"><span>Waqt guzaaro — Snake khelo</span><b id="expGameScore">Score: 0</b></div>
+      <canvas id="expGameCanvas" width="280" height="168" aria-label="Snake game"></canvas>
+      <div class="exp-game-pad">
+        <button type="button" data-dir="left" aria-label="Left">&#8592;</button>
+        <button type="button" data-dir="up" aria-label="Up">&#8593;</button>
+        <button type="button" data-dir="down" aria-label="Down">&#8595;</button>
+        <button type="button" data-dir="right" aria-label="Right">&#8594;</button>
+      </div>
+      <div class="exp-game-hint">Canvas par swipe karo ya teer wale button dabao. Sunehra dana khao, deewar se bacho.</div>
+    </div>
     <button type="button" id="expCancelBtn" class="exp-cancel-btn">Export cancel karo</button>
   </div>
 </div>
