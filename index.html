@@ -976,7 +976,7 @@ body[data-route="quran"] #studioControls{display:none}
 .plan .tag{align-self:flex-start;background:var(--accent);color:#111;font-weight:900;font-size:12px;border-radius:999px;padding:5px 11px;margin-bottom:12px}
 .plan h3{margin:0;font-size:18px}
 .plan .price{margin:12px 0 2px;font-size:38px;font-weight:900;letter-spacing:-.02em}
-.plan .was{color:var(--muted);text-decoration:line-through;font-weight:700}
+.plan .was{color:var(--muted);text-decoration:line-through;font-weight:700;font-size:.55em}
 .plan .per{color:var(--muted);font-size:13.5px;margin-bottom:16px}
 .plan ul{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:9px;color:var(--muted);font-size:14.5px;line-height:1.5}
 .plan ul b{color:var(--text)}
@@ -3078,8 +3078,8 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       <thead><tr><th>Plan</th><th>Qeemat</th><th>Tumhara 30%</th></tr></thead>
       <tbody>
         <tr><td>Basic</td><td>Rs 499 / month</td><td><b>Rs 150</b></td></tr>
-        <tr><td>Pro</td><td>Rs 1,499 / 3 months</td><td><b>Rs 450</b></td></tr>
-        <tr><td>Lifetime</td><td>Rs 4,999 aik dafa</td><td><b>Rs 1,500</b></td></tr>
+        <tr><td>Pro</td><td>Rs 999 / 3 months — pehle 100 users ke liye offer (pehle Rs 1,499)</td><td><b>Rs 300</b></td></tr>
+        <tr><td>Lifetime</td><td>Rs 2,900 aik dafa — offer chal rahi hai (pehle Rs 4,999)</td><td><b>Rs 870</b></td></tr>
       </tbody>
     </table>
     <p class="note" style="margin-top:12px">Is ke ilawa: tumhare code se register karne wale dost ko <b>+5 bonus credits</b> milte hain, aur jab wo apni pehli video generate karta hai to tumhe <b>+30 credits</b> unlock hote hain. Tumhara coupon koi successfully use kare to coupon owner ko bhi <b>+5 credits</b> milte hain.</p>
@@ -3183,8 +3183,8 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       <div class="plan pop">
         <span class="tag">MOST POPULAR</span>
         <h3>Pro</h3>
-        <div class="price">Rs 1,499</div>
-        <div class="per">3 months ke liye</div>
+        <div class="price">Rs 999 <span class="was">Rs 1,499</span></div>
+        <div class="per">3 months ke liye — pehle 100 users ke liye offer</div>
         <div class="per-credit">500 credits = 100 videos</div>
         <ul>
           <li><b>500 credits</b> (= 100 videos)</li>
@@ -3192,14 +3192,14 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <li class="soon">Quran video automation <span class="soon-badge">Coming Soon</span></li>
           <li class="soon">Motivational video automation <span class="soon-badge">Coming Soon</span></li>
         </ul>
-        <p class="earn-line">Share karo to har Pro sale par <b>Rs 450 commission</b> (30%).</p>
-        <button class="btn primary buy-plan" type="button" data-plan="Pro" data-amount="1499" data-months="3" data-credits="500">Pro lo — Rs 1,499</button>
+        <p class="earn-line">Share karo to har Pro sale par <b>Rs 300 commission</b> (30%).</p>
+        <button class="btn primary buy-plan" type="button" data-plan="Pro" data-amount="999" data-months="3" data-credits="500">Pro lo — Rs 999</button>
       </div>
       <div class="plan">
         <span class="tag best">BEST VALUE</span>
         <h3>Lifetime</h3>
-        <div class="price">Rs 4,999</div>
-        <div class="per">aik dafa — phir kabhi payment nahi</div>
+        <div class="price">Rs 2,900 <span class="was">Rs 4,999</span></div>
+        <div class="per">aik dafa — offer chal rahi hai, phir kabhi payment nahi</div>
         <div class="per-credit">1000 credits = 200 videos</div>
         <ul>
           <li><b>1000 credits</b> (= 200 videos)</li>
@@ -3208,8 +3208,8 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <li class="soon">Motivational video automation <span class="soon-badge">Coming Soon</span></li>
           <li>Saari <b>Coming Soon features</b> bhi hamesha ke liye shaamil</li>
         </ul>
-        <p class="earn-line">Share karo to har Lifetime sale par <b>Rs 1,500 commission</b> (30%).</p>
-        <button class="btn buy-plan" type="button" data-plan="Lifetime" data-amount="4999" data-months="1200" data-credits="1000">Lifetime lo — Rs 4,999</button>
+        <p class="earn-line">Share karo to har Lifetime sale par <b>Rs 870 commission</b> (30%).</p>
+        <button class="btn buy-plan" type="button" data-plan="Lifetime" data-amount="2900" data-months="1200" data-credits="1000">Lifetime lo — Rs 2,900</button>
       </div>
     </div>
     <p class="note" style="margin-top:16px">Payment JazzCash, UBL ya Binance se karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin bhejo — admin approve karega aur plan on ho jayega. Basic ke 100 credits har month refill hote hain jab tak plan active hai; Pro ke 500 credits 3 months ke liye aur Lifetime ke 1000 credits aik dafa milte hain.</p>
@@ -3222,7 +3222,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <div class="earn">
       <div class="how-card"><div class="n">25</div><h3>Free plan</h3><p>Signup par 25 credits free — 5 free videos. Purane (existing) users ko bhi launch grant mein 25 credits mile, aik dafa har account par.</p></div>
       <div class="how-card"><div class="n">+30</div><h3>Dost ko refer karo</h3><p>Tumhare link ya code se dost register kare aur pehli video generate kare to tumhe +30 credits unlock honge — aur dost ko code lagane par +5 bonus credits. Tumhara coupon koi use kare to tumhe +5 credits bhi.</p></div>
-      <div class="how-card"><div class="n">30%</div><h3>Commission kamao</h3><p>Tumhare link se jo bhi Basic (Rs 150), Pro (Rs 450) ya Lifetime (Rs 1,500) lega, us ki qeemat ka 30% tumhara. <a href="#/earn" style="color:#e2a63d;font-weight:700;text-decoration:none">Earn page kholo</a></p></div>
+      <div class="how-card"><div class="n">30%</div><h3>Commission kamao</h3><p>Tumhare link se jo bhi Basic (Rs 150), Pro (Rs 300) ya Lifetime (Rs 870) lega, us ki qeemat ka 30% tumhara. <a href="#/earn" style="color:#e2a63d;font-weight:700;text-decoration:none">Earn page kholo</a></p></div>
     </div>
     <div class="hero-cta"><button class="btn primary" id="earnOpen" type="button">Mere credits kholo</button></div>
   </section>
@@ -3235,8 +3235,8 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <details><summary>Watermark aayega?</summary><p>Nahi. Export ki hui video par koi watermark nahi hota — free ho ya Pro.</p></details>
     <details><summary>Kaun kaun si languages supported hain?</summary><p>All languages supported. Default Auto-detect hai — jo language video mein boli hai, captions usi mein bante hain. Urdu/Hindi par captions Roman mein aate hain, aur Urdu script (Nastaliq), Roman Urdu, Hindi Roman aur English ke alag options bhi hain.</p></details>
     <details><summary>Account banana lazmi hai?</summary><p>Haan, captions banane aur export karne ke liye login lazmi hai. Signup par 25 credits free milte hain, aur credits, coupon aur earning tumhare account mein mehfooz rehte hain.</p></details>
-    <details><summary>Plan kaise milega?</summary><p>Plan chuno (Basic Rs 499/month, Pro Rs 1,499 / 3 months, Lifetime Rs 4,999 aik dafa), JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur plan ke credits tumhare account mein aa jayenge.</p></details>
-    <details><summary>Share karke paisay kaise kamaon?</summary><p>Har account ko apna referral link aur code milta hai. Tumhare link se jo bhi paid plan lega, us ki qeemat ka 30% commission tumhara hoga — Basic par Rs 150, Pro par Rs 450, Lifetime par Rs 1,500. Detail Earn page par hai.</p></details>
+    <details><summary>Plan kaise milega?</summary><p>Plan chuno (Basic Rs 499/month, Pro Rs 999 / 3 months — pehle 100 users ke liye offer, Lifetime Rs 2,900 aik dafa — offer chal rahi hai), JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur plan ke credits tumhare account mein aa jayenge.</p></details>
+    <details><summary>Share karke paisay kaise kamaon?</summary><p>Har account ko apna referral link aur code milta hai. Tumhare link se jo bhi paid plan lega, us ki qeemat ka 30% commission tumhara hoga — Basic par Rs 150, Pro par Rs 300, Lifetime par Rs 870. Detail Earn page par hai.</p></details>
   </section>
 
   <section class="land-sec" data-page-sec="guides" aria-label="Guides">
@@ -3274,7 +3274,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       <tr><td><b>VEED</b></td><td>Creator takreeban $12–12.25/month (yearly)*</td><td>Har searched kaam ke liye alag free tool page — organic search is ka #1 channel hai (50.5%).</td></tr>
       <tr><td><b>CapCut</b></td><td>Pro $19.99/month*</td><td>Scale: 700M monthly users ka dawa, template pages ki bharmar. Chhoti site is se muqabla nahi kar sakti.</td></tr>
       <tr><td><b>Captions</b></td><td>Max $29.99/month</td><td>Brand hi generic lafz hai — “captions” aur “ai caption generator” par #1, press links ke saath.</td></tr>
-      <tr><td><b>Lafzo (ye)</b></td><td>Basic Rs 499/month · Pro Rs 1,499 / 3 months · Lifetime Rs 4,999 aik dafa</td><td>Roman Urdu + Urdu script, 93 styles, signup par 25 credits free, koi watermark nahi.</td></tr>
+      <tr><td><b>Lafzo (ye)</b></td><td>Basic Rs 499/month · Pro Rs 999 / 3 months (pehle 100 users offer) · Lifetime Rs 2,900 aik dafa (offer)</td><td>Roman Urdu + Urdu script, 93 styles, signup par 25 credits free, koi watermark nahi.</td></tr>
       </tbody></table>
       <p class="src">* VEED ki pricing page 10 Dec 2026 ko live render nahi hui, is liye ye figure third-party trackers se hai. CapCut khud kehta hai prices “for reference only” hain aur region/platform se badalte hain. Traffic/authority numbers bhi third-party estimates hain, Google data nahi.</p>
       <p class="src">Sources: <a href="https://zapcap.ai/pricing/" target="_blank" rel="noopener">zapcap.ai/pricing</a> · <a href="https://www.submagic.co/pricing" target="_blank" rel="noopener">submagic.co/pricing</a> · <a href="https://www.veed.io/pricing" target="_blank" rel="noopener">veed.io/pricing</a> · <a href="https://www.capcut.com/pricing" target="_blank" rel="noopener">capcut.com/pricing</a> · <a href="https://captions.ai/pricing" target="_blank" rel="noopener">captions.ai/pricing</a></p>
@@ -3429,7 +3429,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   </div>
 </div>
 <div class="credit-empty" id="creditEmpty" role="alert" hidden>
-  <p><b>Credits khatam ho gaye hain — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account banayen aur aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo: Basic Rs 499, Pro Rs 1,499, Lifetime Rs 4,999.</p>
+  <p><b>Credits khatam ho gaye hain — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account banayen aur aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo: Basic Rs 499, Pro Rs 999 (pehle 100 users ke liye), Lifetime Rs 2,900 offer.</p>
   <div class="g-row">
     <a class="btn primary" href="#/pricing" id="creditEmptyPlans" style="text-decoration:none;display:inline-flex;align-items:center">Plans dekho</a>
     <a class="btn" href="#/earn" id="creditEmptyEarn" style="text-decoration:none;display:inline-flex;align-items:center">Refer karke kamao</a>
@@ -3438,7 +3438,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   </div>
 </div>
 <div class="credit-empty" id="creditLow" role="status" aria-live="polite" hidden>
-  <p><b>Credits kam reh gaye hain (sirf <span id="creditLowN">10</span>) — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account bana kar aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo.</p>
+  <p><b>Credits kam reh gaye hain (sirf <span id="creditLowN">10</span>) — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account bana kar aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo: Basic Rs 499, Pro Rs 999 (pehle 100 users ke liye), Lifetime Rs 2,900 offer.</p>
   <div class="g-row">
     <a class="btn primary" href="#/earn" id="creditLowEarn" style="text-decoration:none;display:inline-flex;align-items:center">Refer karke kamao</a>
     <button class="btn" id="creditLowCode" type="button">Mera code copy karo</button>
@@ -3572,7 +3572,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 
       <div class="g-block">
         <h4>Ya plan le lo</h4>
-        <p>Basic Rs 499/month (100 credits = 20 videos) · Pro Rs 1,499 / 3 months (500 credits = 100 videos) · Lifetime Rs 4,999 aik dafa (1000 credits = 200 videos).</p>
+        <p>Basic Rs 499/month (100 credits = 20 videos) · Pro Rs 999 / 3 months, pehle 100 users ke liye offer (500 credits = 100 videos) · Lifetime Rs 2,900 aik dafa, offer chal rahi hai (1000 credits = 200 videos).</p>
         <div class="g-row">
           <button class="btn primary" id="growToPricing" type="button">Plans dekho</button>
           <button class="btn" id="growToEarn" type="button">Earn page — 30% commission</button>
@@ -3706,7 +3706,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         </div>
         <div class="status" id="adminDashStatus"></div>
         <div class="status"><b>Running cost (sirf admin):</b> Fast model takreeban <b>$0.20 / hour</b> hai (batch rate, Nov 2026) — yani 1 minute ki video takreeban $0.0033, 10 minute takreeban $0.033. Free model ki cost $0 hai, wo phone par chalta hai. Ye rate secondary sources se hai jo official pricing quote karte hain; official page research mein direct nahi khula, is liye bara budget rakhne se pehle confirm kar lena. App ke andar credits se chalana is se kahin mehnga parta hai.</div>
-        <div class="status"><b>Credit economy:</b> 1 video = 5 credits · Free signup 25 credits · launch grant 25 credits aik dafa har existing account ko · Basic Rs 499/month 100 credits · Pro Rs 1,499 / 3 months 500 credits · Lifetime Rs 4,999 aik dafa 1000 credits · referral +30 credits (code wale dost ko +5, verified real user + pehli video generate) · coupon owner +5 har successful use par · affiliate commission 30% (Basic Rs 150 · Pro Rs 450 · Lifetime Rs 1,500). Owner account unlimited hai.</div>
+        <div class="status"><b>Credit economy:</b> 1 video = 5 credits · Free signup 25 credits · launch grant 25 credits aik dafa har existing account ko · Basic Rs 499/month 100 credits · Pro Rs 999 / 3 months 500 credits (pehle 100 users offer, pehle Rs 1,499) · Lifetime Rs 2,900 aik dafa 1000 credits (offer, pehle Rs 4,999) · referral +30 credits (code wale dost ko +5, verified real user + pehli video generate) · coupon owner +5 har successful use par · affiliate commission 30% (Basic Rs 150 · Pro Rs 300 · Lifetime Rs 870). Owner account unlimited hai.</div>
         <div class="admin-actions">
           <button class="btn" id="admOpenHistory">Projects / History kholo</button>
           <button class="btn" id="admBackup">Settings backup download karo (JSON)</button>
@@ -14860,8 +14860,8 @@ requestAnimationFrame(updateSsScroll);
   window.ACS_ECONOMY={videoCredits:VIDEO_CREDITS,signup:SIGNUP_CREDITS,launchGrant:LAUNCH_GRANT,
     referral:REFERRAL_CREDITS,refBonus:REF_BONUS,coupon:COUPON_CREDITS,commissionPct:30,
     plans:{Basic:{amount:499,months:1,credits:100,commission:150},
-      Pro:{amount:1499,months:3,credits:500,commission:450},
-      Lifetime:{amount:4999,months:1200,credits:1000,commission:1500}}};
+      Pro:{amount:999,months:3,credits:500,commission:300},
+      Lifetime:{amount:2900,months:1200,credits:1000,commission:870}}};
   var GKEY="acs_growth_v1",OKEY="acs_orders_v1",NKEY="acs_numbers_v1",PKEY="acs_promos_v1";
   function deviceId(){
     var d=lsGet("acs_device_id");
