@@ -913,6 +913,15 @@ body[data-route="quran"] #studioControls{display:none}
 .ai-typing i:nth-child(3){animation-delay:.4s}
 @keyframes aiBlink{0%,100%{opacity:.3}50%{opacity:1}}
 .ai-apply{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:10px;background:linear-gradient(180deg,var(--amber-hi,#f4c96a),var(--accent,#e2a63d));color:#1a1409;font-weight:800;font-size:15px;cursor:pointer}
+.ai-again{display:block;width:100%;min-height:44px;margin-top:8px;border:1px solid #c9b98f;border-radius:10px;background:transparent;color:#5c4d2a;font-weight:800;font-size:14px;cursor:pointer}
+/* v120: Quran ke 2 tareeqe — AI automatic (easiest, pehle) ya Manual */
+.qgen-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.qgen-mode{text-align:left;border:1px solid var(--hair);border-radius:14px;background:var(--panel,#15120e);color:var(--text);padding:14px;cursor:pointer;min-height:96px}
+.qgen-mode b{display:block;font-size:16px;margin-bottom:4px}
+.qgen-mode span{display:block;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.qgen-mode .qgen-mode-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;color:#1a1409;background:linear-gradient(180deg,var(--amber-hi,#f4c96a),var(--accent,#e2a63d));border-radius:99px;padding:2px 8px;margin-bottom:8px}
+.qgen-mode.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 28px rgba(0,0,0,.35)}
+@media(max-width:560px){.qgen-modes{grid-template-columns:1fr}.qgen-mode{min-height:0}}
 .ai-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-top:1px solid var(--hair);scrollbar-width:none}
 .ai-chips::-webkit-scrollbar{display:none}
 .ai-chip.on{background:var(--accent);color:#141812;border-color:var(--accent)}
@@ -2699,8 +2708,20 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           </div>
         </div>
         <div class="qgen-panel" id="qgenPanel">
-          <strong>Quran Video — sirf 4 steps</strong>
-          <div class="qgen-steps-bar" aria-label="Steps"><span>1 🎲 Ayat</span><span>2 🎙 Awaz</span><span>3 🔍 Analyze</span><span>4 🎬 Videos</span><span>5 ✅ Banao</span></div>
+          <strong>Quran Video — tareeqa chuno</strong>
+          <div class="qgen-modes" role="group" aria-label="Video banane ka tareeqa">
+            <button type="button" class="qgen-mode on" id="qgenModeAi">
+              <span class="qgen-mode-tag">⭐ SAB SE EASY — PEHLA OPTION</span>
+              <b>🤖 AI se banao — automatic</b>
+              <span>Auto dabao, ayat select ho jayegi. Phir ek click — voice, captions, scenes aur video sab khud ban jayega.</span>
+            </button>
+            <button type="button" class="qgen-mode" id="qgenModeManual">
+              <span class="qgen-mode-tag">POORA CONTROL</span>
+              <b>✋ Manual banao — khud</b>
+              <span>Surah, ayat, reciter, apni voice aur background videos khud chuno. Har step tumhare haath mein.</span>
+            </button>
+          </div>
+          <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 🎲 Auto</span><span>2 ✓ Ayat select</span><span>3 ▶ Ek click</span><span>4 ✅ Video tayyar</span></div>
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
           <div id="aiChatPanel" role="region" aria-label="AI Chat">
             <div class="ai-chat-head">
@@ -2716,6 +2737,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
               <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
             </div>
           </div>
+          <div class="qgen-row" id="qgenAiGenRow"><button type="button" class="btn primary" id="qgenGenerateAi" style="flex:1;min-height:52px">GENERATE — video banao</button></div>
           <div class="qgen-row"><button type="button" class="btn primary" id="qgenStylesBtn" style="flex:1;min-height:52px">AA Styles — style badlo (long-press = 2-3 select)</button></div>
           <div class="qgen-step" id="qgenAiBox">
             <b>🎲 Ayat AI se chuno — ya neeche khud</b>
@@ -3326,6 +3348,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <p class="lead">Har fix aur har nayi cheez yahan date ke hisab se likhi jati hai. <b>Koi masla aa raha hai?</b> Neeche bug report kar do — hamari team fix karne ke liye available hai. Jo masla tum bataoge, us ka fix yahin updates mein nazar aayega.</p>
 
     <h3 class="upd-date">12 December 2026</h3>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran video — 2 tareeqe, AI sab se easy</b><p>Quran tab khulte hi 2 option: pehla "AI se banao — automatic" (Auto dabao, ayat select, ek click mein voice, captions, scenes aur video sab khud), doosra "Manual banao" (har cheez khud chuno). Jo select karo, wahi tareeqa khulega.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran captions smooth slide-up</b><p>Ab har lafz — bara keyword bhi — neeche se naram slide-up aur fade ke saath aata hai, bilkul smooth. Har lafz apne bolne ke waqt par poora nazar aata hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Khaas lafz wala box</b><p>Studio mein apna naam, brand ya sheher likh do — captions mein wo lafz hamesha sahi likha aayega. Maslan naam "Gulshaan" likha ho to ghalat suna gaya lafz khud theek ho jayega.</p></div></div>
@@ -13572,6 +13595,28 @@ requestAnimationFrame(updateSsScroll);
     if(html){s.innerHTML=html;s.hidden=false;}else{s.hidden=true;s.innerHTML="";}
   }
   function voiceLabel(t){var l=$("qgenVoiceLabel");if(l)l.textContent=t;}
+  /* v120 (Bhai order): EK click par poori video — "Is par video banao"
+     dabate hi voice -> captions (analyze) -> scenes -> GENERATE sab
+     khud chalta hai. Chat mein live steps dikhte hain taake banda ko
+     har lamha pata ho kya ho raha hai. Manual buttons sab rehte hain. */
+  var QGEN_FLOW=["Ayat select ho gayi","Voice aa rahi hai","Captions ban rahe hain","Background scenes lag rahe hain","Video ban rahi hai (GENERATE)"];
+  function qgenFlowStep(n,msg){
+    var box=$("aiChatMsgs");if(!box)return;
+    var b=document.getElementById("aiFlowProg");
+    if(!b){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai" id="aiFlowProg"></div>');b=document.getElementById("aiFlowProg");}
+    var html="<b>▶ Video khud ban rahi hai — bas dekho:</b><br>"+QGEN_FLOW.map(function(t,i){
+      var k=i+1;return (k<n?"✓ ":k===n?"⏳ ":"○ ")+t;
+    }).join("<br>");
+    if(n>QGEN_FLOW.length)html="<b>✅ Ho gaya — video ban gayi, download shuru ho gaya hai.</b><br>Doosri video ke liye Auto dabao ya topic likho.";
+    b.innerHTML=html;box.scrollTop=box.scrollHeight;
+    if(msg)setStatus(msg);
+  }
+  function qgenFlowFail(msg){
+    Q.autoFlow=false;
+    var b=document.getElementById("aiFlowProg");
+    if(b)b.innerHTML="<b>⚠ Yahan ruk gaya:</b> "+esc(msg)+"<br>Neeche wale buttons se khud aage barh sakte ho — Voice lao, Analyze karo, phir GENERATE. Koi button gayab nahi hua.";
+    setStatus("<b>"+esc(msg)+"</b>");
+  }
   $("qgenFetchVoice").addEventListener("click",async function(){
     if(voiceFetching){voiceCancelled=true;if(voiceAbort){try{voiceAbort.abort();}catch(e){}}return;}
     var rg=readRange();
@@ -13590,7 +13635,7 @@ requestAnimationFrame(updateSsScroll);
         if(!d){voiceSub("Ayat "+a+" download nahi hui — net check karo.");setStatus("<b>Ayat "+a+" download nahi hui.</b> "+(got?("Pehli "+got+" ayat mil gayi — un se video ban sakta hai, ya net check karke dobara try karo."):"Net check karke dobara try karo, ya apni MP3 upload karo."));break;}
         bufs.push(d);got++;
       }
-      if(voiceCancelled){voiceLabel("⬇ Voice lao");voiceSub("Rok diya — dobara Voice lao dabao.");setStatus("<b>Voice lana rok diya.</b> Dobara <b>Voice lao</b> dabao ya apni MP3 upload karo.");return;}
+      if(voiceCancelled){voiceLabel("⬇ Voice lao");voiceSub("Rok diya — dobara Voice lao dabao.");setStatus("<b>Voice lana rok diya.</b> Dobara <b>Voice lao</b> dabao ya apni MP3 upload karo.");if(Q.autoFlow)qgenFlowFail("Voice lana rok diya gaya.");return;}
       if(!bufs.length)throw new Error("koi ayat download nahi hui");
       await setVoiceFromBuffers(bufs);
       Q.voiceKey=Q.reciter+"|"+rg.s[0]+":"+rg.from+"-"+rg.to;
@@ -13599,8 +13644,10 @@ requestAnimationFrame(updateSsScroll);
       voiceLabel("⬇ Voice lao");voiceSub("Voice mil gayi · "+got+" ayat · "+fmtT(Q.audioDur));
       showVoicePlayer();
       setStatus("<b>Voice mil gayi:</b> "+esc(r.name)+", "+got+" ayat, "+fmtT(Q.audioDur)+". Ab <b>Analyze karo</b> dabao. <span class=\"qgen-hint\">"+esc(r.credit)+"</span>");
+      if(Q.autoFlow){qgenFlowStep(3,"<b>Voice aa gayi ✓</b> Ab captions khud ban rahe hain…");setTimeout(function(){if(Q.autoFlow)$("qgenAnalyze").click();},350);}
     }catch(e){
       voiceLabel("⬇ Voice lao");voiceSub("Voice nahi mili — dobara try karo.");
+      if(Q.autoFlow)qgenFlowFail("Voice nahi mili — net check karke dobara Auto dabao.");
       setStatus("<b>Voice nahi mili</b> ("+esc(String(e&&e.message||e).slice(0,100))+"). Net slow hai ya voice nahi mili — dobara try karo ya apni MP3 upload karo.");
     }finally{voiceFetching=false;}
   });
@@ -13937,6 +13984,27 @@ requestAnimationFrame(updateSsScroll);
        poori tarah nazar aayen (shuru mein fade-in hota hai). */
     try{var g0=Q.groups[0];if(g0){Q.lastT=(g0.start+g0.end)/2;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}}catch(e){}
     try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+    /* v120: one-click flow — captions tayyar, ab scenes khud lagao
+       (pool/poster, zoom-fade alternate) aur GENERATE khud dabao. */
+    if(Q.autoFlow){
+      qgenFlowStep(4,"<b>Captions ban gaye ✓</b> Background scenes lag rahe hain…");
+      var poster2=document.querySelector('.reel-card[data-reel="0"] .reel-img');
+      Q.groups.forEach(function(g,i){
+        if(!g.scene){
+          if(Q.pool.length)g.scene=Q.pool[i%Q.pool.length];
+          else if(poster2&&poster2.src){var im2=new Image();im2.src=poster2.src;g.scene={kind:"img",el:im2,url:poster2.src,name:"Quran poster (sample)",color:"#FFD400"};}
+        }
+        if(g.scene&&!g.scene.anim)g.scene.anim=(i%2?"fade":"zoom");
+      });
+      paintScenes();paintSceneNeed();
+      var missing2=Q.groups.filter(function(g){return !g.scene;}).length;
+      if(missing2){qgenFlowFail(missing2+" scene khali hain — Manual tareeqe mein gallery se scenes bhej do, phir GENERATE dabao.");return;}
+      qgenFlowStep(5,"<b>Scenes lag gaye ✓</b> Ab video khud ban rahi hai — GENERATE chal gaya hai…");
+      setTimeout(function(){
+        if(!Q.autoFlow)return;
+        var gb=$("qgenGenerate");if(gb){gb.scrollIntoView({behavior:"smooth",block:"center"});gb.click();}
+      },700);
+    }
   }
   $("qgenAnalyze").addEventListener("click",async function(){
     if(!Q.audio16||!Q.audioDur){setStatus("<b>Pehle voice lao</b> — upload karo ya reciter se lao.");return;}
@@ -14007,6 +14075,7 @@ requestAnimationFrame(updateSsScroll);
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(1,"Mukammal!");
     }catch(e){
       setStatus("<b>Analyze nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,120))+"). Internet check karke dobara dabao.");
+      if(Q.autoFlow)qgenFlowFail("Captions nahi bane — internet check karke dobara Auto dabao.");
     }finally{
       if(typeof acsAnalyzeHide==="function")acsAnalyzeHide();
       window.whisperProgressCb=oldCb;btn.disabled=false;
@@ -14837,8 +14906,11 @@ requestAnimationFrame(updateSsScroll);
     $("qgenReciterSel").value=Q.reciter;
     Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
     setStatus("<b>"+esc(pk.topic)+" chun liya.</b> Voice la raha hoon…");
+    /* v120: ek hi click — baaki sab khud: voice, captions, scenes, video */
+    Q.autoFlow=true;
+    qgenFlowStep(2,"<b>"+esc(pk.topic)+" select ho gaya ✓</b> Voice aa rahi hai, phir captions aur video khud baneinge…");
     $("qgenFetchVoice").click();
-    $("qgenReciterBox").scrollIntoView({behavior:"smooth",block:"center"});
+    var panel=$("aiChatPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
   }
   /* --- v58: AI CHAT PANEL — asli chat (bubbles + chips + history) ---
      On-device smart picker (koi server/LLM nahi) — jawab foran milta hai.
@@ -14866,7 +14938,7 @@ requestAnimationFrame(updateSsScroll);
     var secs=pk.dur||Math.max(10,(pk.to-pk.from+1)*5);
     var mins=/(\d+)\s*(min|minute)/.exec(q||"");
     var longNote=(mins&&parseInt(mins[1],10)>1)?(" Tum ne "+mins[1]+" minute ki reel mangi — ye pick "+secs+" second ki hai (1 minute se kam). Lambi chahiye to ayat ki range barha lo."):"";
-    return '<b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">▶ Is par video banao</button>';
+    return '<b>✓ Ayat select ho gayi hai</b> — topic: <b>'+esc(pk.topic)+'</b><br><b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br>Pasand hai to bas <b>ek click</b> — voice, captions, scenes aur video sab khud ban jayega. Pasand nahi to doosri ayat le lo.<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">▶ Is par video banao — sab auto</button><button type="button" class="ai-again" data-q="'+esc(q||"auto random")+'">🔄 Doosri ayat</button>';
   }
   var CHAT_KEY="lafzo_ai_chat_hist";
   function chatLoad(){try{return JSON.parse(lsGet(CHAT_KEY)||"[]");}catch(e){return[];}}
@@ -14887,7 +14959,7 @@ requestAnimationFrame(updateSsScroll);
   function chatTyping(on){
     var box=$("aiChatMsgs");if(!box)return;
     var t=document.getElementById("aiChatTyping");
-    if(on&&!t){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai ai-typing" id="aiChatTyping"><span>soch raha hoon…</span><i></i><i></i><i></i><button type="button" class="ai-cancel" id="aiChatCancel">✕ Roko</button></div>');}
+    if(on&&!t){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai ai-typing" id="aiChatTyping"><span>Ayat dhoond raha hoon…</span><i></i><i></i><i></i><button type="button" class="ai-cancel" id="aiChatCancel">✕ Roko</button></div>');}
     else if(!on&&t){t.remove();}
     box.scrollTop=box.scrollHeight;
   }
@@ -15009,6 +15081,33 @@ requestAnimationFrame(updateSsScroll);
   if(navQ)navQ.addEventListener("click",function(){location.hash="#/quran";});
   buildChips();
   chatRender(); /* v64: inline box — greeting + chips tab khulte hi dikho */
+  /* v120: Quran ke 2 tareeqe — AI automatic (easiest, pehle, default)
+     ya Manual. Jo select karo wahi khulta hai; choice yaad rehti hai.
+     GENERATE button dono mein hai, kabhi gayab nahi hota. */
+  function paintQgenMode(mode){
+    Q.mode=(mode==="manual")?"manual":"ai";
+    try{lsSet("lafzo_qgen_mode",Q.mode);}catch(e){}
+    var aiBtn=$("qgenModeAi"),manBtn=$("qgenModeManual");
+    if(aiBtn)aiBtn.classList.toggle("on",Q.mode==="ai");
+    if(manBtn)manBtn.classList.toggle("on",Q.mode==="manual");
+    var chat=$("aiChatPanel");if(chat)chat.style.display=(Q.mode==="ai")?"":"none";
+    var genRow=$("qgenAiGenRow");if(genRow)genRow.style.display=(Q.mode==="ai")?"":"none";
+    document.querySelectorAll("#qgenPanel .qgen-step").forEach(function(el){
+      el.style.display=(Q.mode==="manual")?"":"none";
+    });
+    var bar=$("qgenStepsBar");
+    if(bar)bar.innerHTML=(Q.mode==="ai")
+      ?"<span>1 🎲 Auto</span><span>2 ✓ Ayat select</span><span>3 ▶ Ek click</span><span>4 ✅ Video tayyar</span>"
+      :"<span>1 🎲 Ayat</span><span>2 🎙 Awaz</span><span>3 🔍 Analyze</span><span>4 🎬 Videos</span><span>5 ✅ Banao</span>";
+  }
+  var qmAi=$("qgenModeAi");if(qmAi)qmAi.addEventListener("click",function(){paintQgenMode("ai");});
+  var qmMan=$("qgenModeManual");if(qmMan)qmMan.addEventListener("click",function(){paintQgenMode("manual");});
+  var qgAi=$("qgenGenerateAi");
+  if(qgAi)qgAi.addEventListener("click",function(){
+    if(Q.analyzed&&Q.groups.length){$("qgenGenerate").click();}
+    else setStatus("<b>Pehle Auto dabao</b> — ayat select hogi, phir \"Is par video banao\" par ek click, video khud ban jayegi.");
+  });
+  paintQgenMode((function(){try{return lsGet("lafzo_qgen_mode")||"ai";}catch(e){return "ai";}})());
   var chipRow=$("aiChatChips");
   if(chipRow)chipRow.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest(".ai-chip"):null;
@@ -15024,6 +15123,8 @@ requestAnimationFrame(updateSsScroll);
   if(msgsBox)msgsBox.addEventListener("click",function(e){
     var cb=e.target.closest?e.target.closest("#aiChatCancel"):null;
     if(cb){var f=aiCancelFn;aiCancelFn=null;if(f)f();return;}
+    var ag=e.target.closest?e.target.closest(".ai-again"):null;
+    if(ag){chatSend(ag.getAttribute("data-q")||"auto random");return;}
     var b=e.target.closest?e.target.closest(".ai-apply"):null;
     if(!b)return;
     var tp=b.getAttribute("data-topic"),pk=null;
@@ -15159,7 +15260,7 @@ requestAnimationFrame(updateSsScroll);
   }
   $("qgenGenerate").addEventListener("click",async function(){
     if(Q.generating)return;
-    if(!Q.analyzed||!Q.groups.length){setStatus("<b>Pehle Analyze karo</b> — phir GENERATE dabao.");return;}
+    if(!Q.analyzed||!Q.groups.length){setStatus("<b>Pehle Analyze karo</b> — phir GENERATE dabao.");if(Q.autoFlow)qgenFlowFail("Captions tayyar nahi thay, is liye video nahi bani.");return;}
     var missing=[];
     Q.groups.forEach(function(g,i){if(!g.scene)missing.push(i+1);});
     if(missing.length){
@@ -15297,12 +15398,14 @@ requestAnimationFrame(updateSsScroll);
       try{if(typeof acsRecordExport==="function")acsRecordExport(blob,name,"Quran reel (generator)");}catch(e){}
       setProg(1,"Ho gaya — "+name+" ("+(blob.size/1048576).toFixed(1)+" MB). Download shuru ho gaya.");
       setStatus("<b>Video ban gayi — "+esc(name)+".</b> 1080×1920 · 30fps · H.264 + AAC. <span class=\"qgen-hint\">Exact 60fps + CRF 16 + loudnorm −16 LUFS server version mein.</span>");
+      if(Q.autoFlow){Q.autoFlow=false;qgenFlowStep(6);}
     }catch(e){
       setProg(0,"");
       if(window.acsExportCancelled||/cancelled-by-user/.test(String(e&&e.message||"")))
         setStatus("<b>Export cancel kar diya.</b> Dobara karna ho to GENERATE dabao.");
       else
         setStatus("<b>Generate nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,140))+"). Dobara try karo — ya server version ka intezar karo.");
+      if(Q.autoFlow)qgenFlowFail("Video nahi bani — GENERATE button yahin hai, dobara dabao.");
     }finally{
       Q.generating=false;btn.disabled=false;
       if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
