@@ -803,7 +803,7 @@ footer{max-width:1320px}
 @media(min-width:960px){.reel-sec{margin-top:44px}.reel-card{width:clamp(280px,21.5vw,330px)}.reel-track{gap:18px}}
 @media(prefers-reduced-motion:reduce){.reel-card{transition:none}.reel-img.kb{animation:none}}
 /* --- auto quran video generator (logged-in users, #/quran) --- */
-.qgen-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px;margin-top:10px}
+.qgen-panel .qgen-hint{display:none}.qgen-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px;margin-top:10px}
 body[data-route="quran"] .preview-controls>.qgen-panel{grid-column:1/-1}
 body[data-route="quran"] .qgen-panel.qgen-on{display:block}
 /* MUTUALLY EXCLUSIVE FLOW: Quran generator khula ho to normal Studio
@@ -2699,20 +2699,20 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           </div>
         </div>
         <div class="qgen-panel" id="qgenPanel">
-          <strong>Auto Quran Video Generator</strong>
-          <p class="qgen-sub">Poora flow yahin — tareeqa chuno, voice lao, analyze karo, scenes bhejo, GENERATE dabao. Sab logged-in users ke liye khula hai. <a href="#/studio" style="color:var(--accent)">← Studio par wapas jao</a></p>
+          <strong>Quran Video — sirf 4 steps</strong>
+          <div class="qgen-row"><button type="button" class="btn primary" id="qgenStylesBtn" style="flex:1;min-height:52px">AA Styles — style badlo (long-press = 2-3 select)</button></div>
           <div class="qgen-step" id="qgenAiBox">
-            <b>💬 AI se poochho — kis baare mein reel banani hai?</b>
+            <b>🎲 Ayat AI se chuno — ya neeche khud</b>
             <div class="qgen-row">
-              <button type="button" class="btn primary" id="qgenAiOpen" style="flex:1;min-height:52px">💬 AI Chat — neeche topic likho ya chip dabao</button>
+              <button type="button" class="btn primary" id="qgenAiOpen" style="flex:1;min-height:52px">🎲 Auto ayat chuno / topic likho</button>
             </div>
             <span class="qgen-hint">AI is device par chalta hai — surah, ayat, reciter aur hook khud chunta hai. Foran jawab — koi intezar nahi. Random kabhi repeat nahi hota.</span>
           </div>
           <div class="qgen-step">
-            <b>1 · Tareeqa chuno</b>
+            <b>1 · Awaz lao</b>
             <div class="qgen-methods">
-              <button type="button" class="qgen-method on" id="qgenMethodUpload">Apni video / MP3 upload karo</button>
-              <button type="button" class="qgen-method" id="qgenMethodReciter">Surah + ayat + reciter (voice auto)</button>
+              <button type="button" class="qgen-method on" id="qgenMethodUpload">📁 Apni video / MP3 upload</button>
+              <button type="button" class="qgen-method" id="qgenMethodReciter">🕌 Surah + reciter (auto voice)</button>
             </div>
             <div id="qgenUploadBox">
               <label class="qgen-filebtn">Video / MP3 chuno<input type="file" id="qgenFile" accept="video/*,audio/*,.mp3,.wav,.m4a" hidden></label>
@@ -2747,7 +2747,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             </div>
           </div>
           <div class="qgen-step">
-            <b>2 · Voice (MP3 extract)</b>
+            <b>2 · Awaz tayyar</b>
             <div id="qgenAudioInfo">Abhi koi voice nahi — upar tareeqa chuno.</div>
             <div class="qgen-row">
               <label>Voice awaz <input type="range" id="qgenVol" min="50" max="150" value="100"></label>
@@ -2756,19 +2756,19 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             <span class="qgen-hint">Awaz theek hai — badalne ki zaroorat nahi. Khamoshi agli voice se auto hat jayegi.</span>
           </div>
           <div class="qgen-step">
-            <b>3 · Analyze — lafz aur scenes nikalo</b>
+            <b>3 · Analyze dabao</b>
             <div class="seg engine-seg qgen-engine" id="qgenEngineSeg">
               <button type="button" data-qengine="scribe" class="on">Fast model<small>Pro · sab se fast</small></button>
               <button type="button" data-qengine="whisper">Free model<small>phone par chalta hai · bilkul free</small></button>
             </div>
             <div class="status qgen-engine-note" id="qgenEngineNote"></div>
-            <button type="button" class="btn primary" id="qgenAnalyze">Analyze karo — lafz, breaks aur strong lafz nikalo</button>
+            <button type="button" class="btn primary" id="qgenAnalyze">Analyze karo</button>
             <div id="qgenAnalysis"></div>
           </div>
           <div class="qgen-step">
-            <b>4 · Scenes — har break par aik scene</b>
+            <b>4 · Background videos do</b>
             <p id="qgenSceneNeed"></p>
-            <label class="qgen-filebtn qgen-bulk-big">📁 Saare scenes aik saath upload karo — 4 scenes hon to 4 aik saath<input type="file" id="qgenBulkScenes" accept="image/*,video/*" multiple hidden></label>
+            <label class="qgen-filebtn qgen-bulk-big">📁 Background videos upload karo<input type="file" id="qgenBulkScenes" accept="image/*,video/*" multiple hidden></label>
             <div id="qgenScenes"></div>
             <div id="qgenSceneStatus" class="qgen-scene-status"></div>
             <div class="qgen-row">
@@ -2776,16 +2776,11 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             </div>
             <span class="qgen-hint">Aik saath kai scenes chuno — pehli wali Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi. Number ko pakad kar kheenchna (touch par bhi) ya ◀ ▶ se order badlo. Zyada scenes pool mein reh jayengi.</span>
           </div>
+          <details class="qgen-step"><summary><b>SFX + BG Music (auto)</b></summary>
+            <div id="qgenSfxList"></div><div id="qgenBgList"></div>
+          </details>
           <div class="qgen-step">
-            <b>5 · SFX — automatic (voice se)</b>
-            <div id="qgenSfxList"></div>
-          </div>
-          <div class="qgen-step">
-            <b>🎵 BG Music — halki awaz mein peeche</b>
-            <div id="qgenBgList"></div>
-          </div>
-          <div class="qgen-step">
-            <b>6 · Preview + GENERATE</b>
+            <b>5 · Video banao</b>
             <div class="qgen-stage"><canvas id="qgenCanvas" width="1080" height="1920"></canvas></div>
             <div class="qgen-row">
               <button type="button" class="btn primary" id="qgenPlay">▶ Preview chalao</button>
@@ -6264,7 +6259,7 @@ function paintEngine(){
     qn.innerHTML=transcribeEngine==="scribe"
       ?(hasKey
         ?"<b>Best quality on hai:</b> Fast model (Pro) (sab se accurate) + HD 1080p export default hai."
-        :"<b>Best quality ke liye:</b> Fast model key chahiye — menu mein <b>API Settings</b> mein key dalo, phir Fast model chalega (sab se accurate). Key na ho to <b>Free model</b> chuno — wahan bhi best quality chalegi.")
+        :"<b>Fast model on hai</b> — captions seconds mein banenge.")
       :"<b>Free model:</b> pehli dafa ~80 MB download hoga (Wi-Fi best), phir cache se chalega.";
   }
 }
@@ -15004,6 +14999,7 @@ requestAnimationFrame(updateSsScroll);
     var m=document.getElementById("quranBlockMenu");if(m)m.classList.remove("open");
     if(typeof drawFrame==="function")try{drawFrame();}catch(e){}
   }
+  var qsb=document.getElementById("qgenStylesBtn");if(qsb)qsb.addEventListener("click",function(){if(typeof openStyleSheet==="function")openStyleSheet();});
   var navQ=document.getElementById("navQuran");
   if(navQ)navQ.addEventListener("click",function(){location.hash="#/quran";});
   buildChips();
