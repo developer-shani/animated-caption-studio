@@ -14684,7 +14684,7 @@ requestAnimationFrame(updateSsScroll);
       return "Scene "+(i+1)+": "+g.start.toFixed(1)+"–"+g.end.toFixed(1)+"s";
     }).join(" · ");
     el.innerHTML="<b>Video "+totalDur.toFixed(1)+" second ki hai — exact "+Q.groups.length+" background videos chahiye</b> (har scene taqreeban 3 second). "+
-      (missing?("Abhi "+missing+" scene khali hain — bina scenes ke bhi GENERATE ho jayega (kala background)."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.")+
+      (Q.autoBg?"Auto aesthetic background laga hai — preview dekho, phir GENERATE dabao.":missing?("Abhi "+missing+" scene khali hain — Auto background lag jayega, ya gallery se videos bhejo."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.")+
       "<br><span class=\"qgen-hint\">"+timings+"</span>";
   }
   /* v57: har scene ki status line — Scene 1 ✓ OK · Scene 2 … loading ·
@@ -14702,7 +14702,7 @@ requestAnimationFrame(updateSsScroll);
     }).join(" · ");
   }
   function sceneThumb(g,i){
-    if(!g.scene)return "<span class=\"qgen-slot-empty\">Scene "+(i+1)+" khali — gallery se bhejo</span>";
+    if(!g.scene)return "<span class=\"qgen-slot-empty\">Scene "+(i+1)+(Q.autoBg?" — Auto aesthetic background ✓":" khali — gallery se bhejo ya Auto lagao")+"</span>";
     if(g.scene.kind==="img")return "<img src=\""+esc(g.scene.url)+"\" alt=\"\">";
     return "<span class=\"qgen-slot-empty\">🎬 "+esc(g.scene.name||"video")+"</span>";
   }
@@ -16071,7 +16071,7 @@ requestAnimationFrame(updateSsScroll);
        background + captions aayenge, GENERATE rukega nahi. */
     var missing=[];
     Q.groups.forEach(function(g,i){if(!g.scene)missing.push(i+1);});
-    if(missing.length)setStatus("<b>"+missing.length+" scene khali hain</b> — wahan kala background aayega, video phir bhi banegi…");
+    if(missing.length&&!Q.autoBg){Q.autoBg=true;setStatus("<b>Auto aesthetic background lag gaya</b> — export mein wahi background aayega…");}
     if(!window.VideoEncoder||!window.VideoFrame){setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Chrome/Edge mein kholo — ya server version ka intezar karo.");return;}
     Q.generating=true;
     var btn=$("qgenGenerate");btn.disabled=true;
