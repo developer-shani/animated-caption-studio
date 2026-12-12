@@ -962,16 +962,31 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-gate-box{max-width:760px}
 #qgenModeGate .qgen-modes{grid-template-columns:1fr 1fr!important;align-items:stretch}
 #qgenModeGate .qgen-mode{height:100%}
+/* v129: gate boxes proper responsive — barabar height, saaf spacing */
+#qgenModeGate{align-items:flex-start}
+.qgen-gate-box{margin:auto;width:100%}
+#qgenModeGate .qgen-mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+#qgenModeGate .qgen-mode-tag{white-space:nowrap;align-self:flex-start;margin-bottom:12px}
+#qgenModeGate .qgen-mode b{line-height:1.25;margin-bottom:8px}
+#qgenModeGate .qgen-mode span{line-height:1.55}
+#qgenModeGate .qgen-mode-go{margin-top:auto;padding-top:16px}
+.qgen-gate-box p{font-size:15.5px;max-width:52ch}
 @media(max-width:560px){
-  #qgenModeGate{padding:14px}
-  #qgenModeGate .qgen-modes{gap:8px}
-  #qgenModeGate .qgen-mode{padding:14px 12px!important;min-height:0}
-  #qgenModeGate .qgen-mode b{font-size:16px!important}
-  #qgenModeGate .qgen-mode span{font-size:12px!important;line-height:1.5}
-  #qgenModeGate .qgen-mode-tag{font-size:9.5px;padding:2px 7px}
-  #qgenModeGate .qgen-mode-num{font-size:22px;top:6px;right:10px}
+  #qgenModeGate{padding:18px 14px}
+  .qgen-gate-kicker{font-size:10px;letter-spacing:.28em}
+  .qgen-gate-box h2{font-size:34px!important;margin-bottom:8px}
+  .qgen-gate-box p{font-size:14.5px;line-height:1.55;margin-bottom:18px}
+  #qgenModeGate .qgen-modes{gap:10px}
+  #qgenModeGate .qgen-mode{padding:18px 14px 16px!important;min-height:230px;border-radius:18px!important}
+  #qgenModeGate .qgen-mode-tag{font-size:9.5px;padding:3px 8px;margin-bottom:14px}
+  #qgenModeGate .qgen-mode b{font-size:17px!important}
+  #qgenModeGate .qgen-mode span{font-size:12.5px!important}
+  #qgenModeGate .qgen-mode-num{font-size:20px;top:12px;right:12px}
   #qgenModeGate .qgen-mode-go{font-size:12.5px}
-  .qgen-gate-box h2{font-size:34px!important}
+  .qgen-gate-note{font-size:12.5px}
+}
+@media(min-width:561px){
+  #qgenModeGate .qgen-mode{min-height:250px;padding:24px!important}
 }
 #qgenModeGate.on{display:flex}
 .qgen-gate-box{max-width:560px;width:100%}
