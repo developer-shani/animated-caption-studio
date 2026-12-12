@@ -3154,7 +3154,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       <p>Approved commission nikalwane ke liye apna naam, WhatsApp number aur payment detail (JazzCash / bank / Binance) bhejo. Admin check karke approve karega. Kam se kam withdraw Rs 1,000 hai — us se kam earning panel mein jama hoti rahegi.</p>
       <form id="withdrawForm" novalidate>
         <div class="f-field"><label for="wdName">Pura naam (lazmi)</label><input type="text" id="wdName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
-        <div class="f-field"><label for="wdWa">WhatsApp number (lazmi)</label><input type="tel" id="wdWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
+        <div class="f-field"><label for="wdWa">WhatsApp number (lazmi)</label><input type="tel" id="wdWa" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx (country code lazmi)"></div>
         <div class="f-field"><label for="wdPay">Payment detail (lazmi)</label><input type="text" id="wdPay" placeholder="Maslan: JazzCash 03xx xxxxxxx — Ali Raza"></div>
         <button class="btn primary" type="submit" style="width:100%;min-height:54px;font-weight:900">Withdraw request bhejo</button>
         <div class="status" id="wdStatus"></div>
@@ -3694,7 +3694,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <div class="f-field"><label for="payShot">Payment screenshot (lazmi)</label><input type="file" id="payShot" accept="image/*"></div>
         <div class="f-field"><label for="payName">Pura naam (lazmi)</label><input type="text" id="payName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
         <div class="f-field"><label for="payCity">Sheher / City (lazmi)</label><input type="text" id="payCity" autocomplete="address-level2" placeholder="Maslan: Lahore"></div>
-        <div class="f-field"><label for="payWa">WhatsApp number (lazmi)</label><input type="tel" id="payWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
+        <div class="f-field"><label for="payWa">WhatsApp number (lazmi)</label><input type="tel" id="payWa" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx (country code lazmi)"></div>
         <button class="btn primary" type="submit" style="width:100%;min-height:56px;font-weight:900" id="paySubmit">Screenshot bhejo, plan on karwao</button>
         <div class="status" id="payStatus"></div>
       </form>
@@ -3726,7 +3726,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <form id="authSignupForm" novalidate hidden>
           <div class="f-field"><label for="asName">Pura naam (lazmi)</label><input type="text" id="asName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
           <div class="f-field"><label for="asEmail">Email (lazmi)</label><input type="email" id="asEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
-          <div class="f-field"><label for="asWa">WhatsApp number (lazmi)</label><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
+          <div class="f-field"><label for="asWa">WhatsApp number (lazmi)</label><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx (country code lazmi)"></div>
           <div class="f-field"><label for="asPass">Password (lazmi, kam se kam 6 harf)</label><input type="password" id="asPass" autocomplete="new-password" placeholder="Naya password"></div>
           <div class="f-field"><label for="asRef">Referral / coupon code (agar kisi dost ne diya hai)</label><input type="text" id="asRef" placeholder="ACS-XXXXXX" autocapitalize="characters"></div>
           <button class="btn primary" type="submit" id="signupSubmit" style="width:100%;min-height:56px;font-weight:900">Account banao</button>
@@ -3734,7 +3734,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <form id="profileForm" novalidate hidden>
           <p class="status" style="margin-top:0"><b>Bas aik step baqi hai.</b> Apna naam aur WhatsApp number do — is ke baghair captions nahi baneinge.</p>
           <div class="f-field"><label for="pfName">Pura naam (lazmi)</label><input type="text" id="pfName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
-          <div class="f-field"><label for="pfWa">WhatsApp number (lazmi)</label><input type="tel" id="pfWa" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
+          <div class="f-field"><label for="pfWa">WhatsApp number (lazmi)</label><input type="tel" id="pfWa" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx (country code lazmi)"></div>
           <button class="btn primary" type="submit" id="profileSubmit" style="width:100%;min-height:56px;font-weight:900">Save karo aur shuru karo</button>
         </form>
       </div>
@@ -15990,6 +15990,24 @@ requestAnimationFrame(updateSsScroll);
     var d=normalizeWa(v);
     return !!d&&!fakeWaPattern(d);
   }
+  /* v94: signup/profile par country code lazmi (+92...) aur number
+     bilkul pura — bara/chhota number reject. User ko sirf "number
+     ghalat hai" batana hai, andar ki logic nahi. */
+  var WA_LENGTHS={"92":12,"91":12,"880":13,"1":11,"44":12,"971":12,"966":12,
+    "974":11,"965":11,"968":11,"973":11,"61":11,"49":12,"33":11,"39":12,
+    "34":11,"90":12,"62":12,"60":11,"63":12,"94":11,"977":13,"93":11,"98":12};
+  function validWaStrict(v){
+    var raw=String(v||"").trim();
+    if(raw.charAt(0)!=="+"&&raw.indexOf("00")!==0)return false;
+    var d=raw.replace(/\D/g,"");
+    if(raw.indexOf("00")===0)d=d.slice(2);
+    if(d.length<10||d.length>15)return false;
+    var cc=Object.keys(WA_LENGTHS).filter(function(k){return d.indexOf(k)===0})
+      .sort(function(a,b){return b.length-a.length})[0];
+    if(cc&&d.length!==WA_LENGTHS[cc])return false;
+    if(d.indexOf("92")===0&&!/^(30\d|31\d|32\d|33\d|34\d|355)$/.test(d.slice(2,5)))return false;
+    return !fakeWaPattern(d);
+  }
   var DISPOSABLE_DOMAINS=["mailinator.com","tempmail.com","temp-mail.org","guerrillamail.com",
     "10minutemail.com","throwaway.email","yopmail.com","fakeinbox.com","sharklasers.com",
     "getnada.com","maildrop.cc","dispostable.com","trashmail.com","mintemail.com",
@@ -16614,7 +16632,7 @@ requestAnimationFrame(updateSsScroll);
     if(!validEmail(email)){setStatus("Sahi email likho.");return}
     if(disposableEmail(email)){
       setStatus("Ye temporary email lag raha hai — apna asal email use karo, earning sirf real users ko milti hai.");return}
-    if(!validWa(wa)){setStatus("<b>WhatsApp number sahi nahi lag raha</b> — apna asal working number likho (maslan 0300 4567812). Ghalat number par credits nahi milenge.");return}
+    if(!validWaStrict(wa)){setStatus("<b>WhatsApp number ghalat hai</b> — sahi durust WhatsApp number likho country code ke saath (maslan +92 300 4567812).");return}
     if(pass.length<6){setStatus("Password kam se kam 6 harf ka rakho.");return}
     if(!auth){setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");return}
     var refCode=(($("asRef")&&$("asRef").value.trim())||
@@ -16690,7 +16708,7 @@ requestAnimationFrame(updateSsScroll);
     e.preventDefault();
     var name=$("pfName").value.trim(),wa=$("pfWa").value.trim();
     if(!name){setStatus("Pura naam likho.");return}
-    if(!validWa(wa)){setStatus("<b>WhatsApp number sahi nahi lag raha</b> — apna asal working number likho (maslan 0300 4567812).");return}
+    if(!validWaStrict(wa)){setStatus("<b>WhatsApp number ghalat hai</b> — sahi durust WhatsApp number likho country code ke saath (maslan +92 300 4567812).");return}
     busy("profileSubmit",true,"Save ho raha hai…");
     var extra={name:name,whatsapp:wa};
     if(profile&&!profile.createdAt)extra.createdAt=Date.now();
