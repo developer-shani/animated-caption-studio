@@ -308,6 +308,9 @@ footer{max-width:1280px;margin:0 auto;padding:6px 16px 34px;color:var(--muted);f
 /* v152: tap par lafz select na hon, Copy wala popup na aaye */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
+.ss-preview{display:flex;align-items:center;gap:14px;margin:10px 0 4px}
+.ss-preview canvas{width:92px;height:164px;border-radius:12px;border:1px solid rgba(244,201,106,.35);background:#000;flex:none}
+.ss-preview span{font-size:12.5px;opacity:.75;font-weight:700}
 .mobile-nav{display:none}
 /* v140: AI chat compact saaf design — kam jagah, samajh aaye */
 #aiKeyHint{display:none!important}
@@ -3815,6 +3818,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       <div class="ss-title"><strong>Caption style</strong><span id="ssNow">Style par tap karo — upar preview mein foran lag jayega.</span></div>
       <button class="sheet-close" id="ssClose" aria-label="Styles band karo">✕</button>
     </div>
+    <div class="ss-preview"><canvas id="ssPreview" width="270" height="480" aria-label="Preview"></canvas><span>Preview — style yahin badalta dikhega</span></div>
     <div class="ss-tools" id="ssTools">
       <div class="seg" id="ssFilter">
         <button data-f="quran">Quran Majeed</button>
@@ -13473,6 +13477,20 @@ function openStyleSheet(){
   /* sheet hamesha oopar se khule — sab se popular styles sab se pehle dikhen */
   $("ssGrid").scrollTop=0;
   setTimeout(acsEnsureStageVisible,450);
+  /* v153: sheet ke andar live preview mirror */
+  (function(){
+    var pv=$("ssPreview");if(!pv)return;
+    var cx=pv.getContext("2d");
+    function tick(){
+      if($("styleSheet").hidden)return;
+      try{
+        var src=(document.body.getAttribute("data-route")==="quran")?$("qgenCanvas"):$("cv");
+        if(src&&src.width)cx.drawImage(src,0,0,pv.width,pv.height);
+      }catch(e){}
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
 }
 function closeStyleSheet(){
   var sheet=$("styleSheet");if(!sheet)return;
