@@ -283,6 +283,19 @@ footer{max-width:1280px;margin:0 auto;padding:6px 16px 34px;color:var(--muted);f
 .style-edit-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px;
   border-top:1px solid var(--line);padding-top:14px}
 .style-edit-bar .btn{flex:1;min-width:170px;min-height:50px}
+/* v143: header Export hata diya (neeche wala Export kaafi hai) +
+   header responsive saaf ek line */
+#topExportBtn{display:none!important}
+@media(max-width:760px){
+  .toolbar{flex-wrap:nowrap;padding:8px 10px;gap:8px;min-height:0}
+  .toolbar .project-name{display:none}
+  .toolbar-sep{display:none}
+  .studio-brand{gap:7px;flex:none}
+  .brand-sub{display:none}
+  .toolbar #topCredits{order:3;padding:8px 10px;font-size:11px;white-space:nowrap}
+  .toolbar #ssAddRef{order:4;padding:8px 10px;white-space:nowrap}
+  .toolbar #ssAddRef .add-ref-label{display:none}
+}
 .mobile-nav{display:none}
 /* v140: AI chat compact saaf design — kam jagah, samajh aaye */
 #aiKeyHint{display:none!important}
