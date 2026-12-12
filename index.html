@@ -15665,13 +15665,13 @@ requestAnimationFrame(updateSsScroll);
       aiAbort=ctl;
       var to=setTimeout(function(){if(ctl){try{ctl.abort();}catch(e){}}},20000);
       window.geminiFetch(model,body,ctl?ctl.signal:undefined)
-      .then(function(r){clearTimeout(to);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+      .then(function(r){clearTimeout(to);return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.detail||j.error))||("HTTP "+r.status));return j;});})
       .then(function(j){
         var txt="";
         try{txt=j.candidates[0].content.parts.map(function(p){return p.text||"";}).join("").trim();}catch(e){}
         cb(txt||null);
       })
-      .catch(function(){
+      .catch(function(e){window._aiErr=(e&&e.message)||"";
         clearTimeout(to);
         if(aiCancelled){cb(null);return;}
         tried++;
@@ -15707,7 +15707,7 @@ requestAnimationFrame(updateSsScroll);
         if(txt){finish(txt,pk||null);}
         else if(pk){finish(triedKey?"AI se jawab nahi mila — ye idea dekho:":null,pk);}
         else if(triedKey){finish("AI se jawab nahi mila (key ya net check karo). Is baare mein thora aur batao — kis cheez par reel banani hai? Jaise namaz, sabr, rizq, roza… ya neeche wali chips mein se koi dabao, main foran idea deta hoon.",null);}
-        else{finish(null,null);}
+        else{finish(window._aiErr?("AI error: "+window._aiErr):null,null);}
       });
     }catch(e){finish(null,pk);}
   }
