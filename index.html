@@ -15004,6 +15004,12 @@ requestAnimationFrame(updateSsScroll);
      measure nahi hoti; alpha waqt ka function hai is liye woh har frame
      taza lagta hai. Shadow bhi aik dafa per line (pehle har lafz par). */
   var qgenLineCache={};
+  var URDU_WORDS={jo:"جو",keh:"کہ",albatta:"البتہ",aur:"اور",lekin:"لیکن",magar:"مگر",phir:"پھر",jab:"جب",tab:"تب",agar:"اگر",kyun:"کیوں",kya:"کیا",nahi:"نہیں",bhi:"بھی",hi:"ہی",to:"تو",se:"سے",par:"پر",mein:"میں",ka:"کا",ki:"کی",ke:"کے",ko:"کو",ne:"نے",allah:"اللہ",rab:"رب",dil:"دل",mohabbat:"محبت",sukoon:"سکون",yaqeen:"یقین",sabr:"صبر",shukr:"شکر",dua:"دعا",iman:"ایمان",noor:"نور",rehmat:"رحمت",maghfirat:"مغفرت",jannat:"جنت",duniya:"دنیا",aakhirat:"آخرت",zindagi:"زندگی",mout:"موت",haq:"حق",sach:"سچ",bharosa:"بھروسا",umeed:"امید",khauf:"خوف",taqwa:"تقویٰ",namaz:"نماز",quran:"قرآن",ayat:"آیت",surah:"سورہ",banda:"بندہ",insaan:"انسان",log:"لوگ",waqt:"وقت",din:"دن",raat:"رات",subah:"صبح",shaam:"شام",aaj:"آج",kal:"کل",hamesha:"ہمیشہ",kabhi:"کبھی",sab:"سب",har:"ہر",kuch:"کچھ",bohat:"بہت",zyada:"زیادہ",kam:"کم",acha:"اچھا",bura:"برا",bara:"بڑا",chota:"چھوٹا",naya:"نیا",purana:"پرانا",pehla:"پہلا",aakhri:"آخری",sath:"ساتھ",bina:"بنا",liye:"لیے",waja:"وجہ",tarah:"طرح",jaisa:"جیسا",aisa:"ایسا",waisa:"ویسا",yeh:"یہ",woh:"وہ",ye:"یہ",wo:"وہ",is:"اس",us:"اس",in:"ان",un:"ان",mera:"میرا",tera:"تیرا",uska:"اس کا",hamara:"ہمارا",tumhara:"تمہارا",apna:"اپنا",khud:"خود",sirf:"صرف",bas:"بس",ab:"اب",phir:"پھر",zaroor:"ضرور",shayad:"شاید",bilkul:"بالکل"};
+  function urduScriptText(txt,font){
+    if(!/Nastaliq|Gulzar|Amiri|Scheherazade|Naskh/.test(font||""))return null;
+    var key=String(txt||"").toLowerCase().replace(/[^a-z]/g,"");
+    return URDU_WORDS[key]||null;
+  }
   function drawWordsLine(ctx2,words,y,maxW,fontPx,opts){
     var sFont=opts.scriptFont||"Great Vibes",sWt=opts.scriptWeight||400;
     var wFont=opts.wordFont||"Archivo",wWt=opts.wordWeight||800;
@@ -15020,7 +15026,7 @@ requestAnimationFrame(updateSsScroll);
         items.forEach(function(it){
           var f=it.isScript?sWt+" "+Math.round(px*1.9)+"px \""+sFont+"\", cursive":wWt+" "+px+"px \""+wFont+"\", sans-serif";
           ctx2.font=f;
-          it.f=f;it.wd=ctx2.measureText(it.isScript?toTitle(it.w.text):it.w.text.toUpperCase()).width;
+          it.f=f;it.txt=it.isScript?(urduScriptText(it.w.text,sFont)||toTitle(it.w.text)):it.w.text.toUpperCase();it.wd=ctx2.measureText(it.txt).width;
           total+=it.wd+gap;
         });
         return total-gap;
@@ -15030,8 +15036,8 @@ requestAnimationFrame(updateSsScroll);
       lay={items:items,gap:gap,totalW:totalW};
       qgenLineCache[lk]=lay;
     }
-    /* v144: Quran captions right-to-left — pehla lafz sab se dayein */
-    var rtl=!!opts.rtl;
+    /* v162: captions pehle jaisay left-to-right (Bhai: RTL nahi kaha tha) */
+    var rtl=false;
     var x=rtl?(1080+lay.totalW)/2:(1080-lay.totalW)/2;
     ctx2.textAlign="left";ctx2.textBaseline="middle";
     ctx2.save();
@@ -15054,7 +15060,7 @@ requestAnimationFrame(updateSsScroll);
       }
       ctx2.font=it.f;
       ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
-      ctx2.fillText(it.isScript?toTitle(it.w.text):it.w.text.toUpperCase(),x,y);
+      ctx2.fillText(it.txt||it.w.text.toUpperCase(),x,y);
       ctx2.restore();
       x+=rtl?-lay.gap:(it.wd+lay.gap);
     });
