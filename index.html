@@ -15020,7 +15020,7 @@ requestAnimationFrame(updateSsScroll);
         items.forEach(function(it){
           var f=it.isScript?sWt+" "+Math.round(px*(urduScriptText(it.w.text,sFont)?2.5:1.9))+"px \""+sFont+"\", cursive":wWt+" "+px+"px \""+wFont+"\", sans-serif";
           ctx2.font=f;
-          it.f=f;it.txt=it.isScript?(urduScriptText(it.w.text,sFont)||toTitle(it.w.text)):it.w.text.toUpperCase();it.wd=ctx2.measureText(it.txt).width;
+          it.f=f;it.txt=(it.isScript?(urduScriptText(it.w.text,sFont)||toTitle(it.w.text)):it.w.text.toUpperCase()).replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");it.wd=ctx2.measureText(it.txt).width;
           total+=it.wd+gap;
         });
         return total-gap;
@@ -15188,7 +15188,7 @@ requestAnimationFrame(updateSsScroll);
       var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.max(0.18,Math.min(0.55,0.22+(w._gap||0.3)*0.55))*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 0.35+0.65*(1-Math.pow(1-p,3));};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
-      var keyTxt=g.key.text.toUpperCase();
+      var keyTxt=g.key.text.toUpperCase().replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");
       var qtpl=(typeof state!=="undefined"&&state.template)||{};
       var keyFont=qtpl.f||"Anton",keyWt=String(qtpl.w||400),keyCol=qtpl.c||"#FFFFFF";
       var kpx=fitFont(ctx2,keyTxt,"\""+keyFont+"\", Archivo, sans-serif",keyWt,W*0.85,300);
