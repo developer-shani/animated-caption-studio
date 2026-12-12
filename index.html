@@ -15129,45 +15129,6 @@ requestAnimationFrame(updateSsScroll);
     ctx2.fillStyle="rgb("+qBg+","+Math.round(qBg*.9)+","+Math.round(qBg*.8)+")";
     ctx2.fillRect(0,0,W,H);
     var hit=groupAt(t),g=hit?hit.g:null;
-    /* v173 AUTO AESTHETIC BG: scene na ho to script ke hisaab se
-       Instagram viral reel jaisa animated background khud lag jaye —
-       theme lafzon se: sabr=neela raat, shukr/naimat=sunehri subah,
-       rizq=hari wadi, maut/qayamat=gehri sham, warna sunset */
-    if(!g||!g.scene||!g.scene.el){
-      var txt=(Q.words||[]).map(function(w){return w.text.toLowerCase();}).join(" ");
-      var theme=/sabr|mushkil|azmaish|takleef/.test(txt)?["#0b1026","#1b2a52","#3a5a8c"]:
-        /shukr|naimat|rehmat|fazal|karam/.test(txt)?["#2a1608","#7a3b12","#e2a63d"]:
-        /rizq|kha|pani|barish|zameen|bagh/.test(txt)?["#071a12","#14532d","#4ade80"]:
-        /maut|qayamat|qabar|jahannam|azaab/.test(txt)?["#12081c","#3b1454","#8b5cf6"]:
-        ["#160f24","#5b2a4a","#f59e0b"];
-      var gr=ctx2.createLinearGradient(0,0,0,H);
-      gr.addColorStop(0,theme[0]);gr.addColorStop(.55,theme[1]);gr.addColorStop(1,theme[2]);
-      ctx2.fillStyle=gr;ctx2.fillRect(0,0,W,H);
-      /* chaand + glow, halki harkat */
-      var mx=W*0.72+Math.sin(t*0.05)*14,my=H*0.2+Math.cos(t*0.04)*10;
-      var glow=ctx2.createRadialGradient(mx,my,10,mx,my,340);
-      glow.addColorStop(0,"rgba(255,243,214,.85)");glow.addColorStop(.25,"rgba(244,201,106,.28)");glow.addColorStop(1,"rgba(244,201,106,0)");
-      ctx2.fillStyle=glow;ctx2.fillRect(0,0,W,H);
-      ctx2.beginPath();ctx2.arc(mx,my,54,0,7);ctx2.fillStyle="#fff3d6";ctx2.fill();
-      ctx2.beginPath();ctx2.arc(mx-24,my-12,48,0,7);ctx2.fillStyle=theme[0];ctx2.globalAlpha=.88;ctx2.fill();ctx2.globalAlpha=1;
-      /* sitare / roshni ke zarre, ahista upar */
-      ctx2.fillStyle="rgba(255,255,255,.8)";
-      for(var si=0;si<70;si++){
-        var sx=(si*173)%W,sy=((si*311)-t*14)%(H*0.72);if(sy<0)sy+=H*0.72;
-        ctx2.globalAlpha=.25+.55*Math.abs(Math.sin(t*.7+si));
-        ctx2.beginPath();ctx2.arc(sx,sy,si%5===0?2.6:1.4,0,7);ctx2.fill();
-      }
-      ctx2.globalAlpha=1;
-      /* pahar silhouette neeche */
-      ctx2.fillStyle="rgba(0,0,0,.55)";
-      ctx2.beginPath();ctx2.moveTo(0,H);
-      for(var px=0;px<=W;px+=60)ctx2.lineTo(px,H*0.86-Math.abs(Math.sin(px*0.006+2))*170-Math.sin(t*0.03+px*0.002)*6);
-      ctx2.lineTo(W,H);ctx2.closePath();ctx2.fill();
-      ctx2.fillStyle="rgba(0,0,0,.78)";
-      ctx2.beginPath();ctx2.moveTo(0,H);
-      for(var px2=0;px2<=W;px2+=60)ctx2.lineTo(px2,H*0.93-Math.abs(Math.cos(px2*0.005))*110);
-      ctx2.lineTo(W,H);ctx2.closePath();ctx2.fill();
-    }
     /* background: scene (slow drift) */
     if(g&&g.scene&&g.scene.el){
       var img=g.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
