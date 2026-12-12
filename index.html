@@ -2272,6 +2272,7 @@ body[data-route="quran"] #qgenPosSize{display:flex}
 #qgenPosSize label{flex:1;min-width:0;display:grid;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 #qgenPosSize label b{color:var(--text);font-size:13px}
 #qgenPosSize input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
+.top-menu-btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--accent);background:rgba(255,196,0,.12);color:var(--accent);font-weight:900;font-size:15px;cursor:pointer;white-space:nowrap}
 .qgen-blocks{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 body[data-route="quran"] .qgen-blocks{display:flex}
 .qgen-blocks button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel,#15120e);color:var(--text);font-weight:800;cursor:pointer}
@@ -2409,6 +2410,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   <button class="pill" id="topCredits" title="Credits aur earning">◆ <span id="creditCount">0</span> <span id="creditWord">credits</span></button>
   <button class="add-ref-btn" id="ssAddRef" type="button" aria-expanded="false" title="Color Match — reference image se video ke rang copy karo"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
   <button class="top-export-btn" id="topExportBtn" type="button" aria-label="Export par jao">⬆ Export</button>
+  <button class="top-menu-btn" id="topMenuBtn" type="button" aria-label="Menu kholo" aria-expanded="false">☰ Menu</button>
 </div>
 
 <div class="studio-menu-backdrop" id="studioMenuBackdrop" aria-hidden="true"></div>
@@ -17442,6 +17444,12 @@ requestAnimationFrame(updateSsScroll);
     if(!open&&document.body.getAttribute("data-page")==="studio")btn.focus({preventScroll:true});
   }
   btn.addEventListener("click",function(e){e.preventDefault();setOpen(!document.body.classList.contains("studio-menu-open"))});
+  var topMenuBtn=document.getElementById("topMenuBtn");
+  if(topMenuBtn)topMenuBtn.addEventListener("click",function(){
+    var open=!document.body.classList.contains("studio-menu-open");
+    topMenuBtn.setAttribute("aria-expanded",open?"true":"false");
+    setOpen(open);
+  });
   if(closeBtn)closeBtn.addEventListener("click",function(){setOpen(false)});
   if(back)back.addEventListener("click",function(){setOpen(false)});
   menu.querySelectorAll("a,button").forEach(function(el){
