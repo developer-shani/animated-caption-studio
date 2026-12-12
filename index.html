@@ -13593,6 +13593,17 @@ var ssPrevApplyTemplate=applyTemplate;
 applyTemplate=function(tpl,announce){
   ssPrevApplyTemplate(tpl,announce);
   paintStyleSheet();
+  /* v170: style select karte hi preview box par wahi style show ho,
+     page kahin na jaye, Urdu font pehle load ho phir draw ho */
+  try{
+    var fonts=[tpl&&tpl.f2,tpl&&tpl.f,tpl&&tpl.f3].filter(Boolean);
+    var loads=fonts.map(function(f){return document.fonts.load('700 60px "'+f+'"',"محبت Abc");});
+    Promise.all(loads).then(function(){
+      if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+      if(typeof render==="function")render();
+    });
+    if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+  }catch(e){}
 };
 var ssPrevPaintMulti=paintMulti;
 paintMulti=function(){ssPrevPaintMulti();paintStyleSheet()};
@@ -13612,9 +13623,7 @@ applyStyleSnapshot=function(s,announce){
     if(typeof s.quranCycle==="boolean")state.quranCycle=s.quranCycle;
     paintStyleSheet();
     if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
-    if(announce&&document.body.getAttribute("data-route")==="quran"){
-      try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
-    }
+    /* v170: preview box wahin rahe, scroll nahi */
   }
   return ok;
 };
