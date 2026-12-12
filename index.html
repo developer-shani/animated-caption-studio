@@ -922,6 +922,30 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-mode .qgen-mode-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;color:#1a1409;background:linear-gradient(180deg,var(--amber-hi,#f4c96a),var(--accent,#e2a63d));border-radius:99px;padding:2px 8px;margin-bottom:8px}
 .qgen-mode.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 28px rgba(0,0,0,.35)}
 @media(max-width:560px){.qgen-modes{grid-template-columns:1fr}.qgen-mode{min-height:0}}
+/* v124: premium look, NO emojis (Bhai order) — splash + gate + controls */
+#acsBootVeil{position:fixed;inset:0;background:#0a0908;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f2e9d8;overflow:hidden}
+.boot-glow{position:absolute;width:70vmin;height:70vmin;border-radius:50%;background:radial-gradient(circle,rgba(226,166,61,.28),rgba(226,166,61,0) 65%);animation:bootPulse 2.2s ease-in-out infinite}
+@keyframes bootPulse{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.12);opacity:1}}
+.boot-word{position:relative;display:flex;gap:.14em;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(52px,14vw,84px);font-weight:600;letter-spacing:.08em}
+.boot-word span{background:linear-gradient(180deg,#fff6e0,#f4c96a 55%,#b97e1e);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(26px);animation:bootLetter .7s cubic-bezier(.2,.9,.25,1.2) forwards}
+.boot-word span:nth-child(2){animation-delay:.09s}.boot-word span:nth-child(3){animation-delay:.18s}.boot-word span:nth-child(4){animation-delay:.27s}.boot-word span:nth-child(5){animation-delay:.36s}
+@keyframes bootLetter{to{opacity:1;transform:translateY(0)}}
+.boot-line{position:relative;height:2px;width:0;margin-top:14px;background:linear-gradient(90deg,transparent,#e2a63d,transparent);animation:bootLine 1s .45s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes bootLine{to{width:min(300px,62vw)}}
+.boot-sub{position:relative;margin-top:14px;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#c9b98f}
+.boot-sub{color:#c9b98f;opacity:0;animation:bootFade .8s .8s forwards}
+@keyframes bootFade{to{opacity:1}}
+.boot-bar{position:relative;margin-top:30px;width:min(220px,52vw);height:3px;border-radius:99px;background:rgba(242,233,216,.14);overflow:hidden}
+.boot-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#b97e1e,#f4c96a);animation:bootBar 1.15s ease-in-out infinite}
+@keyframes bootBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.qgen-gate-box h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:40px!important;letter-spacing:.02em}
+.qgen-mode{border-radius:20px!important;padding:20px!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;background:linear-gradient(160deg,rgba(244,201,106,.10),rgba(255,255,255,.02) 55%)!important}
+.qgen-mode:active{transform:scale(.985)}
+.qgen-mode b{font-size:19px!important;letter-spacing:.01em}
+.qgen-mode span{font-size:13.5px!important}
+#qgenModeAi{border-color:rgba(226,166,61,.75)!important;box-shadow:0 18px 44px rgba(226,166,61,.16)}
+#qgenEasyControls{border:1px solid rgba(226,166,61,.4);border-radius:18px;padding:16px;background:linear-gradient(165deg,rgba(244,201,106,.09),rgba(255,255,255,.015) 60%);margin-top:12px}
+#qgenEasyControls input[type=range]{accent-color:var(--accent)}
 /* v123: Quran mein ghusne se PEHLE 2 option — pehli screen, andar nahi */
 #qgenModeGate{position:fixed;inset:0;z-index:135;background:rgba(8,6,4,.94);display:none;align-items:center;justify-content:center;padding:20px}
 #qgenModeGate.on{display:flex}
@@ -2416,7 +2440,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 </style>
 </head>
 <body data-page="home" data-route="home">
-<div id="acsBootVeil" style="position:fixed;inset:0;background:#0a0908;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#f2e9d8"><div style="font-family:Georgia,serif;font-size:34px;letter-spacing:6px">LAFZO</div><div style="font-size:14px;opacity:.7">Khul raha hai…</div></div>
+<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-word"><span>L</span><span>A</span><span>F</span><span>Z</span><span>O</span></div><div class="boot-line"></div><div class="boot-sub">Roman Urdu Caption Studio</div><div class="boot-bar"><i></i></div></div>
 
 <div class="toolbar">
   <a class="studio-brand" href="#/" aria-label="Menu kholo" title="Menu kholo"><span class="brand-burger" aria-hidden="true">☰</span><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span></a>
@@ -2716,25 +2740,25 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         </div>
         <div id="qgenModeGate" role="dialog" aria-label="Quran video ka tareeqa chuno">
           <div class="qgen-gate-box">
-            <h2>🕌 Quran Video</h2>
+            <h2>Quran Video</h2>
             <p>Video kis tareeqe se banani hai? Pehle ye chuno — phir wahi khulega.</p>
             <div class="qgen-modes" role="group" aria-label="Video banane ka tareeqa">
               <button type="button" class="qgen-mode on" id="qgenModeAi">
-                <span class="qgen-mode-tag">⭐ SAB SE EASY — PEHLA OPTION</span>
-                <b>🤖 AI se banao — automatic</b>
+                <span class="qgen-mode-tag">SAB SE EASY — PEHLA OPTION</span>
+                <b>AI se banao — automatic</b>
                 <span>Auto dabao, ayat select ho jayegi. Phir ek click — voice, captions, scenes aur video sab khud ban jayega.</span>
               </button>
               <button type="button" class="qgen-mode" id="qgenModeManual">
                 <span class="qgen-mode-tag">POORA CONTROL</span>
-                <b>✋ Manual banao — khud</b>
+                <b>Manual banao — khud</b>
                 <span>Surah, ayat, reciter, apni voice aur background videos khud chuno. Har step tumhare haath mein.</span>
               </button>
             </div>
           </div>
         </div>
         <div class="qgen-panel" id="qgenPanel">
-          <div class="qgen-row" style="align-items:center"><strong id="qgenModeTitle" style="flex:1">🤖 AI se banao — automatic</strong><button type="button" class="btn" id="qgenModeChange" style="min-height:44px">⇄ Tareeqa badlo</button></div>
-          <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 🎲 Auto</span><span>2 ✓ Ayat select</span><span>3 ▶ Ek click</span><span>4 ✅ Video tayyar</span></div>
+          <div class="qgen-row" style="align-items:center"><strong id="qgenModeTitle" style="flex:1">AI se banao — automatic</strong><button type="button" class="btn" id="qgenModeChange" style="min-height:44px">Tareeqa badlo</button></div>
+          <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 Auto</span><span>2 Ayat select</span><span>3 Ek click</span><span>4 Video tayyar</span></div>
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
           <div id="aiChatPanel" role="region" aria-label="AI Chat">
             <div class="ai-chat-head">
@@ -2751,16 +2775,16 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             </div>
           </div>
           <div class="qgen-step" id="qgenEasyControls" style="display:grid">
-            <b>🎨 Caption control — easy</b>
+            <b>Caption control — easy</b>
             <div class="qgen-row"><button type="button" class="btn primary" id="qgenStylesBtn" style="flex:1;min-height:52px">AA Styles — caption style badlo (long-press = 2-3 select)</button></div>
             <label style="display:grid;gap:4px;font-weight:700">Caption size <b id="qgenAiSizeVal">100%</b><input type="range" id="qgenAiSize" min="50" max="150" step="5" value="100" aria-label="Caption size" style="width:100%;min-height:44px"></label>
             <label style="display:grid;gap:4px;font-weight:700">Caption position ↑↓ <b id="qgenAiPosVal">45%</b><input type="range" id="qgenAiPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche" style="width:100%;min-height:44px"></label>
             <label style="display:grid;gap:4px;font-weight:700">Caption fade <b id="qgenAiFadeVal">100%</b><input type="range" id="qgenAiFade" min="0" max="150" step="10" value="100" aria-label="Caption fade" style="width:100%;min-height:44px"></label>
             <div style="display:grid;gap:6px"><b>Caption animation</b>
               <div class="qgen-row" id="qgenAiAnim" role="group" aria-label="Caption animation">
-                <button type="button" class="btn" data-qanim="slide" style="flex:1;min-height:48px">⬆ Slide-up</button>
-                <button type="button" class="btn" data-qanim="fade" style="flex:1;min-height:48px">🌫 Sirf fade</button>
-                <button type="button" class="btn" data-qanim="pop" style="flex:1;min-height:48px">💥 Pop</button>
+                <button type="button" class="btn" data-qanim="slide" style="flex:1;min-height:48px">Slide-up</button>
+                <button type="button" class="btn" data-qanim="fade" style="flex:1;min-height:48px">Sirf fade</button>
+                <button type="button" class="btn" data-qanim="pop" style="flex:1;min-height:48px">Pop</button>
               </div>
             </div>
             <span class="qgen-hint">Style, size, jagah, fade aur animation — sab yahin se badlo, preview mein foran nazar aayega. Fade 0% = lafz foran aayega, zyada % = aur naram/dheere fade.</span>
@@ -2776,7 +2800,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <div class="qgen-step">
             <b>1 · Awaz lao</b>
             <div class="qgen-methods">
-              <button type="button" class="qgen-method on" id="qgenMethodUpload">📁 Apni video / MP3 upload</button>
+              <button type="button" class="qgen-method on" id="qgenMethodUpload">Apni video / MP3 upload</button>
               <button type="button" class="qgen-method" id="qgenMethodReciter">🕌 Surah + reciter (auto voice)</button>
             </div>
             <div id="qgenUploadBox">
@@ -2833,7 +2857,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <div class="qgen-step">
             <b>4 · Background videos do</b>
             <p id="qgenSceneNeed"></p>
-            <label class="qgen-filebtn qgen-bulk-big">📁 Background videos upload karo<input type="file" id="qgenBulkScenes" accept="image/*,video/*" multiple hidden></label>
+            <label class="qgen-filebtn qgen-bulk-big">Background videos upload karo<input type="file" id="qgenBulkScenes" accept="image/*,video/*" multiple hidden></label>
             <div id="qgenScenes"></div>
             <div id="qgenSceneStatus" class="qgen-scene-status"></div>
             <div class="qgen-row">
@@ -3068,7 +3092,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       </div>
       <div class="status" id="expCloudStatus" style="margin:0 0 12px"></div>
       <div id="saveFolderCard" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px">
-        <button class="btn" id="saveFolderBtn" type="button">📁 Save folder</button>
+        <button class="btn" id="saveFolderBtn" type="button">Save folder</button>
         <span id="saveFolderText" class="qgen-hint">Har export aik hi folder mein save hoga.</span>
       </div>
       <div class="export-grid">
@@ -11486,7 +11510,7 @@ function acsRenderFolderCard(msg){
     btn.textContent="Folder badlo";btn.hidden=false;
   }else if(acsFolderSupported()){
     txt.innerHTML="Aik dafa folder set kar do: <b>Internal storage</b> (sab se oopar wali jagah) chuno, wahan <b>'"+ACS_FOLDER_NAME+"'</b> naam ka folder khud ban jayega. Us ke baad har export seedha usi folder mein save hoga — aage andar jana nahi padega.";
-    btn.textContent="📁 Save folder set karo";btn.hidden=false;
+    btn.textContent="Save folder set karo";btn.hidden=false;
   }else{
     txt.innerHTML="Phone par browser khud folder nahi bana sakta, is liye <b>aik dafa</b> ye kar lo: <b>Files app → Internal storage → ⋮ → New folder</b>, naam <b>'"+ACS_FOLDER_NAME+"'</b> rakho. Phir export ke baad bara button dabao, share sheet mein <b>Files</b> chuno aur wahi folder select karo — agli dafa Files wahi jagah yaad rakhega, aage nahi jana padega.";
     btn.hidden=true;
@@ -13642,10 +13666,10 @@ requestAnimationFrame(updateSsScroll);
     var box=$("aiChatMsgs");if(!box)return;
     var b=document.getElementById("aiFlowProg");
     if(!b){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai" id="aiFlowProg"></div>');b=document.getElementById("aiFlowProg");}
-    var html="<b>▶ Video khud ban rahi hai — bas dekho:</b><br>"+QGEN_FLOW.map(function(t,i){
-      var k=i+1;return (k<n?"✓ ":k===n?"⏳ ":"○ ")+t;
+    var html="<b>Video khud ban rahi hai — bas dekho:</b><br>"+QGEN_FLOW.map(function(t,i){
+      var k=i+1;return (k<n?"✓ ":k===n?"● ":"○ ")+t;
     }).join("<br>");
-    if(n>QGEN_FLOW.length)html="<b>✅ Ho gaya — video ban gayi, download shuru ho gaya hai.</b><br>Doosri video ke liye Auto dabao ya topic likho.";
+    if(n>QGEN_FLOW.length)html="<b>Ho gaya — video ban gayi, download shuru ho gaya hai.</b><br>Doosri video ke liye Auto dabao ya topic likho.";
     b.innerHTML=html;box.scrollTop=box.scrollHeight;
     if(msg)setStatus(msg);
   }
@@ -13656,12 +13680,12 @@ requestAnimationFrame(updateSsScroll);
     d.setAttribute("role","dialog");d.setAttribute("aria-label","Background videos upload karo");
     d.style.cssText="position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px";
     d.innerHTML='<div style="background:#171310;border:1px solid #e2a63d;border-radius:18px;max-width:440px;width:100%;padding:22px;color:#f2e9d8;box-shadow:0 24px 70px rgba(0,0,0,.6)">'
-      +'<b style="font-size:19px;display:block;margin-bottom:8px">🎬 Background videos upload karo</b>'
+      +'<b style="font-size:19px;display:block;margin-bottom:8px">Background videos upload karo</b>'
       +'<p style="margin:0 0 6px;line-height:1.55;font-size:14.5px">Is video ke liye <b>'+n+' background videos</b> chahiye (har scene taqreeban 3 second). Gallery se '+n+' videos ya images chuno — pehli Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi, phir video khud ban jayegi.</p>'
       +'<p style="margin:0 0 14px;line-height:1.55;font-size:13.5px;opacity:.8">Videos nahi deni? Koi baat nahi — bina scenes ke bhi video ban jayegi, kala background par sirf captions aayenge.</p>'
-      +'<label style="display:flex;justify-content:center;align-items:center;min-height:54px;border-radius:12px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;font-size:15.5px;cursor:pointer;margin-bottom:10px">📁 '+n+' videos upload karo<input type="file" id="qgenPopFiles" accept="image/*,video/*" multiple hidden></label>'
-      +'<button type="button" id="qgenPopSkip" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">▶ Bina scenes ke video banao</button>'
-      +'<button type="button" id="qgenPopClose" style="width:100%;min-height:44px;border:0;background:none;color:#b8a888;font-weight:700;font-size:13.5px;cursor:pointer">✕ Band karo — baad mein khud karunga</button>'
+      +'<label style="display:flex;justify-content:center;align-items:center;min-height:54px;border-radius:12px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;font-size:15.5px;cursor:pointer;margin-bottom:10px">'+n+' videos upload karo<input type="file" id="qgenPopFiles" accept="image/*,video/*" multiple hidden></label>'
+      +'<button type="button" id="qgenPopSkip" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">Bina scenes ke video banao</button>'
+      +'<button type="button" id="qgenPopClose" style="width:100%;min-height:44px;border:0;background:none;color:#b8a888;font-weight:700;font-size:13.5px;cursor:pointer">Band karo — baad mein khud karunga</button>'
       +'</div>';
     document.body.appendChild(d);
     function goGenerate(){
@@ -13693,7 +13717,7 @@ requestAnimationFrame(updateSsScroll);
   function qgenFlowFail(msg){
     Q.autoFlow=false;
     var b=document.getElementById("aiFlowProg");
-    if(b)b.innerHTML="<b>⚠ Yahan ruk gaya:</b> "+esc(msg)+"<br>Neeche wale buttons se khud aage barh sakte ho — Voice lao, Analyze karo, phir GENERATE. Koi button gayab nahi hua.";
+    if(b)b.innerHTML="<b>Yahan ruk gaya:</b> "+esc(msg)+"<br>Neeche wale buttons se khud aage barh sakte ho — Voice lao, Analyze karo, phir GENERATE. Koi button gayab nahi hua.";
     setStatus("<b>"+esc(msg)+"</b>");
   }
   $("qgenFetchVoice").addEventListener("click",async function(){
@@ -15003,7 +15027,7 @@ requestAnimationFrame(updateSsScroll);
     var secs=pk.dur||Math.max(10,(pk.to-pk.from+1)*5);
     var mins=/(\d+)\s*(min|minute)/.exec(q||"");
     var longNote=(mins&&parseInt(mins[1],10)>1)?(" Tum ne "+mins[1]+" minute ki reel mangi — ye pick "+secs+" second ki hai (1 minute se kam). Lambi chahiye to ayat ki range barha lo."):"";
-    return '<b>✓ Ayat select ho gayi hai</b> — topic: <b>'+esc(pk.topic)+'</b><br><b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br>Pasand hai to bas <b>ek click</b> — voice, captions, scenes aur video sab khud ban jayega. Pasand nahi to doosri ayat le lo.<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">▶ Is par video banao — sab auto</button><button type="button" class="ai-again" data-q="'+esc(q||"auto random")+'">🔄 Doosri ayat</button>';
+    return '<b>✓ Ayat select ho gayi hai</b> — topic: <b>'+esc(pk.topic)+'</b><br><b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br>Pasand hai to bas <b>ek click</b> — voice, captions, scenes aur video sab khud ban jayega. Pasand nahi to doosri ayat le lo.<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">Is par video banao — sab auto</button><button type="button" class="ai-again" data-q="'+esc(q||"auto random")+'">Doosri ayat</button>';
   }
   var CHAT_KEY="lafzo_ai_chat_hist";
   function chatLoad(){try{return JSON.parse(lsGet(CHAT_KEY)||"[]");}catch(e){return[];}}
@@ -15163,8 +15187,8 @@ requestAnimationFrame(updateSsScroll);
     });
     var bar=$("qgenStepsBar");
     if(bar)bar.innerHTML=(Q.mode==="ai")
-      ?"<span>1 🎲 Auto</span><span>2 ✓ Ayat select</span><span>3 ▶ Ek click</span><span>4 ✅ Video tayyar</span>"
-      :"<span>1 🎲 Ayat</span><span>2 🎙 Awaz</span><span>3 🔍 Analyze</span><span>4 🎬 Videos</span><span>5 ✅ Banao</span>";
+      ?"<span>1 Auto</span><span>2 Ayat select</span><span>3 Ek click</span><span>4 Video tayyar</span>"
+      :"<span>1 Ayat</span><span>2 Awaz</span><span>3 Analyze</span><span>4 Videos</span><span>5 Banao</span>";
   }
   window.qgenShowGate=function(){
     var gt=$("qgenModeGate");if(gt)gt.classList.add("on");
@@ -15173,7 +15197,7 @@ requestAnimationFrame(updateSsScroll);
     paintQgenMode(mode);
     var gt=$("qgenModeGate");if(gt)gt.classList.remove("on");
     var tt=$("qgenModeTitle");
-    if(tt)tt.textContent=(mode==="manual")?"✋ Manual banao — khud":"🤖 AI se banao — automatic";
+    if(tt)tt.textContent=(mode==="manual")?"Manual banao — khud":"AI se banao — automatic";
     var panel2=$("qgenPanel");if(panel2)panel2.scrollIntoView({behavior:"smooth",block:"start"});
   }
   var qmAi=$("qgenModeAi");if(qmAi)qmAi.addEventListener("click",function(){qgenChooseMode("ai");});
@@ -15185,7 +15209,7 @@ requestAnimationFrame(updateSsScroll);
     else setStatus("<b>Pehle Auto dabao</b> — ayat select hogi, phir \"Is par video banao\" par ek click, video khud ban jayegi.");
   });
   paintQgenMode((function(){try{return lsGet("lafzo_qgen_mode")||"ai";}catch(e){return "ai";}})());
-  (function(){var tt=$("qgenModeTitle");if(tt)tt.textContent=(Q.mode==="manual")?"✋ Manual banao — khud":"🤖 AI se banao — automatic";})();
+  (function(){var tt=$("qgenModeTitle");if(tt)tt.textContent=(Q.mode==="manual")?"Manual banao — khud":"AI se banao — automatic";})();
   if(document.body.getAttribute("data-route")==="quran"&&window.acsLoggedIn)window.qgenShowGate();
   /* v121: auto mode ke easy caption controls — size/position sliders
      preview wale sliders se sync, foran redraw. */
