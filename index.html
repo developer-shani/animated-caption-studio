@@ -12512,7 +12512,7 @@ window.acsWebCodecsExport=async function(opts){
   }
   async function drain(){
     var t0=Date.now();
-    while(vEnc.encodeQueueSize>6){
+    while(vEnc.encodeQueueSize>14){
       if(encErr)throw encErr;
       if(Date.now()-t0>30000)throw new Error("encoder ruk gaya");
       await acsSleep(15);
@@ -14465,7 +14465,7 @@ requestAnimationFrame(updateSsScroll);
       if(g.scene.kind==="video"&&iw&&ih){
         var vt=img.currentTime||0;
         if(!g.scene._v60c||Math.abs((g.scene._v60t||-1)-vt)>0.001){
-          var s2=Math.min(1,1920/Math.max(iw,ih));
+          var s2=Math.min(1,1440/Math.max(iw,ih));
           var cw=Math.max(2,Math.round(iw*s2)),ch=Math.max(2,Math.round(ih*s2));
           var oc=g.scene._v60c;
           if(!oc){oc=document.createElement("canvas");g.scene._v60c=oc;}
@@ -15215,7 +15215,7 @@ requestAnimationFrame(updateSsScroll);
       for(var bi3=0;bi3<qbrModes.length&&!vCfg;bi3++){
       for(var ci=0;ci<codecs.length&&!vCfg;ci++){
         for(var hi=0;hi<hwModes.length&&!vCfg;hi++){
-          var cand={codec:codecs[ci],width:W,height:H,bitrate:10000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3]};
+          var cand={codec:codecs[ci],width:W,height:H,bitrate:8000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3]};
           try{var sup=await VideoEncoder.isConfigSupported(cand);if(sup&&sup.supported)vCfg=sup.config||cand;}catch(e){}
         }
       }
@@ -15255,7 +15255,7 @@ requestAnimationFrame(updateSsScroll);
       }
       async function drain(){
         var t0=Date.now();
-        while(vEnc.encodeQueueSize>6){
+        while(vEnc.encodeQueueSize>14){
           if(encErr)throw encErr;
           if(Date.now()-t0>30000)throw new Error("encoder ruk gaya");
           await acsSleep(15);
@@ -15289,7 +15289,7 @@ requestAnimationFrame(updateSsScroll);
         var hit=groupAt(target);
         if(hit&&hit.g.scene&&hit.g.scene.kind==="video"){
           var vv=hit.g.scene.el,lt=(target-hit.g.start)%(vv.duration||1);
-          if(Math.abs(vv.currentTime-lt)>0.02){
+          if(Math.abs(vv.currentTime-lt)>0.06){
             try{await qgenSeekVideo(vv,lt);}catch(e){}
           }
         }
@@ -15299,9 +15299,9 @@ requestAnimationFrame(updateSsScroll);
         frame.close();framesDone++;
         if(encErr)throw encErr;
         encodeAudioUntil((i+1)/fps);
-        if(i%15===14||i===totalFrames-1){
+        if(i%30===29||i===totalFrames-1){
           setProg((i+1)/totalFrames,"Video ban rahi hai — frame "+(i+1)+"/"+totalFrames+"…");
-          await drain();await acsSleep(0);
+          await drain();
         }
       }
       encodeAudioUntil(dur);
