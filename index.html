@@ -6834,11 +6834,23 @@ function validateAiFix(words,arr){
   if(words.length>=8&&changed>words.length*0.4)return null;
   return out;
 }
+async function geminiFetch(model,body,signal){
+  var key="";try{key=(typeof geminiKey==="function"?geminiKey():"")}catch(e){}
+  if(key)return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),
+    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:signal});
+  /* v185: sab users ke liye AI active — key server par hai */
+  var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];
+  var user=window.acsAuthUser?window.acsAuthUser():null;
+  if(!eps.length||!user)throw new Error("AI ke liye login karo");
+  return fetch(eps[0].url.replace(/\/$/,"")+"/gemini",
+    {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+await user.getIdToken()},
+     body:JSON.stringify({model:model,body:body}),signal:signal});
+}
 async function aiFixWords(words,conf){
   var key="";
   try{key=(typeof geminiKey==="function"?geminiKey():"")}catch(e){}
   var toggle=document.getElementById("aiFixToggle");
-  if(!key||(toggle&&!toggle.checked)||!words.length)return words;
+  if((toggle&&!toggle.checked)||!words.length)return words;
   var terms=customTerms();
   var numbered=words.map(function(w,i){return i+":"+w.text}).join(" ");
   var sys="Tum transcript correction karte ho. Neeche numbered lafz hain jo speech-to-text ne likhe hain, kuch ghalat ho sakte hain. "+
@@ -6854,10 +6866,7 @@ async function aiFixWords(words,conf){
     try{
       var ctl=null;try{ctl=new AbortController()}catch(e){}
       var to=setTimeout(function(){if(ctl){try{ctl.abort()}catch(e){}}},12000);
-      var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[mi]+
-        ":generateContent?key="+encodeURIComponent(key),
-        {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
-         signal:ctl?ctl.signal:undefined});
+      var r=await geminiFetch(models[mi],body,ctl?ctl.signal:undefined);
       clearTimeout(to);
       if(!r.ok)continue;
       var j=await r.json();
@@ -6881,7 +6890,7 @@ async function correctThenFinalize(words,conf,note){
     var key="";
     try{key=(typeof geminiKey==="function"?geminiKey():"")}catch(e){}
     var toggle=document.getElementById("aiFixToggle");
-    if(key&&(!toggle||toggle.checked)&&conf.roman){
+    if((!toggle||toggle.checked)&&conf.roman){
       setStatus("<b>AI lafz check kar raha hai…</b> ghalat lafz context dekh kar theek ho rahe hain.");
       words=await aiFixWords(words,conf);
       markDoubtful(words);
@@ -15639,7 +15648,6 @@ requestAnimationFrame(updateSsScroll);
   var aiAbort=null,aiCancelled=false,aiCancelFn=null;
   function aiGeminiReply(q,cb){
     var key="";try{key=(typeof geminiKey==="function"?geminiKey():"");}catch(e){}
-    if(!key){cb(null);return;}
     aiCancelled=false;
     var sys="Tum Quran video ideas banane mein madad karte ho. Jawab hamesha Roman Urdu mein do, chhota aur seedha. Har idea mein ye do: pehle 3 second ka hook, Surah aur ayat number, reciter ka naam (Shamshad Ali Khan, Mishary Alafasy ya Abdul Basit Abdul Samad), aur video ki length. Aakhir mein ek line mein batao ke is idea par video kaise banaye. Agar sawal Quran ya video se hat kar ho to bhi Roman Urdu mein chhota jawab do, phir Quran video ka idea do.";
     var hist=chatLoad().slice(-10),contents=[];
@@ -15655,7 +15663,7 @@ requestAnimationFrame(updateSsScroll);
       var ctl=null;try{ctl=new AbortController();}catch(e){}
       aiAbort=ctl;
       var to=setTimeout(function(){if(ctl){try{ctl.abort();}catch(e){}}},20000);
-      fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+      geminiFetch(model,body,ctl?ctl.signal:undefined)
       .then(function(r){clearTimeout(to);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
       .then(function(j){
         var txt="";
