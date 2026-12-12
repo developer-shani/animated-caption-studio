@@ -14929,14 +14929,11 @@ requestAnimationFrame(updateSsScroll);
        Keyword/script lafz pehle, phir energy, phir sab se pehla cut. */
     var list=[{t:0,type:"start",reason:"Shuru — start sound"}];
     var cands=[];
-    Q.words.forEach(function(w){
-      if(!w.imp)return;
-      var isKey=false,isScript=false;
-      Q.groups.forEach(function(g){
-        if(g.key===w)isKey=true;
-        if(g.script===w)isScript=true;
-      });
-      cands.push({t:w.start,type:"shutter",reason:"Strong lafz: "+w.text,rank:(isKey||isScript?0:1),e:w.energy});
+    /* v167: shutter sirf big keyword / fancy script lafz par, exact
+       usi second jab wo bola jaye — imp flag par depend nahi */
+    Q.groups.forEach(function(g){
+      if(g.key)cands.push({t:g.key.start,type:"shutter",reason:"Keyword: "+g.key.text,rank:0,e:g.key.energy||0});
+      if(g.script)cands.push({t:g.script.start,type:"shutter",reason:"Script lafz: "+g.script.text,rank:0,e:g.script.energy||0});
     });
     cands.sort(function(a,b){return a.rank-b.rank||b.e-a.e||a.t-b.t;});
     /* v141: SFX sirf sahi points par — keyword/script lafz, kul 4,
