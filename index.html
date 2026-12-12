@@ -6836,9 +6836,7 @@ function validateAiFix(words,arr){
   return out;
 }
 window.geminiFetch=async function(model,body,signal){
-  var key="";try{key=(typeof geminiKey==="function"?geminiKey():"")}catch(e){}
-  if(key)return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),
-    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:signal});
+  /* server AI pehle — purani local key fail na kare */
   /* v185: sab users ke liye AI active — key server par hai */
   var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];
   var user=window.acsAuthUser?window.acsAuthUser():null;
