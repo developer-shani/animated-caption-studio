@@ -1012,6 +1012,9 @@ body[data-route="quran"] #studioControls{display:none}
 .f-field label{font-size:13px;font-weight:800;color:var(--muted)}
 .f-field input[type=text],.f-field input[type=tel]{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;font-weight:700;width:100%}
 .f-field input[type=file]{color:var(--muted);font-size:14px}
+.wa-row{display:flex;gap:8px}
+.wa-row select{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 10px;font-weight:700;max-width:46%}
+.wa-row input{flex:1;min-width:0}
 .pay-method{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:13px 15px;margin-bottom:9px;flex-wrap:wrap}
 .pay-method b{font-size:15px}
 .pay-method .num{font-variant-numeric:tabular-nums;font-weight:900;font-size:16.5px;letter-spacing:.02em}
@@ -3726,7 +3729,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <form id="authSignupForm" novalidate hidden>
           <div class="f-field"><label for="asName">Pura naam (lazmi)</label><input type="text" id="asName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
           <div class="f-field"><label for="asEmail">Email (lazmi)</label><input type="email" id="asEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
-          <div class="f-field"><label for="asWa">WhatsApp number (lazmi)</label><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx (country code lazmi)"></div>
+          <div class="f-field"><label for="asWa">WhatsApp number (lazmi)</label><div class="wa-row"><select id="asWaCc" aria-label="Country code"><option value="+92" data-country="PK" selected>Pakistan +92</option><option value="+91" data-country="IN">India +91</option><option value="+880" data-country="BD">Bangladesh +880</option><option value="+971" data-country="AE">UAE +971</option><option value="+966" data-country="SA">Saudi Arabia +966</option><option value="+44" data-country="GB">United Kingdom +44</option><option value="+1" data-country="US">United States +1</option><option value="+1" data-country="CA">Canada +1</option><option value="+974" data-country="QA">Qatar +974</option><option value="+965" data-country="KW">Kuwait +965</option><option value="+968" data-country="OM">Oman +968</option><option value="+973" data-country="BH">Bahrain +973</option><option value="+61" data-country="AU">Australia +61</option><option value="+49" data-country="DE">Germany +49</option><option value="+33" data-country="FR">France +33</option><option value="+39" data-country="IT">Italy +39</option><option value="+34" data-country="ES">Spain +34</option><option value="+90" data-country="TR">Turkey +90</option><option value="+62" data-country="ID">Indonesia +62</option><option value="+60" data-country="MY">Malaysia +60</option><option value="+63" data-country="PH">Philippines +63</option><option value="+94" data-country="LK">Sri Lanka +94</option><option value="+977" data-country="NP">Nepal +977</option><option value="+93" data-country="AF">Afghanistan +93</option><option value="+98" data-country="IR">Iran +98</option></select><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="300 4567812"></div></div>
           <div class="f-field"><label for="asPass">Password (lazmi, kam se kam 6 harf)</label><input type="password" id="asPass" autocomplete="new-password" placeholder="Naya password"></div>
           <div class="f-field"><label for="asRef">Referral / coupon code (agar kisi dost ne diya hai)</label><input type="text" id="asRef" placeholder="ACS-XXXXXX" autocapitalize="characters"></div>
           <button class="btn primary" type="submit" id="signupSubmit" style="width:100%;min-height:56px;font-weight:900">Account banao</button>
@@ -3734,7 +3737,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <form id="profileForm" novalidate hidden>
           <p class="status" style="margin-top:0"><b>Bas aik step baqi hai.</b> Apna naam aur WhatsApp number do — is ke baghair captions nahi baneinge.</p>
           <div class="f-field"><label for="pfName">Pura naam (lazmi)</label><input type="text" id="pfName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
-          <div class="f-field"><label for="pfWa">WhatsApp number (lazmi)</label><input type="tel" id="pfWa" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx (country code lazmi)"></div>
+          <div class="f-field"><label for="pfWa">WhatsApp number (lazmi)</label><div class="wa-row"><select id="pfWaCc" aria-label="Country code"><option value="+92" data-country="PK" selected>Pakistan +92</option><option value="+91" data-country="IN">India +91</option><option value="+880" data-country="BD">Bangladesh +880</option><option value="+971" data-country="AE">UAE +971</option><option value="+966" data-country="SA">Saudi Arabia +966</option><option value="+44" data-country="GB">United Kingdom +44</option><option value="+1" data-country="US">United States +1</option><option value="+1" data-country="CA">Canada +1</option><option value="+974" data-country="QA">Qatar +974</option><option value="+965" data-country="KW">Kuwait +965</option><option value="+968" data-country="OM">Oman +968</option><option value="+973" data-country="BH">Bahrain +973</option><option value="+61" data-country="AU">Australia +61</option><option value="+49" data-country="DE">Germany +49</option><option value="+33" data-country="FR">France +33</option><option value="+39" data-country="IT">Italy +39</option><option value="+34" data-country="ES">Spain +34</option><option value="+90" data-country="TR">Turkey +90</option><option value="+62" data-country="ID">Indonesia +62</option><option value="+60" data-country="MY">Malaysia +60</option><option value="+63" data-country="PH">Philippines +63</option><option value="+94" data-country="LK">Sri Lanka +94</option><option value="+977" data-country="NP">Nepal +977</option><option value="+93" data-country="AF">Afghanistan +93</option><option value="+98" data-country="IR">Iran +98</option></select><input type="tel" id="pfWa" autocomplete="tel" inputmode="tel" placeholder="300 4567812"></div></div>
           <button class="btn primary" type="submit" id="profileSubmit" style="width:100%;min-height:56px;font-weight:900">Save karo aur shuru karo</button>
         </form>
       </div>
@@ -15996,6 +15999,31 @@ requestAnimationFrame(updateSsScroll);
   var WA_LENGTHS={"92":12,"91":12,"880":13,"1":11,"44":12,"971":12,"966":12,
     "974":11,"965":11,"968":11,"973":11,"61":11,"49":12,"33":11,"39":12,
     "34":11,"90":12,"62":12,"60":11,"63":12,"94":11,"977":13,"93":11,"98":12};
+  function combineWa(ccId,inputId){
+    var sel=$(ccId),inp=$(inputId);
+    var raw=inp?String(inp.value||"").trim():"";
+    if(!raw)return "";
+    if(raw.charAt(0)==="+"||raw.indexOf("00")===0)return raw;
+    var cc=sel?sel.value:"+92";
+    return cc+" "+raw.replace(/^0+/,"");
+  }
+  /* v95: location ke hisab se country khud select — user badal bhi sakta hai.
+     Pakistan hamesha list mein sab se oopar. */
+  function setupWaCountries(){
+    ["asWaCc","pfWaCc"].forEach(function(id){
+      var sel=$(id);if(!sel)return;
+      sel.addEventListener("change",function(){sel.dataset.touched="1"});
+    });
+    fetch("https://api.country.is/").then(function(r){return r&&r.ok?r.json():null})
+      .then(function(j){
+        var code=String((j&&j.country)||"").toUpperCase();if(!code)return;
+        ["asWaCc","pfWaCc"].forEach(function(id){
+          var sel=$(id);if(!sel||sel.dataset.touched)return;
+          var opt=sel.querySelector('option[data-country="'+code+'"]');
+          if(opt)sel.value=opt.value;
+        });
+      }).catch(function(){});
+  }
   function validWaStrict(v){
     var raw=String(v||"").trim();
     if(raw.charAt(0)!=="+"&&raw.indexOf("00")!==0)return false;
@@ -16624,10 +16652,11 @@ requestAnimationFrame(updateSsScroll);
     });
   }else{authReady=true;window.acsCurrentUid="";window.acsCurrentEmail="";syncOwner();syncStudioAuth()}
 
+  setupWaCountries();
   $("authSignupForm").addEventListener("submit",function(e){
     e.preventDefault();
     var name=$("asName").value.trim(),email=$("asEmail").value.trim(),
-        wa=$("asWa").value.trim(),pass=$("asPass").value;
+        wa=combineWa("asWaCc","asWa"),pass=$("asPass").value;
     if(!name){setStatus("Pura naam likho.");return}
     if(!validEmail(email)){setStatus("Sahi email likho.");return}
     if(disposableEmail(email)){
@@ -16706,7 +16735,7 @@ requestAnimationFrame(updateSsScroll);
 
   $("profileForm").addEventListener("submit",function(e){
     e.preventDefault();
-    var name=$("pfName").value.trim(),wa=$("pfWa").value.trim();
+    var name=$("pfName").value.trim(),wa=combineWa("pfWaCc","pfWa");
     if(!name){setStatus("Pura naam likho.");return}
     if(!validWaStrict(wa)){setStatus("<b>WhatsApp number ghalat hai</b> — sahi durust WhatsApp number likho country code ke saath (maslan +92 300 4567812).");return}
     busy("profileSubmit",true,"Save ho raha hai…");
