@@ -14176,9 +14176,10 @@ requestAnimationFrame(updateSsScroll);
     d.innerHTML='<div style="background:#171310;border:1px solid #e2a63d;border-radius:18px;max-width:440px;width:100%;padding:22px;color:#f2e9d8;box-shadow:0 24px 70px rgba(0,0,0,.6)">'
       +'<b style="font-size:19px;display:block;margin-bottom:8px">Background videos upload karo</b>'
       +'<p style="margin:0 0 6px;line-height:1.55;font-size:14.5px">Is video ke liye <b>'+n+' background videos</b> chahiye (har scene taqreeban 3 second). Gallery se '+n+' videos ya images chuno — pehli Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi, phir video khud ban jayegi.</p>'
-      +'<p style="margin:0 0 14px;line-height:1.55;font-size:13.5px;opacity:.8">Videos nahi deni? Koi baat nahi — bina scenes ke bhi video ban jayegi, kala background par sirf captions aayenge.</p>'
-      +'<label style="display:flex;justify-content:center;align-items:center;min-height:54px;border-radius:12px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;font-size:15.5px;cursor:pointer;margin-bottom:10px">'+n+' videos upload karo<input type="file" id="qgenPopFiles" accept="image/*,video/*" multiple hidden></label>'
-      +'<button type="button" id="qgenPopSkip" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">Bina scenes ke video banao</button>'
+      +'<p style="margin:0 0 14px;line-height:1.55;font-size:13.5px;opacity:.8">Ya Auto dabao — tool script ke hisaab se khud aesthetic background laga dega, Instagram viral reel jaisa. Kuch upload nahi karna parega.</p>'
+      +'<button type="button" id="qgenPopAuto" style="width:100%;min-height:56px;border-radius:12px;border:0;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:900;font-size:16px;cursor:pointer;margin-bottom:10px">Auto — aesthetic background khud lagao</button>'
+      +'<label style="display:flex;justify-content:center;align-items:center;min-height:52px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;border-radius:12px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;font-size:15.5px;cursor:pointer;margin-bottom:10px">'+n+' videos upload karo<input type="file" id="qgenPopFiles" accept="image/*,video/*" multiple hidden></label>'
+      +'<button type="button" id="qgenPopSkip" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">Bina scenes ke video banao (auto background)</button>'
       +'<button type="button" id="qgenPopClose" style="width:100%;min-height:44px;border:0;background:none;color:#b8a888;font-weight:700;font-size:13.5px;cursor:pointer">Band karo — baad mein khud karunga</button>'
       +'</div>';
     document.body.appendChild(d);
@@ -14195,6 +14196,7 @@ requestAnimationFrame(updateSsScroll);
         }
       },500);
     }
+    d.querySelector("#qgenPopAuto").addEventListener("click",function(){d.remove();if(Q.autoFlow)goGenerate();else if(window.acsShowExportHint)window.acsShowExportHint("qgenGenerate");});
     d.querySelector("#qgenPopFiles").addEventListener("change",function(){
       var files=this.files;
       if(!files||!files.length)return;
