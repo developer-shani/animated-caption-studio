@@ -284,6 +284,26 @@ footer{max-width:1280px;margin:0 auto;padding:6px 16px 34px;color:var(--muted);f
   border-top:1px solid var(--line);padding-top:14px}
 .style-edit-bar .btn{flex:1;min-width:170px;min-height:50px}
 .mobile-nav{display:none}
+/* v140: AI chat compact saaf design — kam jagah, samajh aaye */
+#aiKeyHint{display:none!important}
+#aiChatPanel{border-radius:18px;background:linear-gradient(165deg,rgba(244,201,106,.07),rgba(255,255,255,.02));border:1px solid rgba(244,201,106,.25)}
+.ai-chat-head{padding:10px 14px}
+.ai-chat-head b{font-size:15px;letter-spacing:.02em}
+.ai-clear{white-space:nowrap;font-size:12px;opacity:.75}
+#aiChatMsgs{max-height:240px;padding:10px 12px;gap:8px}
+.ai-bubble{max-width:92%;padding:10px 12px;font-size:13.5px;line-height:1.5;border-radius:14px}
+.ai-bubble.ai{background:rgba(242,233,216,.08);color:var(--text);border:1px solid rgba(242,233,216,.12)}
+.ai-bubble.user{background:linear-gradient(160deg,#f4c96a,#e2a63d)}
+.ai-sec-label{padding:10px 14px 0;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-hi)}
+.ai-chips{overflow:visible;flex-wrap:wrap;padding:8px 12px 2px;border-top:0}
+.ai-dur-row .ai-chip{flex:1;min-height:42px;padding:0 6px;font-size:13.5px;border-radius:12px}
+.ai-dur-row .ai-chip.on{background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206;border:0}
+.ai-topic-row .ai-chip{min-height:38px;padding:0 14px;font-size:13.5px;border-radius:99px;border-color:rgba(244,201,106,.4)}
+.ai-chat-foot{padding:10px 12px 12px;border-top:0}
+#aiChatInput{min-height:46px;border-radius:12px}
+.ai-send{min-height:46px;border-radius:12px}
+.ai-apply{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206;font-weight:800;cursor:pointer}
+.ai-again{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:12px;background:transparent;border:1px solid rgba(244,201,106,.45);color:var(--amber-hi);font-weight:700;cursor:pointer}
 #aiChatChips .ai-chip:first-child{flex:1 1 100%;min-height:52px;background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206;font-weight:800;font-size:15px;border:0;border-radius:14px}
 #aiChatPanel{margin-top:12px}
 .ai-apply{min-height:52px;font-size:15px}
@@ -2854,13 +2874,15 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
           <div id="aiChatPanel" role="region" aria-label="AI Chat">
             <div class="ai-chat-head">
-              <div><b>Topic likho ya Auto dabao — ayat khud select ho jayegi</b></div>
+              <div><b>Ayat AI se chuno</b></div>
               <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
             </div>
             <div class="ai-key-hint" id="aiKeyHint" hidden>AI key lagao — free hai <button type="button" id="aiKeyHintBtn">API Settings kholo</button></div>
             <div id="aiChatMsgs"></div>
-            <div class="ai-chips" id="aiDurChips" role="group" aria-label="Reel ki lambai"></div>
-            <div class="ai-chips" id="aiChatChips"></div>
+            <div class="ai-sec-label">1 · Reel ki lambai</div>
+            <div class="ai-chips ai-dur-row" id="aiDurChips" role="group" aria-label="Reel ki lambai"></div>
+            <div class="ai-sec-label">2 · Topic chuno — ya neeche apna likho</div>
+            <div class="ai-chips ai-topic-row" id="aiChatChips"></div>
             <div class="ai-chat-foot">
               <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: sabr, rizq, roza)" aria-label="Apna topic likho">
               <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
@@ -15303,7 +15325,7 @@ requestAnimationFrame(updateSsScroll);
     var hint=document.getElementById("aiKeyHint");
     if(hint){try{hint.hidden=!!(typeof geminiKey==="function"&&geminiKey());}catch(e){hint.hidden=true;}}
     var msgs=chatLoad(),html="";
-    if(!msgs.length){html+='<div class="ai-bubble ai">Assalam-o-Alaikum! Pehle reel ki lambai chuno — <b>10, 20 ya 30 second</b> — phir <b>Auto</b> dabao, main random topic par reel bana dunga. Ya apna topic likho, jaise <b>sabr</b>, <b>rizq</b> ya <b>roza</b>.</div>';}
+    if(!msgs.length){html+='<div class="ai-bubble ai">Lambai chuno, phir <b>Auto</b> dabao ya topic likho — ayat khud select ho jayegi.</div>';}
     msgs.forEach(function(m){
       if(m.role==="user"){html+='<div class="ai-bubble user">'+esc(m.text)+'</div>';}
       else if(m.pick){html+='<div class="ai-bubble ai">'+(m.text?esc(m.text)+'<br><br>':"")+aiAnswerHtml(m.pick,m.q||"")+'</div>';}
