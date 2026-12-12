@@ -12872,7 +12872,7 @@ window.acsWebCodecsExport=async function(opts){
     throw new Error("captions frame mein nazar nahi aa rahe — style ya caption rang check karke dobara export karo");
   var W=cv.width,H=cv.height,fps=30;
   var scale=(W*H)/(1080*1920);
-  var bitrate=Math.round(Math.max(3000000,(green?8000000:12000000)*scale));
+  var bitrate=Math.round(Math.max(4000000,(green?10000000:16000000)*scale)); /* v146 quality */
   var vCfg=null;
   var codecs=["avc1.64002a","avc1.640028","avc1.4d402a","avc1.42002a","avc1.42E01E"];
   var hwModes=["prefer-hardware","no-preference","prefer-software"];
@@ -12898,7 +12898,7 @@ window.acsWebCodecsExport=async function(opts){
   if(!vCfg)throw new Error("phone ka H.264 encoder "+W+"×"+H+" support nahi karta");
   var aCfg=null;
   if(window.AudioEncoder&&window.AudioData){
-    var acand={codec:"mp4a.40.2",sampleRate:48000,numberOfChannels:2,bitrate:128000};
+    var acand={codec:"mp4a.40.2",sampleRate:48000,numberOfChannels:2,bitrate:192000};
     try{
       var asup=await AudioEncoder.isConfigSupported(acand);
       if(asup&&asup.supported)aCfg=asup.config||acand;
@@ -15126,7 +15126,9 @@ requestAnimationFrame(updateSsScroll);
       }
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
-      ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;
+      /* v146: keyword aate hi halki golden glow pulse — proper feel */
+      if(kp>0&&kp<1){ctx2.shadowColor="rgba(244,201,106,"+(0.55*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=42*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;}
+      else{ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;}
       ctx2.fillStyle=keyCol;
       ctx2.fillText(keyTxt,W/2,ky);
       ctx2.restore();
