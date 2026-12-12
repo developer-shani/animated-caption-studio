@@ -4124,6 +4124,17 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <div class="admin-stats" id="admVisitsCountries" hidden></div>
         <h4 class="adm-h" id="admVisitsDevicesH" hidden>Visitors — devices</h4>
         <div class="admin-stats" id="admVisitsDevices" hidden></div>
+        <div class="status" style="margin:12px 0">
+          <b>User search / test user</b><br>
+          <input id="admUserSearch" type="search" placeholder="Email ya naam likho — user search karo" style="width:100%;min-height:46px;margin:8px 0;padding:10px;border-radius:10px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="admTestName" placeholder="Test user naam" style="flex:1;min-height:44px;padding:9px;border-radius:10px">
+            <input id="admTestEmail" type="email" placeholder="Test user email" style="flex:1;min-height:44px;padding:9px;border-radius:10px">
+            <input id="admTestCredits" type="number" value="100" min="0" style="width:110px;min-height:44px;padding:9px;border-radius:10px">
+            <button class="btn primary" id="admAddTestUser" type="button">Test user add karo</button>
+          </div>
+          <span class="note">Har user ke Credits ke neeche +25 / +100 button se credits barhao.</span>
+        </div>
         <div id="admUsersList"><p class="note">Abhi users load nahi hue.</p></div>
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshUsers" type="button">Users refresh karo</button>
@@ -18108,7 +18119,7 @@ requestAnimationFrame(updateSsScroll);
             '<td data-label="Name">'+esc(u.name||"—")+badge+'</td>'+
             '<td data-label="Email">'+esc(u.email||"—")+'</td>'+
             '<td data-label="WhatsApp">'+(wa?esc(wa)+(digits?' <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">Chat</a>':""):"—")+'</td>'+
-            '<td data-label="Credits">'+(owner?"UNLIMITED":esc(u.credits||0))+'</td>'+
+            '<td data-label="Credits">'+(owner?"UNLIMITED":esc(u.credits||0)+'<br><button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="25" type="button" style="min-height:36px;margin-top:6px">+25</button> <button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="100" type="button" style="min-height:36px;margin-top:6px">+100</button>')+'</td>'+
             '<td data-label="Plan">'+esc(planLabel(u))+'</td>'+
             '<td data-label="Referrals">'+esc(refByCode[u.code]||0)+'</td>'+
             '<td data-label="Sales">'+esc(salesByCode[u.code]||0)+'</td>'+
@@ -18116,6 +18127,15 @@ requestAnimationFrame(updateSsScroll);
             (owner?"":'<br><button class="btn '+(u.banned?"adm-unban":"adm-ban")+'" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:40px;margin-top:6px">'+(u.banned?"Unban karo":"Ban karo")+'</button>')+'</td>'+
           '</tr>';
         }).join("")+'</tbody></table></div>';
+      box.querySelectorAll(".adm-credit").forEach(function(b){
+        b.addEventListener("click",function(){
+          var add=parseInt(b.dataset.add,10)||0;
+          db.collection("acs_users").doc(b.dataset.uid).update({
+            credits:firebase.firestore.FieldValue.increment(add)
+          }).then(loadAdminUsers).catch(function(err){
+            st.innerHTML="<b>Credits nahi barhe.</b> ("+esc((err&&err.code)||"error")+")";
+          });
+        })});
       box.querySelectorAll(".adm-ban,.adm-unban").forEach(function(b){
         b.addEventListener("click",function(){
           var ban=b.classList.contains("adm-ban");
@@ -18143,6 +18163,28 @@ requestAnimationFrame(updateSsScroll);
     });
   }
   if($("admRefreshUsers"))$("admRefreshUsers").addEventListener("click",function(){loadAdminUsers();loadAdminVisits()});
+  if($("admUserSearch"))$("admUserSearch").addEventListener("input",function(){
+    var q=this.value.toLowerCase();
+    document.querySelectorAll("#admUsersList tbody tr").forEach(function(tr){
+      tr.style.display=tr.textContent.toLowerCase().indexOf(q)>=0?"":"none";
+    });
+  });
+  if($("admAddTestUser"))$("admAddTestUser").addEventListener("click",function(){
+    var name=$("admTestName").value.trim(),email=$("admTestEmail").value.trim().toLowerCase();
+    var credits=parseInt($("admTestCredits").value,10)||0;
+    var st=$("admUsersStatus");
+    if(!email||email.indexOf("@")<0){st.innerHTML="<b>Sahi email likho.</b>";return}
+    var uid="test-"+email.replace(/[^a-z0-9]/g,"-");
+    db.collection("acs_users").doc(uid).set({
+      uid:uid,name:name||"Test User",email:email,credits:credits,plan:"free",
+      testUser:true,createdAt:Date.now()
+    },{merge:true}).then(function(){
+      st.innerHTML="<b>Test user add ho gaya:</b> "+esc(email)+" · "+credits+" credits";
+      loadAdminUsers();
+    }).catch(function(err){
+      st.innerHTML="<b>Test user add nahi hua.</b> ("+esc((err&&err.code)||"error")+")";
+    });
+  });
   if($("admCopyRules"))$("admCopyRules").addEventListener("click",function(){
     var t=$("acsRulesText")?$("acsRulesText").textContent:"";
     function done(){$("admUsersStatus").innerHTML="<b>Rules copy ho gaye.</b> Firebase Console → Firestore → Rules mein paste karke Publish karo — admin email gulshaankhan2@gmail.com rules mein likha hai."}
