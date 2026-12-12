@@ -15620,8 +15620,8 @@ requestAnimationFrame(updateSsScroll);
       var low=txt.toLowerCase().replace(/[^a-z0-9 ]/g," ");
       for(var i=0;i<SURAH.length;i++){
         var nm=SURAH[i][1].toLowerCase().replace(/[^a-z0-9 ]/g," ").trim();
-        var short=nm.replace(/^al /,"").replace(/^as /,"").replace(/^an /,"").replace(/^ar /,"");
-        if(low.indexOf(nm)>=0||(short.length>3&&low.indexOf(short)>=0)){
+        var short=nm.replace(/^al /,"").replace(/^as /,"").replace(/^an /,"").replace(/^ar /,"").replace(/^ad /,"").replace(/^at /,"");
+        if(low.indexOf(nm)>=0||(short.length>=3&&low.indexOf(short)>=0)){
           var am=/(?:ayat|ayah)?\s*,?\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?/.exec(low.slice(low.indexOf(short)+short.length));
           if(am){m=[null,SURAH[i][0],am[1],am[2]];break;}
         }
