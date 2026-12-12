@@ -14176,10 +14176,9 @@ requestAnimationFrame(updateSsScroll);
     d.innerHTML='<div style="background:#171310;border:1px solid #e2a63d;border-radius:18px;max-width:440px;width:100%;padding:22px;color:#f2e9d8;box-shadow:0 24px 70px rgba(0,0,0,.6)">'
       +'<b style="font-size:19px;display:block;margin-bottom:8px">Background videos upload karo</b>'
       +'<p style="margin:0 0 6px;line-height:1.55;font-size:14.5px">Is video ke liye <b>'+n+' background videos</b> chahiye (har scene taqreeban 3 second). Gallery se '+n+' videos ya images chuno — pehli Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi, phir video khud ban jayegi.</p>'
-      +'<p style="margin:0 0 14px;line-height:1.55;font-size:13.5px;opacity:.8">Ya Auto dabao — tool script ke hisaab se khud aesthetic background laga dega, Instagram viral reel jaisa. Kuch upload nahi karna parega.</p>'
-      +'<button type="button" id="qgenPopAuto" style="width:100%;min-height:56px;border-radius:12px;border:0;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:900;font-size:16px;cursor:pointer;margin-bottom:10px">Auto — aesthetic background khud lagao</button>'
+      +'<p style="margin:0 0 14px;line-height:1.55;font-size:13.5px;opacity:.8">Videos nahi deni? Koi baat nahi — bina scenes ke bhi video ban jayegi.</p>'
       +'<label style="display:flex;justify-content:center;align-items:center;min-height:52px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;border-radius:12px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;font-size:15.5px;cursor:pointer;margin-bottom:10px">'+n+' videos upload karo<input type="file" id="qgenPopFiles" accept="image/*,video/*" multiple hidden></label>'
-      +'<button type="button" id="qgenPopSkip" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">Bina scenes ke video banao (auto background)</button>'
+      +'<button type="button" id="qgenPopSkip" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">Bina scenes ke video banao</button>'
       +'<button type="button" id="qgenPopClose" style="width:100%;min-height:44px;border:0;background:none;color:#b8a888;font-weight:700;font-size:13.5px;cursor:pointer">Band karo — baad mein khud karunga</button>'
       +'</div>';
     document.body.appendChild(d);
@@ -14196,38 +14195,7 @@ requestAnimationFrame(updateSsScroll);
         }
       },500);
     }
-    d.querySelector("#qgenPopAuto").addEventListener("click",function(){
-      /* v175 AUTO LOGIC: scenes saaf, auto aesthetic bg on, preview
-         foran naye background ke saath, phir seedha GENERATE */
-      d.remove();Q.autoBg=true;Q.autoFlow=false;
-      /* v180 ASAL VIDEO: script theme ke hisaab se real aesthetic
-         stock video har scene mein lagti hai — sirf likha nahi */
-      var AUTO_VIDEOS={
-        sabr:["https://assets.mixkit.co/videos/25081/25081-720.mp4","https://assets.mixkit.co/videos/46119/46119-720.mp4"],
-        shukr:["https://assets.mixkit.co/videos/11922/11922-720.mp4","https://assets.mixkit.co/videos/39179/39179-720.mp4"],
-        rizq:["https://assets.mixkit.co/videos/25375/25375-720.mp4","https://assets.mixkit.co/videos/15169/15169-720.mp4"],
-        maut:["https://assets.mixkit.co/videos/34208/34208-720.mp4","https://assets.mixkit.co/videos/34223/34223-720.mp4"],
-        aam:["https://assets.mixkit.co/videos/11922/11922-720.mp4","https://assets.mixkit.co/videos/15209/15209-720.mp4","https://assets.mixkit.co/videos/44868/44868-720.mp4","https://assets.mixkit.co/videos/44974/44974-720.mp4"]
-      };
-      var atxt=(Q.words||[]).map(function(w){return w.text.toLowerCase();}).join(" ");
-      var akey=/sabr|mushkil|azmaish|takleef/.test(atxt)?"sabr":/shukr|naimat|rehmat|fazal|karam/.test(atxt)?"shukr":/rizq|kha|pani|barish|zameen|bagh/.test(atxt)?"rizq":/maut|qayamat|qabar|jahannam|azaab/.test(atxt)?"maut":"aam";
-      var vids=AUTO_VIDEOS[akey];
-      Q.groups.forEach(function(g,gi){
-        var v=document.createElement("video");
-        v.crossOrigin="anonymous";v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";
-        v.src=vids[gi%vids.length];
-        g.scene={el:v,kind:"video",anim:"fade",auto:true};g.loading=false;
-        v.addEventListener("loadeddata",function(){if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();});
-        try{v.play();}catch(e){}
-      });
-      if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
-      /* v178: preview lazmi — stage samne lao, play dabane par
-         awaz + captions + background sab chalega */
-      try{var st=document.querySelector(".qgen-stage")||document.getElementById("qgenCanvas");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
-      setStatus("<b>Auto background lag gaya</b> — neeche play dabakar poora preview dekho — awaz, captions aur background sab chalega. Jab pasand aaye to GENERATE dabao. Export khud nahi hoga.");
-      if(window.acsShowExportHint)window.acsShowExportHint("qgenGenerate");
-    });
-    d.querySelector("#qgenPopFiles").addEventListener("change",function(){
+        d.querySelector("#qgenPopFiles").addEventListener("change",function(){
       var files=this.files;
       if(!files||!files.length)return;
       d.remove();
@@ -14703,7 +14671,7 @@ requestAnimationFrame(updateSsScroll);
       return "Scene "+(i+1)+": "+g.start.toFixed(1)+"–"+g.end.toFixed(1)+"s";
     }).join(" · ");
     el.innerHTML="<b>Video "+totalDur.toFixed(1)+" second ki hai — exact "+Q.groups.length+" background videos chahiye</b> (har scene taqreeban 3 second). "+
-      (Q.autoBg?"Auto aesthetic background laga hai — preview dekho, phir GENERATE dabao.":missing?("Abhi "+missing+" scene khali hain — Auto background lag jayega, ya gallery se videos bhejo."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.")+
+      (missing?("Abhi "+missing+" scene khali hain — gallery se videos bhejo, phir GENERATE dabao."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.")+
       "<br><span class=\"qgen-hint\">"+timings+"</span>";
   }
   /* v57: har scene ki status line — Scene 1 ✓ OK · Scene 2 … loading ·
@@ -14721,7 +14689,7 @@ requestAnimationFrame(updateSsScroll);
     }).join(" · ");
   }
   function sceneThumb(g,i){
-    if(!g.scene)return "<span class=\"qgen-slot-empty\">Scene "+(i+1)+(Q.autoBg?" — Auto aesthetic background ✓":" khali — gallery se bhejo ya Auto lagao")+"</span>";
+    if(!g.scene)return "<span class=\"qgen-slot-empty\">Scene "+(i+1)+" khali — gallery se bhejo"+"</span>";
     if(g.scene.kind==="img")return "<img src=\""+esc(g.scene.url)+"\" alt=\"\">";
     return "<span class=\"qgen-slot-empty\">🎬 "+esc(g.scene.name||"video")+"</span>";
   }
@@ -15165,7 +15133,7 @@ requestAnimationFrame(updateSsScroll);
        Instagram viral reel jaisa animated background khud lag jaye —
        theme lafzon se: sabr=neela raat, shukr/naimat=sunehri subah,
        rizq=hari wadi, maut/qayamat=gehri sham, warna sunset */
-    if(Q.autoBg||!g||!g.scene||!g.scene.el){
+    if(!g||!g.scene||!g.scene.el){
       var txt=(Q.words||[]).map(function(w){return w.text.toLowerCase();}).join(" ");
       var theme=/sabr|mushkil|azmaish|takleef/.test(txt)?["#0b1026","#1b2a52","#3a5a8c"]:
         /shukr|naimat|rehmat|fazal|karam/.test(txt)?["#2a1608","#7a3b12","#e2a63d"]:
@@ -15201,7 +15169,7 @@ requestAnimationFrame(updateSsScroll);
       ctx2.lineTo(W,H);ctx2.closePath();ctx2.fill();
     }
     /* background: scene (slow drift) */
-    if(g&&g.scene&&g.scene.el&&(!Q.autoBg||g.scene.auto)){
+    if(g&&g.scene&&g.scene.el){
       var img=g.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
       /* v60: scene video ko lambi side 1920px tak cap karke offscreen par
          aik dafa scale karo — 4K clip har frame poora scale nahi hota.
@@ -16090,7 +16058,7 @@ requestAnimationFrame(updateSsScroll);
        background + captions aayenge, GENERATE rukega nahi. */
     var missing=[];
     Q.groups.forEach(function(g,i){if(!g.scene)missing.push(i+1);});
-    if(missing.length&&!Q.autoBg){Q.autoBg=true;setStatus("<b>Auto aesthetic background lag gaya</b> — export mein wahi background aayega…");}
+    if(missing.length)setStatus("<b>"+missing.length+" scene khali hain</b> — wahan background nahi aayega, gallery se videos bhejo…");
     if(!window.VideoEncoder||!window.VideoFrame){setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Chrome/Edge mein kholo — ya server version ka intezar karo.");return;}
     Q.generating=true;
     var btn=$("qgenGenerate");btn.disabled=true;
