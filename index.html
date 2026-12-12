@@ -6574,6 +6574,15 @@ var ROMAN_FIX={jamaana:"zamana",zamaana:"zamana",jamanay:"zamanay",zamanay:"zama
   galat:"ghalat",galti:"ghalti",zaroor:"zaroor",zarur:"zaroor",lazmi:"lazmi",
   paisay:"paise",pesa:"paisa",pesay:"paise",kamai:"kamai",kamaai:"kamai",
   walden:"walidain",waldain:"walidain",walidain:"walidain",behn:"behan",bhen:"behan",
+  /* v141 Quran tarjuma aam ghaltiyan */
+  mnafqon:"munafiqon",munafqon:"munafiqon",mnafiqon:"munafiqon",munafiqun:"munafiqon",
+  kafron:"kafiron",kafirun:"kafiron",kaafiron:"kafiron",lro:"laro",larro:"laro",
+  wslm:"",mominon:"momino",mushrikon:"mushrikon",zalimon:"zalimon",taqwa:"taqwa",
+  sabr:"sabr",shukr:"shukr",rizq:"rizq",jannat:"jannat",jahannam:"jahannam",
+  qayamat:"qayamat",farishton:"farishton",paighambar:"paighambar",rasool:"rasool",
+  nabi:"nabi",imaan:"imaan",iman:"imaan",kufr:"kufr",shirk:"shirk",gunah:"gunah",
+  gunahon:"gunahon",maghfirat:"maghfirat",rehmat:"rehmat",barkat:"barkat",
+  hidayat:"hidayat",gumrahi:"gumrahi",aakhirat:"aakhirat",akhirat:"aakhirat",
   baap:"baap",bap:"baap",maa:"maa",duayen:"duaein",duain:"duaein"};
 /* v88: FREE auto-correction — koi paid service nahi, koi extra kharcha
    nahi. (1) Khaas lafz: user apna naam/brand pehle likh de, transcript
@@ -14763,11 +14772,13 @@ requestAnimationFrame(updateSsScroll);
       if(i===0)cands.push({t:b.t,type:"shutter",reason:"Cut — scene badal raha hai",rank:2,e:0});
     });
     cands.sort(function(a,b){return a.rank-b.rank||b.e-a.e||a.t-b.t;});
-    var seen={};
+    /* v141: SFX sirf sahi points par — keyword/script lafz, kul 4,
+       do SFX ke darmiyan kam se kam 2.5 second, shuru ke 0.8s ke
+       baad hi (start sound se takrao nahi) */
     cands.forEach(function(c){
-      if(list.filter(function(x){return x.type==="shutter";}).length>=5)return;
-      var k=Math.round(c.t*10);
-      if(seen[k])return;seen[k]=1;
+      if(list.filter(function(x){return x.type==="shutter";}).length>=4)return;
+      if(c.t<0.8)return;
+      if(list.some(function(x){return Math.abs(x.t-c.t)<2.5;}))return;
       list.push(c);
     });
     list.sort(function(a,b){return a.t-b.t;});
@@ -14798,7 +14809,7 @@ requestAnimationFrame(updateSsScroll);
         var buf=s.type==="start"?Q.sfxStartBuf:Q.sfxShutterBuf;
         if(!buf||s.type==="none")return;
         var ctx2=ac(),src=ctx2.createBufferSource();src.buffer=buf;
-        var g=ctx2.createGain();g.gain.value=0.35;
+        var g=ctx2.createGain();g.gain.value=0.22;
         src.connect(g);g.connect(ctx2.destination);src.start(0);
         src.onended=function(){ctx2.close();};
       });
@@ -14862,8 +14873,11 @@ requestAnimationFrame(updateSsScroll);
       if(p!=null&&p<1){
         /* v119/v122: caption animation user ki marzi — slide-up
            (default, reference video jaisa), sirf fade, ya pop. */
-        if(Q.capAnim==="pop"){var sc3=.88+.12*p;ctx2.translate(x+it.wd/2,y);ctx2.scale(sc3,sc3);ctx2.translate(-(x+it.wd/2),-y);}
-        else if(Q.capAnim!=="fade")ctx2.translate(0,(1-p)*(it.isScript?24:18));
+        var wIdx=lay.items.indexOf(it);
+        var wAnim=(Q.capAnim&&Q.capAnim!=="slide")?Q.capAnim:["slide","pop","left","slide"][wIdx%4];
+        if(wAnim==="pop"){var sc3=.88+.12*p;ctx2.translate(x+it.wd/2,y);ctx2.scale(sc3,sc3);ctx2.translate(-(x+it.wd/2),-y);}
+        else if(wAnim==="left")ctx2.translate(-(1-p)*34,0);
+        else if(wAnim!=="fade")ctx2.translate(0,(1-p)*(it.isScript?24:18));
       }
       ctx2.font=it.f;
       ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
@@ -15028,22 +15042,30 @@ requestAnimationFrame(updateSsScroll);
         scriptDrop=(sA-sD)/2+(sm.actualBoundingBoxDescent||20);
         scriptRise=(sA-sD)/2+(sm.actualBoundingBoxAscent||60);
       }
-      var topY=keyTopY-28-scriptDrop;
-      var postY=keyBotY+40;
+      var topY=keyTopY-14-scriptDrop;
+      var postY=keyBotY+16;
       var blockTop=topY-Math.max(30,scriptRise);
-      var blockBottom=nLines?(postY+(nLines-1)*52+20):keyBotY;
+      var blockBottom=nLines?(postY+(nLines-1)*46+20):keyBotY;
       var shift=cy-(blockTop+blockBottom)/2;
       ky+=shift;keyTopY+=shift;keyBotY+=shift;
-      topY=keyTopY-28-scriptDrop;
-      postY=keyBotY+40;
+      topY=keyTopY-14-scriptDrop;
+      postY=keyBotY+16;
       ctx2.save();
       var kp=revP(g.key);
       ctx2.globalAlpha=0.7*kp;
       /* v119: keyword bhi smooth slide-up + fade (reference video
          ka pehla bara lafz aise hi uth kar aata hai) */
       if(kp<1){
-        if(Q.capAnim==="pop"){var ks2=.9+.1*kp;ctx2.translate(W/2,ky);ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);}
-        else if(Q.capAnim!=="fade")ctx2.translate(0,(1-kp)*36);
+        /* v141: har caption ki animation alag — group number se cycle:
+           slide-up, pop, soft-zoom, slide-left, rise-scale */
+        var gAnim=(Q.capAnim&&Q.capAnim!=="slide")?Q.capAnim:["slide","pop","zoom","left","rise"][(hit?hit.i:0)%5];
+        if(gAnim==="pop"||gAnim==="zoom"||gAnim==="rise"){
+          var ks2=(gAnim==="pop"?.86+.14*kp:gAnim==="zoom"?1.12-.12*kp:.94+.06*kp);
+          ctx2.translate(W/2,ky);ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);
+          if(gAnim==="rise")ctx2.translate(0,(1-kp)*26);
+        }
+        else if(gAnim==="left")ctx2.translate(-(1-kp)*70,(1-kp)*10);
+        else if(gAnim!=="fade")ctx2.translate(0,(1-kp)*36);
       }
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
@@ -15056,7 +15078,7 @@ requestAnimationFrame(updateSsScroll);
       /* bottom lines: baaqi chhote lafz — har line max 5 lafz */
       if(post.length){
         for(var li=0;li<post.length;li+=5){
-          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*52,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP});
+          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP});
         }
       }
       ctx2.restore();
@@ -15629,7 +15651,7 @@ requestAnimationFrame(updateSsScroll);
       var buf=fx.type==="start"?Q.sfxStartBuf:Q.sfxShutterBuf;
       if(!buf)return;
       var src=off.createBufferSource();src.buffer=buf;
-      var gn=off.createGain();gn.gain.value=0.35;
+      var gn=off.createGain();gn.gain.value=0.22;
       src.connect(gn);gn.connect(off.destination);src.start(Math.max(0,fx.t));
     });
     Q.mixBuf=await off.startRendering();
