@@ -2906,6 +2906,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       </div>
       <div class="tpl-tools">
         <div class="seg" id="tplFilter">
+          <button data-f="quran">Quran Majeed</button>
           <button data-f="popular" class="on">Most Popular</button>
           <button data-f="casual">Casual</button>
           <button data-f="duo">Duo Combo</button>
@@ -3576,6 +3577,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     </div>
     <div class="ss-tools" id="ssTools">
       <div class="seg" id="ssFilter">
+        <button data-f="quran">Quran Majeed</button>
         <button data-f="popular" class="on">Popular</button>
         <button data-f="casual">Casual</button>
         <button data-f="duo">Duo</button>
@@ -5626,6 +5628,7 @@ function buildTemplates(){
   var tplIdx=0;
   sortedTemplates().forEach(function(tpl){
     if(tpl.quran&&!window.acsLoggedIn)return;
+    if(filter==="quran"&&!tpl.quran)return;
     if(filter==="popular"&&!tpl.pop)return;
     if(filter==="casual"&&!tpl.casual)return;
     if(filter==="duo"&&!tpl.duo)return;
@@ -9153,10 +9156,8 @@ $("multiToggle").addEventListener("click",function(){
   if(acsMultiOn)acsStyleForTime(currentTime(),true);
 });
 /* har style card par gallery jaisa select checkbox (sirf ON par dikhta hai) */
-var acsPrevBuildTemplates=buildTemplates;
-buildTemplates=function(){
-  acsPrevBuildTemplates();
-  document.querySelectorAll(".tpl").forEach(function(el){
+window.acsWireMulti=function(scope){
+  (scope||document).querySelectorAll(".tpl").forEach(function(el){
     if(el.querySelector(".select-btn"))return;
     var btn=document.createElement("button");
     btn.type="button";btn.className="select-btn";
@@ -9200,6 +9201,11 @@ buildTemplates=function(){
     },true);
   });
   paintMulti();
+};
+var acsPrevBuildTemplates=buildTemplates;
+buildTemplates=function(){
+  acsPrevBuildTemplates();
+  window.acsWireMulti(document);
   /* pehli dafa tip: styles khulte hi aik dafa dikhao, phir kabhi nahi */
   if(lsGet("acs_mix_tip")!=="1"){
     var tip=$("mixTip");if(tip)tip.hidden=false;
@@ -12826,6 +12832,7 @@ function buildStyleSheet(){
   var ssIdx=0;
   sortedTemplates().forEach(function(tpl){
     if(tpl.quran&&!window.acsLoggedIn)return;
+    if(ssFilter==="quran"&&!tpl.quran)return;
     if(ssFilter==="popular"&&!tpl.pop)return;
     if(ssFilter==="casual"&&!tpl.casual)return;
     if(ssFilter==="duo"&&!tpl.duo)return;
@@ -12836,6 +12843,7 @@ function buildStyleSheet(){
   });
   if(!grid.children.length)grid.innerHTML="<p class='status'>Is naam ka koi style nahi mila.</p>";
   paintStyleSheet();
+  if(window.acsWireMulti)window.acsWireMulti(grid);
   if(window.acsPaintAllCount)window.acsPaintAllCount();
 }
 
@@ -12949,6 +12957,11 @@ function openStyleSheet(){
   window.acsSsAnimT=setTimeout(function(){document.body.classList.remove("ss-anim")},350);
   $("navStyles").setAttribute("aria-expanded","true");
   $("openStylesBtn").setAttribute("aria-expanded","true");
+  if(document.body.getAttribute("data-route")==="quran"){
+    ssFilter="quran";
+    document.querySelectorAll("#ssFilter button").forEach(function(x){
+      x.classList.toggle("on",x.dataset.f==="quran");});
+  }
   buildStyleSheet();
   document.querySelector(".stage-wrap").scrollIntoView({behavior:"smooth",block:"start"});
   /* sheet hamesha oopar se khule — sab se popular styles sab se pehle dikhen */
