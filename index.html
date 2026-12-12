@@ -15347,12 +15347,54 @@ requestAnimationFrame(updateSsScroll);
     {keys:["taqwa","parhezgari","taqwaa"],topic:"Taqwa",surah:49,from:13,to:13,reciter:"shamshad",hook:"Allah ke nazdeek sab se izzat wala wahi hai jo sab se zyada parhezgar hai."},
     {keys:["khauf","dar","darr"],topic:"Khauf",surah:2,from:62,to:62,reciter:"shamshad",hook:"Jo iman laye aur neki kare — un par na khauf hai na gham."}
   ];
+  /* v147: same topic/ayat dobara KABHI nahi — na is user ko, na
+     kisi aur ko. Local history + global registry (acs_used_topics,
+     har user ki pick wahan likhi jati hai, sab ki picks sab ke liye
+     band). Topics khatam ho jayen to poore Quran se random ayat,
+     wo bhi dobara nahi. */
+  var aiUsedGlobal=null;
+  function aiLoadUsedGlobal(){
+    if(aiUsedGlobal)return Promise.resolve(aiUsedGlobal);
+    try{
+      if(!window.firebase||!firebase.firestore)throw 0;
+      return firebase.firestore().collection("acs_used_topics").get().then(function(snap){
+        aiUsedGlobal={};snap.forEach(function(d){aiUsedGlobal[d.id]=1;});
+        return aiUsedGlobal;
+      }).catch(function(){aiUsedGlobal={};return aiUsedGlobal;});
+    }catch(e){aiUsedGlobal={};return Promise.resolve(aiUsedGlobal);}
+  }
+  function aiMarkUsed(pk){
+    var key=pk.keys&&pk.keys[0]?pk.keys[0]:("ayat-"+pk.surah+"-"+pk.from);
+    var hist=[];try{hist=JSON.parse(lsGet("lafzo_qgen_ai_hist")||"[]");}catch(e){}
+    if(hist.indexOf(key)<0){hist.push(key);lsSet("lafzo_qgen_ai_hist",JSON.stringify(hist));}
+    if(aiUsedGlobal)aiUsedGlobal[key]=1;
+    try{
+      if(window.firebase&&firebase.firestore)
+        firebase.firestore().collection("acs_used_topics").doc(key)
+          .set({topic:pk.topic||key,surah:pk.surah,from:pk.from,ts:Date.now()},{merge:true})
+          .catch(function(){});
+    }catch(e){}
+  }
   function aiRandomPick(){
     var hist=[];try{hist=JSON.parse(lsGet("lafzo_qgen_ai_hist")||"[]");}catch(e){}
-    var fresh=AI_TOPICS.filter(function(t){return hist.indexOf(t.keys[0])<0;});
-    if(!fresh.length){hist=[];fresh=AI_TOPICS.slice();}
-    var pk=fresh[Math.floor(Math.random()*fresh.length)];
-    hist.push(pk.keys[0]);lsSet("lafzo_qgen_ai_hist",JSON.stringify(hist));
+    var used={};hist.forEach(function(k){used[k]=1;});
+    if(aiUsedGlobal)Object.keys(aiUsedGlobal).forEach(function(k){used[k]=1;});
+    var fresh=AI_TOPICS.filter(function(t){return !used[t.keys[0]];});
+    var pk;
+    if(fresh.length){
+      pk=fresh[Math.floor(Math.random()*fresh.length)];
+    }else{
+      /* saare topics ho gaye — poore Quran se nayi ayat, dobara nahi */
+      for(var tries=0;tries<200&&!pk;tries++){
+        var sn=1+Math.floor(Math.random()*114);
+        var maxA=surahByN(sn)[2]||1;
+        var from=1+Math.floor(Math.random()*maxA);
+        if(!used["ayat-"+sn+"-"+from])
+          pk={keys:["ayat-"+sn+"-"+from],topic:"Random Ayat",surah:sn,from:from,to:from,reciter:"shamshad",hook:"Aaj ki ayat — jo dil ko chhoo jaye."};
+      }
+      if(!pk)pk=AI_TOPICS[0];
+    }
+    aiMarkUsed(pk);
     return pk;
   }
   function aiApplyPick(pk){
@@ -15464,6 +15506,7 @@ requestAnimationFrame(updateSsScroll);
     var msgs=chatLoad();msgs.push({role:"user",text:q});chatSave(msgs);chatRender();chatTyping(true);
     var inp=$("aiChatInput");if(inp)inp.value="";
     var done=false,pk=aiPickFor(q.toLowerCase());
+    if(pk&&!/random|auto/.test(q.toLowerCase()))aiMarkUsed(pk);
     function finish(replyText,pick){
       if(done)return;done=true;
       aiCancelFn=null;chatTyping(false);
@@ -15494,6 +15537,7 @@ requestAnimationFrame(updateSsScroll);
      scroll karo. Bina Gemini key ke bhi chalta hai (on-device topics). */
   function openAiChat(){
     if(!window.acsLoggedIn)return;
+    aiLoadUsedGlobal();
     var p=$("aiChatPanel");if(!p)return;
     if((document.body.getAttribute("data-route")||"")!=="quran"){location.hash="#/quran";}
     /* v138: chat panel Auto button ke bilkul neeche khule (manual
