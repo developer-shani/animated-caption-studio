@@ -15024,7 +15024,7 @@ requestAnimationFrame(updateSsScroll);
       function measure(){
         var total=0;
         items.forEach(function(it){
-          var f=it.isScript?sWt+" "+Math.round(px*1.9)+"px \""+sFont+"\", cursive":wWt+" "+px+"px \""+wFont+"\", sans-serif";
+          var f=it.isScript?sWt+" "+Math.round(px*(urduScriptText(it.w.text,sFont)?2.5:1.9))+"px \""+sFont+"\", cursive":wWt+" "+px+"px \""+wFont+"\", sans-serif";
           ctx2.font=f;
           it.f=f;it.txt=it.isScript?(urduScriptText(it.w.text,sFont)||toTitle(it.w.text)):it.w.text.toUpperCase();it.wd=ctx2.measureText(it.txt).width;
           total+=it.wd+gap;
@@ -15059,7 +15059,13 @@ requestAnimationFrame(updateSsScroll);
         else if(wAnim!=="fade")ctx2.translate(0,(1-p)*(it.isScript?24:18));
       }
       ctx2.font=it.f;
-      ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
+      /* v164: Urdu lafz unique aesthetic — sunehri glow */
+      if(it.isScript&&urduScriptText(it.w.text,sFont)){
+        ctx2.shadowColor="rgba(244,201,106,.85)";ctx2.shadowBlur=26;ctx2.shadowOffsetY=0;
+        var grd=ctx2.createLinearGradient(x,y-30,x,y+30);
+        grd.addColorStop(0,"#FFF3D6");grd.addColorStop(.55,"#F4C96A");grd.addColorStop(1,"#C98A1B");
+        ctx2.fillStyle=grd;
+      }else ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
       ctx2.fillText(it.txt||it.w.text.toUpperCase(),x,y);
       ctx2.restore();
       x+=rtl?-lay.gap:(it.wd+lay.gap);
