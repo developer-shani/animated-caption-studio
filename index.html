@@ -2672,12 +2672,6 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <label><span>Caption position &#8593;&#8595; <b id="qgenCapPosVal">45%</b></span><input type="range" id="qgenCapPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche"></label>
         <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
       </div>
-      <div class="qgen-blocks" id="qgenBlocks" role="group" aria-label="Kitne captions ek saath">
-        <span>Captions ek saath:</span>
-        <button type="button" data-qb="1" class="on">1 caption</button>
-        <button type="button" data-qb="2">2 captions</button>
-        <span class="qgen-blocks-hint">Preview par long-press karke bhi badal sakte ho</span>
-      </div>
       <div class="qgen-transport" id="qgenTransport">
         <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause">▶</button>
         <input type="range" id="qgenScrub" min="0" max="1000" value="0" aria-label="Seek">
@@ -2919,7 +2913,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         </div>
         <input type="text" id="tplSearch" placeholder="Style search karo…" aria-label="Search styles">
       </div>
-      <div class="mix-tip" id="mixTip" hidden>💡 Style ko <b>1 second dabaye rakho</b> — 2–3 styles select karke mix karo, video mein bari bari badlenge. <button type="button" id="mixTipX" aria-label="Tip band karo">✕</button></div>
+      <div class="mix-tip" id="mixTip">💡 Kisi bhi style ko <b>long-press (dabaye rakho)</b> — wo select ho jayega. 2–3 styles select karo, har caption card par agla style aayega, video pyari lagegi.</div>
       <div class="tpl-grid" id="tplGrid"></div>
     </div>
 
@@ -5051,14 +5045,6 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
   var tpl=state.template;
   if(forceGrp){grp=forceGrp.grp;gi=forceGrp.gi;}
   if(!grp)return;
-  /* v102: Quran multi-caption — user 1 ya 2 caption blocks ek saath
-     chun sakta hai (long-press preview ya neeche wale buttons). */
-  if(tpl.quran&&!forceGrp&&(state.quranBlocks||1)===2){
-    var nxt=gs[gi+1]||null;
-    drawCaptions(tRaw,{grp:grp,gi:gi},nxt?-H*.165:0,nxt?.74:1);
-    if(nxt)drawCaptions(tRaw,{grp:nxt,gi:gi+1},H*.165,.74);
-    return;
-  }
   var words=grp.words;
   var base=W*.082*tpl.s*state.sizeMul*(state.mode==="important"?1.18:1);
   if(state.aspect==="16:9")base*=.74;
@@ -9215,15 +9201,9 @@ buildTemplates=function(){
   });
   paintMulti();
   /* pehli dafa tip: styles khulte hi aik dafa dikhao, phir kabhi nahi */
-  if(lsGet("acs_mix_tip")!=="1"){
-    var tip=$("mixTip");if(tip)tip.hidden=false;
-  }
+  var tip=$("mixTip");if(tip)tip.hidden=false;
 };
-function mixTipDone(){
-  lsSet("acs_mix_tip","1");
-  var tip=$("mixTip");if(tip)tip.hidden=true;
-}
-var _mixX=$("mixTipX");if(_mixX)_mixX.addEventListener("click",mixTipDone);
+function mixTipDone(){/* bulb tip hamesha rahegi — user order */}
 /* snapshot/restore se lagne wala style manual tap nahi hai */
 var acsPrevApplySnapshot=applyStyleSnapshot;
 applyStyleSnapshot=function(s,announce){
@@ -9237,6 +9217,14 @@ function acsStyleForTime(t,force){
   var wi=wordIndexAtTime(t);
   if(wi<0)wi=0;
   var bucket=Math.floor(wi/3);
+  try{
+    if(state.template&&state.template.quran){
+      var gsQ=groups();
+      for(var giQ=0;giQ<gsQ.length;giQ++){
+        if(t>=gsQ[giQ].start-.04&&t<gsQ[giQ].end+30){bucket=giQ;break;}
+      }
+    }
+  }catch(e){}
   if(!force&&bucket===acsLastBucket)return;
   acsLastBucket=bucket;
   var tpl=tplByName(acsSelected[bucket%acsSelected.length]);
@@ -14816,7 +14804,7 @@ requestAnimationFrame(updateSsScroll);
   var aiDur=20;try{aiDur=Number(lsGet("lafzo_ai_dur")||20)||20;}catch(e){}
   function aiExtendPick(pk,secs){
     if(!pk)return pk;
-    var want=Math.max(2,Math.round(secs/5));
+    var want=Math.max(1,Math.ceil(secs/12));
     var maxAyah=surahByN(pk.surah)[2]||pk.to;
     var to=Math.min(maxAyah,Math.max(pk.to,pk.from+want-1));
     return Object.assign({},pk,{to:to,dur:secs});
