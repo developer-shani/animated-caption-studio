@@ -7610,10 +7610,8 @@ function acsSnakeDraw(){
 }
 function acsSnakeStep(){
   var g=acsSnake;if(!g)return;
-  g.x+=g.dx;g.y+=g.dy;
-  if(g.x<0||g.y<0||g.x>=g.cols||g.y>=g.rows||g.body.some(function(b){return b[0]===g.x&&b[1]===g.y;})){
-    acsSnakeReset();acsSnakeDraw();return;
-  }
+  g.x=(g.x+g.dx+g.cols)%g.cols;g.y=(g.y+g.dy+g.rows)%g.rows;
+  /* deewar se takra kar reset nahi — doosri taraf se nikal aata hai */
   g.body.unshift([g.x,g.y]);
   if(g.x===g.food[0]&&g.y===g.food[1]){
     g.score+=10;var sc=$("expGameScore");if(sc)sc.textContent="Score: "+g.score;
@@ -14195,7 +14193,7 @@ requestAnimationFrame(updateSsScroll);
     d.style.cssText="position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px";
     d.innerHTML='<div style="background:#171310;border:1px solid #e2a63d;border-radius:18px;max-width:440px;width:100%;padding:22px;color:#f2e9d8;box-shadow:0 24px 70px rgba(0,0,0,.6)">'
       +'<b style="font-size:19px;display:block;margin-bottom:8px">Background videos upload karo</b>'
-      +'<p style="margin:0 0 6px;line-height:1.55;font-size:14.5px">Is video ke liye <b>'+n+' background videos</b> chahiye (har scene taqreeban 3 second). Gallery se '+n+' videos ya images chuno — pehli Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi, phir video khud ban jayegi.</p>'
+      +'<p style="margin:0 0 6px;line-height:1.55;font-size:14.5px">Is video ke liye <b>'+n+' background videos</b> chahiye (har scene taqreeban 3 second). Gallery se '+n+' videos ya images chuno — pehli Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi, phir preview nazar aayega.</p>'
       +'<p style="margin:0 0 14px;line-height:1.55;font-size:13.5px;opacity:.8">Videos nahi deni? Koi baat nahi — bina scenes ke bhi video ban jayegi.</p>'
       +'<label style="display:flex;justify-content:center;align-items:center;min-height:52px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;border-radius:12px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;font-size:15.5px;cursor:pointer;margin-bottom:10px">'+n+' videos upload karo<input type="file" id="qgenPopFiles" accept="image/*,video/*" multiple hidden></label>'
       +'<button type="button" id="qgenPopSkip" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">Bina scenes ke video banao</button>'
@@ -14203,17 +14201,12 @@ requestAnimationFrame(updateSsScroll);
       +'</div>';
     document.body.appendChild(d);
     function goGenerate(){
-      qgenFlowStep(5,"<b>Scenes tayyar ✓</b> Ab video khud ban rahi hai — GENERATE chal gaya hai…");
-      var tries=0;
-      var iv=setInterval(function(){
-        tries++;
-        var loading=Q.groups.some(function(g){return g.loading;});
-        if(!loading||tries>60){
-          clearInterval(iv);
-          if(!Q.autoFlow)return;
-          var gb=$("qgenGenerate");if(gb){gb.scrollIntoView({behavior:"smooth",block:"center"});gb.click();}
-        }
-      },500);
+      /* export automatic NAHI — pehle preview, user khud GENERATE dabaye */
+      qgenFlowStep(5,"<b>Scenes tayyar ✓</b> Preview dekho, pasand aaye to GENERATE dabao — video tabhi banegi.");
+      var stage=document.querySelector(".qgen-stage");
+      if(stage)stage.scrollIntoView({behavior:"smooth",block:"center"});
+      if(typeof qgenPlayPreview==="function")try{qgenPlayPreview();}catch(e){}
+      if(window.acsShowExportHint)window.acsShowExportHint("qgenGenerate");
     }
         d.querySelector("#qgenPopFiles").addEventListener("change",function(){
       var files=this.files;
