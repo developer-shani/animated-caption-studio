@@ -9177,16 +9177,18 @@ $("multiToggle").addEventListener("click",function(){
 /* har style card par gallery jaisa select checkbox (sirf ON par dikhta hai) */
 window.acsWireMulti=function(scope){
   (scope||document).querySelectorAll(".tpl").forEach(function(el){
-    if(el.querySelector(".select-btn"))return;
-    var btn=document.createElement("button");
-    btn.type="button";btn.className="select-btn";
-    btn.innerHTML='<span class="check-box"></span>';
-    btn.setAttribute("aria-label",el.dataset.name+" multi style ke liye select karo");
-    btn.setAttribute("aria-pressed","false");
-    btn.addEventListener("click",function(e){
-      e.stopPropagation();toggleSelectStyle(el.dataset.name);
-    });
-    el.appendChild(btn);
+    if(el.dataset.lpWired)return;el.dataset.lpWired="1";
+    if(!el.querySelector(".select-btn")){
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="select-btn";
+      btn.innerHTML='<span class="check-box"></span>';
+      btn.setAttribute("aria-label",el.dataset.name+" multi style ke liye select karo");
+      btn.setAttribute("aria-pressed","false");
+      btn.addEventListener("click",function(e){
+        e.stopPropagation();toggleSelectStyle(el.dataset.name);
+      });
+      el.appendChild(btn);
+    }
     /* LONG-PRESS: card ko ~550ms dabaye rakho — multi on ho jata hai aur
        style select/unselect hota hai (mouse + touch dono). Tap waisa hi
        rehta hai: unselected card tap = style lagao; selected card tap =
