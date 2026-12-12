@@ -354,6 +354,17 @@ select{max-width:100%}
     font-size:11.5px;font-weight:800;padding:7px 2px}
   .mobile-nav button span{font-size:19px;line-height:1;color:var(--text)}
   .mobile-nav button:active{color:var(--accent)}
+  /* v135: tab switch — sliding golden pill + content slide/blur */
+  .mobile-nav{overflow:hidden}
+  .mobile-nav .nav-pill{position:absolute;top:6px;bottom:6px;left:0;width:16.666%;border-radius:16px;background:linear-gradient(160deg,rgba(244,201,106,.28),rgba(226,166,61,.12));border:1px solid rgba(244,201,106,.45);box-shadow:0 8px 24px rgba(226,166,61,.22),inset 0 1px 0 rgba(255,246,224,.25);transition:transform .45s cubic-bezier(.34,1.4,.4,1);pointer-events:none;z-index:0}
+  .mobile-nav button{position:relative;z-index:1;transition:color .25s ease}
+  .mobile-nav button span{transition:transform .35s cubic-bezier(.34,1.6,.4,1)}
+  .mobile-nav button.nav-on{color:var(--amber-hi)}
+  .mobile-nav button.nav-on span{transform:translateY(-3px) scale(1.18);color:var(--amber-hi)}
+  @keyframes tabInRight{from{opacity:0;transform:translateX(46px) scale(.985);filter:blur(6px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+  @keyframes tabInLeft{from{opacity:0;transform:translateX(-46px) scale(.985);filter:blur(6px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+  .tab-in-right{animation:tabInRight .42s cubic-bezier(.2,.9,.25,1) both}
+  .tab-in-left{animation:tabInLeft .42s cubic-bezier(.2,.9,.25,1) both}
   footer{padding-bottom:20px}
 }
 /* ===== Multi-select videos + Multi style toggle ===== */
@@ -9351,6 +9362,44 @@ $("navPreview").addEventListener("click",function(){
 });
 $("navHistory").addEventListener("click",openHistory);
 $("navCaptions").addEventListener("click",openCaptions);
+/* v135: unique tab-switch animation — golden pill slide + content
+   direction ke hisab se slide/blur/fade, icon pop. */
+(function(){
+  var nav=document.querySelector(".mobile-nav");if(!nav)return;
+  var ids=["navPreview","navStyles","navQuran","navHistory","navCaptions","navExport"];
+  var pill=document.createElement("div");pill.className="nav-pill";pill.setAttribute("aria-hidden","true");
+  nav.insertBefore(pill,nav.firstChild);
+  var cur=(document.body.getAttribute("data-route")==="quran")?2:0;
+  function paint(idx,animate){
+    var prev=cur;cur=idx;
+    pill.style.transform="translateX("+(idx*100)+"%)";
+    ids.forEach(function(id,i){
+      var b=document.getElementById(id);
+      if(b)b.classList.toggle("nav-on",i===idx);
+    });
+    if(animate&&prev!==idx){
+      var layout=document.querySelector(".layout");
+      if(layout){
+        layout.classList.remove("tab-in-right","tab-in-left");
+        void layout.offsetWidth;
+        layout.classList.add(idx>prev?"tab-in-right":"tab-in-left");
+        setTimeout(function(){layout.classList.remove("tab-in-right","tab-in-left")},460);
+      }
+      if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+    }
+  }
+  ids.forEach(function(id,i){
+    var b=document.getElementById(id);
+    if(b)b.addEventListener("click",function(){paint(i,true)});
+  });
+  if(window.MutationObserver){
+    new MutationObserver(function(){
+      var rt=document.body.getAttribute("data-route");
+      if(rt==="quran"&&cur!==2)paint(2,true);
+    }).observe(document.body,{attributes:true,attributeFilter:["data-route"]});
+  }
+  paint(cur,false);
+})();
 $("navExport").addEventListener("click",function(){
   /* Quran route par Studio step 5 chhupa hai — wahan GENERATE (step 6) par jao */
   if(document.body.getAttribute("data-route")==="quran"){
