@@ -2272,6 +2272,16 @@ body[data-route="quran"] #qgenPosSize{display:flex}
 #qgenPosSize label{flex:1;min-width:0;display:grid;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 #qgenPosSize label b{color:var(--text);font-size:13px}
 #qgenPosSize input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
+.qgen-blocks{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+body[data-route="quran"] .qgen-blocks{display:flex}
+.qgen-blocks button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel,#15120e);color:var(--text);font-weight:800;cursor:pointer}
+.qgen-blocks button.on{background:var(--accent);color:#141812;border-color:var(--accent)}
+.qgen-blocks-hint{text-transform:none;letter-spacing:0;font-weight:600}
+#quranBlockMenu{position:fixed;inset:auto 16px 96px 16px;z-index:90;background:#1a1712;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 18px 48px rgba(0,0,0,.55);display:none}
+#quranBlockMenu.open{display:block}
+#quranBlockMenu b{display:block;margin-bottom:10px;color:var(--text)}
+#quranBlockMenu button{width:100%;min-height:52px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:#100e0a;color:var(--text);font-weight:800;cursor:pointer}
+#quranBlockMenu button.on{background:var(--accent);color:#141812;border-color:var(--accent)}
 .q-stage-row{display:block}
 body[data-route="quran"] .q-stage-row{display:block}
 body[data-route="quran"] .q-stage-row .stage{width:min(62%,560px);margin:0 auto;max-height:none}
@@ -2661,6 +2671,12 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       <div class="qgen-pos-size" id="qgenPosSize">
         <label><span>Caption position &#8593;&#8595; <b id="qgenCapPosVal">45%</b></span><input type="range" id="qgenCapPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche"></label>
         <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
+      </div>
+      <div class="qgen-blocks" id="qgenBlocks" role="group" aria-label="Kitne captions ek saath">
+        <span>Captions ek saath:</span>
+        <button type="button" data-qb="1" class="on">1 caption</button>
+        <button type="button" data-qb="2">2 captions</button>
+        <span class="qgen-blocks-hint">Preview par long-press karke bhi badal sakte ho</span>
       </div>
       <div class="qgen-transport" id="qgenTransport">
         <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause">▶</button>
@@ -4211,7 +4227,7 @@ var state={
   animSpeed:1, wordsPerLine:5, timingOffset:0, strokeWidth:1, popIntensity:1, contrast:false,
   /* Color Match: poori VIDEO ka grade (captions ke rang nahi badalte) */
   grade:{ref:null,palette:[],thumb:"",intensity:.8,brightness:0,src:null,srcFor:"",rev:0,sampling:false},
-  quranCycle:true,
+  quranCycle:true,quranBlocks:1,
   /* v78: transcription loop-guard + language-detection metadata —
      loopInfo: guard ne loop pakda/kata (null = clean); langDetected:
      pehchani hui language code; langDetectFailed: detection nahi hui */
@@ -5023,7 +5039,7 @@ function keyIndex(words){
   return best;
 }
 var QURAN_ACCENTS=["#FB3238","#FF8604","#F5A9C6"]; /* measured: Jo laal, Keh narangi, Albatta gulabi */
-function drawCaptions(tRaw){
+function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
   var t=tRaw-(state.timingOffset||0);
   var W=cv.width,H=cv.height,gs=groups(),grp=null,gi=0;
   for(var i=0;i<gs.length;i++){
@@ -5032,7 +5048,16 @@ function drawCaptions(tRaw){
     if(t>=gs[i].start-.04&&t<Math.max(nextStart,gs[i].end+.05)&&t<=gs[i].end+hold){grp=gs[i];gi=i;break}
   }
   var tpl=state.template;
+  if(forceGrp){grp=forceGrp.grp;gi=forceGrp.gi;}
   if(!grp)return;
+  /* v102: Quran multi-caption — user 1 ya 2 caption blocks ek saath
+     chun sakta hai (long-press preview ya neeche wale buttons). */
+  if(tpl.quran&&!forceGrp&&(state.quranBlocks||1)===2){
+    var nxt=gs[gi+1]||null;
+    drawCaptions(tRaw,{grp:grp,gi:gi},nxt?-H*.165:0,nxt?.74:1);
+    if(nxt)drawCaptions(tRaw,{grp:nxt,gi:gi+1},H*.165,.74);
+    return;
+  }
   var words=grp.words;
   var base=W*.082*tpl.s*state.sizeMul*(state.mode==="important"?1.18:1);
   if(state.aspect==="16:9")base*=.74;
@@ -5180,7 +5205,7 @@ function drawCaptions(tRaw){
     }
     var paletteQ=tpl.qcyc||QURAN_ACCENTS;
     var accentQ=state.quranCycle?paletteQ[gi%paletteQ.length]:state.accent;
-    var qScale=state.sizeMul*(state.aspect==="16:9"?.74:1);
+    var qScale=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
     var topPx=W*(tpl.qt||.045)*qScale,postPx=W*(tpl.qb||.036)*qScale;
     var scriptPxQ=W*(tpl.qs||.175)*qScale,gapTop=W*.024*qScale;
     function qSmall(w,pxv){return makeItem(w,pxv,tpl.f3||"Archivo",false,
@@ -5233,10 +5258,10 @@ function drawCaptions(tRaw){
     while(bpQ.lines.length>2&&postPx>16){postPx-=2;bpQ=buildPost(postPx)}
     /* v62: keyword center user ki marzi se — position slider poori
        azadi se upar-neeche le ja sakta hai (pehle .44-.485 par band tha) */
-    var cyQ=state.posY*H;
+    var cyQ=state.posY*H+(yOff||0);
     var keyCap=keyPxQ*(tpl.qcap||.72);
     if(preQ.length){
-      var topY=cyQ-keyCap/2-W*.058*qScale-topPx*.36;
+      var topY=cyQ-keyCap/2-W*.034*qScale-topPx*.36;
       placeLine(preQ,W/2,topY,gapTop,t,true,false);
       preQ.forEach(function(it){
         qAlpha(it,it.raw===scriptWord?.32:.30);
@@ -5246,7 +5271,7 @@ function drawCaptions(tRaw){
     }
     placeLine([keyQ],W/2,cyQ,0,t,true,false);
     qAlpha(keyQ,.38);keyQ.alpha*=.92;drawWord(keyQ,t);
-    var yPost=cyQ+keyCap/2+W*.052*qScale;
+    var yPost=cyQ+keyCap/2+W*.024*qScale;
     bpQ.lines.forEach(function(lineQ){
       placeLine(lineQ,W/2,yPost,bpQ.gap,t,true,false);
       lineQ.forEach(function(it){qAlpha(it,.30);drawWord(it,t)});
@@ -14926,6 +14951,55 @@ requestAnimationFrame(updateSsScroll);
     var row=$("aiChatChips");if(!row)return;
     row.innerHTML=AI_CHIPS.map(function(c){return '<button type="button" class="ai-chip" data-q="'+c[1]+'">'+esc(c[0])+'</button>';}).join("");
   }
+  /* v102: Quran multi-caption selection — buttons + preview long-press */
+  try{state.quranBlocks=Number(lsGet("lafzo_quran_blocks")||1)===2?2:1;}catch(e){}
+  function paintQuranBlocks(){
+    document.querySelectorAll("#qgenBlocks [data-qb],#quranBlockMenu [data-qb]").forEach(function(b){
+      b.classList.toggle("on",Number(b.getAttribute("data-qb"))===(state.quranBlocks||1));
+    });
+  }
+  function setQuranBlocks(n){
+    state.quranBlocks=n===2?2:1;
+    try{lsSet("lafzo_quran_blocks",String(state.quranBlocks));}catch(e){}
+    paintQuranBlocks();
+    var m=document.getElementById("quranBlockMenu");if(m)m.classList.remove("open");
+    if(typeof drawFrame==="function")try{drawFrame();}catch(e){}
+  }
+  if(!document.getElementById("quranBlockMenu")){
+    var qm=document.createElement("div");qm.id="quranBlockMenu";
+    qm.innerHTML="<b>Kitne captions ek saath dikhain?</b>"+
+      '<button type="button" data-qb="1">1 caption</button>'+
+      '<button type="button" data-qb="2">2 captions</button>';
+    document.body.appendChild(qm);
+    qm.addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("[data-qb]"):null;
+      if(b)setQuranBlocks(Number(b.getAttribute("data-qb")));
+    });
+  }
+  var qbRow=document.getElementById("qgenBlocks");
+  if(qbRow)qbRow.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-qb]"):null;
+    if(b)setQuranBlocks(Number(b.getAttribute("data-qb")));
+  });
+  paintQuranBlocks();
+  (function(){
+    var cvEl=document.getElementById("cv");if(!cvEl)return;
+    var pressTimer=null;
+    cvEl.addEventListener("pointerdown",function(){
+      if((document.body.getAttribute("data-route")||"")!=="quran")return;
+      pressTimer=setTimeout(function(){
+        var m=document.getElementById("quranBlockMenu");
+        if(m){paintQuranBlocks();m.classList.add("open");}
+      },550);
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+      cvEl.addEventListener(ev,function(){if(pressTimer)clearTimeout(pressTimer);});
+    });
+    document.addEventListener("click",function(e){
+      var m=document.getElementById("quranBlockMenu");
+      if(m&&m.classList.contains("open")&&!m.contains(e.target))m.classList.remove("open");
+    });
+  })();
   buildChips();
   chatRender(); /* v64: inline box — greeting + chips tab khulte hi dikho */
   var chipRow=$("aiChatChips");
