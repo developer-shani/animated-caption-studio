@@ -2804,7 +2804,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
       </div>
       <div class="qgen-transport" id="qgenTransport">
-        <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause">▶</button>
+        <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
         <input type="range" id="qgenScrub" min="0" max="1000" value="0" aria-label="Seek">
         <div class="time" id="qgenTimeLbl">0.0 / 0.0s</div>
       </div>
@@ -2914,11 +2914,11 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
                 </select>
                 <div class="qgen-voice" id="qgenVoiceBox">
                   <button type="button" class="btn primary qgen-voice-btn" id="qgenFetchVoice" aria-label="Voice lao ya roko">
-                    <span class="qgen-voice-main" id="qgenVoiceLabel">⬇ Voice lao</span>
+                    <span class="qgen-voice-main" id="qgenVoiceLabel">Voice lao</span>
                     <span class="qgen-voice-sub" id="qgenVoiceSub" hidden></span>
                   </button>
                   <div class="qgen-voice-player" id="qgenVoicePlayer" hidden>
-                    <button type="button" class="qgen-vp-play" id="qgenVoicePlay" aria-label="Voice suno ya roko">▶</button>
+                    <button type="button" class="qgen-vp-play" id="qgenVoicePlay" aria-label="Voice suno ya roko"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
                     <input type="range" id="qgenVoiceSeek" min="0" max="1000" value="0" aria-label="Voice seek">
                     <span class="qgen-vp-time" id="qgenVoiceTime">0:00 / 0:00</span>
                   </div>
@@ -2964,7 +2964,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             <b>5 · Video banao</b>
             <div class="qgen-stage"><canvas id="qgenCanvas" width="1080" height="1920"></canvas></div>
             <div class="qgen-row">
-              <button type="button" class="btn primary" id="qgenPlay">▶ Preview chalao</button>
+              <button type="button" class="btn primary" id="qgenPlay">Preview chalao</button>
               <button type="button" class="btn primary" id="qgenGenerate">GENERATE — video banao</button>
             </div>
             <div class="qgen-wm-pos" id="qgenWmPosBox">
@@ -13987,32 +13987,32 @@ requestAnimationFrame(updateSsScroll);
     if(voiceFetching){voiceCancelled=true;if(voiceAbort){try{voiceAbort.abort();}catch(e){}}return;}
     var rg=readRange();
     voiceFetching=true;voiceCancelled=false;
-    voiceLabel("✕ Roko");voiceSub("Finding your audio…");
+    voiceLabel("Voice aa rahi hai…");voiceSub("Rokne ke liye dabao");
     var r=RECITERS[Q.reciter];
     setStatus("<b>Voice la rahe hain…</b> "+esc(r.name)+" — Surah "+rg.s[1]+" ayat "+rg.from+"–"+rg.to+". Internet chahiye (har ayat ~100–300 KB).");
     try{
       var bufs=[],got=0;
       for(var a=rg.from;a<=rg.to;a++){
         if(voiceCancelled)break;
-        voiceSub("Finding your audio… ayat "+a+"/"+rg.to+" ("+esc(r.name)+")");
+        voiceSub("Ayat "+a+"/"+rg.to+" aa rahi hai — "+esc(r.name));
         setStatus("<b>Voice la rahe hain…</b> ayat "+a+"/"+rg.to+" ("+esc(r.name)+")");
         var d=await fetchAyahAudio(rg.s[0],a);
         if(voiceCancelled)break;
         if(!d){voiceSub("Ayat "+a+" download nahi hui — net check karo.");setStatus("<b>Ayat "+a+" download nahi hui.</b> "+(got?("Pehli "+got+" ayat mil gayi — un se video ban sakta hai, ya net check karke dobara try karo."):"Net check karke dobara try karo, ya apni MP3 upload karo."));break;}
         bufs.push(d);got++;
       }
-      if(voiceCancelled){voiceLabel("⬇ Voice lao");voiceSub("Rok diya — dobara Voice lao dabao.");setStatus("<b>Voice lana rok diya.</b> Dobara <b>Voice lao</b> dabao ya apni MP3 upload karo.");if(Q.autoFlow)qgenFlowFail("Voice lana rok diya gaya.");return;}
+      if(voiceCancelled){voiceLabel("Voice lao");voiceSub("Rok diya — dobara Voice lao dabao.");setStatus("<b>Voice lana rok diya.</b> Dobara <b>Voice lao</b> dabao ya apni MP3 upload karo.");if(Q.autoFlow)qgenFlowFail("Voice lana rok diya gaya.");return;}
       if(!bufs.length)throw new Error("koi ayat download nahi hui");
       await setVoiceFromBuffers(bufs);
       Q.voiceKey=Q.reciter+"|"+rg.s[0]+":"+rg.from+"-"+rg.to;
       Q.ayahStarts=[];var t0=0;
       (Q.lastBufs||bufs).forEach(function(b,i){Q.ayahStarts.push(t0);t0+=b.duration;});
-      voiceLabel("⬇ Voice lao");voiceSub("Voice mil gayi · "+got+" ayat · "+fmtT(Q.audioDur));
+      voiceLabel("Voice aa gayi");voiceSub(got+" ayat · "+fmtT(Q.audioDur)+" — dobara lane ke liye dabao");
       showVoicePlayer();
       setStatus("<b>Voice mil gayi:</b> "+esc(r.name)+", "+got+" ayat, "+fmtT(Q.audioDur)+". Ab <b>Analyze karo</b> dabao. <span class=\"qgen-hint\">"+esc(r.credit)+"</span>");
       if(Q.autoFlow){qgenFlowStep(3,"<b>Voice aa gayi ✓</b> Ab captions khud ban rahe hain…");setTimeout(function(){if(Q.autoFlow)$("qgenAnalyze").click();},350);}
     }catch(e){
-      voiceLabel("⬇ Voice lao");voiceSub("Voice nahi mili — dobara try karo.");
+      voiceLabel("Voice lao");voiceSub("Voice nahi mili — dobara try karo.");
       if(Q.autoFlow)qgenFlowFail("Voice nahi mili — net check karke dobara Auto dabao.");
       setStatus("<b>Voice nahi mili</b> ("+esc(String(e&&e.message||e).slice(0,100))+"). Net slow hai ya voice nahi mili — dobara try karo ya apni MP3 upload karo.");
     }finally{voiceFetching=false;}
@@ -14023,7 +14023,7 @@ requestAnimationFrame(updateSsScroll);
      wahin se dobara chalta hai, seek dobara start karta hai. --- */
   var sunoCtx=null,sunoSrc=null,sunoOn=false,sunoBuf=null,sunoOff=0,sunoT0=0,sunoTimer=null;
   function sunoPaint(){
-    var p=$("qgenVoicePlay");if(p)p.textContent=sunoOn?"⏸":"▶";
+    var p=$("qgenVoicePlay");if(p)p.innerHTML=sunoOn?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg>';
     var sk=$("qgenVoiceSeek"),tm=$("qgenVoiceTime");
     var dur=sunoBuf?sunoBuf.duration:(Q.audioDur||0);
     var pos=sunoOn&&sunoCtx?(sunoOff+(sunoCtx.currentTime-sunoT0)):sunoOff;
@@ -14048,7 +14048,7 @@ requestAnimationFrame(updateSsScroll);
     if(sunoOn){if(sunoCtx)sunoOff=sunoOff+(sunoCtx.currentTime-sunoT0);sunoStop(false);return;}
     var rg=readRange(),r=RECITERS[Q.reciter];
     if(!r)return;
-    var pb=$("qgenVoicePlay");if(pb)pb.textContent="⏳";
+    var pb=$("qgenVoicePlay");if(pb)pb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg>';
     try{
       var buf=null;
       if(Q.voice48&&Q.voiceKey===Q.reciter+"|"+rg.s[0]+":"+rg.from+"-"+rg.to){
@@ -15618,14 +15618,14 @@ requestAnimationFrame(updateSsScroll);
     if(Q.playCtx){try{Q.playCtx.close();}catch(e){}}
     Q.playing=false;Q.playSrc=null;Q.playCtx=null;
     if(Q.raf){cancelAnimationFrame(Q.raf);Q.raf=null;}
-    var pb=$("qgenPlay");if(pb)pb.textContent="▶ Preview chalao";
+    var pb=$("qgenPlay");if(pb)pb.textContent="Preview chalao";
     if(typeof qgenSyncTransport==="function")qgenSyncTransport();
   }
   /* v63: Quran transport (upar wale preview ke neeche) — play/pause +
      progress + time; step-6 wala qgenPlay hi asal handler hai. */
   var qgenLastTrScrub=-1,qgenLastTrLbl="";
   function qgenSyncTransport(){
-    var pb=$("qgenPlayBtn");if(pb)pb.textContent=Q.playing?"⏸":"▶";
+    var pb=$("qgenPlayBtn");if(pb)pb.innerHTML=Q.playing?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg>';
     var dur=(Q&&Q.audioDur)||0,t=(Q&&typeof Q.lastT==="number")?Q.lastT:0;
     var sv=dur>0?Math.round(1000*Math.max(0,Math.min(1,t/dur))):0;
     var sc=$("qgenScrub");if(sc&&sv!==qgenLastTrScrub){qgenLastTrScrub=sv;sc.value=sv;}
@@ -15653,7 +15653,7 @@ requestAnimationFrame(updateSsScroll);
          bajta hai — yahan koi <audio> element nahi); t0 ab src.start ke
          saath lagta hai taake pehla frame audio ke start se mile */
       Q.playing=true;
-      $("qgenPlay").textContent="⏸ Preview roko";
+      $("qgenPlay").textContent="Preview roko";
       /* v62: scene upload se preview — us scene ke waqt se shuru karo
          (aam preview hamesha 0 se chalta hai) */
       var from=(typeof Q.playFrom==="number"&&Q.playFrom>0)?Math.min(Q.playFrom,Math.max(0,Q.audioDur-0.05)):0;
