@@ -925,10 +925,18 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-scene-status .ok{color:#7ddc8a;font-weight:800}
 .qgen-scene-status .bad{color:#ff9a7a;font-weight:800}
 .qgen-scene-status .load{color:var(--amber-hi);font-weight:800}
-.qgen-wm-pos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.qgen-wm-pos{display:block;margin-top:12px;padding:14px;border:1px solid rgba(244,201,106,.22);border-radius:16px;background:linear-gradient(165deg,rgba(244,201,106,.06),rgba(255,255,255,.02))}
+.wm-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.wm-head b{font-size:14px}
+.wm-head span{font-size:11px;opacity:.65;text-align:right}
+.wm-seg{display:flex;gap:4px;padding:4px;border:1px solid rgba(242,233,216,.14);border-radius:13px;background:rgba(0,0,0,.3)}
+.wm-seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;font-size:14px;cursor:pointer;transition:background .18s ease,color .18s ease}
+.wm-seg button.on{background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206}
+.wm-slider{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px;font-weight:700;opacity:.9}
+.wm-slider input{flex:1;min-height:36px;accent-color:var(--accent)}
 .qgen-wm-pos>b{font-size:13.5px}
-.qgen-wm-pos button{min-height:44px;padding:8px 14px;border:1.5px solid #6b5f45;background:var(--panel);color:var(--text);border-radius:10px;font-weight:800;cursor:pointer}
-.qgen-wm-pos button.on{border-color:var(--accent);background:rgba(226,166,61,.16);color:var(--amber-hi)}
+
+
 .qgen-wm-pos label{flex:1;min-width:180px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
 .qgen-wm-pos input[type=range]{flex:1;min-height:44px;accent-color:var(--accent)}
 /* v64: EK HI Voice button + bareek player patti (Step 1) — kam jagah */
@@ -3008,11 +3016,13 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
               <button type="button" class="btn primary" id="qgenGenerate">GENERATE — video banao</button>
             </div>
             <div class="qgen-wm-pos" id="qgenWmPosBox">
-              <b>Watermark jagah</b>
-              <button type="button" data-wmpos="top">Upar</button>
-              <button type="button" data-wmpos="middle">Beech</button>
-              <button type="button" data-wmpos="bottom" class="on">Neeche</button>
-              <label>Upar–Neeche <input type="range" id="qgenWmDy" min="-300" max="300" value="0"></label>
+              <div class="wm-head"><b>Watermark jagah</b><span>Ek hi control — button ya slider, dono saath chalte hain</span></div>
+              <div class="wm-seg" role="group" aria-label="Watermark jagah">
+                <button type="button" data-wmpos="top">Upar</button>
+                <button type="button" data-wmpos="middle">Beech</button>
+                <button type="button" data-wmpos="bottom" class="on">Neeche</button>
+              </div>
+              <label class="wm-slider"><span>Upar</span><input type="range" id="qgenWmDy" min="-300" max="300" value="0" aria-label="Watermark upar neeche"><span>Neeche</span></label>
             </div>
             <details class="qgen-wm" id="qgenWmBox">
               <summary>Watermark aur ayat number</summary>
