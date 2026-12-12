@@ -13751,7 +13751,7 @@ requestAnimationFrame(updateSsScroll);
        caption block zyada lamba na ho — aur har line mein zyada se
        zyada 5 lafz aayen (exact pattern: line 1 = 4–5 chhote + 1 script,
        line 2 = 1 keyword, line 3 = baaqi chhote, max 5 per line). */
-    var MIN_SCENE_DUR=2.2,MIN_SCENE_WORDS=12;
+    var MIN_SCENE_DUR=2.8,MIN_SCENE_WORDS=12,MAX_SCENE_DUR=4.2;
     function curDur(){return cur.length?cur[cur.length-1].end-cur[0].start:0;}
     function flush(){if(cur.length){gs.push(cur);cur=[];}}
     words.forEach(function(w,i){
@@ -13761,7 +13761,7 @@ requestAnimationFrame(updateSsScroll);
         var punct=/[.!?۔،]$/.test(prev.text);
         var hardCap=cur.length>=14||chars>=96;
         var longEnough=curDur()>=MIN_SCENE_DUR||cur.length>=MIN_SCENE_WORDS;
-        if(hardCap||(longEnough&&(gap>0.85||punct||STARTERS[cleanQ(w)])))flush();
+        if(hardCap||curDur()>=MAX_SCENE_DUR||(longEnough&&(gap>0.85||punct||STARTERS[cleanQ(w)])))flush();
       }
       cur.push(w);
     });
@@ -13895,7 +13895,7 @@ requestAnimationFrame(updateSsScroll);
     Q.pool=Q.groups.filter(function(g){return g.scene;}).map(function(g){return g.scene;});
     planSfxAuto();
     paintAnalysis();
-    setStatus("<b>Analyze ho gaya — "+(secs!=null?secs+" second mein mukammal ho gaya":"")+".</b> "+Q.groups.length+" scenes lagne hain — neeche scenes bhej do, phir <b>GENERATE</b> dabao.");
+    setStatus("<b>Analyze ho gaya — "+(secs!=null?secs+" second mein mukammal ho gaya":"")+".</b> Exact <b>"+Q.groups.length+" background videos</b> chahiye (har scene taqreeban 3 second) — neeche scenes bhej do, phir <b>GENERATE</b> dabao.");
     /* v62: Analyze mukammal hote hi captions screen par dikhao — user ko
        dobara tap nahi karna. Pehle phrase ke beech ka waqt lo taake lafz
        poori tarah nazar aayen (shuru mein fade-in hota hai). */
@@ -13981,8 +13981,13 @@ requestAnimationFrame(updateSsScroll);
     var el=$("qgenSceneNeed");if(!el)return;
     if(!Q.groups.length){el.innerHTML="Pehle <b>voice lao</b> aur <b>Analyze karo</b> — phir yahan har break par aik scene aayega.";return;}
     var missing=Q.groups.filter(function(g){return !g.scene;}).length;
-    el.innerHTML="<b>Is video mein "+Q.groups.length+" scenes lagne hain — scenes bhej do.</b> "+
-      (missing?("Abhi "+missing+" scene khali hain."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.");
+    var totalDur=Q.audioDur||(Q.groups.length?Q.groups[Q.groups.length-1].end:0);
+    var timings=Q.groups.map(function(g,i){
+      return "Scene "+(i+1)+": "+g.start.toFixed(1)+"–"+g.end.toFixed(1)+"s";
+    }).join(" · ");
+    el.innerHTML="<b>Video "+totalDur.toFixed(1)+" second ki hai — exact "+Q.groups.length+" background videos chahiye</b> (har scene taqreeban 3 second). "+
+      (missing?("Abhi "+missing+" scene khali hain."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.")+
+      "<br><span class=\"qgen-hint\">"+timings+"</span>";
   }
   /* v57: har scene ki status line — Scene 1 ✓ OK · Scene 2 … loading ·
      Scene 3 ✗ khali — taake aik nazar mein pata chale sab scenes OK hain */
