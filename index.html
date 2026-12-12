@@ -3429,11 +3429,21 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   </div>
 </div>
 <div class="credit-empty" id="creditEmpty" role="alert" hidden>
-  <p><b>Doosri video ke liye credits chahiye.</b> 1 video = 5 credits. Signup par 25 credits free milte hain — dost ko refer karo (+30 credits), coupon se kamao (+5 credits), ya plan lo: Basic Rs 499, Pro Rs 1,499, Lifetime Rs 4,999.</p>
+  <p><b>Credits khatam ho gaye hain — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account banayen aur aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo: Basic Rs 499, Pro Rs 1,499, Lifetime Rs 4,999.</p>
   <div class="g-row">
     <a class="btn primary" href="#/pricing" id="creditEmptyPlans" style="text-decoration:none;display:inline-flex;align-items:center">Plans dekho</a>
     <a class="btn" href="#/earn" id="creditEmptyEarn" style="text-decoration:none;display:inline-flex;align-items:center">Refer karke kamao</a>
+    <button class="btn" id="creditEmptyCode" type="button">Mera code copy karo</button>
     <button class="btn" id="creditEmptyClose" type="button">Band karo</button>
+  </div>
+</div>
+<div class="credit-empty" id="creditLow" role="status" aria-live="polite" hidden>
+  <p><b>Credits kam reh gaye hain (sirf <span id="creditLowN">10</span>) — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account bana kar aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo.</p>
+  <div class="g-row">
+    <a class="btn primary" href="#/earn" id="creditLowEarn" style="text-decoration:none;display:inline-flex;align-items:center">Refer karke kamao</a>
+    <button class="btn" id="creditLowCode" type="button">Mera code copy karo</button>
+    <a class="btn" href="#/pricing" id="creditLowPlans" style="text-decoration:none;display:inline-flex;align-items:center">Plans dekho</a>
+    <button class="btn" id="creditLowClose" type="button">Band karo</button>
   </div>
 </div>
 
@@ -3712,6 +3722,10 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <h4 class="adm-h">Website visitors — Firestore (acs_visits)</h4>
         <div class="status" id="admVisitsStatus" style="margin-top:0">Visitors load karne ke liye Refresh dabao. Har browser session aik visit ginti hai.</div>
         <div class="admin-stats" id="admVisitsSummary" hidden></div>
+        <h4 class="adm-h" id="admVisitsCountriesH" hidden>Visitors — countries</h4>
+        <div class="admin-stats" id="admVisitsCountries" hidden></div>
+        <h4 class="adm-h" id="admVisitsDevicesH" hidden>Visitors — devices</h4>
+        <div class="admin-stats" id="admVisitsDevices" hidden></div>
         <div id="admUsersList"><p class="note">Abhi users load nahi hue.</p></div>
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshUsers" type="button">Users refresh karo</button>
@@ -14976,6 +14990,7 @@ requestAnimationFrame(updateSsScroll);
      ["authPending","Rs "+Number(a.pending||0).toLocaleString()],
      ["authApproved","Rs "+Number(a.approved||0).toLocaleString()]
     ].forEach(function(pair){if($(pair[0]))$(pair[0]).textContent=pair[1]==null?0:pair[1]});
+    if(window.acsMaybeLowCredits)window.acsMaybeLowCredits();
   }
   window.acsPaintWallet=paintWallet;
   saveG();
@@ -15160,10 +15175,22 @@ requestAnimationFrame(updateSsScroll);
     doShare(null);$("sharePrompt").classList.remove("show")});
   if($("sharePromptEarn"))$("sharePromptEarn").addEventListener("click",function(){
     $("sharePrompt").classList.remove("show")});
-  var emptyTimer=null;
+  var emptyTimer=null,lowTimer=null;
+  function paintCodeBtn(id){
+    var b=$(id);if(b&&G.code)b.textContent="Mera code copy karo: "+G.code;
+  }
+  function copyMyCode(id){
+    var b=$(id);if(!b||!G.code)return;
+    copyText(G.code,function(){
+      b.textContent="Code copy ho gaya";
+      setTimeout(function(){paintCodeBtn(id)},1600);
+    });
+  }
   window.acsShowCreditEmpty=function(){
     if(window.acsIsOwner)return;
     var el=$("creditEmpty");if(!el)return;
+    var low=$("creditLow");if(low)low.classList.remove("show");
+    paintCodeBtn("creditEmptyCode");
     el.hidden=false;
     requestAnimationFrame(function(){el.classList.add("show")});
     clearTimeout(emptyTimer);
@@ -15171,8 +15198,38 @@ requestAnimationFrame(updateSsScroll);
   };
   if($("creditEmptyClose"))$("creditEmptyClose").addEventListener("click",function(){
     $("creditEmpty").classList.remove("show")});
+  if($("creditEmptyCode"))$("creditEmptyCode").addEventListener("click",function(){
+    copyMyCode("creditEmptyCode")});
   ["creditEmptyPlans","creditEmptyEarn"].forEach(function(id){
     if($(id))$(id).addEventListener("click",function(){$("creditEmpty").classList.remove("show")});
+  });
+  /* low credits notice: balance 1..10 (2 videos ya kam) par session mein
+     aik dafa. 0 par ye nahi, creditEmpty wala message aata hai. */
+  function lowCreditDue(credits,owner,loggedIn,alreadyShown,emptyVisible){
+    credits=Number(credits||0);
+    return !owner&&!!loggedIn&&credits>0&&credits<=10&&!alreadyShown&&!emptyVisible;
+  }
+  window.acsMaybeLowCredits=function(){
+    var el=$("creditLow");if(!el)return;
+    var shown=false;
+    try{shown=!!sessionStorage.getItem("acs_low_credit_shown")}catch(e){}
+    var emptyEl=$("creditEmpty");
+    if(!lowCreditDue(G.credits,!!window.acsIsOwner,!!window.acsLoggedIn,shown,
+      !!(emptyEl&&emptyEl.classList.contains("show"))))return;
+    try{sessionStorage.setItem("acs_low_credit_shown","1")}catch(e){}
+    if($("creditLowN"))$("creditLowN").textContent=Number(G.credits||0);
+    paintCodeBtn("creditLowCode");
+    el.hidden=false;
+    requestAnimationFrame(function(){el.classList.add("show")});
+    clearTimeout(lowTimer);
+    lowTimer=setTimeout(function(){el.classList.remove("show")},12000);
+  };
+  if($("creditLowClose"))$("creditLowClose").addEventListener("click",function(){
+    $("creditLow").classList.remove("show")});
+  if($("creditLowCode"))$("creditLowCode").addEventListener("click",function(){
+    copyMyCode("creditLowCode")});
+  ["creditLowPlans","creditLowEarn"].forEach(function(id){
+    if($(id))$(id).addEventListener("click",function(){$("creditLow").classList.remove("show")});
   });
   /* caption ban jaye ya export tayyar ho to share prompt */
   (function watchSuccess(){
@@ -15601,6 +15658,42 @@ requestAnimationFrame(updateSsScroll);
   /* visitor counting — har browser session mein aik dafa acs_visits doc.
      Fire-and-forget: visitor ko kabhi kuch nazar nahi aata, error chup.
      pktDay neeche admin section mein hai (function declaration, hoisted). */
+  function deviceKind(ua,touchPoints){
+    ua=String(ua||"");
+    if(/iPad|Tablet|PlayBook|Silk/i.test(ua))return "Tablet";
+    if(/Android/i.test(ua)&&!/Mobile/i.test(ua))return "Tablet";
+    if(/Macintosh/i.test(ua)&&Number(touchPoints||0)>1)return "Tablet";
+    if(/Mobi|iPhone|iPod|Android|Windows Phone/i.test(ua))return "Mobile";
+    return "Desktop";
+  }
+  function countryName(code){
+    code=String(code||"").trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(code))return "";
+    try{
+      var n=new Intl.DisplayNames(["en"],{type:"region"}).of(code);
+      return n?String(n).slice(0,64):code;
+    }catch(e){return code}
+  }
+  /* country free endpoint se; 2.5s mein na aaye to baghair country log
+     ho jata hai — visit kabhi rukti ya gum nahi hoti. */
+  function fetchCountry(){
+    return new Promise(function(resolve){
+      var done=false;
+      function fin(v){if(!done){done=true;resolve(v||"")}}
+      var ctrl=null;
+      try{ctrl=new AbortController()}catch(e){}
+      var t=setTimeout(function(){
+        try{if(ctrl)ctrl.abort()}catch(e){}
+        fin("");
+      },2500);
+      try{
+        fetch("https://api.country.is/",ctrl?{signal:ctrl.signal}:undefined)
+          .then(function(r){return r&&r.ok?r.json():null})
+          .then(function(j){clearTimeout(t);fin(countryName(j&&j.country))})
+          .catch(function(){clearTimeout(t);fin("")});
+      }catch(e){clearTimeout(t);fin("")}
+    });
+  }
   function logVisit(){
     try{
       if(!db)return;
@@ -15615,9 +15708,15 @@ requestAnimationFrame(updateSsScroll);
       var now=Date.now();
       var doc={visitorId:String(vid).slice(0,64),ts:now,date:pktDay(now),
         path:String(location.hash||location.pathname||"/").slice(0,200),
-        ref:String(document.referrer||"").slice(0,500)};
+        ref:String(document.referrer||"").slice(0,500),
+        device:deviceKind(navigator.userAgent,navigator.maxTouchPoints)};
       if(currentUser&&currentUser.uid)doc.uid=currentUser.uid;
-      db.collection("acs_visits").add(doc).catch(function(){});
+      fetchCountry().then(function(country){
+        if(country)doc.country=country;
+        db.collection("acs_visits").add(doc).catch(function(){});
+      }).catch(function(){
+        db.collection("acs_visits").add(doc).catch(function(){});
+      });
     }catch(e){}
   }
   /* auth state pehle aaye to uid ke saath log ho; na aaye to 4s baad
@@ -16349,6 +16448,21 @@ requestAnimationFrame(updateSsScroll);
     return {today:todayN,uniqToday:Object.keys(uniqToday).length,week:weekN,
       total:visits.length,uniqTotal:Object.keys(uniqAll).length};
   }
+  function visitBreakdown(visits){
+    var c={},d={};
+    visits.forEach(function(v){
+      var cn=String((v&&v.country)||"").trim()||"Unknown";
+      var dv=String((v&&v.device)||"").trim()||"Unknown";
+      c[cn]=(c[cn]||0)+1;
+      d[dv]=(d[dv]||0)+1;
+    });
+    function top(map,limit){
+      return Object.keys(map).map(function(k){return [k,map[k]]})
+        .sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0])})
+        .slice(0,limit);
+    }
+    return {countries:top(c,8),devices:top(d,4)};
+  }
   function paintVisitsSummary(visits,capped){
     var box=$("admVisitsSummary");if(!box)return;
     var c=countVisits(visits,pktDay(Date.now()));
@@ -16360,6 +16474,15 @@ requestAnimationFrame(updateSsScroll);
       card(capped?"1,000+":c.total.toLocaleString(),"Total visits")+
       card(c.uniqTotal.toLocaleString()+(capped?"+":""),"Total unique visitors");
     box.hidden=false;
+    var bd=visitBreakdown(visits);
+    [["admVisitsCountries","admVisitsCountriesH",bd.countries],
+     ["admVisitsDevices","admVisitsDevicesH",bd.devices]].forEach(function(row){
+      var b=$(row[0]),h=$(row[1]);
+      if(!b)return;
+      b.innerHTML=row[2].map(function(p){return card(p[1].toLocaleString(),esc(p[0]))}).join("");
+      b.hidden=!visits.length;
+      if(h)h.hidden=!visits.length;
+    });
   }
   function loadAdminVisits(){
     var box=$("admVisitsSummary"),st=$("admVisitsStatus");
@@ -16376,6 +16499,8 @@ requestAnimationFrame(updateSsScroll);
         :"Abhi koi visit record nahi hua. Site par koi aayega to yahan ginti shuru ho jayegi.";
     }).catch(function(err){
       box.hidden=true;box.innerHTML="";
+      ["admVisitsCountries","admVisitsCountriesH","admVisitsDevices","admVisitsDevicesH"]
+        .forEach(function(id){var e=$(id);if(e){e.hidden=true;if(e.innerHTML!=null)e.innerHTML=""}});
       st.innerHTML="<b>Visitors load nahi hue.</b> Firestore rules mein acs_visits wala block check karo. ("+
         esc((err&&err.code)||"error")+")";
     });
