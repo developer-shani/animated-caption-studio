@@ -15370,7 +15370,9 @@ requestAnimationFrame(updateSsScroll);
       :"<span>1 Ayat</span><span>2 Awaz</span><span>3 Analyze</span><span>4 Videos</span><span>5 Banao</span>";
   }
   window.qgenShowGate=function(){
-    var gt=$("qgenModeGate");if(gt)gt.classList.add("on");
+    /* v133 (Bhai order): gate/AI mode hata diya — manual zyada acha
+       hai, Quran tab seedha manual mein khulega. */
+    var gt=$("qgenModeGate");if(gt)gt.classList.remove("on");
   };
   function qgenChooseMode(mode){
     paintQgenMode(mode);
@@ -15387,9 +15389,12 @@ requestAnimationFrame(updateSsScroll);
     if(Q.analyzed&&Q.groups.length){$("qgenGenerate").click();}
     else setStatus("<b>Pehle Auto dabao</b> — ayat select hogi, phir \"Is par video banao\" par ek click, video khud ban jayegi.");
   });
-  paintQgenMode((function(){try{return lsGet("lafzo_qgen_mode")||"ai";}catch(e){return "ai";}})());
-  (function(){var tt=$("qgenModeTitle");if(tt)tt.textContent=(Q.mode==="manual")?"Manual banao — khud":"AI se banao — automatic";})();
-  if(document.body.getAttribute("data-route")==="quran"&&window.acsLoggedIn)window.qgenShowGate();
+  paintQgenMode("manual");
+  (function(){
+    var tt=$("qgenModeTitle");if(tt)tt.textContent="Quran Video — Manual";
+    var ch=$("qgenModeChange");if(ch)ch.style.display="none";
+    var gt=$("qgenModeGate");if(gt)gt.remove();
+  })();
   /* v121: auto mode ke easy caption controls — size/position sliders
      preview wale sliders se sync, foran redraw. */
   (function(){
