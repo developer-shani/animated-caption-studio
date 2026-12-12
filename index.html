@@ -9201,9 +9201,15 @@ buildTemplates=function(){
   });
   paintMulti();
   /* pehli dafa tip: styles khulte hi aik dafa dikhao, phir kabhi nahi */
-  var tip=$("mixTip");if(tip)tip.hidden=false;
+  if(lsGet("acs_mix_tip")!=="1"){
+    var tip=$("mixTip");if(tip)tip.hidden=false;
+  }
 };
-function mixTipDone(){/* bulb tip hamesha rahegi — user order */}
+function mixTipDone(){
+  /* banda samajh gaya (pehla long-press select) — line dobara na aaye */
+  lsSet("acs_mix_tip","1");
+  var tip=$("mixTip");if(tip)tip.hidden=true;
+}
 /* snapshot/restore se lagne wala style manual tap nahi hai */
 var acsPrevApplySnapshot=applyStyleSnapshot;
 applyStyleSnapshot=function(s,announce){
