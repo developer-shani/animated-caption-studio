@@ -16062,9 +16062,9 @@ requestAnimationFrame(updateSsScroll);
     var el=$("qgenProg");if(el)el.textContent=txt||"";
   }
   async function ensureMuxer(){
-    if(window.Mp4Muxer)return;
-    if(typeof acsLoadScript==="function")await acsLoadScript("https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js");
-    if(!window.Mp4Muxer)throw new Error("MP4 muxer load nahi hua — internet check karo");
+    if(window.Mediabunny)return;
+    window.Mediabunny=await import("https://cdn.jsdelivr.net/npm/mediabunny@1/+esm");
+    if(!window.Mediabunny)throw new Error("Export engine load nahi hua — internet check karo");
   }
   $("qgenGenerate").addEventListener("click",async function(){
     if(Q.generating)return;
@@ -16105,18 +16105,19 @@ requestAnimationFrame(updateSsScroll);
         var acand={codec:"mp4a.40.2",sampleRate:48000,numberOfChannels:2,bitrate:192000};
         try{var asup=await AudioEncoder.isConfigSupported(acand);if(asup&&asup.supported)aCfg=asup.config||acand;}catch(e){}
       }
-      var muxer=new window.Mp4Muxer.Muxer({
-        target:new window.Mp4Muxer.ArrayBufferTarget(),
-        video:{codec:"avc",width:W,height:H,frameRate:fps},
-        audio:aCfg?{codec:"aac",numberOfChannels:2,sampleRate:48000}:undefined,
-        fastStart:"in-memory"
-      });
+      var MB=window.Mediabunny;
+      var muxer=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:"in-memory"}),target:new MB.BufferTarget()});
+      var vSrc=new MB.EncodedVideoPacketSource("avc");
+      muxer.addVideoTrack(vSrc,{frameRate:fps});
+      var aSrc=null;
+      if(aCfg){aSrc=new MB.EncodedAudioPacketSource("aac");muxer.addAudioTrack(aSrc);}
+      await muxer.start();
       var encErr=null,framesDone=0;
-      var vEnc=new VideoEncoder({output:function(ch,meta){muxer.addVideoChunk(ch,meta);},error:function(e){encErr=e||new Error("video encoder error");}});
+      var vEnc=new VideoEncoder({output:function(ch,meta){vSrc.add(MB.EncodedPacket.fromEncodedChunk(ch),meta);},error:function(e){encErr=e||new Error("video encoder error");}});
       vEnc.configure(vCfg);
       var aEnc=null,audioCursor=0,totalSamples=Math.round(dur*48000);
       if(aCfg){
-        aEnc=new AudioEncoder({output:function(ch,meta){muxer.addAudioChunk(ch,meta);},error:function(e){encErr=encErr||e||new Error("audio encoder error");}});
+        aEnc=new AudioEncoder({output:function(ch,meta){aSrc.add(MB.EncodedPacket.fromEncodedChunk(ch),meta);},error:function(e){encErr=encErr||e||new Error("audio encoder error");}});
         aEnc.configure(aCfg);
       }
       var ch0=mix.getChannelData(0),ch1=mix.numberOfChannels>1?mix.getChannelData(1):ch0;
@@ -16193,9 +16194,8 @@ requestAnimationFrame(updateSsScroll);
          undefined leta tha aur Blob(["undefined"]) = 9 bytes = 0.01 KB
          download banta tha. Sahi rasta main export jaisa hai: finalize()
          ke baad data muxer.target.buffer mein hota hai. */
-      muxer.finalize();
+      await muxer.finalize();
       var blob=new Blob([muxer.target.buffer],{type:"video/mp4"});
-      try{muxer.target.buffer=new ArrayBuffer(0);}catch(e){}
       if(blob.size<1024)throw new Error("MP4 khaali bana ("+blob.size+" bytes) — dobara try karo");
       var name="quran-reel-"+Q.surah+"-"+Q.from+(Q.to>Q.from?"-"+Q.to:"")+".mp4";
       var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
