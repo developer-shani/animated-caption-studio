@@ -15176,7 +15176,7 @@ requestAnimationFrame(updateSsScroll);
        kar sakta hai, default 45%); size = Q.capSize (default 100%) */
     if(g){
       var qcs=(Q.capSize==null?78:Q.capSize)/100;
-      var cy=H*((Q.capPos==null?45:Q.capPos)/100);
+      var cy=H*((Q.capPos==null?54:Q.capPos)/100);
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs,qcs);ctx2.translate(-W/2,-cy);
       /* v67: word-sync — fade bole gaye waqt par KHATAM ho (0.2s pehle
          shuru), taake lafz apne bolne ke waqt par poora parhne layak
@@ -15187,7 +15187,7 @@ requestAnimationFrame(updateSsScroll);
          na pehle, na baad mein. Animation usi lamhe se shuru hoti hai
          aur 0.16s mein poori, chahe animation koi bhi ho. Pehle fade
          0.45s pehle shuru ho jati thi, lafz awaz se pehle dikh jata tha. */
-      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.min(0.16,0.16*(Q.fadeMul==null?1:Q.fadeMul));if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 1-Math.pow(1-p,3);};
+      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.min(0.32,0.32*(Q.fadeMul==null?1:Q.fadeMul));if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 0.35+0.65*(1-Math.pow(1-p,3));};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
