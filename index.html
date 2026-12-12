@@ -15053,13 +15053,11 @@ requestAnimationFrame(updateSsScroll);
         else if(wAnim!=="fade")ctx2.translate(0,(1-p)*(it.isScript?24:18));
       }
       ctx2.font=it.f;
-      /* v164: Urdu lafz unique aesthetic — sunehri glow */
+      /* v168: Urdu lafz ka rang wahi jo style box mein hai */
       if(it.isScript&&urduScriptText(it.w.text,sFont)){
-        ctx2.shadowColor="rgba(244,201,106,.85)";ctx2.shadowBlur=26;ctx2.shadowOffsetY=0;
-        var grd=ctx2.createLinearGradient(x,y-30,x,y+30);
-        grd.addColorStop(0,"#FFF3D6");grd.addColorStop(.55,"#F4C96A");grd.addColorStop(1,"#C98A1B");
-        ctx2.fillStyle=grd;
-      }else ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
+        ctx2.shadowColor=opts.scriptColor||"#FFD400";ctx2.shadowBlur=18;ctx2.shadowOffsetY=0;
+      }
+      ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
       ctx2.fillText(it.txt||it.w.text.toUpperCase(),x,y);
       ctx2.restore();
       x+=rtl?-lay.gap:(it.wd+lay.gap);
