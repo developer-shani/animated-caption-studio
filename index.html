@@ -7500,14 +7500,32 @@ function acsSnakeStart(){
 function acsSnakeStop(){
   if(acsSnakeTimer){clearInterval(acsSnakeTimer);acsSnakeTimer=null;}
 }
-document.addEventListener("click",function(e){
-  var cv=e.target&&e.target.id==="expGameCanvas"?e.target:null;
+/* v145: tap, swipe, ya daba kar rakho — ungli jidhar, saanp udhar.
+   Daba kar ghaseetne par bhi lagataar move hota rahega. */
+function acsSnakeSteer(e){
+  var cv=document.getElementById("expGameCanvas");
   if(!cv||!acsSnake)return;
   var r=cv.getBoundingClientRect();
-  var tx=(e.clientX-r.left)/r.width*acsSnake.cols,ty=(e.clientY-r.top)/r.height*acsSnake.rows;
+  var cx=e.clientX,cy=e.clientY;
+  if((cx==null||cy==null)&&e.touches&&e.touches[0]){cx=e.touches[0].clientX;cy=e.touches[0].clientY;}
+  if(cx==null)return;
+  var tx=(cx-r.left)/r.width*acsSnake.cols,ty=(cy-r.top)/r.height*acsSnake.rows;
   var dx=tx-acsSnake.x,dy=ty-acsSnake.y;
+  if(Math.abs(dx)<0.6&&Math.abs(dy)<0.6)return;
   acsSnakeDir(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
-});
+}
+(function(){
+  var held=false;
+  document.addEventListener("pointerdown",function(e){
+    if(e.target&&e.target.id==="expGameCanvas"){held=true;acsSnakeSteer(e);}
+  });
+  document.addEventListener("pointermove",function(e){if(held)acsSnakeSteer(e);});
+  document.addEventListener("pointerup",function(){held=false;});
+  document.addEventListener("pointercancel",function(){held=false;});
+  document.addEventListener("touchmove",function(e){
+    if(e.target&&e.target.id==="expGameCanvas"){e.preventDefault();acsSnakeSteer(e);}
+  },{passive:false});
+})();
 (function(){
   var sx=0,sy=0;
   document.addEventListener("touchstart",function(e){
