@@ -7285,9 +7285,31 @@ document.querySelectorAll("#expFormatSeg button").forEach(function(b){
 });
 /* Export progress overlay (CapCut jaisa) — export chalte waqt poori
    screen blur + bara % + baaki time; khatam hote hi hat jata hai. */
-var acsExpT0=0;
+var acsExpT0=0,acsExpTick=null,acsExpLastP=0,acsExpRemSmooth=null;
 window.acsExportCancelled=false;
-function acsExpOverlayShow(){window.acsExportCancelled=false;var o=$("expOverlay");if(o){o.hidden=false;acsExpT0=Date.now();acsExpOverlaySet(0,"Tayyar ho raha hai…");}}
+function acsFmtDur(sec){
+  sec=Math.max(0,Math.round(sec));
+  var m=Math.floor(sec/60),ss=sec%60;
+  return m+":"+(ss<10?"0":"")+ss;
+}
+function acsExpEtaPaint(){
+  var eta=$("expOverlayEta");if(!eta)return;
+  var p=acsExpLastP;
+  if(p>0.03&&acsExpT0){
+    var el=(Date.now()-acsExpT0)/1000,rem=el*(1-p)/p;
+    acsExpRemSmooth=(acsExpRemSmooth==null)?rem:(acsExpRemSmooth*0.6+rem*0.4);
+    eta.textContent="Baaki waqt: "+acsFmtDur(acsExpRemSmooth);
+  }
+}
+function acsExpOverlayShow(){
+  window.acsExportCancelled=false;var o=$("expOverlay");
+  if(o){
+    o.hidden=false;acsExpT0=Date.now();acsExpLastP=0;acsExpRemSmooth=null;
+    acsExpOverlaySet(0,"Tayyar ho raha hai…");
+    if(acsExpTick)clearInterval(acsExpTick);
+    acsExpTick=setInterval(acsExpEtaPaint,500);
+  }
+}
 document.addEventListener("click",function(e){
   if(e.target&&e.target.id==="expCancelBtn"){
     window.acsExportCancelled=true;
@@ -7303,15 +7325,14 @@ function acsExpOverlaySet(p,label){
   $("expOverlayPct").textContent=pct+"%";
   $("expOverlayBar").style.width=pct+"%";
   var rf=$("expRingFill");if(rf)rf.style.strokeDashoffset=(502.65*(1-pct/100)).toFixed(1);
+  acsExpLastP=p;
   var eta=$("expOverlayEta");
   if(eta){
-    if(p>0.03&&acsExpT0){
-      var el=(Date.now()-acsExpT0)/1000,rem=el*(1-p)/p;
-      eta.textContent="Taqreeban "+(rem>=60?Math.round(rem/60)+" minute":Math.max(1,Math.round(rem))+" second")+" baaki";
-    }else if(label){eta.textContent=label;}
+    if(p>0.03&&acsExpT0)acsExpEtaPaint();
+    else if(label){eta.textContent=label;}
   }
 }
-function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;}
+function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;if(acsExpTick){clearInterval(acsExpTick);acsExpTick=null;}}
 /* Analyze progress overlay — export wale overlay ka hi pattern (poori
    screen, blur, bara %, baaki waqt), lekin Analyze ke stages ke saath:
    stage saade lafzon mein + % + guzra waqt + baaki waqt. Slow net par
@@ -7339,9 +7360,9 @@ function acsAnalyzePaint(){
   var rf2=$("expRingFill");if(rf2)rf2.style.strokeDashoffset=(502.65*(1-p)).toFixed(1);
   var eta=$("expOverlayEta");
   if(eta){
-    var elTxt=Math.round(el)+" second ho gaye";
+    var elTxt="Guzra waqt: "+acsFmtDur(el);
     if(p>=0.94)eta.textContent=elTxt+" · aakhri hissa chal raha hai, screen on rakho";
-    else if(p>0.03){var rem=el*(1-p)/p;eta.textContent=elTxt+" · taqreeban "+(rem>=60?Math.round(rem/60)+" minute":Math.max(1,Math.round(rem))+" second")+" baaki";}
+    else if(p>0.03){var rem=el*(1-p)/p;eta.textContent=elTxt+" · Baaki waqt: "+acsFmtDur(rem);}
     else eta.textContent=elTxt;
   }
 }
