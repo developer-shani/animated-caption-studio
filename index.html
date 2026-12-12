@@ -4115,15 +4115,6 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             </section>
             <section class="admin-panel" data-adm-panel="users">
         <h4 class="adm-h">Saare users — Firestore (acs_users)</h4>
-        <div class="status" id="admUsersStatus" style="margin-top:0">Users load karne ke liye Refresh dabao. List sirf tab aayegi jab tum <b>gulshaankhan2@gmail.com</b> se login ho aur Firestore rules mein <b>acs_users</b> ki permission lagi ho.</div>
-        <div class="admin-stats" id="admUsersSummary" hidden></div>
-        <h4 class="adm-h">Website visitors — Firestore (acs_visits)</h4>
-        <div class="status" id="admVisitsStatus" style="margin-top:0">Visitors load karne ke liye Refresh dabao. Har browser session aik visit ginti hai.</div>
-        <div class="admin-stats" id="admVisitsSummary" hidden></div>
-        <h4 class="adm-h" id="admVisitsCountriesH" hidden>Visitors — countries</h4>
-        <div class="admin-stats" id="admVisitsCountries" hidden></div>
-        <h4 class="adm-h" id="admVisitsDevicesH" hidden>Visitors — devices</h4>
-        <div class="admin-stats" id="admVisitsDevices" hidden></div>
         <div class="status" style="margin:12px 0">
           <b>User search / test user</b><br>
           <input id="admUserSearch" type="search" placeholder="Email ya naam likho — user search karo" style="width:100%;min-height:46px;margin:8px 0;padding:10px;border-radius:10px">
@@ -4135,6 +4126,16 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           </div>
           <span class="note">Har user ke Credits ke neeche +25 / +100 button se credits barhao.</span>
         </div>
+
+        <div class="status" id="admUsersStatus" style="margin-top:0">Users load karne ke liye Refresh dabao. List sirf tab aayegi jab tum <b>gulshaankhan2@gmail.com</b> se login ho aur Firestore rules mein <b>acs_users</b> ki permission lagi ho.</div>
+        <div class="admin-stats" id="admUsersSummary" hidden></div>
+        <h4 class="adm-h">Website visitors — Firestore (acs_visits)</h4>
+        <div class="status" id="admVisitsStatus" style="margin-top:0">Visitors load karne ke liye Refresh dabao. Har browser session aik visit ginti hai.</div>
+        <div class="admin-stats" id="admVisitsSummary" hidden></div>
+        <h4 class="adm-h" id="admVisitsCountriesH" hidden>Visitors — countries</h4>
+        <div class="admin-stats" id="admVisitsCountries" hidden></div>
+        <h4 class="adm-h" id="admVisitsDevicesH" hidden>Visitors — devices</h4>
+        <div class="admin-stats" id="admVisitsDevices" hidden></div>
         <div id="admUsersList"><p class="note">Abhi users load nahi hue.</p></div>
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshUsers" type="button">Users refresh karo</button>
