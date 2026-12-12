@@ -2271,6 +2271,7 @@ body[data-route="quran"] #qgenPosSize{display:flex}
 #qgenPosSize label{flex:1;min-width:0;display:grid;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 #qgenPosSize label b{color:var(--text);font-size:13px}
 #qgenPosSize input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
+.exp-cancel-btn{margin-top:16px;min-height:52px;padding:0 28px;border-radius:999px;border:1.5px solid #ff5c5c;background:rgba(255,92,92,.14);color:#ff8a8a;font-weight:900;font-size:16px;cursor:pointer}
 .top-menu-btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--accent);background:rgba(255,196,0,.12);color:var(--accent);font-weight:900;font-size:15px;cursor:pointer;white-space:nowrap}
 .qgen-blocks{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 body[data-route="quran"] .qgen-blocks{display:flex}
@@ -7138,7 +7139,16 @@ document.querySelectorAll("#expFormatSeg button").forEach(function(b){
 /* Export progress overlay (CapCut jaisa) — export chalte waqt poori
    screen blur + bara % + baaki time; khatam hote hi hat jata hai. */
 var acsExpT0=0;
-function acsExpOverlayShow(){var o=$("expOverlay");if(o){o.hidden=false;acsExpT0=Date.now();acsExpOverlaySet(0,"Tayyar ho raha hai…");}}
+window.acsExportCancelled=false;
+function acsExpOverlayShow(){window.acsExportCancelled=false;var o=$("expOverlay");if(o){o.hidden=false;acsExpT0=Date.now();acsExpOverlaySet(0,"Tayyar ho raha hai…");}}
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="expCancelBtn"){
+    window.acsExportCancelled=true;
+    acsExpOverlayHide();
+    var st=$("expStatus");if(st)st.innerHTML="<b>Export cancel kar diya.</b> Dobara karna ho to Export dabao.";
+    if(typeof setStatus==="function")try{setStatus("<b>Export cancel kar diya.</b>");}catch(err){}
+  }
+});
 function acsExpOverlaySet(p,label){
   var o=$("expOverlay");if(!o||o.hidden)return;
   p=Math.max(0,Math.min(1,p||0));
@@ -7324,6 +7334,7 @@ async function acsTryOneServerEndpoint(ep, payload, green, upFile) {
   // 3. Poll karo jab tak done / error / maxWait
   var t0 = Date.now();
   while (Date.now() - t0 < (cfg.maxWaitMs || 600000)) {
+    if (window.acsExportCancelled) throw new Error("cancelled-by-user");
     var r2 = await acsServerFetch(base + "/export/" + j1.jobId, { method: "GET" });
     if (!r2.ok) throw new Error("status HTTP " + r2.status);
     var j2 = await r2.json();
@@ -7364,6 +7375,7 @@ async function acsTryServerExport(opts) {
   var lastErr = null;
   for (var i = 0; i < eps.length; i++) {
     try {
+      if (window.acsExportCancelled) return { done: false, cancelled: true };
       var out = await acsTryOneServerEndpoint(eps[i], payload, opts.green, upFile);
       if (out && out.blob) {
         // Download (local export jaisa naam + history record)
@@ -7448,6 +7460,7 @@ async function exportVideo(green,bgColor){
     try{
       var srv=await window.acsTryServerExport({green:green});
       if(srv&&srv.done)return; // server export complete — local nahi chahiye
+      if(srv&&srv.cancelled){$("expStatus").innerHTML="<b>Export cancel kar diya.</b>";return;}
       if(srv&&srv.error)acsSrvFailed=true; // asal failure — skip nahi
     }catch(e){ acsSrvFailed=true; /* server fail -> neeche local export chalega */ }
   }
@@ -7479,6 +7492,7 @@ async function exportVideo(green,bgColor){
           try{
             wc=await window.acsWebCodecsExport({green:green,dur:dur,
               onProgress:function(p,label){
+                if(window.acsExportCancelled)throw new Error("cancelled-by-user");
                 acsExpOverlaySet(p,label);
                 $("expProgBar").style.width=Math.max(2,Math.min(99,Math.round(p*100)))+"%";
                 $("expStatus").innerHTML=acsSrvFailNote()+"<b>"+escHtml(label||"MP4 export ho raha hai…")+"</b> "+
@@ -7515,6 +7529,10 @@ async function exportVideo(green,bgColor){
           "<b>CapCut accept karega:</b> neeche Share dabakar CapCut chuno, ya CapCut mein Downloads se ye .mp4 file import karo.";
         return;
       }catch(wcErr){
+        if(window.acsExportCancelled||/cancelled-by-user/.test(String(wcErr&&wcErr.message||""))){
+          $("expStatus").innerHTML="<b>Export cancel kar diya.</b> Dobara karna ho to Export dabao.";
+          return;
+        }
         window.acsLastWcErr=wcErr;
         $("expStatus").innerHTML="<b>Seedha MP4 encoder is phone par nahi chala</b> ("+
           escHtml(String(wcErr&&wcErr.message||wcErr||"unknown").slice(0,90))+
@@ -7600,12 +7618,13 @@ async function exportVideo(green,bgColor){
     await new Promise(function(resolve){
       var check=setInterval(function(){
         var t=currentTime();
-        if(recError||t>=dur-.05||Date.now()-started>(dur+8)*1000){clearInterval(check);resolve()}
+        if(window.acsExportCancelled||recError||t>=dur-.05||Date.now()-started>(dur+8)*1000){clearInterval(check);resolve()}
       },200);
     });
     togglePlay(false);
     try{if(rec.state!=="inactive")rec.stop()}catch(e){}
     await done;
+    if(window.acsExportCancelled)throw new Error("cancelled-by-user");
     if(recError)throw recError;
     if(!chunks.length)throw new Error("empty recording");
     if(tick){clearInterval(tick);tick=null}
@@ -15263,6 +15282,7 @@ requestAnimationFrame(updateSsScroll);
       var cvs=$("qgenCanvas");
       var totalFrames=Math.max(1,Math.round(dur*fps));
       for(var i=0;i<totalFrames;i++){
+        if(window.acsExportCancelled)throw new Error("cancelled-by-user");
         var target=i/fps;
         /* v60: video scenes — seek poora hone ka intezar karo (0.02s
            tolerance; pehle se sahi jagah par ho to seek chhoro) */
@@ -15306,7 +15326,10 @@ requestAnimationFrame(updateSsScroll);
       setStatus("<b>Video ban gayi — "+esc(name)+".</b> 1080×1920 · 30fps · H.264 + AAC. <span class=\"qgen-hint\">Exact 60fps + CRF 16 + loudnorm −16 LUFS server version mein.</span>");
     }catch(e){
       setProg(0,"");
-      setStatus("<b>Generate nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,140))+"). Dobara try karo — ya server version ka intezar karo.");
+      if(window.acsExportCancelled||/cancelled-by-user/.test(String(e&&e.message||"")))
+        setStatus("<b>Export cancel kar diya.</b> Dobara karna ho to GENERATE dabao.");
+      else
+        setStatus("<b>Generate nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,140))+"). Dobara try karo — ya server version ka intezar karo.");
     }finally{
       Q.generating=false;btn.disabled=false;
       if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
@@ -17529,6 +17552,7 @@ requestAnimationFrame(updateSsScroll);
     <div class="exp-overlay-bar"><i id="expOverlayBar"></i></div>
     <div class="exp-overlay-eta" id="expOverlayEta">Tayyar ho raha hai…</div>
     <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
+    <button type="button" id="expCancelBtn" class="exp-cancel-btn">✕ Export cancel karo</button>
   </div>
 </div>
 <script>
