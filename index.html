@@ -3326,6 +3326,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <p class="lead">Har fix aur har nayi cheez yahan date ke hisab se likhi jati hai. <b>Koi masla aa raha hai?</b> Neeche bug report kar do — hamari team fix karne ke liye available hai. Jo masla tum bataoge, us ka fix yahin updates mein nazar aayega.</p>
 
     <h3 class="upd-date">12 December 2026</h3>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran captions smooth slide-up</b><p>Ab har lafz — bara keyword bhi — neeche se naram slide-up aur fade ke saath aata hai, bilkul smooth. Har lafz apne bolne ke waqt par poora nazar aata hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Khaas lafz wala box</b><p>Studio mein apna naam, brand ya sheher likh do — captions mein wo lafz hamesha sahi likha aayega. Maslan naam "Gulshaan" likha ho to ghalat suna gaya lafz khud theek ho jayega.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Lambi video par captions atakna theek kiya</b><p>Ab lambi video hisso mein analyze hoti hai, progress asal dikhta hai aur screen 94% par atki nahi rehti.</p></div></div>
@@ -5203,8 +5204,14 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
     /* v67: word-sync — fade bole gaye waqt par KHATAM ho (dur pehle
        shuru), taake lafz start par poora parhne layak ho; pehle fade
        start ke baad 0.30–0.38s chalti thi, lafz late nazar aata tha. */
-    function qAlpha(it,dur){
-      it.alpha=clamp((t-(it.raw.start-dur))/dur,0,1);it.scale=1;it.dx=0;it.dy=0;
+    function qAlpha(it,dur,rise){
+      /* v119 (Bhai reference video 46:13-14): har lafz smooth
+         slide-up + fade, ease-out cubic — pehla bara keyword bhi
+         neeche se uth kar aata hai. Reveal bolne ke waqt par
+         KHATAM hota hai (word-sync waisa hi). */
+      var p=clamp((t-(it.raw.start-dur))/dur,0,1);
+      var e=1-Math.pow(1-p,3);
+      it.alpha=e;it.scale=1;it.dx=0;it.dy=(1-e)*(rise||.38);
     }
     function buildPre(spx){
       return preWords.map(function(w){
@@ -5254,17 +5261,17 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var topY=cyQ-keyCap/2-W*.034*qScale-topPx*.36;
       placeLine(preQ,W/2,topY,gapTop,t,true,false);
       preQ.forEach(function(it){
-        qAlpha(it,it.raw===scriptWord?.32:.30);
+        qAlpha(it,it.raw===scriptWord?.45:.42,it.raw===scriptWord?.22:.42);
         if(it.raw===scriptWord)it.y-=scriptPxQ*.13;
         drawWord(it,t);
       });
     }
     placeLine([keyQ],W/2,cyQ,0,t,true,false);
-    qAlpha(keyQ,.38);keyQ.alpha*=.92;drawWord(keyQ,t);
+    qAlpha(keyQ,.55,.18);keyQ.alpha*=.92;drawWord(keyQ,t);
     var yPost=cyQ+keyCap/2+W*.024*qScale;
     bpQ.lines.forEach(function(lineQ){
       placeLine(lineQ,W/2,yPost,bpQ.gap,t,true,false);
-      lineQ.forEach(function(it){qAlpha(it,.30);drawWord(it,t)});
+      lineQ.forEach(function(it){qAlpha(it,.42,.42);drawWord(it,t)});
       yPost+=postPx*1.36;
     });
     return;
@@ -14414,9 +14421,9 @@ requestAnimationFrame(updateSsScroll);
       var p=(opts.revealP?opts.revealP(it.w):null);
       ctx2.globalAlpha=p!=null?p:Math.max(0,Math.min(1,opts.alpha(it.w)));
       if(p!=null&&p<1){
-        var rvi=it.w._rvi||0;
-        if(rvi===1)ctx2.translate(0,(1-p)*14);
-        else if(rvi===2){var sc2=0.94+0.06*p;ctx2.translate(x+it.wd/2,y);ctx2.scale(sc2,sc2);ctx2.translate(-(x+it.wd/2),-y);}
+        /* v119: har lafz smooth slide-up (reference video jaisa) —
+           purana fade/rise/zoom cycle khatam, sab ek jaisay naram. */
+        ctx2.translate(0,(1-p)*(it.isScript?24:18));
       }
       ctx2.font=it.f;
       ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
@@ -14540,7 +14547,7 @@ requestAnimationFrame(updateSsScroll);
          ho; pehle fade start ke BAAD 0.2s chalti thi, lafz late nazar
          aata tha. _rev qgenGroups mein banta hai (Whisper start, koi
          shifting nahi). */
-      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);return Math.max(0,Math.min(1,(t-(rs-0.2))/0.2));};
+      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);var p=Math.max(0,Math.min(1,(t-(rs-0.45))/0.45));return 1-Math.pow(1-p,3);};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
@@ -14589,12 +14596,9 @@ requestAnimationFrame(updateSsScroll);
       ctx2.save();
       var kp=revP(g.key);
       ctx2.globalAlpha=0.7*kp;
-      /* v62f: keyword bhi cycle se — rise ya halka zoom (fade ke saath) */
-      if(kp<1){
-        var kr=g.key._rvi||0;
-        if(kr===1)ctx2.translate(0,(1-kp)*16);
-        else if(kr===2){var ks=0.94+0.06*kp;ctx2.translate(W/2,ky);ctx2.scale(ks,ks);ctx2.translate(-W/2,-ky);}
-      }
+      /* v119: keyword bhi smooth slide-up + fade (reference video
+         ka pehla bara lafz aise hi uth kar aata hai) */
+      if(kp<1)ctx2.translate(0,(1-kp)*36);
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;
