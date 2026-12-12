@@ -16230,11 +16230,7 @@ requestAnimationFrame(updateSsScroll);
       _d.style.cssText="position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px";
       _d.innerHTML='<div style="background:#171310;border:1px solid #e2a63d;border-radius:18px;max-width:420px;width:100%;padding:22px;color:#f2e9d8"><b style="font-size:19px;display:block;margin-bottom:8px">Purana project mila hai</b><p style="margin:0 0 16px;line-height:1.55;font-size:14.5px;opacity:.9">Surah '+(_draft.surahName||_draft.surah)+' ayat '+_draft.from+' ka kaam save hai. Wapis lana hai ya naya project banana hai?</p><button id="qDraftRestore" style="width:100%;min-height:52px;border:0;border-radius:12px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;font-size:15.5px;cursor:pointer;margin-bottom:10px">Purana data wapis lao</button><button id="qDraftNew" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer">Naya project banao</button></div>';
       document.body.appendChild(_d);
-      _d.querySelector("#qDraftNew").onclick=function(){try{localStorage.removeItem("lafzo_q_draft");}catch(e){}
-  }
-  qDraftCheck();
-  window.addEventListener("hashchange",function(){setTimeout(qDraftCheck,400);});
-  setInterval(qDraftCheck,3000);_d.remove();};
+      _d.querySelector("#qDraftNew").onclick=function(){try{localStorage.removeItem("lafzo_q_draft");}catch(e){}_d.remove();};
       _d.querySelector("#qDraftRestore").onclick=function(){
         _d.remove();
         Q.surah=_draft.surah;Q.from=_draft.from;Q.to=_draft.to;Q.reciter=_draft.reciter;Q.surahName=_draft.surahName;Q.headerText=_draft.headerText;Q.audioDur=_draft.audioDur||0;
@@ -16247,6 +16243,10 @@ requestAnimationFrame(updateSsScroll);
       };
     }
   }catch(e){}
+  }
+  qDraftCheck();
+  window.addEventListener("hashchange",function(){setTimeout(qDraftCheck,400);});
+  setInterval(qDraftCheck,3000);
   setStatus("Tareeqa chuno — apni video/MP3 upload karo, ya Surah + ayat + reciter se voice auto lao. Sab kuch yahin hoga.");
 })();
 
