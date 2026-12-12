@@ -3709,6 +3709,9 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <h4 class="adm-h">Saare users — Firestore (acs_users)</h4>
         <div class="status" id="admUsersStatus" style="margin-top:0">Users load karne ke liye Refresh dabao. List sirf tab aayegi jab tum <b>gulshaankhan2@gmail.com</b> se login ho aur Firestore rules mein <b>acs_users</b> ki permission lagi ho.</div>
         <div class="admin-stats" id="admUsersSummary" hidden></div>
+        <h4 class="adm-h">Website visitors — Firestore (acs_visits)</h4>
+        <div class="status" id="admVisitsStatus" style="margin-top:0">Visitors load karne ke liye Refresh dabao. Har browser session aik visit ginti hai.</div>
+        <div class="admin-stats" id="admVisitsSummary" hidden></div>
         <div id="admUsersList"><p class="note">Abhi users load nahi hue.</p></div>
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshUsers" type="button">Users refresh karo</button>
@@ -15595,6 +15598,32 @@ requestAnimationFrame(updateSsScroll);
   function isOwnerUser(user){return !!user&&String(user.email||"").trim().toLowerCase()===OWNER_EMAIL}
   function syncOwner(){if(window.acsSetOwner)window.acsSetOwner(isOwnerUser(currentUser))}
 
+  /* visitor counting — har browser session mein aik dafa acs_visits doc.
+     Fire-and-forget: visitor ko kabhi kuch nazar nahi aata, error chup.
+     pktDay neeche admin section mein hai (function declaration, hoisted). */
+  function logVisit(){
+    try{
+      if(!db)return;
+      if(sessionStorage.getItem("acs_visit_logged"))return;
+      sessionStorage.setItem("acs_visit_logged","1");
+      var vid="";
+      try{vid=localStorage.getItem("acs_visitor_id")||""}catch(e){}
+      if(!vid){
+        vid="v"+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+        try{localStorage.setItem("acs_visitor_id",vid)}catch(e){}
+      }
+      var now=Date.now();
+      var doc={visitorId:String(vid).slice(0,64),ts:now,date:pktDay(now),
+        path:String(location.hash||location.pathname||"/").slice(0,200),
+        ref:String(document.referrer||"").slice(0,500)};
+      if(currentUser&&currentUser.uid)doc.uid=currentUser.uid;
+      db.collection("acs_visits").add(doc).catch(function(){});
+    }catch(e){}
+  }
+  /* auth state pehle aaye to uid ke saath log ho; na aaye to 4s baad
+     anonymous log ho jaye — session flag doosri dafa rok deta hai. */
+  setTimeout(logVisit,4000);
+
   function growth(){try{return window.acsGrowthSnapshot?window.acsGrowthSnapshot():{}}catch(e){return{}}}
   /* v69 BUG 1: signup/launch grant device-local bhi pakka do — Firestore
      rules publish nahi hue to profile parhna/save hona fail hota hai aur
@@ -16004,6 +16033,7 @@ requestAnimationFrame(updateSsScroll);
   if(auth){
     auth.onAuthStateChanged(function(user){
       currentUser=user;authReady=true;
+      logVisit();
       /* v69 BUG 7: Export History per-account — har entry par uid/email. */
       window.acsCurrentUid=user?user.uid:"";
       window.acsCurrentEmail=user?user.email||"":"";
@@ -16298,6 +16328,58 @@ requestAnimationFrame(updateSsScroll);
       card(videos.toLocaleString(),"Videos bani (users)");
     box.hidden=false;
   }
+  /* visitors summary — acs_visits docs se ginti. date field (PKT) asal hai,
+     na ho to ts se din nikalo. Query aakhri 1000 visits tak bounded hai. */
+  function visitDay(v){
+    var d=v?String(v.date||""):"";
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;
+    var t=Number((v&&v.ts)||0);
+    return t?pktDay(t):"";
+  }
+  function countVisits(visits,today){
+    var cut=new Date(today+"T00:00:00Z");cut.setUTCDate(cut.getUTCDate()-6);
+    var cutStr=cut.toISOString().slice(0,10);
+    var todayN=0,weekN=0,uniqToday={},uniqAll={};
+    visits.forEach(function(v){
+      var d=visitDay(v),vid=String((v&&v.visitorId)||"");
+      if(vid)uniqAll[vid]=1;
+      if(d===today){todayN++;if(vid)uniqToday[vid]=1}
+      if(d&&d>=cutStr&&d<=today)weekN++;
+    });
+    return {today:todayN,uniqToday:Object.keys(uniqToday).length,week:weekN,
+      total:visits.length,uniqTotal:Object.keys(uniqAll).length};
+  }
+  function paintVisitsSummary(visits,capped){
+    var box=$("admVisitsSummary");if(!box)return;
+    var c=countVisits(visits,pktDay(Date.now()));
+    function card(n,label){return '<div class="admin-stat"><b>'+n+'</b><span>'+label+'</span></div>'}
+    box.innerHTML=
+      card(c.today,"Aaj ki visits")+
+      card(c.uniqToday,"Aaj ke unique visitors")+
+      card(c.week,"Pichhle 7 din ki visits")+
+      card(capped?"1,000+":c.total.toLocaleString(),"Total visits")+
+      card(c.uniqTotal.toLocaleString()+(capped?"+":""),"Total unique visitors");
+    box.hidden=false;
+  }
+  function loadAdminVisits(){
+    var box=$("admVisitsSummary"),st=$("admVisitsStatus");
+    if(!box||!st||!isOwnerUser(currentUser))return;
+    if(!db){st.innerHTML="<b>Login system load nahi hua</b> — internet check karke page refresh karo.";return}
+    st.textContent="Visitors load ho rahe hain…";
+    db.collection("acs_visits").orderBy("ts","desc").limit(1000).get().then(function(snap){
+      var visits=[];snap.forEach(function(d){visits.push(d.data())});
+      var capped=visits.length>=1000;
+      paintVisitsSummary(visits,capped);
+      st.innerHTML=visits.length
+        ?"<b>Visitors record ho rahe hain</b> — har browser session aik visit ginti hai."+
+          (capped?" Ye ginti aakhri 1,000 visits par based hai, total is se zyada ho sakta hai.":"")
+        :"Abhi koi visit record nahi hua. Site par koi aayega to yahan ginti shuru ho jayegi.";
+    }).catch(function(err){
+      box.hidden=true;box.innerHTML="";
+      st.innerHTML="<b>Visitors load nahi hue.</b> Firestore rules mein acs_visits wala block check karo. ("+
+        esc((err&&err.code)||"error")+")";
+    });
+  }
   function loadAdminUsers(){
     var box=$("admUsersList"),st=$("admUsersStatus");
     if(!box||!isOwnerUser(currentUser))return;
@@ -16368,7 +16450,7 @@ requestAnimationFrame(updateSsScroll);
       var det=$("acsRulesDetails");if(det)det.open=true;
     });
   }
-  if($("admRefreshUsers"))$("admRefreshUsers").addEventListener("click",loadAdminUsers);
+  if($("admRefreshUsers"))$("admRefreshUsers").addEventListener("click",function(){loadAdminUsers();loadAdminVisits()});
   if($("admCopyRules"))$("admCopyRules").addEventListener("click",function(){
     var t=$("acsRulesText")?$("acsRulesText").textContent:"";
     function done(){$("admUsersStatus").innerHTML="<b>Rules copy ho gaye.</b> Firebase Console → Firestore → Rules mein paste karke Publish karo — admin email gulshaankhan2@gmail.com rules mein likha hai."}
@@ -16451,7 +16533,7 @@ requestAnimationFrame(updateSsScroll);
   if($("admRefreshWithdraw"))$("admRefreshWithdraw").addEventListener("click",loadWithdrawals);
 
   window.acsAdminOpened=function(){
-    loadAdminUsers();loadFsOrders();loadWithdrawals();
+    loadAdminUsers();loadAdminVisits();loadFsOrders();loadWithdrawals();
   };
 
   paintAuthButtons();
