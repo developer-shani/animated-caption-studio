@@ -6707,7 +6707,7 @@ var ROMAN_FIX={jamaana:"zamana",zamaana:"zamana",jamanay:"zamanay",zamanay:"zama
   paisay:"paise",pesa:"paisa",pesay:"paise",kamai:"kamai",kamaai:"kamai",
   walden:"walidain",waldain:"walidain",walidain:"walidain",behn:"behan",bhen:"behan",
   /* v141 Quran tarjuma aam ghaltiyan */
-  mnafqon:"munafiqon",munafqon:"munafiqon",mnafiqon:"munafiqon",munafiqun:"munafiqon",
+  mnafqon:"munafiqon",namt:"naimat",shkr:"shukr",abadt:"ibadat",js:"jis",bhok:"bhook",khlaia:"khilaya",bkhsha:"bakhsha",amn:"aman",munafqon:"munafiqon",mnafiqon:"munafiqon",munafiqun:"munafiqon",
   kafron:"kafiron",kafirun:"kafiron",kaafiron:"kafiron",lro:"laro",larro:"laro",
   wslm:"",mominon:"momino",mushrikon:"mushrikon",zalimon:"zalimon",taqwa:"taqwa",
   sabr:"sabr",shukr:"shukr",rizq:"rizq",jannat:"jannat",jahannam:"jahannam",
@@ -15216,7 +15216,7 @@ requestAnimationFrame(updateSsScroll);
          na pehle, na baad mein. Animation usi lamhe se shuru hoti hai
          aur 0.16s mein poori, chahe animation koi bhi ho. Pehle fade
          0.45s pehle shuru ho jati thi, lafz awaz se pehle dikh jata tha. */
-      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.max(0.18,Math.min(0.55,0.22+(w._gap||0.3)*0.55))*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 0.35+0.65*(1-Math.pow(1-p,3));};
+      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.max(0.16,Math.min(0.38,0.2+(w._gap||0.3)*0.4))*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 0.6+0.4*(1-Math.pow(1-p,3));};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase().replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");
