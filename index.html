@@ -6909,7 +6909,7 @@ async function transcribeWhisper(){
     var durS=audio.length/16000,startedAt=Date.now();
     function tickStatus(){
       var el=Math.round((Date.now()-startedAt)/1000);
-      var tp=Math.min(94,58+36*Math.min(1,(Date.now()-startedAt)/Math.max(8000,durS*2000)));
+      var tp=Math.min(90,58+32*Math.min(1,(Date.now()-startedAt)/Math.max(20000,durS*4000)));
       setProgress(tp);
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(tp/100,"AI video sun raha hai…");
       setStatus("<b>AI video sun raha hai ("+effConf.label+")…</b> "+el+" second ho gaye"+
@@ -6938,19 +6938,19 @@ async function transcribeWhisper(){
       }
     }
     var out;
-    if(durS>90){
-      var segLen=60*16000,segs=Math.ceil(audio.length/segLen),allChunks=[];
+    if(durS>45){
+      var segLen=30*16000,segs=Math.ceil(audio.length/segLen),allChunks=[];
       for(var si=0;si<segs;si++){
         var segAudio=audio.slice(si*segLen,Math.min(audio.length,(si+1)*segLen));
         var segOut=await Promise.race([
           inferOnce(opts,segAudio),
           new Promise(function(_,rej){setTimeout(function(){
             rej(new Error("Free model ek hisse par atak gaya — video lambi hai, model Fast kar ke try karo ya video chhoti kar ke bhejo"));
-          },180000)})
+          },120000)})
         ]);
         ((segOut&&segOut.chunks)||[]).forEach(function(c){
-          if(c.timestamp)c.timestamp=[(c.timestamp[0]||0)+si*60,
-            c.timestamp[1]!=null?c.timestamp[1]+si*60:null];
+          if(c.timestamp)c.timestamp=[(c.timestamp[0]||0)+si*30,
+            c.timestamp[1]!=null?c.timestamp[1]+si*30:null];
           allChunks.push(c);
         });
         var sp=58+36*((si+1)/segs);
@@ -6964,7 +6964,7 @@ async function transcribeWhisper(){
         inferOnce(opts),
         new Promise(function(_,rej){setTimeout(function(){
           rej(new Error("Free model atak gaya — dobara try karo ya model Fast kar lo"));
-        },240000)})
+        },150000)})
       ]);
     }
     if(tick){clearInterval(tick);tick=null}
@@ -6978,7 +6978,7 @@ async function transcribeWhisper(){
     /* v97: lambi video par loop-retry poori video dobara chalata tha —
        progress 94% se 60% par gir jata tha (Faizan wala case). Lambi
        video par retry nahi, truncated result + warning hi rahegi. */
-    if(words.loopInfo&&words.loopInfo.loop&&durS<=90){
+    if(words.loopInfo&&words.loopInfo.loop&&durS<=45){
       setStatus("<b>Transcription mein repeat mila</b> — dobara try kar raha hoon (loop se bachne wali setting se)…");
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.6,"Repeat mila — dobara try kar raha hoon…");
       var opts2=Object.assign({},opts,{temperature:0.2,repetition_penalty:1.1,no_repeat_ngram_size:3});
