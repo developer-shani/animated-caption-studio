@@ -1919,6 +1919,21 @@ body[data-route="quran"] #topExportBtn{display:none}
   background:linear-gradient(90deg,var(--amber-hi),var(--accent));transition:width .25s ease}
 .exp-overlay-eta{font-size:16px;font-weight:700;color:var(--text)}
 .exp-overlay-sub{margin-top:8px;font-size:13px;color:var(--muted)}
+/* v130: export overlay jadeed aesthetic — glass card, golden ring */
+.exp-overlay{background:radial-gradient(80vmin 55vmin at 50% 38%,rgba(226,166,61,.16),rgba(5,4,3,.86) 65%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:20px}
+.exp-overlay-card{width:min(92vw,400px);padding:30px 28px 26px;border-radius:28px;background:linear-gradient(165deg,rgba(255,246,224,.08),rgba(255,255,255,.025) 55%);border:1px solid rgba(244,201,106,.30);box-shadow:inset 0 1px 0 rgba(255,246,224,.16),0 30px 80px rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:expCardIn .45s cubic-bezier(.2,.9,.25,1) both}
+@keyframes expCardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.exp-kicker{font-size:10.5px;font-weight:800;letter-spacing:.32em;color:var(--accent);margin-bottom:20px}
+.exp-ring-wrap{position:relative;width:180px;height:180px;margin:0 auto}
+.exp-ring{width:180px;height:180px;transform:rotate(-90deg)}
+.exp-ring-track{fill:none;stroke:rgba(242,233,216,.10);stroke-width:7}
+.exp-ring-fill{fill:none;stroke:url(#expGold);stroke:#e2a63d;stroke-width:7;stroke-linecap:round;stroke-dasharray:502.65;stroke-dashoffset:502.65;transition:stroke-dashoffset .3s ease;filter:drop-shadow(0 0 10px rgba(226,166,61,.55))}
+.exp-overlay-pct{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;background:linear-gradient(180deg,#fff6e0,#f4c96a 60%,#c98a26);-webkit-background-clip:text;background-clip:text;color:transparent}
+.exp-overlay-bar{height:6px;background:rgba(242,233,216,.10);margin:24px 0 14px}
+.exp-overlay-bar i{background:linear-gradient(90deg,#b97e1e,#f4c96a,#fff0c4);box-shadow:0 0 12px rgba(226,166,61,.6)}
+.exp-overlay-eta{font-size:17px}
+.exp-cancel-btn{margin-top:20px;min-height:50px;padding:0 30px;border-radius:999px;border:1px solid rgba(255,138,138,.55);background:rgba(255,92,92,.08);color:#ff9a9a;font-weight:800;font-size:15px;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.exp-cancel-btn:active{transform:scale(.97);background:rgba(255,92,92,.18)}
 /* Export success — khaas moment: animated check + Preview / Edit */
 .exp-cele{display:grid;place-items:center;margin:6px 0 2px}
 .exp-cele-tick{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
@@ -7287,6 +7302,7 @@ function acsExpOverlaySet(p,label){
   var pct=Math.round(p*100);
   $("expOverlayPct").textContent=pct+"%";
   $("expOverlayBar").style.width=pct+"%";
+  var rf=$("expRingFill");if(rf)rf.style.strokeDashoffset=(502.65*(1-pct/100)).toFixed(1);
   var eta=$("expOverlayEta");
   if(eta){
     if(p>0.03&&acsExpT0){
@@ -7320,6 +7336,7 @@ function acsAnalyzePaint(){
   var el=Math.max(0,(Date.now()-acsAnT0)/1000),p=acsAnP;
   $("expOverlayPct").textContent=Math.round(p*100)+"%";
   $("expOverlayBar").style.width=Math.round(p*100)+"%";
+  var rf2=$("expRingFill");if(rf2)rf2.style.strokeDashoffset=(502.65*(1-p)).toFixed(1);
   var eta=$("expOverlayEta");
   if(eta){
     var elTxt=Math.round(el)+" second ho gaye";
@@ -17826,11 +17843,18 @@ requestAnimationFrame(updateSsScroll);
 <!-- Export progress overlay — CapCut jaisa: poori screen blur, bara % + baaki time -->
 <div class="exp-overlay" id="expOverlay" hidden aria-live="polite">
   <div class="exp-overlay-card">
-    <div class="exp-overlay-pct" id="expOverlayPct">0%</div>
+    <div class="exp-kicker">LAFZO &middot; VIDEO BAN RAHI HAI</div>
+    <div class="exp-ring-wrap">
+      <svg class="exp-ring" viewBox="0 0 180 180" aria-hidden="true">
+        <circle class="exp-ring-track" cx="90" cy="90" r="80"></circle>
+        <circle class="exp-ring-fill" id="expRingFill" cx="90" cy="90" r="80"></circle>
+      </svg>
+      <div class="exp-overlay-pct" id="expOverlayPct">0%</div>
+    </div>
     <div class="exp-overlay-bar"><i id="expOverlayBar"></i></div>
     <div class="exp-overlay-eta" id="expOverlayEta">Tayyar ho raha hai…</div>
     <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
-    <button type="button" id="expCancelBtn" class="exp-cancel-btn">✕ Export cancel karo</button>
+    <button type="button" id="expCancelBtn" class="exp-cancel-btn">Export cancel karo</button>
   </div>
 </div>
 <script>
