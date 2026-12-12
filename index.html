@@ -16654,7 +16654,8 @@ requestAnimationFrame(updateSsScroll);
       if(!location.hash||location.hash==="#/"||location.hash==="#"){location.hash=pr2}
     }
     /* v76: seedha #/quran link kholne par bhi (logged-out) login modal khole. */
-    if(!loggedIn&&window.acsPendingOwnerRoute==="#/quran"&&window.acsOpenAuth)
+    if(loggedIn&&window.acsAuthAutoOpen&&window.acsCloseAuth)window.acsCloseAuth();
+    if(!loggedIn&&window.acsStudioAuthKnown&&window.acsPendingOwnerRoute==="#/quran"&&window.acsOpenAuth)
       window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
   };
   window.acsSetOwner=function(isOwner){
@@ -16994,6 +16995,10 @@ requestAnimationFrame(updateSsScroll);
     $("authTitle").textContent=needsProfile?"WhatsApp number do":(login?"Login karo":"Account banao");
   }
   function openAuth(tab,reason){
+    /* v142: login pehle se hai to gate wala modal KABHI mat kholo —
+       app khulte hi account beech mein aa raha tha. Account sirf
+       user ke apne tap par khulega (reason ke baghair). */
+    if(currentUser&&!needsProfile&&reason)return;
     /* v76: login modal hamesha page ke top par khule — neeche scrolled
        page ke peeche modal na khule (audit: page ~426-599px neeche rehta tha).
        Instant jump — html par scroll-behavior:smooth hai, warna scrollTop
@@ -17025,6 +17030,7 @@ requestAnimationFrame(updateSsScroll);
     $("authModal").classList.add("open");
   }
   window.acsOpenAuth=openAuth;
+  window.acsCloseAuth=function(){window.acsAuthAutoOpen=false;var m=$("authModal");if(m)m.classList.remove("open");};
   function closeAuth(){
     window.acsAuthAutoOpen=false;
     $("authModal").classList.remove("open");
