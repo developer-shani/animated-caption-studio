@@ -947,7 +947,15 @@ body[data-route="quran"] #studioControls{display:none}
 #qgenEasyControls{border:1px solid rgba(226,166,61,.4);border-radius:18px;padding:16px;background:linear-gradient(165deg,rgba(244,201,106,.09),rgba(255,255,255,.015) 60%);margin-top:12px}
 #qgenEasyControls input[type=range]{accent-color:var(--accent)}
 /* v123: Quran mein ghusne se PEHLE 2 option — pehli screen, andar nahi */
-#qgenModeGate{position:fixed;inset:0;z-index:135;background:rgba(8,6,4,.94);display:none;align-items:center;justify-content:center;padding:20px}
+#qgenModeGate{position:fixed;inset:0;z-index:135;background:radial-gradient(90vmin 60vmin at 50% 0%,rgba(226,166,61,.20),rgba(8,6,4,.97) 62%);display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.qgen-gate-box{animation:gateIn .45s cubic-bezier(.2,.9,.25,1) both}
+@keyframes gateIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.qgen-gate-kicker{font-size:11px;font-weight:800;letter-spacing:.34em;color:var(--accent);margin-bottom:8px}
+.qgen-gate-box p b{color:var(--text)}
+.qgen-mode{position:relative;overflow:hidden}
+.qgen-mode-num{position:absolute;top:10px;right:16px;font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;font-weight:600;color:rgba(244,201,106,.35)}
+.qgen-mode-go{display:block;margin-top:12px;font-weight:800;color:var(--amber-hi,#f4c96a);font-size:14px}
+.qgen-gate-note{text-align:center;margin-top:16px!important;font-size:13px}
 #qgenModeGate.on{display:flex}
 .qgen-gate-box{max-width:560px;width:100%}
 .qgen-gate-box h2{margin:0 0 6px;font-size:26px;color:var(--text)}
@@ -2740,20 +2748,26 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         </div>
         <div id="qgenModeGate" role="dialog" aria-label="Quran video ka tareeqa chuno">
           <div class="qgen-gate-box">
+            <div class="qgen-gate-kicker">LAFZO &middot; QURAN STUDIO</div>
             <h2>Quran Video</h2>
-            <p>Video kis tareeqe se banani hai? Pehle ye chuno — phir wahi khulega.</p>
+            <p>Hum ne ye <b>2 tareeqe is liye diye hain</b> taake har banda apne hisab se video bana sake — chahe use app chalana bilkul na aata ho, ya wo har cheez khud control karna chahta ho. Pehle apna tareeqa chuno, phir wahi khulega.</p>
             <div class="qgen-modes" role="group" aria-label="Video banane ka tareeqa">
               <button type="button" class="qgen-mode on" id="qgenModeAi">
+                <span class="qgen-mode-num">01</span>
                 <span class="qgen-mode-tag">SAB SE EASY — PEHLA OPTION</span>
                 <b>AI se banao — automatic</b>
-                <span>Auto dabao, ayat select ho jayegi. Phir ek click — voice, captions, scenes aur video sab khud ban jayega.</span>
+                <span><b>Ye option un logon ke liye hai jinhein app use karna bilkul nahi aata.</b> Koi setting nahi, koi step yaad nahi rakhna. Bas Auto dabao, ayat khud select hogi, phir ek click mein voice, captions, scenes aur poori video khud ban jayegi.</span>
+                <span class="qgen-mode-go">Is tareeqe se shuru karo &rarr;</span>
               </button>
               <button type="button" class="qgen-mode" id="qgenModeManual">
+                <span class="qgen-mode-num">02</span>
                 <span class="qgen-mode-tag">POORA CONTROL</span>
                 <b>Manual banao — khud</b>
-                <span>Surah, ayat, reciter, apni voice aur background videos khud chuno. Har step tumhare haath mein.</span>
+                <span>Ye un ke liye hai jo <b>har cheez apni marzi se</b> karna chahte hain — surah, ayat, reciter, apni voice aur background videos, sab khud chuno. Har step tumhare haath mein hoga.</span>
+                <span class="qgen-mode-go">Is tareeqe se shuru karo &rarr;</span>
               </button>
             </div>
+            <p class="qgen-gate-note">Ghalat select ho jaye to fikar nahi — andar ja kar tareeqa kabhi bhi badal sakte ho.</p>
           </div>
         </div>
         <div class="qgen-panel" id="qgenPanel">
