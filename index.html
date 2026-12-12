@@ -6690,12 +6690,24 @@ function finalizeTranscript(words,conf,note){
   if(typeof runSelfCheck==="function")runSelfCheck(false);
   setTimeout(function(){$("prog").classList.remove("show")},1200);
 }
-function scribeUpload(form,key,onProgress){
-  /* XHR is liye ke upload ka asal % nazar aaye — fetch mein nahi milta */
+async function scribeUpload(form,key,onProgress){
+  /* v99: apni key ho to seedha, warna server proxy se — key server par
+     chhupi hai, har logged-in user ka Fast model hamari key se chalta
+     hai. XHR is liye ke upload ka asal % nazar aaye. */
+  var url="https://api.elevenlabs.io/v1/speech-to-text",headers={};
+  if(key)headers["xi-api-key"]=key;
+  else{
+    var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];
+    if(!eps.length)throw new Error("Fast model server set nahi hai");
+    url=eps[0].url.replace(/\/$/,"")+"/transcribe";
+    var user=window.acsAuthUser?window.acsAuthUser():null;
+    if(!user)throw new Error("Fast model ke liye pehle login karo");
+    headers["Authorization"]="Bearer "+await user.getIdToken();
+  }
   return new Promise(function(resolve,reject){
     var xhr=new XMLHttpRequest();
-    xhr.open("POST","https://api.elevenlabs.io/v1/speech-to-text");
-    xhr.setRequestHeader("xi-api-key",key);
+    xhr.open("POST",url);
+    Object.keys(headers).forEach(function(k){xhr.setRequestHeader(k,headers[k])});
     xhr.responseType="text";
     if(xhr.upload)xhr.upload.onprogress=function(e){
       if(e.lengthComputable&&onProgress)onProgress(e.loaded/e.total);
@@ -6708,11 +6720,8 @@ function scribeUpload(form,key,onProgress){
 async function transcribeScribe(){
   var btn=$("transcribeBtn"),conf=langConf();
   var key=$("scribeKey").value.trim();
-  if(!key){
-    setStatus("<b>Pehle Fast model key daalo</b> — menu mein <b>API Settings</b> khul rahi hai, wahan key paste karo, phir ye button dabao. Key nahi hai to model <b>Free</b> kar lo, wo bina key ke phone par chalta hai.");
-    openApiSettings();
-    return;
-  }
+  /* v99: key na ho to server proxy chalega — user ko key dalne ki
+     zaroorat nahi, bas login hona chahiye. */
   if(!state.videoFile){
     setStatus("<b>Video file nahi mili</b> — video dobara upload karo, phir Fast model chalao.");
     return;
@@ -7002,11 +7011,7 @@ async function transcribeWhisper(){
 }
 $("transcribeBtn").addEventListener("click",function(){
   if(!state.hasVideo)return;
-  if(transcribeEngine==="scribe"&&!$("scribeKey").value.trim()){
-    transcribeEngine="whisper";paintEngine();
-    setStatus("<b>Fast model key save nahi hai</b> — is liye <b>Free model</b> chal raha hai. Key daal do to agli dafa Fast model (sab se accurate) chalega.");
-    transcribeWhisper();return;
-  }
+  /* v99: key na ho tab bhi Fast model server se chalega. */
   if(transcribeEngine==="scribe")transcribeScribe();
   else transcribeWhisper();
 });
@@ -16392,6 +16397,7 @@ requestAnimationFrame(updateSsScroll);
     return !!currentUser.emailVerified&&validWa(profile&&profile.whatsapp);
   }
   window.acsIsVerified=isVerifiedUser;
+  window.acsAuthUser=function(){return currentUser};
   function userDocRef(){return db.collection("acs_users").doc(currentUser.uid)}
   function syncProfile(extra){
     if(!db||!currentUser)return Promise.resolve(false);
