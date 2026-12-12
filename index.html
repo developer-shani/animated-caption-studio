@@ -16226,8 +16226,12 @@ requestAnimationFrame(updateSsScroll);
       _d.querySelector("#qDraftRestore").onclick=function(){
         _d.remove();
         Q.surah=_draft.surah;Q.from=_draft.from;Q.to=_draft.to;Q.reciter=_draft.reciter;Q.surahName=_draft.surahName;Q.headerText=_draft.headerText;Q.audioDur=_draft.audioDur||0;
+        Q.method="reciter";try{paintMethod();}catch(e){}
+        try{surahSel.value=String(Q.surah);$("qgenFrom").value=Q.from;$("qgenTo").value=Q.to;$("qgenReciterSel").value=Q.reciter;}catch(e){}
         try{qgenAfterWords(_draft.words.map(function(w){return {text:w.text,start:w.start,end:w.end};}),null);}catch(e){}
-        setStatus("<b>Purana project wapis aa gaya.</b> Voice dobara load karke preview dekho, phir GENERATE dabao.");
+        setStatus("<b>Purana project wapis aa gaya.</b> Voice khud load ho rahi hai — phir preview dekho, GENERATE dabao, process wahin se aage chalega.");
+        Q.autoFlow=false;
+        setTimeout(function(){try{$("qgenFetchVoice").click();}catch(e){}},400);
       };
     }
   }catch(e){}
