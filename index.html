@@ -922,6 +922,13 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-mode .qgen-mode-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;color:#1a1409;background:linear-gradient(180deg,var(--amber-hi,#f4c96a),var(--accent,#e2a63d));border-radius:99px;padding:2px 8px;margin-bottom:8px}
 .qgen-mode.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 28px rgba(0,0,0,.35)}
 @media(max-width:560px){.qgen-modes{grid-template-columns:1fr}.qgen-mode{min-height:0}}
+/* v123: Quran mein ghusne se PEHLE 2 option — pehli screen, andar nahi */
+#qgenModeGate{position:fixed;inset:0;z-index:135;background:rgba(8,6,4,.94);display:none;align-items:center;justify-content:center;padding:20px}
+#qgenModeGate.on{display:flex}
+.qgen-gate-box{max-width:560px;width:100%}
+.qgen-gate-box h2{margin:0 0 6px;font-size:26px;color:var(--text)}
+.qgen-gate-box p{margin:0 0 16px;color:var(--muted);line-height:1.55}
+.qgen-gate-box .qgen-mode{min-height:120px;width:100%}
 .ai-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-top:1px solid var(--hair);scrollbar-width:none}
 .ai-chips::-webkit-scrollbar{display:none}
 .ai-chip.on{background:var(--accent);color:#141812;border-color:var(--accent)}
@@ -2707,20 +2714,26 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             <button type="button" data-qc="#F5A9C6"><span class="dot" style="background:#F5A9C6"></span>Gulabi</button>
           </div>
         </div>
-        <div class="qgen-panel" id="qgenPanel">
-          <strong>Quran Video — tareeqa chuno</strong>
-          <div class="qgen-modes" role="group" aria-label="Video banane ka tareeqa">
-            <button type="button" class="qgen-mode on" id="qgenModeAi">
-              <span class="qgen-mode-tag">⭐ SAB SE EASY — PEHLA OPTION</span>
-              <b>🤖 AI se banao — automatic</b>
-              <span>Auto dabao, ayat select ho jayegi. Phir ek click — voice, captions, scenes aur video sab khud ban jayega.</span>
-            </button>
-            <button type="button" class="qgen-mode" id="qgenModeManual">
-              <span class="qgen-mode-tag">POORA CONTROL</span>
-              <b>✋ Manual banao — khud</b>
-              <span>Surah, ayat, reciter, apni voice aur background videos khud chuno. Har step tumhare haath mein.</span>
-            </button>
+        <div id="qgenModeGate" role="dialog" aria-label="Quran video ka tareeqa chuno">
+          <div class="qgen-gate-box">
+            <h2>🕌 Quran Video</h2>
+            <p>Video kis tareeqe se banani hai? Pehle ye chuno — phir wahi khulega.</p>
+            <div class="qgen-modes" role="group" aria-label="Video banane ka tareeqa">
+              <button type="button" class="qgen-mode on" id="qgenModeAi">
+                <span class="qgen-mode-tag">⭐ SAB SE EASY — PEHLA OPTION</span>
+                <b>🤖 AI se banao — automatic</b>
+                <span>Auto dabao, ayat select ho jayegi. Phir ek click — voice, captions, scenes aur video sab khud ban jayega.</span>
+              </button>
+              <button type="button" class="qgen-mode" id="qgenModeManual">
+                <span class="qgen-mode-tag">POORA CONTROL</span>
+                <b>✋ Manual banao — khud</b>
+                <span>Surah, ayat, reciter, apni voice aur background videos khud chuno. Har step tumhare haath mein.</span>
+              </button>
+            </div>
           </div>
+        </div>
+        <div class="qgen-panel" id="qgenPanel">
+          <div class="qgen-row" style="align-items:center"><strong id="qgenModeTitle" style="flex:1">🤖 AI se banao — automatic</strong><button type="button" class="btn" id="qgenModeChange" style="min-height:44px">⇄ Tareeqa badlo</button></div>
           <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 🎲 Auto</span><span>2 ✓ Ayat select</span><span>3 ▶ Ek click</span><span>4 ✅ Video tayyar</span></div>
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
           <div id="aiChatPanel" role="region" aria-label="AI Chat">
@@ -3363,7 +3376,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 
     <h3 class="upd-date">12 December 2026</h3>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Background videos ka popup — ya bina scenes ke export</b><p>AI tareeqe mein captions ke baad popup aayega: kitni background videos chahiye, yahin upload kar do. Videos na do to bina scenes ke bhi video ban jayegi. Ab koi default/sample video khud nahi lagegi. Auto mode mein caption style, size, position, fade aur animation (slide-up/fade/pop) ke easy controls bhi wahin hain.</p></div></div>
-    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran video — 2 tareeqe, AI sab se easy</b><p>Quran tab khulte hi 2 option: pehla "AI se banao — automatic" (Auto dabao, ayat select, ek click mein voice, captions, scenes aur video sab khud), doosra "Manual banao" (har cheez khud chuno). Jo select karo, wahi tareeqa khulega.</p></div></div>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran video — 2 tareeqe, AI sab se easy</b><p>Quran tab ya menu se jaane se pehle pehli screen par 2 option aayenge: pehla "AI se banao — automatic" (Auto dabao, ayat select, ek click mein voice, captions, scenes aur video sab khud), doosra "Manual banao" (har cheez khud chuno). Jo select karo, us ke baad wahi khulega.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran captions smooth slide-up</b><p>Ab har lafz — bara keyword bhi — neeche se naram slide-up aur fade ke saath aata hai, bilkul smooth. Har lafz apne bolne ke waqt par poora nazar aata hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Khaas lafz wala box</b><p>Studio mein apna naam, brand ya sheher likh do — captions mein wo lafz hamesha sahi likha aayega. Maslan naam "Gulshaan" likha ho to ghalat suna gaya lafz khud theek ho jayega.</p></div></div>
@@ -13442,9 +13455,15 @@ requestAnimationFrame(updateSsScroll);
   function setStatus(html){var el=$("qgenStatus");if(el)el.innerHTML=html;}
   function fmtT(t){t=Math.max(0,t);var m=Math.floor(t/60),s=(t-m*60).toFixed(1);return m+":"+(s<10?"0":"")+s;}
   /* --- visibility: logged-in + #/quran route (CSS bhi, JS bhi) --- */
+  var qgenWasOn=false;
   function qgenSyncVis(){
     var on=!!window.acsLoggedIn&&document.body.getAttribute("data-route")==="quran";
     panel.classList.toggle("qgen-on",on);
+    /* v123: Quran tab/menu se andar jaane se PEHLE 2 option wali
+       pehli screen — select karne ke baad hi andar ki cheezen. */
+    if(on&&!qgenWasOn&&typeof window.qgenShowGate==="function")window.qgenShowGate();
+    if(!on){var gt=document.getElementById("qgenModeGate");if(gt)gt.classList.remove("on");}
+    qgenWasOn=on;
   }
   qgenSyncVis();
   if(window.MutationObserver){new MutationObserver(qgenSyncVis).observe(document.body,{attributes:true,attributeFilter:["data-route"]});}
@@ -15147,14 +15166,27 @@ requestAnimationFrame(updateSsScroll);
       ?"<span>1 🎲 Auto</span><span>2 ✓ Ayat select</span><span>3 ▶ Ek click</span><span>4 ✅ Video tayyar</span>"
       :"<span>1 🎲 Ayat</span><span>2 🎙 Awaz</span><span>3 🔍 Analyze</span><span>4 🎬 Videos</span><span>5 ✅ Banao</span>";
   }
-  var qmAi=$("qgenModeAi");if(qmAi)qmAi.addEventListener("click",function(){paintQgenMode("ai");});
-  var qmMan=$("qgenModeManual");if(qmMan)qmMan.addEventListener("click",function(){paintQgenMode("manual");});
+  window.qgenShowGate=function(){
+    var gt=$("qgenModeGate");if(gt)gt.classList.add("on");
+  };
+  function qgenChooseMode(mode){
+    paintQgenMode(mode);
+    var gt=$("qgenModeGate");if(gt)gt.classList.remove("on");
+    var tt=$("qgenModeTitle");
+    if(tt)tt.textContent=(mode==="manual")?"✋ Manual banao — khud":"🤖 AI se banao — automatic";
+    var panel2=$("qgenPanel");if(panel2)panel2.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  var qmAi=$("qgenModeAi");if(qmAi)qmAi.addEventListener("click",function(){qgenChooseMode("ai");});
+  var qmMan=$("qgenModeManual");if(qmMan)qmMan.addEventListener("click",function(){qgenChooseMode("manual");});
+  var qmCh=$("qgenModeChange");if(qmCh)qmCh.addEventListener("click",function(){window.qgenShowGate();});
   var qgAi=$("qgenGenerateAi");
   if(qgAi)qgAi.addEventListener("click",function(){
     if(Q.analyzed&&Q.groups.length){$("qgenGenerate").click();}
     else setStatus("<b>Pehle Auto dabao</b> — ayat select hogi, phir \"Is par video banao\" par ek click, video khud ban jayegi.");
   });
   paintQgenMode((function(){try{return lsGet("lafzo_qgen_mode")||"ai";}catch(e){return "ai";}})());
+  (function(){var tt=$("qgenModeTitle");if(tt)tt.textContent=(Q.mode==="manual")?"✋ Manual banao — khud":"🤖 AI se banao — automatic";})();
+  if(document.body.getAttribute("data-route")==="quran"&&window.acsLoggedIn)window.qgenShowGate();
   /* v121: auto mode ke easy caption controls — size/position sliders
      preview wale sliders se sync, foran redraw. */
   (function(){
