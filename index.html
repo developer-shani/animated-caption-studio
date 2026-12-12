@@ -14196,7 +14196,15 @@ requestAnimationFrame(updateSsScroll);
         }
       },500);
     }
-    d.querySelector("#qgenPopAuto").addEventListener("click",function(){d.remove();if(Q.autoFlow)goGenerate();else if(window.acsShowExportHint)window.acsShowExportHint("qgenGenerate");});
+    d.querySelector("#qgenPopAuto").addEventListener("click",function(){
+      /* v175 AUTO LOGIC: scenes saaf, auto aesthetic bg on, preview
+         foran naye background ke saath, phir seedha GENERATE */
+      d.remove();Q.autoBg=true;Q.autoFlow=true;
+      Q.groups.forEach(function(g){g.scene=null;g.loading=false;});
+      if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+      setStatus("<b>Auto background lag gaya</b> — script ke hisaab se aesthetic mahaul chuna gaya hai, ab video ban rahi hai…");
+      goGenerate();
+    });
     d.querySelector("#qgenPopFiles").addEventListener("change",function(){
       var files=this.files;
       if(!files||!files.length)return;
