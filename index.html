@@ -14938,15 +14938,12 @@ requestAnimationFrame(updateSsScroll);
       });
       cands.push({t:w.start,type:"shutter",reason:"Strong lafz: "+w.text,rank:(isKey||isScript?0:1),e:w.energy});
     });
-    Q.breaks.forEach(function(b,i){
-      if(i===0)cands.push({t:b.t,type:"shutter",reason:"Cut — scene badal raha hai",rank:2,e:0});
-    });
     cands.sort(function(a,b){return a.rank-b.rank||b.e-a.e||a.t-b.t;});
     /* v141: SFX sirf sahi points par — keyword/script lafz, kul 4,
        do SFX ke darmiyan kam se kam 2.5 second, shuru ke 0.8s ke
        baad hi (start sound se takrao nahi) */
     cands.forEach(function(c){
-      if(list.filter(function(x){return x.type==="shutter";}).length>=4)return;
+      if(list.filter(function(x){return x.type==="shutter";}).length>=5)return;
       if(c.t<0.8)return;
       if(list.some(function(x){return Math.abs(x.t-c.t)<2.5;}))return;
       list.push(c);
@@ -14979,7 +14976,7 @@ requestAnimationFrame(updateSsScroll);
         var buf=s.type==="start"?Q.sfxStartBuf:Q.sfxShutterBuf;
         if(!buf||s.type==="none")return;
         var ctx2=ac(),src=ctx2.createBufferSource();src.buffer=buf;
-        var g=ctx2.createGain();g.gain.value=0.22;
+        var g=ctx2.createGain();g.gain.value=0.35;
         src.connect(g);g.connect(ctx2.destination);src.start(0);
         src.onended=function(){ctx2.close();};
       });
@@ -15889,7 +15886,7 @@ requestAnimationFrame(updateSsScroll);
       var buf=fx.type==="start"?Q.sfxStartBuf:Q.sfxShutterBuf;
       if(!buf)return;
       var src=off.createBufferSource();src.buffer=buf;
-      var gn=off.createGain();gn.gain.value=0.22;
+      var gn=off.createGain();gn.gain.value=0.35;
       src.connect(gn);gn.connect(off.destination);src.start(Math.max(0,fx.t));
     });
     Q.mixBuf=await off.startRendering();
