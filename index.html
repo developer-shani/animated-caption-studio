@@ -2825,6 +2825,15 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <button data-engine="whisper">Free model<small>phone par chalta hai · bilkul free</small></button>
         </div>
       </div>
+      <div class="field-row">
+        <label class="lbl" for="customTerms">Khaas lafz</label>
+        <input type="text" id="customTerms" style="flex:1;min-width:200px" placeholder="Apna naam, brand, sheher — jaise: Gulshaan, maa baap, Lafzo" aria-label="Khaas lafz jo video mein aayenge">
+      </div>
+      <div class="status" style="margin-top:6px">Naam aksar ghalat sunai deta hai — yahan likh do, captions mein wahi lafz theek karke aayega. Khali chhorna bhi theek hai.</div>
+      <label class="status" style="margin-top:8px;display:flex;gap:8px;align-items:center;cursor:pointer">
+        <input type="checkbox" id="aiFixToggle" checked>
+        <span><b>AI se lafz theek karo</b> — free AI key save ho to transcript padh kar ghalat lafz khud theek kar dega. Key na ho to auto-correction phir bhi chalegi.</span>
+      </label>
       <div class="status" id="qualityNote" style="margin-top:10px"></div>
       <div class="status" id="scribeKeyHint" hidden><button type="button" class="linklike" id="scribeKeyLink">API Settings mein key dalo</button> — Fast model ke liye key chahiye, warna Free model chalega.</div>
       <div class="progress" id="prog"><i id="progBar"></i></div>
@@ -5895,7 +5904,7 @@ $("langSel").addEventListener("change",function(){
     setStatus("Language <b>"+langLabel()+"</b> ho gayi hai — naye captions ke liye button dobara dabao.");
 });
 /* --- Urdu script -> Roman Urdu (common words + letter fallback) --- */
-var URDU_WORDS={"کہ":"ke","اچھی":"achi","کماؤ":"kamao","گے":"ge","دوستو":"dosto","میں":"mein","ہم":"hum","تم":"tum","آپ":"aap","یہ":"ye","وہ":"wo","اس":"is","اسے":"ise","اسی":"isi","ان":"in","مجھے":"mujhe","میرا":"mera","میری":"meri","میرے":"mere","تمہارا":"tumhara","تمہاری":"tumhari","ہمارا":"hamara","ہماری":"hamari","کیا":"kya","کیوں":"kyun","کیسے":"kaise","کب":"kab","کہاں":"kahan","کون":"kaun","کس":"kis","کتنا":"kitna","کتنی":"kitni","ہے":"hai","ہیں":"hain","تھا":"tha","تھی":"thi","تھے":"the","ہو":"ho","ہوں":"hun","ہوگا":"hoga","ہوگی":"hogi","نہیں":"nahi","نہ":"na","مت":"mat","بھی":"bhi","ہی":"hi","تو":"to","اور":"aur","یا":"ya","لیکن":"lekin","مگر":"magar","اگر":"agar","جب":"jab","تب":"tab","اب":"ab","پھر":"phir","آج":"aaj","کل":"kal","یہاں":"yahan","وہاں":"wahan","کا":"ka","کی":"ki","کے":"ke","کو":"ko","سے":"se","نے":"ne","پر":"par","تک":"tak","لیے":"liye","ساتھ":"saath","بعد":"baad","پہلے":"pehle","اندر":"andar","باہر":"bahar","اوپر":"upar","نیچے":"neeche","سامنے":"samne","پیچھے":"peeche","کرنا":"karna","کرو":"karo","کر":"kar","کرے":"kare","کریں":"karein","رہا":"raha","رہی":"rahi","رہے":"rahe","گیا":"gaya","گئی":"gayi","گئے":"gaye","آؤ":"aao","آئے":"aaye","آیا":"aaya","جاؤ":"jao","دیکھو":"dekho","دیکھا":"dekha","سنو":"suno","بولو":"bolo","بتاؤ":"batao","بتایا":"bataya","سمجھ":"samajh","سمجھو":"samjho","چاہیے":"chahiye","چاہتا":"chahta","چاہتی":"chahti","مل":"mil","ملے":"mile","ملا":"mila","حافظ":"hafiz","صاحب":"sahab","بھائی":"bhai","دوست":"dost","لوگ":"log","بندہ":"banda","آدمی":"aadmi","لڑکا":"larka","لڑکی":"larki","بچہ":"bacha","گھر":"ghar","کام":"kaam","بات":"baat","دن":"din","رات":"raat","وقت":"waqt","پیسہ":"paisa","پیسے":"paise","ویڈیو":"video","موبائل":"mobile","چینل":"channel","اچھا":"acha","برا":"bura","بڑا":"bara","چھوٹا":"chota","نیا":"naya","پرانا":"purana","سچ":"sach","جھوٹ":"jhoot","صحیح":"sahi","غلط":"ghalat","آسان":"asan","مشکل":"mushkil","جلدی":"jaldi","دیر":"der","بہت":"bohat","تھوڑا":"thora","زیادہ":"zyada","کم":"kam","سب":"sab","ہر":"har","کوئی":"koi","کچھ":"kuch","ایک":"ek","دو":"do","تین":"teen","چار":"char","پانچ":"paanch","دس":"das","سو":"so","ہزار":"hazar","لاکھ":"lakh","کروڑ":"crore","اللہ":"Allah","انشاءاللہ":"InshaAllah","ماشاءاللہ":"MashaAllah","السلام":"assalam","علیکم":"alaikum","شکریہ":"shukriya","زندگی":"zindagi","محبت":"mohabbat","دل":"dil","دنیا":"duniya","ملک":"mulk","پاکستان":"Pakistan","شہر":"sheher","کھانا":"khana","پانی":"pani","چائے":"chai","رکو":"ruko","شروع":"shuru","ختم":"khatam","انتظار":"intezar","کوشش":"koshish","محنت":"mehnat","کامیابی":"kamyabi","ناکامی":"nakami","ضرور":"zaroor","لازمی":"lazmi","خاص":"khaas","طریقہ":"tareeqa","سیکھو":"seekho","کمانا":"kamana","کمائی":"kamai","غلطی":"ghalti","باتیں":"baatein","کرتے":"karte","کرتی":"karti","کرتا":"karta","ہوتا":"hota","ہوتی":"hoti","ہوتے":"hote","آتا":"aata","آتی":"aati","جاتا":"jata","جاتی":"jati","دیتا":"deta","لیتا":"leta","کہتا":"kehta","کہتی":"kehti","کہا":"kaha","کہے":"kahe","رہتا":"rehta","رہتی":"rehti","بن":"ban","بنا":"bana","بنی":"bani","بناؤ":"banao","لگتا":"lagta","لگتی":"lagti","چاہتے":"chahte","سکتا":"sakta","سکتی":"sakti","سکتے":"sakte","پڑے":"pare","پڑا":"para","والا":"wala","والی":"wali","والے":"wale","جیسا":"jaisa","جیسی":"jaisi","اتنا":"itna","اتنی":"itni","جتنا":"jitna","بس":"bas","صرف":"sirf","ابھی":"abhi","کبھی":"kabhi","ہمیشہ":"hamesha","شاید":"shayad","واقعی":"waqai","بالکل":"bilkul","تقریباً":"taqreeban","اصل":"asal","مطلب":"matlab","وجہ":"wajah","باتوں":"baaton","لوگوں":"logon","دیکھ":"dekh","سن":"sun","بول":"bol","جا":"ja","آ":"aa","دے":"de","لے":"le","رہ":"reh","ہوجائے":"ho jaye","ہوگیا":"ho gaya","کرلو":"kar lo","کردو":"kar do","دیکھیں":"dekhein","سنیں":"sunein","بتائیں":"bataein","جائیں":"jaein","آئیں":"aaein","رکھو":"rakho","رکھا":"rakha","چلو":"chalo","چلا":"chala","چلی":"chali","کھولو":"kholo","بند":"band","کھلا":"khula","گرم":"garam","ٹھنڈا":"thanda","خوش":"khush","ناراض":"naraz","پریشان":"pareshan","مسئلہ":"masla","حل":"hal","سوال":"sawal","جواب":"jawab","خبر":"khabar","کہانی":"kahani","نام":"naam","سال":"saal","مہینہ":"mahina","ہفتہ":"hafta","صبح":"subah","شام":"shaam","دوپہر":"dopahar"};
+var URDU_WORDS={"کہ":"ke","اچھی":"achi","کماؤ":"kamao","گے":"ge","دوستو":"dosto","میں":"mein","ہم":"hum","تم":"tum","آپ":"aap","یہ":"ye","وہ":"wo","اس":"is","اسے":"ise","اسی":"isi","ان":"in","مجھے":"mujhe","میرا":"mera","میری":"meri","میرے":"mere","تمہارا":"tumhara","تمہاری":"tumhari","ہمارا":"hamara","ہماری":"hamari","کیا":"kya","کیوں":"kyun","کیسے":"kaise","کب":"kab","کہاں":"kahan","کون":"kaun","کس":"kis","کتنا":"kitna","کتنی":"kitni","ہے":"hai","ہیں":"hain","تھا":"tha","تھی":"thi","تھے":"the","ہو":"ho","ہوں":"hun","ہوگا":"hoga","ہوگی":"hogi","نہیں":"nahi","نہ":"na","مت":"mat","بھی":"bhi","ہی":"hi","تو":"to","اور":"aur","یا":"ya","لیکن":"lekin","مگر":"magar","اگر":"agar","جب":"jab","تب":"tab","اب":"ab","پھر":"phir","آج":"aaj","کل":"kal","یہاں":"yahan","وہاں":"wahan","کا":"ka","کی":"ki","کے":"ke","کو":"ko","سے":"se","نے":"ne","پر":"par","تک":"tak","لیے":"liye","ساتھ":"saath","بعد":"baad","پہلے":"pehle","اندر":"andar","باہر":"bahar","اوپر":"upar","نیچے":"neeche","سامنے":"samne","پیچھے":"peeche","کرنا":"karna","کرو":"karo","کر":"kar","کرے":"kare","کریں":"karein","رہا":"raha","رہی":"rahi","رہے":"rahe","گیا":"gaya","گئی":"gayi","گئے":"gaye","آؤ":"aao","آئے":"aaye","آیا":"aaya","جاؤ":"jao","دیکھو":"dekho","دیکھا":"dekha","سنو":"suno","بولو":"bolo","بتاؤ":"batao","بتایا":"bataya","سمجھ":"samajh","سمجھو":"samjho","چاہیے":"chahiye","چاہتا":"chahta","چاہتی":"chahti","مل":"mil","ملے":"mile","ملا":"mila","حافظ":"hafiz","صاحب":"sahab","بھائی":"bhai","دوست":"dost","لوگ":"log","بندہ":"banda","آدمی":"aadmi","لڑکا":"larka","لڑکی":"larki","بچہ":"bacha","گھر":"ghar","کام":"kaam","بات":"baat","دن":"din","رات":"raat","وقت":"waqt","پیسہ":"paisa","پیسے":"paise","ویڈیو":"video","موبائل":"mobile","چینل":"channel","اچھا":"acha","برا":"bura","بڑا":"bara","چھوٹا":"chota","نیا":"naya","پرانا":"purana","سچ":"sach","جھوٹ":"jhoot","صحیح":"sahi","غلط":"ghalat","آسان":"asan","مشکل":"mushkil","جلدی":"jaldi","دیر":"der","بہت":"bohat","تھوڑا":"thora","زیادہ":"zyada","کم":"kam","سب":"sab","ہر":"har","کوئی":"koi","کچھ":"kuch","ایک":"ek","دو":"do","تین":"teen","چار":"char","پانچ":"paanch","دس":"das","سو":"so","ہزار":"hazar","لاکھ":"lakh","کروڑ":"crore","اللہ":"Allah","انشاءاللہ":"InshaAllah","ماشاءاللہ":"MashaAllah","السلام":"assalam","علیکم":"alaikum","شکریہ":"shukriya","زندگی":"zindagi","محبت":"mohabbat","دل":"dil","دنیا":"duniya","ملک":"mulk","پاکستان":"Pakistan","شہر":"sheher","کھانا":"khana","پانی":"pani","چائے":"chai","رکو":"ruko","شروع":"shuru","ختم":"khatam","انتظار":"intezar","کوشش":"koshish","محنت":"mehnat","کامیابی":"kamyabi","ناکامی":"nakami","ضرور":"zaroor","لازمی":"lazmi","خاص":"khaas","طریقہ":"tareeqa","سیکھو":"seekho","کمانا":"kamana","کمائی":"kamai","غلطی":"ghalti","باتیں":"baatein","کرتے":"karte","کرتی":"karti","کرتا":"karta","ہوتا":"hota","ہوتی":"hoti","ہوتے":"hote","آتا":"aata","آتی":"aati","جاتا":"jata","جاتی":"jati","دیتا":"deta","لیتا":"leta","کہتا":"kehta","کہتی":"kehti","کہا":"kaha","کہے":"kahe","رہتا":"rehta","رہتی":"rehti","بن":"ban","بنا":"bana","بنی":"bani","بناؤ":"banao","لگتا":"lagta","لگتی":"lagti","چاہتے":"chahte","سکتا":"sakta","سکتی":"sakti","سکتے":"sakte","پڑے":"pare","پڑا":"para","والا":"wala","والی":"wali","والے":"wale","جیسا":"jaisa","جیسی":"jaisi","اتنا":"itna","اتنی":"itni","جتنا":"jitna","بس":"bas","صرف":"sirf","ابھی":"abhi","کبھی":"kabhi","ہمیشہ":"hamesha","شاید":"shayad","واقعی":"waqai","بالکل":"bilkul","تقریباً":"taqreeban","اصل":"asal","مطلب":"matlab","وجہ":"wajah","باتوں":"baaton","لوگوں":"logon","دیکھ":"dekh","سن":"sun","بول":"bol","جا":"ja","آ":"aa","دے":"de","لے":"le","رہ":"reh","ہوجائے":"ho jaye","ہوگیا":"ho gaya","کرلو":"kar lo","کردو":"kar do","دیکھیں":"dekhein","سنیں":"sunein","بتائیں":"bataein","جائیں":"jaein","آئیں":"aaein","رکھو":"rakho","رکھا":"rakha","چلو":"chalo","چلا":"chala","چلی":"chali","کھولو":"kholo","بند":"band","کھلا":"khula","گرم":"garam","ٹھنڈا":"thanda","خوش":"khush","ناراض":"naraz","پریشان":"pareshan","مسئلہ":"masla","حل":"hal","سوال":"sawal","جواب":"jawab","خبر":"khabar","کہانی":"kahani","نام":"naam","سال":"saal","مہینہ":"mahina","ہفتہ":"hafta","صبح":"subah","شام":"shaam","دوپہر":"dopahar","ماں":"maa","باپ":"baap","والدین":"walidain","بہن":"behan","بیٹا":"beta","بیٹی":"beti","والد":"walid","والدہ":"walida","شوہر":"shohar","بیوی":"biwi","بچے":"bachay","بچوں":"bachon"};
 var URDU_LETTERS={"ا":"a","آ":"aa","ب":"b","پ":"p","ت":"t","ٹ":"t","ث":"s","ج":"j","چ":"ch","ح":"h","خ":"kh","د":"d","ڈ":"d","ذ":"z","ر":"r","ڑ":"r","ز":"z","ژ":"zh","س":"s","ش":"sh","ص":"s","ض":"z","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ک":"k","گ":"g","ل":"l","م":"m","ن":"n","ں":"n","و":"o","ہ":"h","ھ":"h","ء":"","ی":"i","ے":"e","ئ":"i","ؤ":"o","ۃ":"a"};
 function urduWordToRoman(w){
   var clean=w.replace(/[ً-ٰٟـ]/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک");
@@ -6198,7 +6207,8 @@ var ROMAN_COMMON=("zamana zamanay se ye hai hain aur jo koi kuch ek do teen char
 "bhai dost log banda aadmi larka larki bacha ghar kaam baat din raat waqt paisa paise video mobile channel acha bura bara chota naya purana sach jhoot sahi ghalat asan mushkil jaldi der bohat thora zyada kam sab har " +
 "allah zindagi mohabbat dil duniya mulk pakistan sheher khana pani chai ruko shuru khatam intezar koshish mehnat kamyabi nakami zaroor lazmi khaas tareeqa seekho kamana kamai ghalti baatein " +
 "karte karti karta hota hoti hote aata aati jata jati deta leta kehta kehti kaha kahe rehta rehti ban bana bani banao lagta lagti chahte sakta sakti sakte wala wali wale jaisa jaisi itna itni jitna bas sirf abhi kabhi hamesha shayad waqai bilkul asal matlab wajah logon dekh sun bol ja aa de le reh rakho rakha chalo chala chali kholo band khula garam thanda khush naraz pareshan masla hal sawal jawab khabar kahani naam saal mahina hafta subah shaam dopahar " +
-"subhanallah alhamdulillah inshaallah mashallah assalam alaikum shukriya sahab hafiz").split(" ");
+"subhanallah alhamdulillah inshaallah mashallah assalam alaikum shukriya sahab hafiz " +
+"maa baap walidain walid walida behan beta beti shohar biwi bachay bachon dua duaein").split(" ");
 var ROMAN_SET={};ROMAN_COMMON.forEach(function(w){ROMAN_SET[w]=1});
 var ROMAN_FIX={jamaana:"zamana",zamaana:"zamana",jamanay:"zamanay",zamanay:"zamanay",
   seel:"se",hay:"hai",hein:"hain",naheen:"nahi",nahin:"nahi",boht:"bohat",bht:"bohat",
@@ -6207,7 +6217,170 @@ var ROMAN_FIX={jamaana:"zamana",zamaana:"zamana",jamanay:"zamanay",zamanay:"zama
   hogya:"ho gaya",krdiya:"kar diya",krdia:"kar diya",btaoo:"batao",btao:"batao",
   dekhoo:"dekho",sunoo:"suno",achaa:"acha",theek:"theek",thik:"theek",sahi:"sahi",
   galat:"ghalat",galti:"ghalti",zaroor:"zaroor",zarur:"zaroor",lazmi:"lazmi",
-  paisay:"paise",pesa:"paisa",pesay:"paise",kamai:"kamai",kamaai:"kamai"};
+  paisay:"paise",pesa:"paisa",pesay:"paise",kamai:"kamai",kamaai:"kamai",
+  walden:"walidain",waldain:"walidain",walidain:"walidain",behn:"behan",bhen:"behan",
+  baap:"baap",bap:"baap",maa:"maa",duayen:"duaein",duain:"duaein"};
+/* v88: FREE auto-correction — koi paid service nahi, koi extra kharcha
+   nahi. (1) Khaas lafz: user apna naam/brand pehle likh de, transcript
+   mein us se milta-julta ghalat lafz (Gulfam) wahi ban jata hai
+   (Gulshaan). (2) Phrase context: ma bap -> maa baap. (3) AI correction
+   neeche hai, sirf free key save ho tab. Keyterms jaan-bujh kar NAHI
+   lagaye — un ke Fast model par extra paise lagte hain. */
+var LS_CUSTOM_TERMS="acs_custom_terms";
+function parseCustomTerms(text){
+  var seen={},out=[];
+  String(text||"").split(/[,\n;]+/).forEach(function(t){
+    t=t.replace(/[<>{}\[\]\\]/g," ").replace(/\s+/g," ").trim();
+    if(!t||t.length>50||t.split(" ").length>5)return;
+    var k=t.toLowerCase();
+    if(seen[k])return;
+    seen[k]=1;out.push(t);
+  });
+  return out.slice(0,50);
+}
+function customTerms(){
+  var el=document.getElementById("customTerms");
+  var v=el?el.value:"";
+  if(!v){try{v=lsGet(LS_CUSTOM_TERMS)||""}catch(e){}}
+  return parseCustomTerms(v);
+}
+(function customTermsSetup(){
+  var el=document.getElementById("customTerms");if(!el)return;
+  try{el.value=lsGet(LS_CUSTOM_TERMS)||""}catch(e){}
+  el.addEventListener("input",function(){
+    try{lsSet(LS_CUSTOM_TERMS,el.value)}catch(e){}
+  });
+})();
+function phoneticKey(w){
+  return String(w||"").toLowerCase().replace(/[^a-z]/g,"")
+    .replace(/ph/g,"f").replace(/sh/g,"s").replace(/ch/g,"c")
+    .replace(/kh/g,"k").replace(/gh/g,"g").replace(/zh/g,"z")
+    .replace(/h/g,"").replace(/(.)\1+/g,"$1")
+    .replace(/ee/g,"i").replace(/oo/g,"u").replace(/aa/g,"a");
+}
+function editDistance(a,b){
+  var m=a.length,n=b.length;
+  if(!m)return n;if(!n)return m;
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){
+    cur[0]=i;
+    for(j=1;j<=n;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    var t=prev;prev=cur;cur=t;
+  }
+  return prev[n];
+}
+function applyCustomTerms(words,terms){
+  var singles=(terms||[]).filter(function(t){return t.indexOf(" ")<0&&t.length>=4});
+  if(!singles.length)return words;
+  words.forEach(function(w){
+    var m=String(w.text||"").match(/^([A-Za-z]+)([.,!?…]*)$/);
+    if(!m)return;
+    var core=m[1],lower=core.toLowerCase();
+    for(var i=0;i<singles.length;i++){
+      var term=singles[i],tl=term.toLowerCase();
+      if(lower===tl)return;
+      if(lower[0]!==tl[0])continue;
+      var d=editDistance(phoneticKey(lower),phoneticKey(tl));
+      var maxD=tl.length>=8?2:1;
+      if(d>0&&d<=maxD&&Math.abs(lower.length-tl.length)<=3){
+        w.origText=w.text;
+        w.text=term+m[2];
+        w.fixed=true;
+        return;
+      }
+    }
+  });
+  return words;
+}
+function fixPhraseContext(words){
+  for(var i=0;i<words.length;i++){
+    var t=String(words[i].text||"");
+    if(/^maa[- ]?baap$/i.test(t)){
+      if(t!=="maa baap"){words[i].origText=t;words[i].text="maa baap";words[i].fixed=true}
+      continue;
+    }
+    var next=i+1<words.length?String(words[i+1].text||"").toLowerCase():"";
+    var cur=t.toLowerCase();
+    if((cur==="ma"||cur==="maa")&&(next==="bap"||next==="baap"||next==="paap")){
+      if(cur!=="maa"){words[i].origText=t;words[i].text="maa";words[i].fixed=true}
+      if(next!=="baap"){words[i+1].origText=words[i+1].text;words[i+1].text="baap";words[i+1].fixed=true}
+    }
+  }
+  return words;
+}
+/* AI correction ka jawab qabool karne se pehle sakht check: utne hi lafz,
+   koi khaali nahi, koi jumla nahi, aadhe se zyada lafz nahi badle.
+   Check fail = asal transcript hi rahega, AI ghalti nahi ghusayega. */
+function validateAiFix(words,arr){
+  if(!Array.isArray(arr)||arr.length!==words.length)return null;
+  var changed=0,out=[];
+  for(var i=0;i<arr.length;i++){
+    var t=String(arr[i]==null?"":arr[i]).trim();
+    if(!t||t.length>40||t.split(/\s+/).length>3)return null;
+    if(t!==words[i].text)changed++;
+    out.push(t);
+  }
+  if(words.length>=8&&changed>words.length*0.4)return null;
+  return out;
+}
+async function aiFixWords(words,conf){
+  var key="";
+  try{key=(typeof geminiKey==="function"?geminiKey():"")}catch(e){}
+  var toggle=document.getElementById("aiFixToggle");
+  if(!key||(toggle&&!toggle.checked)||!words.length)return words;
+  var terms=customTerms();
+  var numbered=words.map(function(w,i){return i+":"+w.text}).join(" ");
+  var sys="Tum transcript correction karte ho. Neeche numbered lafz hain jo speech-to-text ne likhe hain, kuch ghalat ho sakte hain. "+
+    "Poora jumla padh kar sirf wahi lafz theek karo jo context se saaf ghalat lag rahe hon (naam, maa baap jaise aam lafz, spelling). "+
+    "Lafz add ya remove bilkul nahi karna. Tarjuma nahi karna. Language aur script wahi rakho jo lafzon ki hai. "+
+    (terms.length?("Ye khaas lafz video mein aa sakte hain, milta-julta ghalat lafz inhi se badal do: "+terms.join(", ")+". "):"")+
+    "Jawab SIRF JSON array do, utne hi lafz jitne diye gaye hain, usi tartib mein. Koi explanation nahi.";
+  var body={systemInstruction:{parts:[{text:sys}]},
+    contents:[{role:"user",parts:[{text:numbered}]}],
+    generationConfig:{temperature:0,responseMimeType:"application/json"}};
+  var models=["gemini-2.5-flash-lite","gemini-2.5-flash"];
+  for(var mi=0;mi<models.length;mi++){
+    try{
+      var ctl=null;try{ctl=new AbortController()}catch(e){}
+      var to=setTimeout(function(){if(ctl){try{ctl.abort()}catch(e){}}},12000);
+      var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[mi]+
+        ":generateContent?key="+encodeURIComponent(key),
+        {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
+         signal:ctl?ctl.signal:undefined});
+      clearTimeout(to);
+      if(!r.ok)continue;
+      var j=await r.json();
+      var txt="";
+      try{txt=j.candidates[0].content.parts.map(function(p){return p.text||""}).join("").trim()}catch(e){}
+      txt=txt.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+      var arr=null;
+      try{arr=JSON.parse(txt)}catch(e){}
+      var fixed=validateAiFix(words,arr);
+      if(!fixed)continue;
+      words.forEach(function(w,i){
+        if(fixed[i]!==w.text){w.origText=w.text;w.text=fixed[i];w.fixed=true}
+      });
+      return words;
+    }catch(e){/* free key/net fail = asal transcript, user nahi rukega */}
+  }
+  return words;
+}
+async function correctThenFinalize(words,conf,note){
+  try{
+    var key="";
+    try{key=(typeof geminiKey==="function"?geminiKey():"")}catch(e){}
+    var toggle=document.getElementById("aiFixToggle");
+    if(key&&(!toggle||toggle.checked)&&conf.roman){
+      setStatus("<b>AI lafz check kar raha hai…</b> ghalat lafz context dekh kar theek ho rahe hain.");
+      words=await aiFixWords(words,conf);
+      markDoubtful(words);
+    }
+  }catch(e){}
+  finalizeTranscript(words,conf,note);
+}
 function fixRomanWord(w){
   var m=w.text.match(/^([A-Za-z]+)([.,!?…]*)$/);
   if(!m)return;
@@ -6356,6 +6529,9 @@ function cleanWords(words,conf){
   if(conf.roman){
     words.forEach(fixRomanWord);
     fixRomanContext(words);
+    fixPhraseContext(words);
+    /* khaas lafz sirf Studio par — Quran ke lafz kabhi nahi badalne */
+    if(conf.studio)applyCustomTerms(words,customTerms());
   }
   /* v78: markDoubtful har language par — pehle sirf Roman (ur/hi) par
      chalta tha, is liye English/dosri languages par Accuracy check
@@ -6502,12 +6678,13 @@ async function transcribeScribe(){
         cur+=dur;
       });
     });
+    effConf=Object.assign({},effConf,{studio:true});
     words=cleanWords(words,effConf);
     if(!words.length){
       var noSpeech=new Error("Fast model ko awaz samajh nahi aayi — video mein saaf bolna zaroori hai");
       noSpeech.noFallback=true;throw noSpeech;
     }
-    finalizeTranscript(words,effConf," (Fast model (Pro) se — "+Math.round((Date.now()-scT0)/1000)+" second mein mukammal)");
+    await correctThenFinalize(words,effConf," (Fast model (Pro) se — "+Math.round((Date.now()-scT0)/1000)+" second mein mukammal)");
   }catch(err){
     if(err&&err.noFallback){
       setProgress(0);$("prog").classList.remove("show");
@@ -6626,6 +6803,7 @@ async function transcribeWhisper(){
     }
     var out=await inferOnce(opts);
     if(tick){clearInterval(tick);tick=null}
+    effConf=Object.assign({},effConf,{studio:true});
     var words=cleanWords(whisperWordsFromChunks((out&&out.chunks)||[],effConf,offset),effConf);
     /* v78: loop mila to AIK dafa dobara — greedy decoding ki jagah halki
        temperature + repetition penalty + no-repeat-ngram, taake repeat
@@ -6641,7 +6819,7 @@ async function transcribeWhisper(){
     }
     if(!words.length)throw new Error("awaz samajh nahi aayi — video mein saaf bolna zaroori hai");
     if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(1,"Mukammal!");
-    finalizeTranscript(words,effConf," (Free model se — "+Math.round((Date.now()-twT0)/1000)+" second mein mukammal)");
+    await correctThenFinalize(words,effConf," (Free model se — "+Math.round((Date.now()-twT0)/1000)+" second mein mukammal)");
   }catch(err){
     setProgress(0);$("prog").classList.remove("show");
     btn.classList.add("ready");
