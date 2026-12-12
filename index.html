@@ -6975,7 +6975,10 @@ async function transcribeWhisper(){
        attractor toote. Sirf loop par (rare), warna koi extra cost nahi.
        Retry bhi loop kare to truncated result + warning rehti hai
        (finalizeTranscript dikhata hai) — teesri dafa retry nahi. */
-    if(words.loopInfo&&words.loopInfo.loop){
+    /* v97: lambi video par loop-retry poori video dobara chalata tha —
+       progress 94% se 60% par gir jata tha (Faizan wala case). Lambi
+       video par retry nahi, truncated result + warning hi rahegi. */
+    if(words.loopInfo&&words.loopInfo.loop&&durS<=90){
       setStatus("<b>Transcription mein repeat mila</b> — dobara try kar raha hoon (loop se bachne wali setting se)…");
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.6,"Repeat mila — dobara try kar raha hoon…");
       var opts2=Object.assign({},opts,{temperature:0.2,repetition_penalty:1.1,no_repeat_ngram_size:3});
