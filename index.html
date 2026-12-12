@@ -15143,7 +15143,7 @@ requestAnimationFrame(updateSsScroll);
        Instagram viral reel jaisa animated background khud lag jaye —
        theme lafzon se: sabr=neela raat, shukr/naimat=sunehri subah,
        rizq=hari wadi, maut/qayamat=gehri sham, warna sunset */
-    if(!g||!g.scene||!g.scene.el){
+    if(Q.autoBg||!g||!g.scene||!g.scene.el){
       var txt=(Q.words||[]).map(function(w){return w.text.toLowerCase();}).join(" ");
       var theme=/sabr|mushkil|azmaish|takleef/.test(txt)?["#0b1026","#1b2a52","#3a5a8c"]:
         /shukr|naimat|rehmat|fazal|karam/.test(txt)?["#2a1608","#7a3b12","#e2a63d"]:
@@ -15179,7 +15179,7 @@ requestAnimationFrame(updateSsScroll);
       ctx2.lineTo(W,H);ctx2.closePath();ctx2.fill();
     }
     /* background: scene (slow drift) */
-    if(g&&g.scene&&g.scene.el){
+    if(!Q.autoBg&&g&&g.scene&&g.scene.el){
       var img=g.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
       /* v60: scene video ko lambi side 1920px tak cap karke offscreen par
          aik dafa scale karo — 4K clip har frame poora scale nahi hota.
