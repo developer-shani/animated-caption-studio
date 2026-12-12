@@ -2742,7 +2742,15 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             <div class="qgen-row"><button type="button" class="btn primary" id="qgenStylesBtn" style="flex:1;min-height:52px">AA Styles — caption style badlo (long-press = 2-3 select)</button></div>
             <label style="display:grid;gap:4px;font-weight:700">Caption size <b id="qgenAiSizeVal">100%</b><input type="range" id="qgenAiSize" min="50" max="150" step="5" value="100" aria-label="Caption size" style="width:100%;min-height:44px"></label>
             <label style="display:grid;gap:4px;font-weight:700">Caption position ↑↓ <b id="qgenAiPosVal">45%</b><input type="range" id="qgenAiPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche" style="width:100%;min-height:44px"></label>
-            <span class="qgen-hint">Style, size aur jagah — sab yahin se badlo, preview mein foran nazar aayega.</span>
+            <label style="display:grid;gap:4px;font-weight:700">Caption fade <b id="qgenAiFadeVal">100%</b><input type="range" id="qgenAiFade" min="0" max="150" step="10" value="100" aria-label="Caption fade" style="width:100%;min-height:44px"></label>
+            <div style="display:grid;gap:6px"><b>Caption animation</b>
+              <div class="qgen-row" id="qgenAiAnim" role="group" aria-label="Caption animation">
+                <button type="button" class="btn" data-qanim="slide" style="flex:1;min-height:48px">⬆ Slide-up</button>
+                <button type="button" class="btn" data-qanim="fade" style="flex:1;min-height:48px">🌫 Sirf fade</button>
+                <button type="button" class="btn" data-qanim="pop" style="flex:1;min-height:48px">💥 Pop</button>
+              </div>
+            </div>
+            <span class="qgen-hint">Style, size, jagah, fade aur animation — sab yahin se badlo, preview mein foran nazar aayega. Fade 0% = lafz foran aayega, zyada % = aur naram/dheere fade.</span>
           </div>
           <div class="qgen-row" id="qgenAiGenRow"><button type="button" class="btn primary" id="qgenGenerateAi" style="flex:1;min-height:52px">GENERATE — video banao</button></div>
           <div class="qgen-step" id="qgenAiBox">
@@ -3354,7 +3362,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <p class="lead">Har fix aur har nayi cheez yahan date ke hisab se likhi jati hai. <b>Koi masla aa raha hai?</b> Neeche bug report kar do — hamari team fix karne ke liye available hai. Jo masla tum bataoge, us ka fix yahin updates mein nazar aayega.</p>
 
     <h3 class="upd-date">12 December 2026</h3>
-    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Background videos ka popup — ya bina scenes ke export</b><p>AI tareeqe mein captions ke baad popup aayega: kitni background videos chahiye, yahin upload kar do. Videos na do to bina scenes ke bhi video ban jayegi. Ab koi default/sample video khud nahi lagegi. Auto mode mein caption style, size aur position ke easy controls bhi wahin hain.</p></div></div>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Background videos ka popup — ya bina scenes ke export</b><p>AI tareeqe mein captions ke baad popup aayega: kitni background videos chahiye, yahin upload kar do. Videos na do to bina scenes ke bhi video ban jayegi. Ab koi default/sample video khud nahi lagegi. Auto mode mein caption style, size, position, fade aur animation (slide-up/fade/pop) ke easy controls bhi wahin hain.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran video — 2 tareeqe, AI sab se easy</b><p>Quran tab khulte hi 2 option: pehla "AI se banao — automatic" (Auto dabao, ayat select, ek click mein voice, captions, scenes aur video sab khud), doosra "Manual banao" (har cheez khud chuno). Jo select karo, wahi tareeqa khulega.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran captions smooth slide-up</b><p>Ab har lafz — bara keyword bhi — neeche se naram slide-up aur fade ke saath aata hai, bilkul smooth. Har lafz apne bolne ke waqt par poora nazar aata hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
@@ -5239,9 +5247,13 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
          slide-up + fade, ease-out cubic — pehla bara keyword bhi
          neeche se uth kar aata hai. Reveal bolne ke waqt par
          KHATAM hota hai (word-sync waisa hi). */
-      var p=clamp((t-(it.raw.start-dur))/dur,0,1);
+      dur=dur*(state.qFadeMul==null?1:state.qFadeMul);
+      var p=dur<0.02?(t>=it.raw.start?1:0):clamp((t-(it.raw.start-dur))/dur,0,1);
       var e=1-Math.pow(1-p,3);
-      it.alpha=e;it.scale=1;it.dx=0;it.dy=(1-e)*(rise||.38);
+      it.alpha=e;it.dx=0;
+      if(state.qCapAnim==="fade"){it.scale=1;it.dy=0;}
+      else if(state.qCapAnim==="pop"){it.scale=.88+.12*e;it.dy=0;}
+      else{it.scale=1;it.dy=(1-e)*(rise||.38);}
     }
     function buildPre(spx){
       return preWords.map(function(w){
@@ -14520,9 +14532,10 @@ requestAnimationFrame(updateSsScroll);
       var p=(opts.revealP?opts.revealP(it.w):null);
       ctx2.globalAlpha=p!=null?p:Math.max(0,Math.min(1,opts.alpha(it.w)));
       if(p!=null&&p<1){
-        /* v119: har lafz smooth slide-up (reference video jaisa) —
-           purana fade/rise/zoom cycle khatam, sab ek jaisay naram. */
-        ctx2.translate(0,(1-p)*(it.isScript?24:18));
+        /* v119/v122: caption animation user ki marzi — slide-up
+           (default, reference video jaisa), sirf fade, ya pop. */
+        if(Q.capAnim==="pop"){var sc3=.88+.12*p;ctx2.translate(x+it.wd/2,y);ctx2.scale(sc3,sc3);ctx2.translate(-(x+it.wd/2),-y);}
+        else if(Q.capAnim!=="fade")ctx2.translate(0,(1-p)*(it.isScript?24:18));
       }
       ctx2.font=it.f;
       ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
@@ -14646,7 +14659,7 @@ requestAnimationFrame(updateSsScroll);
          ho; pehle fade start ke BAAD 0.2s chalti thi, lafz late nazar
          aata tha. _rev qgenGroups mein banta hai (Whisper start, koi
          shifting nahi). */
-      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);var p=Math.max(0,Math.min(1,(t-(rs-0.45))/0.45));return 1-Math.pow(1-p,3);};
+      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);var dur=0.45*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;var p=Math.max(0,Math.min(1,(t-(rs-dur))/dur));return 1-Math.pow(1-p,3);};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
@@ -14697,7 +14710,10 @@ requestAnimationFrame(updateSsScroll);
       ctx2.globalAlpha=0.7*kp;
       /* v119: keyword bhi smooth slide-up + fade (reference video
          ka pehla bara lafz aise hi uth kar aata hai) */
-      if(kp<1)ctx2.translate(0,(1-kp)*36);
+      if(kp<1){
+        if(Q.capAnim==="pop"){var ks2=.9+.1*kp;ctx2.translate(W/2,ky);ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);}
+        else if(Q.capAnim!=="fade")ctx2.translate(0,(1-kp)*36);
+      }
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;
@@ -15162,6 +15178,38 @@ requestAnimationFrame(updateSsScroll);
     if(ms)ms.addEventListener("input",function(){if(as){as.value=ms.value;paintVals();}});
     if(mp)mp.addEventListener("input",function(){if(ap){ap.value=mp.value;paintVals();}});
     paintVals();
+    /* v122: fade setting + animation choice, saved */
+    var af=$("qgenAiFade");
+    try{Q.fadeMul=Number(lsGet("lafzo_q_fade")||100)/100;}catch(e){Q.fadeMul=1;}
+    try{Q.capAnim=lsGet("lafzo_q_anim")||"slide";}catch(e){Q.capAnim="slide";}
+    if(typeof state!=="undefined"){state.qFadeMul=Q.fadeMul;state.qCapAnim=Q.capAnim;}
+    function paintFade(){
+      if(af)af.value=Math.round((Q.fadeMul==null?1:Q.fadeMul)*100);
+      var fv=$("qgenAiFadeVal");if(fv)fv.textContent=Math.round((Q.fadeMul==null?1:Q.fadeMul)*100)+"%";
+      document.querySelectorAll("#qgenAiAnim [data-qanim]").forEach(function(b){
+        var on=b.getAttribute("data-qanim")===(Q.capAnim||"slide");
+        b.style.background=on?"linear-gradient(180deg,#f4c96a,#e2a63d)":"";
+        b.style.color=on?"#1a1409":"";
+        b.style.fontWeight=on?"800":"";
+      });
+    }
+    if(af)af.addEventListener("input",function(){
+      Q.fadeMul=Number(af.value)/100;
+      if(typeof state!=="undefined")state.qFadeMul=Q.fadeMul;
+      try{lsSet("lafzo_q_fade",String(af.value));}catch(e){}
+      paintFade();
+      if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+    });
+    var animRow=$("qgenAiAnim");
+    if(animRow)animRow.addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("[data-qanim]"):null;if(!b)return;
+      Q.capAnim=b.getAttribute("data-qanim");
+      if(typeof state!=="undefined")state.qCapAnim=Q.capAnim;
+      try{lsSet("lafzo_q_anim",Q.capAnim);}catch(err){}
+      paintFade();
+      if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+    });
+    paintFade();
   })();
   var chipRow=$("aiChatChips");
   if(chipRow)chipRow.addEventListener("click",function(e){
