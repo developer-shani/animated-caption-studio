@@ -2737,8 +2737,14 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
               <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
             </div>
           </div>
+          <div class="qgen-step" id="qgenEasyControls" style="display:grid">
+            <b>🎨 Caption control — easy</b>
+            <div class="qgen-row"><button type="button" class="btn primary" id="qgenStylesBtn" style="flex:1;min-height:52px">AA Styles — caption style badlo (long-press = 2-3 select)</button></div>
+            <label style="display:grid;gap:4px;font-weight:700">Caption size <b id="qgenAiSizeVal">100%</b><input type="range" id="qgenAiSize" min="50" max="150" step="5" value="100" aria-label="Caption size" style="width:100%;min-height:44px"></label>
+            <label style="display:grid;gap:4px;font-weight:700">Caption position ↑↓ <b id="qgenAiPosVal">45%</b><input type="range" id="qgenAiPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche" style="width:100%;min-height:44px"></label>
+            <span class="qgen-hint">Style, size aur jagah — sab yahin se badlo, preview mein foran nazar aayega.</span>
+          </div>
           <div class="qgen-row" id="qgenAiGenRow"><button type="button" class="btn primary" id="qgenGenerateAi" style="flex:1;min-height:52px">GENERATE — video banao</button></div>
-          <div class="qgen-row"><button type="button" class="btn primary" id="qgenStylesBtn" style="flex:1;min-height:52px">AA Styles — style badlo (long-press = 2-3 select)</button></div>
           <div class="qgen-step" id="qgenAiBox">
             <b>🎲 Ayat AI se chuno — ya neeche khud</b>
             <div class="qgen-row">
@@ -3348,7 +3354,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <p class="lead">Har fix aur har nayi cheez yahan date ke hisab se likhi jati hai. <b>Koi masla aa raha hai?</b> Neeche bug report kar do — hamari team fix karne ke liye available hai. Jo masla tum bataoge, us ka fix yahin updates mein nazar aayega.</p>
 
     <h3 class="upd-date">12 December 2026</h3>
-    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Background videos ka popup — ya bina scenes ke export</b><p>AI tareeqe mein captions ke baad popup aayega: kitni background videos chahiye, yahin upload kar do. Videos na do to bina scenes ke bhi video ban jayegi. Ab koi default/sample video khud nahi lagegi.</p></div></div>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Background videos ka popup — ya bina scenes ke export</b><p>AI tareeqe mein captions ke baad popup aayega: kitni background videos chahiye, yahin upload kar do. Videos na do to bina scenes ke bhi video ban jayegi. Ab koi default/sample video khud nahi lagegi. Auto mode mein caption style, size aur position ke easy controls bhi wahin hain.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran video — 2 tareeqe, AI sab se easy</b><p>Quran tab khulte hi 2 option: pehla "AI se banao — automatic" (Auto dabao, ayat select, ek click mein voice, captions, scenes aur video sab khud), doosra "Manual banao" (har cheez khud chuno). Jo select karo, wahi tareeqa khulega.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran captions smooth slide-up</b><p>Ab har lafz — bara keyword bhi — neeche se naram slide-up aur fade ke saath aata hai, bilkul smooth. Har lafz apne bolne ke waqt par poora nazar aata hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
@@ -15117,6 +15123,7 @@ requestAnimationFrame(updateSsScroll);
     var chat=$("aiChatPanel");if(chat)chat.style.display=(Q.mode==="ai")?"":"none";
     var genRow=$("qgenAiGenRow");if(genRow)genRow.style.display=(Q.mode==="ai")?"":"none";
     document.querySelectorAll("#qgenPanel .qgen-step").forEach(function(el){
+      if(el.id==="qgenEasyControls"){el.style.display=(Q.mode==="ai")?"grid":"none";return;}
       el.style.display=(Q.mode==="manual")?"":"none";
     });
     var bar=$("qgenStepsBar");
@@ -15132,6 +15139,30 @@ requestAnimationFrame(updateSsScroll);
     else setStatus("<b>Pehle Auto dabao</b> — ayat select hogi, phir \"Is par video banao\" par ek click, video khud ban jayegi.");
   });
   paintQgenMode((function(){try{return lsGet("lafzo_qgen_mode")||"ai";}catch(e){return "ai";}})());
+  /* v121: auto mode ke easy caption controls — size/position sliders
+     preview wale sliders se sync, foran redraw. */
+  (function(){
+    var as=$("qgenAiSize"),ap=$("qgenAiPos"),ms=$("qgenCapSize"),mp=$("qgenCapPos");
+    function paintVals(){
+      var v1=$("qgenAiSizeVal");if(v1&&as)v1.textContent=as.value+"%";
+      var v2=$("qgenAiPosVal");if(v2&&ap)v2.textContent=ap.value+"%";
+    }
+    if(as)as.addEventListener("input",function(){
+      Q.capSize=Number(as.value);if(typeof state!=="undefined")state.sizeMul=Q.capSize/100;
+      if(ms){ms.value=as.value;var mv=$("qgenCapSizeVal");if(mv)mv.textContent=as.value+"%";}
+      paintVals();
+      if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+    });
+    if(ap)ap.addEventListener("input",function(){
+      Q.capPos=Number(ap.value);if(typeof state!=="undefined")state.posY=Q.capPos/100;
+      if(mp){mp.value=ap.value;var mv=$("qgenCapPosVal");if(mv)mv.textContent=ap.value+"%";}
+      paintVals();
+      if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+    });
+    if(ms)ms.addEventListener("input",function(){if(as){as.value=ms.value;paintVals();}});
+    if(mp)mp.addEventListener("input",function(){if(ap){ap.value=mp.value;paintVals();}});
+    paintVals();
+  })();
   var chipRow=$("aiChatChips");
   if(chipRow)chipRow.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest(".ai-chip"):null;
