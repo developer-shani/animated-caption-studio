@@ -6085,6 +6085,17 @@ function trimSilence(audio){
   if(s===0&&e===audio.length)return{audio:audio,offset:0};
   return{audio:audio.slice(s,e),offset:s/sr};
 }
+/* v89: halki awaz ko saaf sunai dene wali satah par lao — Fast model
+   halki/dabi awaz par lafz ghalat sunta hai. Peak 0.92 tak, gain max 8x,
+   clipping kabhi nahi. */
+function normalizeAudio(audio){
+  var peak=0;
+  for(var i=0;i<audio.length;i++){var v=Math.abs(audio[i]);if(v>peak)peak=v}
+  if(peak<0.01||peak>=0.92)return audio;
+  var gain=Math.min(8,0.92/peak),out=new Float32Array(audio.length);
+  for(var j=0;j<audio.length;j++)out[j]=Math.max(-1,Math.min(1,audio[j]*gain));
+  return out;
+}
 function encodeWav16k(audio){
   var sr=16000,bytes=44+audio.length*2,buf=new ArrayBuffer(bytes),v=new DataView(buf);
   function wstr(off,str){for(var i=0;i<str.length;i++)v.setUint8(off+i,str.charCodeAt(i))}
@@ -6603,17 +6614,16 @@ async function transcribeScribe(){
        hoti hai — analyze ka sab se bara waqt yahin bachta hai.
        Chhoti video par extraction ka faida nahi, seedha bhej do. */
     var uploadFile=state.videoFile,uploadName=state.videoFile.name||"video.mp4",offset=0;
-    if(state.videoFile.size>6*1048576){
-      setProgress(6);
-      setStatus("<b>Video se sirf awaz nikali ja rahi hai…</b> poori video ("+fmtMB(state.videoFile.size)+") upload nahi hogi, is liye captions jaldi baneinge.");
-      try{
-        var trimmed=trimSilence(await decodeAudio16k());
-        var wav=encodeWav16k(trimmed.audio);
-        if(wav.size<state.videoFile.size){
-          uploadFile=wav;uploadName="audio.wav";offset=trimmed.offset;
-        }
-      }catch(extractErr){/* awaz na nikle to purana tareeqa: poori video */}
-    }
+    /* v89: hamesha saaf 16kHz awaz bhejo — raw video ki compressed awaz
+       + background music par Fast model sab se zyada ghalti karta tha.
+       Awaz normalize bhi hoti hai taake halki awaz saaf sunai de. */
+    setProgress(6);
+    setStatus("<b>Video se saaf awaz nikali ja rahi hai…</b> poori video upload nahi hogi, captions jaldi aur saaf baneinge.");
+    try{
+      var trimmed=trimSilence(await decodeAudio16k());
+      var wav=encodeWav16k(normalizeAudio(trimmed.audio));
+      uploadFile=wav;uploadName="audio.wav";offset=trimmed.offset;
+    }catch(extractErr){/* awaz na nikle to purana tareeqa: poori video */}
     setProgress(15);
     setStatus("<b>Fast model (Pro) ko awaz bheji ja rahi hai ("+conf.label+", "+fmtMB(uploadFile.size)+")…</b> transcript aam tor par seconds mein aa jata hai. Tab khula rakho.");
     var form=new FormData();
@@ -6623,6 +6633,14 @@ async function transcribeScribe(){
     form.append("diarize","false");
     form.append("tag_audio_events","false");
     if(conf.scribe)form.append("language_code",conf.scribe);
+    /* v89 free accuracy settings: temperature 0 = har dafa wahi saaf
+       jawab, randomness nahi. Secondary languages = Urdu video mein
+       English lafz (aur ulta) bhi sahi sunai dein. Keyterms NAHI —
+       un ka extra kharcha hai, user order: paisa nahi lagana. */
+    form.append("temperature","0");
+    var secondary=conf.scribe==="urd"||conf.scribe==="hin"?["eng"]
+      :conf.scribe==="eng"?["urd"]:["urd","eng","hin"];
+    secondary.forEach(function(code){form.append("secondary_language_codes",code)});
     var res=await scribeUpload(form,key,function(frac){
       setProgress(15+55*frac);
       if(frac>=1){
