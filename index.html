@@ -15164,7 +15164,11 @@ requestAnimationFrame(updateSsScroll);
          ho; pehle fade start ke BAAD 0.2s chalti thi, lafz late nazar
          aata tha. _rev qgenGroups mein banta hai (Whisper start, koi
          shifting nahi). */
-      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);var dur=0.45*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;var p=Math.max(0,Math.min(1,(t-(rs-dur))/dur));return 1-Math.pow(1-p,3);};
+      /* v155 VOICE SYNC LOCK: lafz EXACT bolne ke waqt par show ho —
+         na pehle, na baad mein. Animation usi lamhe se shuru hoti hai
+         aur 0.16s mein poori, chahe animation koi bhi ho. Pehle fade
+         0.45s pehle shuru ho jati thi, lafz awaz se pehle dikh jata tha. */
+      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.min(0.16,0.16*(Q.fadeMul==null?1:Q.fadeMul));if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 1-Math.pow(1-p,3);};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
