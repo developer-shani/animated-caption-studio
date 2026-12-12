@@ -14199,11 +14199,11 @@ requestAnimationFrame(updateSsScroll);
     d.querySelector("#qgenPopAuto").addEventListener("click",function(){
       /* v175 AUTO LOGIC: scenes saaf, auto aesthetic bg on, preview
          foran naye background ke saath, phir seedha GENERATE */
-      d.remove();Q.autoBg=true;Q.autoFlow=true;
+      d.remove();Q.autoBg=true;Q.autoFlow=false;
       Q.groups.forEach(function(g){g.scene=null;g.loading=false;});
       if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
-      setStatus("<b>Auto background lag gaya</b> — script ke hisaab se aesthetic mahaul chuna gaya hai, ab video ban rahi hai…");
-      goGenerate();
+      setStatus("<b>Auto background lag gaya</b> — preview mein dekho, jab tayyar ho to GENERATE dabao. Export khud nahi hoga.");
+      if(window.acsShowExportHint)window.acsShowExportHint("qgenGenerate");
     });
     d.querySelector("#qgenPopFiles").addEventListener("change",function(){
       var files=this.files;
