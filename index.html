@@ -3311,6 +3311,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <h3 class="upd-date">12 December 2026</h3>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Khaas lafz wala box</b><p>Studio mein apna naam, brand ya sheher likh do — captions mein wo lafz hamesha sahi likha aayega. Maslan naam "Gulshaan" likha ho to ghalat suna gaya lafz khud theek ho jayega.</p></div></div>
+    <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Fake account protection</b><p>Ab ghalat WhatsApp number aur temporary email signup par hi ruk jata hai, aur shak wale accounts ko free credits nahi milte. Asal users ke liye sab waisa hi hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Ye Updates page + bug report</b><p>Ab har fix yahan date ke saath dikhega, aur tum apna masla yahin se report kar sakte ho.</p></div></div>
     <div class="upd-item"><span class="upd-tag offer">OFFER</span><div><b>Pro Rs 999 (pehle 100 users) · Lifetime Rs 2,900</b><p>Offer chal rahi hai — Pricing page par detail hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Credits khatam hon to saaf rasta</b><p>Credits kam hon to ab doston ko invite karke free credits kamane ka option aur apna coupon copy karne ka button wahin mil jata hai.</p></div></div>
@@ -15301,8 +15302,14 @@ requestAnimationFrame(updateSsScroll);
 
   /* ---- WhatsApp numbers collection ---- */
   function validWa(v){
-    var d=String(v||"").replace(/[^\d+]/g,"");
-    return d.replace(/\D/g,"").length>=10;
+    var d=String(v||"").replace(/\D/g,"");
+    if(d.indexOf("0092")===0)d=d.slice(2);
+    if(/^03\d{9}$/.test(d))d="92"+d.slice(1);
+    if(/^923\d{9}$/.test(d)&&!/^(30\d|31\d|32\d|33\d|34\d|355)$/.test(d.slice(2,5)))return false;
+    if(!(d.length>=10&&d.length<=15&&d.charAt(0)!=="0"))return false;
+    var local=d.slice(-10);
+    if(/^(\d)\1+$/.test(local)||/(\d{2,3})\1{2,}/.test(local)||/0{6,}$/.test(local))return false;
+    return true;
   }
   function collectNumber(name,wa,source){
     var list=[];try{list=JSON.parse(lsGet(NKEY)||"[]")}catch(e){}
@@ -15947,7 +15954,83 @@ requestAnimationFrame(updateSsScroll);
 (function(){
   function $(id){return document.getElementById(id)}
   function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  function validWa(v){return String(v||"").replace(/\D/g,"").length>=10}
+
+  /* v92 fake-user protection — sab free, koi paid service nahi.
+     WhatsApp "working hai ya nahi" ka asal check sirf WhatsApp ke apne
+     system se hota hai (paid API / OTP); free mein sab se mazboot check
+     ye hai: sahi mulk/format, asal mobile prefix, aur fake pattern
+     (111111, 1234567, 121212) reject. */
+  function normalizeWa(v){
+    var d=String(v||"").replace(/\D/g,"");
+    if(d.indexOf("0092")===0)d=d.slice(2);
+    if(/^03\d{9}$/.test(d))d="92"+d.slice(1);
+    if(/^923\d{9}$/.test(d)){
+      var prefix=d.slice(2,5);
+      if(!/^(30\d|31\d|32\d|33\d|34\d|355)$/.test(prefix))return "";
+      return d;
+    }
+    if(d.length>=10&&d.length<=15&&d.charAt(0)!=="0")return d;
+    return "";
+  }
+  function fakeWaPattern(d){
+    if(!d)return true;
+    var local=d.slice(-10);
+    if(/^(\d)\1+$/.test(local))return true;
+    if(/0123456789|1234567890|9876543210/.test(d))return true;
+    if(/(\d{2,3})\1{2,}/.test(local))return true;
+    if(/0{6,}$/.test(local))return true;
+    var seq=1;
+    for(var i=1;i<local.length;i++){
+      if(Number(local[i])===Number(local[i-1])+1){seq++;if(seq>=7)return true}
+      else seq=1;
+    }
+    return false;
+  }
+  function validWa(v){
+    var d=normalizeWa(v);
+    return !!d&&!fakeWaPattern(d);
+  }
+  var DISPOSABLE_DOMAINS=["mailinator.com","tempmail.com","temp-mail.org","guerrillamail.com",
+    "10minutemail.com","throwaway.email","yopmail.com","fakeinbox.com","sharklasers.com",
+    "getnada.com","maildrop.cc","dispostable.com","trashmail.com","mintemail.com",
+    "mytemp.email","tempmailo.com","emailondeck.com","moakt.com","luxusmail.org",
+    "burnermail.io","inboxbear.com","mailsac.com","harakirimail.com","anonaddy.com",
+    "simplelogin.com","duck.com","33mail.com","spamgourmet.com","mailnesia.com",
+    "tmpmail.org","tmpeml.com","re-gister.com"," guerrillamailblock.com".trim(),
+    "grr.la","pokemail.net","spam4.me","bccto.me","chacuo.net","tafmail.com"];
+  function disposableEmail(email){
+    var domain=String(email||"").toLowerCase().split("@")[1]||"";
+    return DISPOSABLE_DOMAINS.some(function(d){return domain===d||domain.endsWith("."+d)});
+  }
+  function normalizeEmail(email){
+    var e=String(email||"").trim().toLowerCase(),parts=e.split("@");
+    if(parts.length!==2)return e;
+    var local=parts[0],domain=parts[1];
+    if(domain==="gmail.com"||domain==="googlemail.com"){
+      local=local.split("+")[0].replace(/\./g,"");
+      domain="gmail.com";
+    }
+    return local+"@"+domain;
+  }
+  function mashy(t){
+    t=String(t||"").toLowerCase().replace(/[^a-z]/g,"");
+    if(t.length<5)return false;
+    if(!/[aeiou]/.test(t))return true;
+    return /(.)\1{2,}/.test(t);
+  }
+  function suspicion(name,email,wa){
+    var reasons=[],score=0;
+    var n=String(name||"").trim();
+    if(/^\d+$/.test(n.replace(/\s/g,""))){reasons.push("naam sirf number");score+=2}
+    else if(mashy(n)){reasons.push("naam ajeeb");score+=1}
+    var local=String(email||"").split("@")[0]||"";
+    if(mashy(local)){reasons.push("email ajeeb");score+=1}
+    if((local.match(/\d/g)||[]).length>=6){reasons.push("email mein bohat number");score+=1}
+    if(disposableEmail(email)){reasons.push("temporary email");score+=3}
+    if(!validWa(wa)){reasons.push("WhatsApp number sahi nahi");score+=2}
+    return {score:score,reasons:reasons};
+  }
+
   function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||"").trim())}
 
   var firebaseConfig={apiKey:"AIzaSyBuC3TuCUXk_yUa0iR_m3paCS5I97ksJDQ",authDomain:"learn-with-gulshaan.firebaseapp.com",projectId:"learn-with-gulshaan",storageBucket:"learn-with-gulshaan.firebasestorage.app",messagingSenderId:"248858908624",appId:"1:248858908624:web:5fba921ffbc6b6e2630bd5"};
@@ -16183,6 +16266,11 @@ requestAnimationFrame(updateSsScroll);
   var GATE="#transcribeBtn,#expBurn,#expGreen,#expSrt,#expVtt,#greenFixYellow,#greenFixWhite,#blueScreenBtn,#greenAnywayBtn";
   window.addEventListener("click",function(e){
     if(!(e.target&&e.target.closest&&e.target.closest(GATE)))return;
+    if(window.acsBanned){
+      e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
+      openAuth("login","<b>Ye account band hai.</b> Team ko shak hua ke ye asal account nahi hai — sahi details ke saath WhatsApp par rabta karo, review ke baad khul sakta hai.");
+      return;
+    }
     if(currentUser&&!needsProfile)return;
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
     /* v76: gated export button par Export panel mein bhi wajah dikhao. */
@@ -16224,7 +16312,7 @@ requestAnimationFrame(updateSsScroll);
     if(!db||!currentUser)return Promise.resolve(false);
     var g=growth();
     var data={uid:currentUser.uid,email:currentUser.email||"",
-      credits:Number(g.credits||0),videos:Number(g.videos||0),exports:Number(g.exports||0),
+      credits:window.acsBanned?0:Number(g.credits||0),videos:Number(g.videos||0),exports:Number(g.exports||0),
       planCredits:Number(g.planCredits||0),creditMonth:g.creditMonth||"",
       planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
       plan:g.plan||"Free",code:g.code||"",referredBy:g.referredBy||"",
@@ -16248,14 +16336,15 @@ requestAnimationFrame(updateSsScroll);
 
   function applyProfile(doc){
     profile=doc||{};
+    window.acsBanned=!!profile.banned;
     var g=growth();
     /* v71 BUG 18: profile ka purana device code (ACS-CWBKNU) override karo —
        uid se derived code hi canonical hai. */
     var myCode=(currentUser&&window.acsRefCodeForUid)?window.acsRefCodeForUid(currentUser.uid):"";
-    var credits=Math.max(Number(g.credits||0),Number(profile.credits||0));
+    var credits=window.acsBanned?0:Math.max(Number(g.credits||0),Number(profile.credits||0));
     var launch=false;
     /* one-time launch grant: har purane account ko 25 credits, sirf aik dafa */
-    if(!profile.launchGrantV52&&!profile.signupGrantV52&&!g.launchGrantV52&&!g.signupGrantV52){
+    if(!window.acsBanned&&!profile.launchGrantV52&&!profile.signupGrantV52&&!g.launchGrantV52&&!g.signupGrantV52){
       credits+=25;launch=true;
     }
     var merged={
@@ -16295,14 +16384,21 @@ requestAnimationFrame(updateSsScroll);
       var doc={uid:currentUser.uid,email:currentUser.email||"",
         name:name||currentUser.displayName||g.name||"",
         whatsapp:wa||g.wa||"",createdAt:Date.now(),
-        /* signup grant: 25 credits free + referral code bonus 5 */
-        credits:Number(g.credits||0)+(g.signupGrantV52||g.launchGrantV52?0:25)+(refCode?5:0),
+        /* signup grant: 25 credits free + referral code bonus 5.
+           v92: shak score 3+ par grant roka, admin review flag. */
+        credits:Number(g.credits||0)+((g.signupGrantV52||g.launchGrantV52||(pendingSignup&&pendingSignup.riskScore>=3))?0:25)+(refCode&&!(pendingSignup&&pendingSignup.riskScore>=3)?5:0),
         videos:Number(g.videos||0),
         planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
         plan:g.plan||"Free",code:g.code||"",referredBy:refCode,
         signupGrantV52:true,launchGrantV52:true,
         affiliate:{refs:0,sales:0,pending:0,approved:0},
-        verified:false,deviceId:window.acsDeviceId?window.acsDeviceId():""};
+        verified:false,deviceId:window.acsDeviceId?window.acsDeviceId():"",
+        normalizedEmail:normalizeEmail(currentUser.email||""),
+        waDigits:normalizeWa(wa||g.wa||""),
+        riskScore:pendingSignup?pendingSignup.riskScore:0,
+        suspicion:pendingSignup?pendingSignup.suspicion:[],
+        banned:false};
+      window.acsRiskHeld=!!(pendingSignup&&pendingSignup.riskScore>=3);
       return userDocRef().set(doc).then(function(){
         pendingSignup=null;
         if(refCode)recordReferral(refCode,doc);
@@ -16516,20 +16612,35 @@ requestAnimationFrame(updateSsScroll);
         wa=$("asWa").value.trim(),pass=$("asPass").value;
     if(!name){setStatus("Pura naam likho.");return}
     if(!validEmail(email)){setStatus("Sahi email likho.");return}
-    if(/@(mailinator|tempmail|guerrillamail|10minutemail|throwaway|yopmail|fakeinbox|sharklasers)\./i.test(email)){
+    if(disposableEmail(email)){
       setStatus("Ye temporary email lag raha hai — apna asal email use karo, earning sirf real users ko milti hai.");return}
-    if(!validWa(wa)){setStatus("<b>WhatsApp number lazmi hai</b> — sahi number likho (maslan 03xx xxxxxxx).");return}
+    if(!validWa(wa)){setStatus("<b>WhatsApp number sahi nahi lag raha</b> — apna asal working number likho (maslan 0300 4567812). Ghalat number par credits nahi milenge.");return}
     if(pass.length<6){setStatus("Password kam se kam 6 harf ka rakho.");return}
     if(!auth){setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");return}
     var refCode=(($("asRef")&&$("asRef").value.trim())||
       (window.acsStoredRefCode?window.acsStoredRefCode():"")).toUpperCase();
     busy("signupSubmit",true,"Account ban raha hai…");
-    pendingSignup={name:name,wa:wa,refCode:refCode};
+    /* v92: shak score + device grant lock — mazboot fake signals par
+       free credits nahi, account flag ho jata hai admin review ke liye. */
+    var sus=suspicion(name,email,wa);
+    var grantKey=normalizeEmail(email)+"|"+normalizeWa(wa);
+    var deviceGrant="";
+    try{deviceGrant=localStorage.getItem("acs_device_grant")||""}catch(e){}
+    var deviceDup=!!deviceGrant&&deviceGrant!==grantKey;
+    if(deviceDup){sus.score+=2;sus.reasons.push("is device par pehle account ban chuka")}
+    pendingSignup={name:name,wa:wa,refCode:refCode,riskScore:sus.score,
+      suspicion:sus.reasons,deviceDup:deviceDup,grantKey:grantKey};
     auth.createUserWithEmailAndPassword(email,pass).then(function(cred){
       currentUser=cred.user;
       /* v69 BUG 1: 25-credit signup grant foran device par do — Firestore
-         read fail ho to bhi naya account 0 credits par na rahe. */
-      if(window.acsGrantSignupLocal)window.acsGrantSignupLocal();
+         read fail ho to bhi naya account 0 credits par na rahe.
+         v92: shak score 3+ ya device duplicate ho to grant nahi. */
+      if(pendingSignup&&pendingSignup.riskScore>=3){
+        /* grant roka gaya — admin review ke baad credits mil sakte hain */
+      }else{
+        if(window.acsGrantSignupLocal)window.acsGrantSignupLocal();
+        try{localStorage.setItem("acs_device_grant",pendingSignup?pendingSignup.grantKey:"")}catch(e){}
+      }
       if(cred.user.sendEmailVerification)cred.user.sendEmailVerification().catch(function(){});
       return cred.user.updateProfile({displayName:name}).catch(function(){})
         .then(function(){return afterLogin(true,name,wa)});
@@ -16537,7 +16648,9 @@ requestAnimationFrame(updateSsScroll);
       busy("signupSubmit",false,"Account banao");
       syncStudioAuth();
       if(!needsProfile&&!maybeStudioAfterAuth()){
-        setStatus("<b>Account ban gaya — 25 credits free mil gaye (5 videos).</b> Email verify kar lo taake referral earning bhi mile.");
+        setStatus(window.acsRiskHeld
+          ?"<b>Account ban gaya.</b> Kuch details check ho rahi hain — sahi WhatsApp number aur email verify kar lo, credits team review ke baad mil jayenge."
+          :"<b>Account ban gaya — 25 credits free mil gaye (5 videos).</b> Email verify kar lo taake referral earning bhi mile.");
         setTimeout(closeAuth,1400);
       }
     }).catch(function(err){
@@ -16574,7 +16687,7 @@ requestAnimationFrame(updateSsScroll);
     e.preventDefault();
     var name=$("pfName").value.trim(),wa=$("pfWa").value.trim();
     if(!name){setStatus("Pura naam likho.");return}
-    if(!validWa(wa)){setStatus("<b>WhatsApp number lazmi hai</b> — sahi number likho.");return}
+    if(!validWa(wa)){setStatus("<b>WhatsApp number sahi nahi lag raha</b> — apna asal working number likho (maslan 0300 4567812).");return}
     busy("profileSubmit",true,"Save ho raha hai…");
     var extra={name:name,whatsapp:wa};
     if(profile&&!profile.createdAt)extra.createdAt=Date.now();
@@ -16897,17 +17010,45 @@ requestAnimationFrame(updateSsScroll);
           var digits=wa.replace(/\D/g,"");
           if(digits.charAt(0)==="0")digits="92"+digits.slice(1);
           var owner=String(u.email||"").toLowerCase()===OWNER_EMAIL;
+          /* v92: shak check — purane accounts par bhi, duplicates sameet */
+          var sus=owner?{score:0,reasons:[]}:suspicion(u.name,u.email,wa);
+          var dupReasons=[];
+          users.forEach(function(o){
+            if(o===u||String(o.email||"").toLowerCase()===OWNER_EMAIL)return;
+            if(u.waDigits&&o.waDigits&&u.waDigits===o.waDigits)dupReasons.push("same WhatsApp");
+            if(u.deviceId&&o.deviceId&&u.deviceId===o.deviceId)dupReasons.push("same device");
+            var ne=u.normalizedEmail||normalizeEmail(u.email||"");
+            if(ne&&ne===(o.normalizedEmail||normalizeEmail(o.email||"")))dupReasons.push("same email (alias)");
+          });
+          dupReasons=[...new Set(dupReasons)];
+          if(dupReasons.length){sus.score+=2;sus.reasons=sus.reasons.concat(dupReasons)}
+          var badge=u.banned?' <b style="color:#e0521f">BAN</b>'
+            :(sus.score>=2?' <b style="color:#e0521f" title="'+esc(sus.reasons.join(", "))+'">Shak hai: '+esc(sus.reasons.join(", "))+'</b>':"");
           return '<tr>'+
-            '<td data-label="Name">'+esc(u.name||"—")+'</td>'+
+            '<td data-label="Name">'+esc(u.name||"—")+badge+'</td>'+
             '<td data-label="Email">'+esc(u.email||"—")+'</td>'+
             '<td data-label="WhatsApp">'+(wa?esc(wa)+(digits?' <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">Chat</a>':""):"—")+'</td>'+
             '<td data-label="Credits">'+(owner?"UNLIMITED":esc(u.credits||0))+'</td>'+
             '<td data-label="Plan">'+esc(planLabel(u))+'</td>'+
             '<td data-label="Referrals">'+esc(refByCode[u.code]||0)+'</td>'+
             '<td data-label="Sales">'+esc(salesByCode[u.code]||0)+'</td>'+
-            '<td data-label="Joined">'+esc(fmtDate(u.createdAt))+'</td>'+
+            '<td data-label="Joined">'+esc(fmtDate(u.createdAt))+
+            (owner?"":'<br><button class="btn '+(u.banned?"adm-unban":"adm-ban")+'" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:40px;margin-top:6px">'+(u.banned?"Unban karo":"Ban karo")+'</button>')+'</td>'+
           '</tr>';
         }).join("")+'</tbody></table></div>';
+      box.querySelectorAll(".adm-ban,.adm-unban").forEach(function(b){
+        b.addEventListener("click",function(){
+          var ban=b.classList.contains("adm-ban");
+          if(!confirm(ban?"Is account ko ban kar dein? Credits 0 ho jayenge aur captions/export band ho jayega."
+                         :"Is account ko unban kar dein?"))return;
+          db.collection("acs_users").doc(b.dataset.uid).update(
+            ban?{banned:true,credits:0,bannedAt:Date.now()}
+               :{banned:false,unbannedAt:Date.now()}
+          ).then(loadAdminUsers).catch(function(err){
+            st.innerHTML="<b>Ban/Unban nahi hua.</b> ("+esc((err&&err.code)||"error")+")";
+          });
+        })});
+
     }).catch(function(err){
       if($("admTotalUsers"))$("admTotalUsers").textContent="–";
       if($("admUsersSummary"))$("admUsersSummary").hidden=true;
