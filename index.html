@@ -444,7 +444,7 @@ select{max-width:100%}
   background:transparent;cursor:pointer;touch-action:pan-y}
 .gs-slider input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;
   background:linear-gradient(90deg,#00c8e0 var(--fill,80%),#55555f var(--fill,80%))}
-.gs-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;
+.gs-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;
   border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.55);margin-top:-12.5px}
 .gs-slider input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:#55555f}
 .gs-slider input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:#00c8e0}
@@ -4373,7 +4373,7 @@ var state={
   selected:-1, exporting:false, green:false, screenBg:"#00b140", duration:8,
   animSpeed:1, wordsPerLine:5, timingOffset:0, strokeWidth:1, popIntensity:1, contrast:false,
   /* Color Match: poori VIDEO ka grade (captions ke rang nahi badalte) */
-  grade:{ref:null,palette:[],thumb:"",intensity:.8,brightness:0,src:null,srcFor:"",rev:0,sampling:false},
+  grade:{ref:null,palette:[],thumb:"",intensity:.65,brightness:0,src:null,srcFor:"",rev:0,sampling:false},
   quranCycle:true,quranBlocks:1,
   /* v78: transcription loop-guard + language-detection metadata —
      loopInfo: guard ne loop pakda/kata (null = clean); langDetected:
@@ -4612,9 +4612,17 @@ function gradeInitGL(){
       "uniform vec3 uSrcMean;uniform vec3 uSrcStd;uniform vec3 uRefMean;uniform vec3 uRefStd;"+
       "uniform float uIntensity;uniform float uBrightness;"+
       "void main(){vec3 c=texture2D(uTex,vUv).rgb;"+
-      "vec3 ratio=clamp(uRefStd/max(uSrcStd,vec3(.02)),vec3(.55),vec3(1.8));"+
-      "vec3 matched=(c-uSrcMean)*ratio+uRefMean;"+
-      "vec3 outc=mix(c,matched,uIntensity)+uBrightness;"+
+      /* v134 genuine grade: naram transfer — ratio/mean-shift dono
+         bandhe hue, intensity curve naram (100% bhi ganda nahi),
+         highlights/shadows soft rolloff, brightness multiply. */
+      "vec3 ratio=clamp(uRefStd/max(uSrcStd,vec3(.02)),vec3(.78),vec3(1.28));"+
+      "vec3 shift=clamp(uRefMean-uSrcMean,vec3(-.16),vec3(.16));"+
+      "vec3 matched=(c-uSrcMean)*ratio+uSrcMean+shift;"+
+      "float k=pow(clamp(uIntensity,0.,1.),1.25)*.78;"+
+      "vec3 outc=mix(c,matched,k);"+
+      "outc*=1.+uBrightness*1.6;"+
+      "vec3 soft=outc*outc*(3.-2.*clamp(outc,0.,1.));"+
+      "outc=mix(clamp(outc,0.,1.),soft,.22);"+
       "gl_FragColor=vec4(clamp(outc,0.,1.),1.);}";
     function sh(type,src){var s=gradeGL.createShader(type);gradeGL.shaderSource(s,src);
       gradeGL.compileShader(s);
@@ -4713,8 +4721,13 @@ function gradeStatsFrom(drawable,w,h){
   while(top<S*.4&&rowLum[top]<14)top++;
   while(bottom>S*.6&&rowLum[bottom]<14)bottom--;
   var sum=[0,0,0],sq=[0,0,0],n=0,buckets={};
-  for(yy=top;yy<=bottom;yy++)for(xx=0;xx<S;xx++){
+  /* v134: kaale/safed hisse aur kinare hisaab se bahar — asal rang
+     beech ke hisse se, taake frame ka color theek pakra jaye */
+  var x0=Math.floor(S*.08),x1=Math.ceil(S*.92);
+  for(yy=top;yy<=bottom;yy++)for(xx=x0;xx<x1;xx++){
     i=(yy*S+xx)*4;
+    var lumPx=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+    if(lumPx<14||lumPx>246)continue;
     for(var ch=0;ch<3;ch++){var v=d[i+ch]/255;sum[ch]+=v;sq[ch]+=v*v}
     n++;
     var key=((d[i]>>5)<<6)|((d[i+1]>>5)<<3)|(d[i+2]>>5);
@@ -4913,7 +4926,7 @@ function gradeWire(){
     if(e.key==="Escape"&&!$("gradeSheet").hidden)gradeCloseSheet()});
   $("gradeReset").addEventListener("click",function(){
     var g=state.grade;
-    g.ref=null;g.palette=[];g.thumb="";g.intensity=.8;g.brightness=0;
+    g.ref=null;g.palette=[];g.thumb="";g.intensity=.65;g.brightness=0;
     gradeBump();gradePaint();gradePersist();quranGradeRedraw();
     gradeSetStatus("Reset ho gaya — video apne asal rangon mein wapas aa gayi.");
   });
@@ -14796,7 +14809,10 @@ requestAnimationFrame(updateSsScroll);
     var cvs=$("qgenCanvas"),ctx2=cvs.getContext("2d");
     var W=1080,H=1920;
     ctx2.clearRect(0,0,W,H);
-    ctx2.fillStyle="#0a0908";ctx2.fillRect(0,0,W,H);
+    var qBright=(typeof state!=="undefined"&&state.grade)?state.grade.brightness:0;
+    var qBg=Math.max(0,Math.min(90,10+qBright));
+    ctx2.fillStyle="rgb("+qBg+","+Math.round(qBg*.9)+","+Math.round(qBg*.8)+")";
+    ctx2.fillRect(0,0,W,H);
     var hit=groupAt(t),g=hit?hit.g:null;
     /* background: scene (slow drift) */
     if(g&&g.scene&&g.scene.el){
