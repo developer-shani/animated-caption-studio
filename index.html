@@ -958,6 +958,21 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-mode-num{position:absolute;top:10px;right:16px;font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;font-weight:600;color:rgba(244,201,106,.35)}
 .qgen-mode-go{display:block;margin-top:12px;font-weight:800;color:var(--amber-hi,#f4c96a);font-size:14px}
 .qgen-gate-note{text-align:center;margin-top:16px!important;font-size:13px}
+/* v127: dono option left-right, upar-neeche nahi — mobile par bhi */
+.qgen-gate-box{max-width:760px}
+#qgenModeGate .qgen-modes{grid-template-columns:1fr 1fr!important;align-items:stretch}
+#qgenModeGate .qgen-mode{height:100%}
+@media(max-width:560px){
+  #qgenModeGate{padding:14px}
+  #qgenModeGate .qgen-modes{gap:8px}
+  #qgenModeGate .qgen-mode{padding:14px 12px!important;min-height:0}
+  #qgenModeGate .qgen-mode b{font-size:16px!important}
+  #qgenModeGate .qgen-mode span{font-size:12px!important;line-height:1.5}
+  #qgenModeGate .qgen-mode-tag{font-size:9.5px;padding:2px 7px}
+  #qgenModeGate .qgen-mode-num{font-size:22px;top:6px;right:10px}
+  #qgenModeGate .qgen-mode-go{font-size:12.5px}
+  .qgen-gate-box h2{font-size:34px!important}
+}
 #qgenModeGate.on{display:flex}
 .qgen-gate-box{max-width:560px;width:100%}
 .qgen-gate-box h2{margin:0 0 6px;font-size:26px;color:var(--text)}
