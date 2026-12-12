@@ -284,6 +284,9 @@ footer{max-width:1280px;margin:0 auto;padding:6px 16px 34px;color:var(--muted);f
   border-top:1px solid var(--line);padding-top:14px}
 .style-edit-bar .btn{flex:1;min-width:170px;min-height:50px}
 .mobile-nav{display:none}
+#aiChatChips .ai-chip:first-child{flex:1 1 100%;min-height:52px;background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206;font-weight:800;font-size:15px;border:0;border-radius:14px}
+#aiChatPanel{margin-top:12px}
+.ai-apply{min-height:52px;font-size:15px}
 .top-export-btn{margin-left:auto;min-height:44px;padding:0 22px;border:0;border-radius:14px;background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206;font-family:Oswald,sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 26px rgba(226,166,61,.3)}
 .top-export-btn:active{transform:scale(.96)}
 .see-all-btn{width:100%;min-height:56px;font-size:16px;border-radius:15px;margin-bottom:14px}
@@ -2851,7 +2854,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
           <div id="aiChatPanel" role="region" aria-label="AI Chat">
             <div class="ai-chat-head">
-              <div><b>💬 Chat — topic likho ya Auto dabao</b></div>
+              <div><b>Topic likho ya Auto dabao — ayat khud select ho jayegi</b></div>
               <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
             </div>
             <div class="ai-key-hint" id="aiKeyHint" hidden>AI key lagao — free hai <button type="button" id="aiKeyHintBtn">API Settings kholo</button></div>
@@ -2880,9 +2883,9 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           </div>
           <div class="qgen-row" id="qgenAiGenRow"><button type="button" class="btn primary" id="qgenGenerateAi" style="flex:1;min-height:52px">GENERATE — video banao</button></div>
           <div class="qgen-step" id="qgenAiBox">
-            <b>🎲 Ayat AI se chuno — ya neeche khud</b>
+            <b>Ayat AI se chuno — ya neeche khud select karo</b>
             <div class="qgen-row">
-              <button type="button" class="btn primary" id="qgenAiOpen" style="flex:1;min-height:52px">🎲 Auto ayat chuno / topic likho</button>
+              <button type="button" class="btn primary" id="qgenAiOpen" style="flex:1;min-height:52px">Auto ayat chuno / topic likho</button>
             </div>
             <span class="qgen-hint">AI is device par chalta hai — surah, ayat, reciter aur hook khud chunta hai. Foran jawab — koi intezar nahi. Random kabhi repeat nahi hota.</span>
           </div>
@@ -2890,7 +2893,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             <b>1 · Awaz lao</b>
             <div class="qgen-methods">
               <button type="button" class="qgen-method on" id="qgenMethodUpload">Apni video / MP3 upload</button>
-              <button type="button" class="qgen-method" id="qgenMethodReciter">🕌 Surah + reciter (auto voice)</button>
+              <button type="button" class="qgen-method" id="qgenMethodReciter">Surah + reciter (auto voice)</button>
             </div>
             <div id="qgenUploadBox">
               <label class="qgen-filebtn">Video / MP3 chuno<input type="file" id="qgenFile" accept="video/*,audio/*,.mp3,.wav,.m4a" hidden></label>
@@ -15390,12 +15393,29 @@ requestAnimationFrame(updateSsScroll);
     if(!window.acsLoggedIn)return;
     var p=$("aiChatPanel");if(!p)return;
     if((document.body.getAttribute("data-route")||"")!=="quran"){location.hash="#/quran";}
+    /* v138: chat panel Auto button ke bilkul neeche khule (manual
+       mein bhi) — pehle manual mode mein panel chhupa rehta tha aur
+       button dabane se kuch nazar nahi aata tha. */
+    var box=$("qgenAiBox");
+    if(box&&p.parentNode!==box)box.appendChild(p);
+    var btn=$("qgenAiOpen");
+    var isOpen=p.style.display!=="none"&&p.getAttribute("data-open")==="1";
+    if(isOpen){
+      p.style.display="none";p.setAttribute("data-open","0");
+      if(btn)btn.textContent="Auto ayat chuno / topic likho";
+      return;
+    }
+    p.style.display="";p.setAttribute("data-open","1");
+    if(btn)btn.textContent="Chat band karo";
     chatRender();
-    setTimeout(function(){try{p.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}if(window.innerWidth>760){var inp=$("aiChatInput");if(inp)inp.focus();}},120);
+    setTimeout(function(){
+      try{p.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+      var inp=$("aiChatInput");if(inp&&window.innerWidth>760)inp.focus();
+    },120);
   }
   function closeAiChat(){/* inline box — band karne ki zaroorat nahi */}
   window.lafzoOpenAiChat=openAiChat;
-  var AI_CHIPS=[["🎲 Auto — random bana do","auto random"],["Namaz","namaz"],["Sabr","sabr"],["Shukr","shukr"],["Rizq","rizq"],["Maa Baap","maa baap"],["Dua","dua"],["Roza","roza"],["Mushkil","mushkil"],["Khushi","khushi"],["Gussa","gussa"],["Mehnat","mehnat"],["Dosti","dosti"],["Taqwa","taqwa"],["Shifa","shifa"],["Waqt","waqt"]];
+  var AI_CHIPS=[["Auto — random ayat bana do","auto random"],["Namaz","namaz"],["Sabr","sabr"],["Shukr","shukr"],["Rizq","rizq"],["Maa Baap","maa baap"],["Dua","dua"],["Roza","roza"],["Mushkil","mushkil"],["Khushi","khushi"],["Gussa","gussa"],["Mehnat","mehnat"],["Dosti","dosti"],["Taqwa","taqwa"],["Shifa","shifa"],["Waqt","waqt"]];
   function buildDurChips(){
     var row=$("aiDurChips");if(!row)return;
     row.innerHTML=[10,20,30].map(function(d){
@@ -15442,7 +15462,9 @@ requestAnimationFrame(updateSsScroll);
     var aiBtn=$("qgenModeAi"),manBtn=$("qgenModeManual");
     if(aiBtn)aiBtn.classList.toggle("on",Q.mode==="ai");
     if(manBtn)manBtn.classList.toggle("on",Q.mode==="manual");
-    var chat=$("aiChatPanel");if(chat)chat.style.display=(Q.mode==="ai")?"":"none";
+    var chat=$("aiChatPanel");
+    if(chat&&Q.mode!=="ai"&&chat.getAttribute("data-open")!=="1")chat.style.display="none";
+    else if(chat&&Q.mode==="ai")chat.style.display="";
     var genRow=$("qgenAiGenRow");if(genRow)genRow.style.display=(Q.mode==="ai")?"":"none";
     document.querySelectorAll("#qgenPanel .qgen-step").forEach(function(el){
       if(el.id==="qgenEasyControls"){el.style.display=(Q.mode==="ai")?"grid":"none";return;}
