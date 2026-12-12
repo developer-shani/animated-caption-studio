@@ -6835,7 +6835,7 @@ function validateAiFix(words,arr){
   if(words.length>=8&&changed>words.length*0.4)return null;
   return out;
 }
-async function geminiFetch(model,body,signal){
+window.geminiFetch=async function(model,body,signal){
   var key="";try{key=(typeof geminiKey==="function"?geminiKey():"")}catch(e){}
   if(key)return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),
     {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:signal});
@@ -6867,7 +6867,7 @@ async function aiFixWords(words,conf){
     try{
       var ctl=null;try{ctl=new AbortController()}catch(e){}
       var to=setTimeout(function(){if(ctl){try{ctl.abort()}catch(e){}}},12000);
-      var r=await geminiFetch(models[mi],body,ctl?ctl.signal:undefined);
+      var r=await window.geminiFetch(models[mi],body,ctl?ctl.signal:undefined);
       clearTimeout(to);
       if(!r.ok)continue;
       var j=await r.json();
@@ -15664,7 +15664,7 @@ requestAnimationFrame(updateSsScroll);
       var ctl=null;try{ctl=new AbortController();}catch(e){}
       aiAbort=ctl;
       var to=setTimeout(function(){if(ctl){try{ctl.abort();}catch(e){}}},20000);
-      geminiFetch(model,body,ctl?ctl.signal:undefined)
+      window.geminiFetch(model,body,ctl?ctl.signal:undefined)
       .then(function(r){clearTimeout(to);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
       .then(function(j){
         var txt="";
