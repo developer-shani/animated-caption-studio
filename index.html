@@ -1634,7 +1634,7 @@ footer{color:var(--muted)}
     border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);
     opacity:0;transform:translateY(14px);
     transition:opacity .5s ease,transform .55s cubic-bezier(.22,1,.36,1)}
-  body.menu-open .side-nav a{opacity:1;transform:none}
+  body.menu-open .side-nav a,body.studio-menu-open .studio-menu .side-nav a{opacity:1;transform:none}
   body.menu-open .side-nav a:nth-child(1){transition-delay:.08s}
   body.menu-open .side-nav a:nth-child(2){transition-delay:.14s}
   body.menu-open .side-nav a:nth-child(3){transition-delay:.20s}
@@ -2435,6 +2435,8 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
+    <a class="pill sm-row" href="#/earn" style="text-decoration:none">🎁 Referral — dost ko bulao, credits pao</a>
+    <a class="pill sm-row" href="#/pricing" style="text-decoration:none">◆ Mera account / credits</a>
     <button class="pill sm-row" id="topHistory" type="button">◷ History</button>
     <button class="pill sm-row" id="topNew" type="button">+ New project</button>
     <button class="pill sm-row" id="topSample" type="button">Try sample</button>
@@ -14989,7 +14991,7 @@ requestAnimationFrame(updateSsScroll);
     row.innerHTML=AI_CHIPS.map(function(c){return '<button type="button" class="ai-chip" data-q="'+c[1]+'">'+esc(c[0])+'</button>';}).join("");
   }
   /* v102: Quran multi-caption selection — buttons + preview long-press */
-  try{state.quranBlocks=Number(lsGet("lafzo_quran_blocks")||1)===2?2:1;}catch(e){}
+  state.quranBlocks=1;try{lsSet("lafzo_quran_blocks","1");}catch(e){} var _oldQbm=document.getElementById("quranBlockMenu");if(_oldQbm)_oldQbm.remove();
   function paintQuranBlocks(){
     document.querySelectorAll("#qgenBlocks [data-qb],#quranBlockMenu [data-qb]").forEach(function(b){
       b.classList.toggle("on",Number(b.getAttribute("data-qb"))===(state.quranBlocks||1));
@@ -15002,41 +15004,6 @@ requestAnimationFrame(updateSsScroll);
     var m=document.getElementById("quranBlockMenu");if(m)m.classList.remove("open");
     if(typeof drawFrame==="function")try{drawFrame();}catch(e){}
   }
-  if(!document.getElementById("quranBlockMenu")){
-    var qm=document.createElement("div");qm.id="quranBlockMenu";
-    qm.innerHTML="<b>Kitne captions ek saath dikhain?</b>"+
-      '<button type="button" data-qb="1">1 caption</button>'+
-      '<button type="button" data-qb="2">2 captions</button>';
-    document.body.appendChild(qm);
-    qm.addEventListener("click",function(e){
-      var b=e.target.closest?e.target.closest("[data-qb]"):null;
-      if(b)setQuranBlocks(Number(b.getAttribute("data-qb")));
-    });
-  }
-  var qbRow=document.getElementById("qgenBlocks");
-  if(qbRow)qbRow.addEventListener("click",function(e){
-    var b=e.target.closest?e.target.closest("[data-qb]"):null;
-    if(b)setQuranBlocks(Number(b.getAttribute("data-qb")));
-  });
-  paintQuranBlocks();
-  (function(){
-    var cvEl=document.getElementById("cv");if(!cvEl)return;
-    var pressTimer=null;
-    cvEl.addEventListener("pointerdown",function(){
-      if((document.body.getAttribute("data-route")||"")!=="quran")return;
-      pressTimer=setTimeout(function(){
-        var m=document.getElementById("quranBlockMenu");
-        if(m){paintQuranBlocks();m.classList.add("open");}
-      },550);
-    });
-    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-      cvEl.addEventListener(ev,function(){if(pressTimer)clearTimeout(pressTimer);});
-    });
-    document.addEventListener("click",function(e){
-      var m=document.getElementById("quranBlockMenu");
-      if(m&&m.classList.contains("open")&&!m.contains(e.target))m.classList.remove("open");
-    });
-  })();
   var navQ=document.getElementById("navQuran");
   if(navQ)navQ.addEventListener("click",function(){location.hash="#/quran";});
   buildChips();
