@@ -3314,6 +3314,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <h3 class="upd-date">12 December 2026</h3>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Khaas lafz wala box</b><p>Studio mein apna naam, brand ya sheher likh do — captions mein wo lafz hamesha sahi likha aayega. Maslan naam "Gulshaan" likha ho to ghalat suna gaya lafz khud theek ho jayega.</p></div></div>
+    <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Lambi video par captions atakna theek kiya</b><p>Ab lambi video hisso mein analyze hoti hai, progress asal dikhta hai aur screen 94% par atki nahi rehti.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Fake account protection</b><p>Ab ghalat WhatsApp number aur temporary email signup par hi ruk jata hai, aur shak wale accounts ko free credits nahi milte. Asal users ke liye sab waisa hi hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Ye Updates page + bug report</b><p>Ab har fix yahan date ke saath dikhega, aur tum apna masla yahin se report kar sakte ho.</p></div></div>
     <div class="upd-item"><span class="upd-tag offer">OFFER</span><div><b>Pro Rs 999 (pehle 100 users) · Lifetime Rs 2,900</b><p>Offer chal rahi hai — Pricing page par detail hai.</p></div></div>
@@ -6918,20 +6919,54 @@ async function transcribeWhisper(){
     tickStatus();tick=setInterval(tickStatus,4000);
     var opts={return_timestamps:"word",chunk_length_s:30,stride_length_s:5,task:"transcribe"};
     if(effConf.lang)opts.language=effConf.lang;
+    /* v96: lambi video ek hi saans mein transcribe karne par progress
+       94% par atak jata tha aur user ko lagta tha hang ho gaya (253s
+       wala case). Ab 90s se lambi video 60s ke hisso mein chalti hai:
+       har hisse ke baad asal progress, aur ek hissa 3 minute se zyada
+       atke to saaf error + Fast model ki hidayat, hang nahi. */
     /* v78: inference aik helper mein — pehli run aur loop-retry dono
        isi se guzarte hain (wasm fallback same rehta hai). */
-    async function inferOnce(o){
-      try{return await transcriber(audio,o);}
+    async function inferOnce(o,segAudio){
+      try{return await transcriber(segAudio||audio,o);}
       catch(infErr){
         /* cached WebGPU session mar gaya ho to aik dafa wasm par try karo */
         if(whisperCache.key.indexOf("|wasm")>=0)throw infErr;
         try{if(transcriber.dispose)await transcriber.dispose()}catch(e){}
         whisperCache={key:"",promise:null};
         transcriber=await getWhisperTranscriber(conf,true);
-        return await transcriber(audio,o);
+        return await transcriber(segAudio||audio,o);
       }
     }
-    var out=await inferOnce(opts);
+    var out;
+    if(durS>90){
+      var segLen=60*16000,segs=Math.ceil(audio.length/segLen),allChunks=[];
+      for(var si=0;si<segs;si++){
+        var segAudio=audio.slice(si*segLen,Math.min(audio.length,(si+1)*segLen));
+        var segOut=await Promise.race([
+          inferOnce(opts,segAudio),
+          new Promise(function(_,rej){setTimeout(function(){
+            rej(new Error("Free model ek hisse par atak gaya — video lambi hai, model Fast kar ke try karo ya video chhoti kar ke bhejo"));
+          },180000)})
+        ]);
+        ((segOut&&segOut.chunks)||[]).forEach(function(c){
+          if(c.timestamp)c.timestamp=[(c.timestamp[0]||0)+si*60,
+            c.timestamp[1]!=null?c.timestamp[1]+si*60:null];
+          allChunks.push(c);
+        });
+        var sp=58+36*((si+1)/segs);
+        setProgress(Math.min(94,sp));
+        if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(Math.min(0.94,sp/100),
+          "AI video sun raha hai… hissa "+(si+1)+" / "+segs);
+      }
+      out={chunks:allChunks};
+    }else{
+      out=await Promise.race([
+        inferOnce(opts),
+        new Promise(function(_,rej){setTimeout(function(){
+          rej(new Error("Free model atak gaya — dobara try karo ya model Fast kar lo"));
+        },240000)})
+      ]);
+    }
     if(tick){clearInterval(tick);tick=null}
     effConf=Object.assign({},effConf,{studio:true});
     var words=cleanWords(whisperWordsFromChunks((out&&out.chunks)||[],effConf,offset),effConf);
@@ -7121,7 +7156,8 @@ function acsAnalyzePaint(){
   var eta=$("expOverlayEta");
   if(eta){
     var elTxt=Math.round(el)+" second ho gaye";
-    if(p>0.03){var rem=el*(1-p)/p;eta.textContent=elTxt+" · taqreeban "+(rem>=60?Math.round(rem/60)+" minute":Math.max(1,Math.round(rem))+" second")+" baaki";}
+    if(p>=0.94)eta.textContent=elTxt+" · aakhri hissa chal raha hai, screen on rakho";
+    else if(p>0.03){var rem=el*(1-p)/p;eta.textContent=elTxt+" · taqreeban "+(rem>=60?Math.round(rem/60)+" minute":Math.max(1,Math.round(rem))+" second")+" baaki";}
     else eta.textContent=elTxt;
   }
 }
