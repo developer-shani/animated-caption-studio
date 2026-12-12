@@ -3348,6 +3348,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <p class="lead">Har fix aur har nayi cheez yahan date ke hisab se likhi jati hai. <b>Koi masla aa raha hai?</b> Neeche bug report kar do — hamari team fix karne ke liye available hai. Jo masla tum bataoge, us ka fix yahin updates mein nazar aayega.</p>
 
     <h3 class="upd-date">12 December 2026</h3>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Background videos ka popup — ya bina scenes ke export</b><p>AI tareeqe mein captions ke baad popup aayega: kitni background videos chahiye, yahin upload kar do. Videos na do to bina scenes ke bhi video ban jayegi. Ab koi default/sample video khud nahi lagegi.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran video — 2 tareeqe, AI sab se easy</b><p>Quran tab khulte hi 2 option: pehla "AI se banao — automatic" (Auto dabao, ayat select, ek click mein voice, captions, scenes aur video sab khud), doosra "Manual banao" (har cheez khud chuno). Jo select karo, wahi tareeqa khulega.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran captions smooth slide-up</b><p>Ab har lafz — bara keyword bhi — neeche se naram slide-up aur fade ke saath aata hai, bilkul smooth. Har lafz apne bolne ke waqt par poora nazar aata hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
@@ -13611,6 +13612,47 @@ requestAnimationFrame(updateSsScroll);
     b.innerHTML=html;box.scrollTop=box.scrollHeight;
     if(msg)setStatus(msg);
   }
+  function qgenScenePopup(){
+    var old=document.getElementById("qgenScenePop");if(old)old.remove();
+    var n=Q.groups.length;
+    var d=document.createElement("div");d.id="qgenScenePop";
+    d.setAttribute("role","dialog");d.setAttribute("aria-label","Background videos upload karo");
+    d.style.cssText="position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px";
+    d.innerHTML='<div style="background:#171310;border:1px solid #e2a63d;border-radius:18px;max-width:440px;width:100%;padding:22px;color:#f2e9d8;box-shadow:0 24px 70px rgba(0,0,0,.6)">'
+      +'<b style="font-size:19px;display:block;margin-bottom:8px">🎬 Background videos upload karo</b>'
+      +'<p style="margin:0 0 6px;line-height:1.55;font-size:14.5px">Is video ke liye <b>'+n+' background videos</b> chahiye (har scene taqreeban 3 second). Gallery se '+n+' videos ya images chuno — pehli Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi, phir video khud ban jayegi.</p>'
+      +'<p style="margin:0 0 14px;line-height:1.55;font-size:13.5px;opacity:.8">Videos nahi deni? Koi baat nahi — bina scenes ke bhi video ban jayegi, kala background par sirf captions aayenge.</p>'
+      +'<label style="display:flex;justify-content:center;align-items:center;min-height:54px;border-radius:12px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;font-size:15.5px;cursor:pointer;margin-bottom:10px">📁 '+n+' videos upload karo<input type="file" id="qgenPopFiles" accept="image/*,video/*" multiple hidden></label>'
+      +'<button type="button" id="qgenPopSkip" style="width:100%;min-height:52px;border-radius:12px;border:1px solid #e2a63d;background:transparent;color:#f4c96a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">▶ Bina scenes ke video banao</button>'
+      +'<button type="button" id="qgenPopClose" style="width:100%;min-height:44px;border:0;background:none;color:#b8a888;font-weight:700;font-size:13.5px;cursor:pointer">✕ Band karo — baad mein khud karunga</button>'
+      +'</div>';
+    document.body.appendChild(d);
+    function goGenerate(){
+      qgenFlowStep(5,"<b>Scenes tayyar ✓</b> Ab video khud ban rahi hai — GENERATE chal gaya hai…");
+      var tries=0;
+      var iv=setInterval(function(){
+        tries++;
+        var loading=Q.groups.some(function(g){return g.loading;});
+        if(!loading||tries>60){
+          clearInterval(iv);
+          if(!Q.autoFlow)return;
+          var gb=$("qgenGenerate");if(gb){gb.scrollIntoView({behavior:"smooth",block:"center"});gb.click();}
+        }
+      },500);
+    }
+    d.querySelector("#qgenPopFiles").addEventListener("change",function(){
+      var files=this.files;
+      if(!files||!files.length)return;
+      d.remove();
+      if(typeof addSceneFilesBulk==="function")addSceneFilesBulk(files);
+      goGenerate();
+    });
+    d.querySelector("#qgenPopSkip").addEventListener("click",function(){d.remove();goGenerate();});
+    d.querySelector("#qgenPopClose").addEventListener("click",function(){
+      d.remove();Q.autoFlow=false;
+      qgenFlowStep(4,"<b>Popup band kar diya.</b> Jab chaaho Manual tareeqe se scenes bhej kar GENERATE daba dena — bina scenes ke bhi ho jayega.");
+    });
+  }
   function qgenFlowFail(msg){
     Q.autoFlow=false;
     var b=document.getElementById("aiFlowProg");
@@ -13966,44 +14008,26 @@ requestAnimationFrame(updateSsScroll);
     Q.words=words;Q.breaks=breaks;
     Q.groups=qgenGroups(words);
     Q.analyzed=true;
-    /* default scene 1 = Quran poster (asli frame) — apni gallery se badlo */
-    var posterImg=document.querySelector('.reel-card[data-reel="0"] .reel-img');
-    Q.groups.forEach(function(g,i){
-      g.scene=null;
-      if(i===0&&posterImg&&posterImg.src){
-        var im=new Image();im.src=posterImg.src;
-        g.scene={kind:"img",el:im,url:posterImg.src,name:"Quran poster (sample)",color:"#FFD400"};
-      }
-    });
-    Q.pool=Q.groups.filter(function(g){return g.scene;}).map(function(g){return g.scene;});
+    /* v121 (Bhai order): analyze ke baad koi default/sample video
+       NAHI lagegi — scenes sirf user ki apni upload se aayenge,
+       warna video bina scenes ke (kala background) banegi. */
+    Q.groups.forEach(function(g){g.scene=null;});
+    Q.pool=[];
     planSfxAuto();
     paintAnalysis();
-    setStatus("<b>Analyze ho gaya — "+(secs!=null?secs+" second mein mukammal ho gaya":"")+".</b> Exact <b>"+Q.groups.length+" background videos</b> chahiye (har scene taqreeban 3 second) — neeche scenes bhej do, phir <b>GENERATE</b> dabao.");
+    setStatus("<b>Analyze ho gaya — "+(secs!=null?secs+" second mein mukammal ho gaya":"")+".</b> <b>"+Q.groups.length+" background videos</b> lag sakti hain (har scene taqreeban 3 second) — apni videos bhej do, ya bina scenes ke bhi <b>GENERATE</b> ho jayega.");
     /* v62: Analyze mukammal hote hi captions screen par dikhao — user ko
        dobara tap nahi karna. Pehle phrase ke beech ka waqt lo taake lafz
        poori tarah nazar aayen (shuru mein fade-in hota hai). */
     try{var g0=Q.groups[0];if(g0){Q.lastT=(g0.start+g0.end)/2;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}}catch(e){}
     try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
-    /* v120: one-click flow — captions tayyar, ab scenes khud lagao
-       (pool/poster, zoom-fade alternate) aur GENERATE khud dabao. */
+    /* v121: automatic flow — captions tayyar, ab POPUP aayega:
+       "apni background videos upload karo, itni chahiye" — user
+       videos de to lag kar video banegi, na de to bina scenes ke
+       (kala background, sirf captions) export ho jayegi. */
     if(Q.autoFlow){
-      qgenFlowStep(4,"<b>Captions ban gaye ✓</b> Background scenes lag rahe hain…");
-      var poster2=document.querySelector('.reel-card[data-reel="0"] .reel-img');
-      Q.groups.forEach(function(g,i){
-        if(!g.scene){
-          if(Q.pool.length)g.scene=Q.pool[i%Q.pool.length];
-          else if(poster2&&poster2.src){var im2=new Image();im2.src=poster2.src;g.scene={kind:"img",el:im2,url:poster2.src,name:"Quran poster (sample)",color:"#FFD400"};}
-        }
-        if(g.scene&&!g.scene.anim)g.scene.anim=(i%2?"fade":"zoom");
-      });
-      paintScenes();paintSceneNeed();
-      var missing2=Q.groups.filter(function(g){return !g.scene;}).length;
-      if(missing2){qgenFlowFail(missing2+" scene khali hain — Manual tareeqe mein gallery se scenes bhej do, phir GENERATE dabao.");return;}
-      qgenFlowStep(5,"<b>Scenes lag gaye ✓</b> Ab video khud ban rahi hai — GENERATE chal gaya hai…");
-      setTimeout(function(){
-        if(!Q.autoFlow)return;
-        var gb=$("qgenGenerate");if(gb){gb.scrollIntoView({behavior:"smooth",block:"center"});gb.click();}
-      },700);
+      qgenFlowStep(4,"<b>Captions ban gaye ✓</b> Ab background videos ka popup aa raha hai…");
+      setTimeout(function(){if(Q.autoFlow)qgenScenePopup();},500);
     }
   }
   $("qgenAnalyze").addEventListener("click",async function(){
@@ -14091,7 +14115,7 @@ requestAnimationFrame(updateSsScroll);
       return "Scene "+(i+1)+": "+g.start.toFixed(1)+"–"+g.end.toFixed(1)+"s";
     }).join(" · ");
     el.innerHTML="<b>Video "+totalDur.toFixed(1)+" second ki hai — exact "+Q.groups.length+" background videos chahiye</b> (har scene taqreeban 3 second). "+
-      (missing?("Abhi "+missing+" scene khali hain."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.")+
+      (missing?("Abhi "+missing+" scene khali hain — bina scenes ke bhi GENERATE ho jayega (kala background)."):"Sab scenes lag gaye — order badal sakte ho, phir GENERATE dabao.")+
       "<br><span class=\"qgen-hint\">"+timings+"</span>";
   }
   /* v57: har scene ki status line — Scene 1 ✓ OK · Scene 2 … loading ·
@@ -15261,14 +15285,11 @@ requestAnimationFrame(updateSsScroll);
   $("qgenGenerate").addEventListener("click",async function(){
     if(Q.generating)return;
     if(!Q.analyzed||!Q.groups.length){setStatus("<b>Pehle Analyze karo</b> — phir GENERATE dabao.");if(Q.autoFlow)qgenFlowFail("Captions tayyar nahi thay, is liye video nahi bani.");return;}
+    /* v121: bina scenes ke bhi export hoga — khali scene par kala
+       background + captions aayenge, GENERATE rukega nahi. */
     var missing=[];
     Q.groups.forEach(function(g,i){if(!g.scene)missing.push(i+1);});
-    if(missing.length){
-      setStatus("<b>Scene "+missing.join(", ")+" khali hai.</b> Gallery se scene bhejo ya <b>Random scenes</b> dabao — phir GENERATE dabao.");
-      var sc=document.querySelector('.qgen-scene[data-i="'+(missing[0]-1)+'"]');
-      if(sc)sc.scrollIntoView({behavior:"smooth",block:"center"});
-      return;
-    }
+    if(missing.length)setStatus("<b>"+missing.length+" scene khali hain</b> — wahan kala background aayega, video phir bhi banegi…");
     if(!window.VideoEncoder||!window.VideoFrame){setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Chrome/Edge mein kholo — ya server version ka intezar karo.");return;}
     Q.generating=true;
     var btn=$("qgenGenerate");btn.disabled=true;
