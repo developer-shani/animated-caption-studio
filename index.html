@@ -16627,7 +16627,10 @@ requestAnimationFrame(updateSsScroll);
     var deviceGrant="";
     try{deviceGrant=localStorage.getItem("acs_device_grant")||""}catch(e){}
     var deviceDup=!!deviceGrant&&deviceGrant!==grantKey;
-    if(deviceDup){sus.score+=2;sus.reasons.push("is device par pehle account ban chuka")}
+    /* v93 (Bhai ka order): asal email ho to ek hi phone par doosra
+       account ban jaye, koi masla nahi — device duplicate par credits
+       nahi rukenge, sirf Admin mein duplicate nazar aayega. */
+    if(deviceDup)sus.reasons.push("is device par pehle account ban chuka");
     pendingSignup={name:name,wa:wa,refCode:refCode,riskScore:sus.score,
       suspicion:sus.reasons,deviceDup:deviceDup,grantKey:grantKey};
     auth.createUserWithEmailAndPassword(email,pass).then(function(cred){
