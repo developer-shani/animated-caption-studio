@@ -14498,7 +14498,7 @@ requestAnimationFrame(updateSsScroll);
       /* v62f: reveal style cycle — har lafz halki si mukhtalif animation
          (0 = sirf fade, 1 = fade + halka sa upar, 2 = fade + halka zoom);
          parhne ki tartib mein, preview = export. */
-      _ord.forEach(function(w,i){w._rev=_rv[i];w._rvi=i%3;});
+      _ord.forEach(function(w,i){w._rev=_rv[i];w._rvi=i%3;w._gap=i>0?Math.max(0,w.start-_ord[i-1].end):0.4;});
       return {words:ws,start:start,end:end,key:ws[ki],script:script,pre:pre,post:post,scene:null,color:"#FFD400"};
     });
   }
@@ -15190,7 +15190,7 @@ requestAnimationFrame(updateSsScroll);
          na pehle, na baad mein. Animation usi lamhe se shuru hoti hai
          aur 0.16s mein poori, chahe animation koi bhi ho. Pehle fade
          0.45s pehle shuru ho jati thi, lafz awaz se pehle dikh jata tha. */
-      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.min(0.32,0.32*(Q.fadeMul==null?1:Q.fadeMul));if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 0.35+0.65*(1-Math.pow(1-p,3));};
+      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.max(0.18,Math.min(0.55,0.22+(w._gap||0.3)*0.55))*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 0.35+0.65*(1-Math.pow(1-p,3));};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase();
