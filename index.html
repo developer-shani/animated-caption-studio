@@ -7609,9 +7609,13 @@ function acsSnakeDraw(){
   });
 }
 function acsSnakeStep(){
-  var g=acsSnake;if(!g)return;
-  g.x=(g.x+g.dx+g.cols)%g.cols;g.y=(g.y+g.dy+g.rows)%g.rows;
-  /* deewar se takra kar reset nahi — doosri taraf se nikal aata hai */
+  var g=acsSnake;if(!g||g.over)return;
+  g.x+=g.dx;g.y+=g.dy;
+  if(g.x<0||g.y<0||g.x>=g.cols||g.y>=g.rows||g.body.some(function(b){return b[0]===g.x&&b[1]===g.y;})){
+    g.over=true;acsSnakeDraw();
+    var sc=$("expGameScore");if(sc)sc.textContent="Out! Score: "+g.score+" — dobara khelne ke liye tap karo";
+    return;
+  }
   g.body.unshift([g.x,g.y]);
   if(g.x===g.food[0]&&g.y===g.food[1]){
     g.score+=10;var sc=$("expGameScore");if(sc)sc.textContent="Score: "+g.score;
@@ -7621,6 +7625,7 @@ function acsSnakeStep(){
 }
 function acsSnakeDir(d){
   var g=acsSnake;if(!g)return;
+  if(g.over){acsSnakeReset();acsSnakeDraw();return;}
   if(d==="left"&&g.dx!==1){g.dx=-1;g.dy=0;}
   else if(d==="right"&&g.dx!==-1){g.dx=1;g.dy=0;}
   else if(d==="up"&&g.dy!==1){g.dx=0;g.dy=-1;}
