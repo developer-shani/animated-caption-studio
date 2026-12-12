@@ -1990,7 +1990,9 @@ body[data-route="quran"] #topExportBtn{display:none}
 .exp-game-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .exp-game-head b{color:var(--amber-hi)}
 #expGameCanvas{display:block;width:100%;height:auto;border-radius:12px;background:#100d09;touch-action:none}
-.exp-game-pad{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.exp-game-pad{display:none}
+.exp-game-hint{text-align:center;font-size:12px;opacity:.7;margin-top:8px}
+#expGameCanvas{touch-action:none;cursor:pointer}
 .exp-game-pad button{width:52px;height:44px;border-radius:12px;border:1px solid rgba(244,201,106,.35);background:rgba(244,201,106,.08);color:var(--amber-hi);font-size:18px;cursor:pointer}
 .exp-game-pad button:active{background:rgba(244,201,106,.22)}
 .exp-game-hint{margin-top:8px;font-size:11.5px;color:var(--muted)}
@@ -3133,7 +3135,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
       <div class="step3-more" id="step3More">
       <div class="ctrl-grid">
         <div class="ctrl"><label for="sizeRange">Caption size</label>
-          <input type="range" id="sizeRange" min="55" max="170" value="100"></div>
+          <input type="range" id="sizeRange" min="55" max="170" value="78"></div>
         <div class="ctrl"><label for="posRange">Position (upar ↔ neeche)</label>
           <input type="range" id="posRange" min="0" max="100" value="78"></div>
         <div class="ctrl"><label>Text colour</label>
@@ -4421,7 +4423,7 @@ function sortedTemplates(){
 var KEYWORDS="stop watch secret never always money free viral hook mistake truth finally first best worst how why love hate win grow sales business success million followers views subscribers comment share follow subscribe link bio now today warning shocking impossible ruko dekho suno zaroor lazmi paisa paise kamai kamana seekho ghalti sach jhoot khaas naya tareeqa";
 var state={
   words:[], template:TEMPLATES[0], mode:"full", aspect:"9:16",
-  font:TEMPLATES[0].f, font2:TEMPLATES[0].f, weight:900, sizeMul:1, posY:.78, color:"#ffffff", accent:"#ff1f2c",
+  font:TEMPLATES[0].f, font2:TEMPLATES[0].f, weight:900, sizeMul:.78, posY:.78, color:"#ffffff", accent:"#ff1f2c",
   stroke:false, upper:false, low:true, shadow:true, italic:false,
   hasVideo:false, demo:true, playing:false, demoT:0, lastTs:0, captionsSource:"demo", videoFile:null,
   selected:-1, exporting:false, green:false, screenBg:"#00b140", duration:8,
@@ -5790,7 +5792,7 @@ function applyTemplate(tpl,announce){
   state.template=tpl;state.font=tpl.f;state.font2=tpl.f2||tpl.f;
   state.weight=tpl.w||FONT_W[tpl.f]||800;
   state.color=tpl.c;state.accent=tpl.a;
-  state.upper=!!tpl.up;state.low=!!tpl.low;state.italic=!!tpl.italic;state.sizeMul=1;
+  state.upper=!!tpl.up;state.low=!!tpl.low;state.italic=!!tpl.italic;state.sizeMul=.78;
   state.posY=tpl.pos||.78;state.stroke=true;state.shadow=tpl.shadow!==false;
   var _sp=lsGet("acs_shadow");if(_sp!=null)state.shadow=_sp==="1";
   state.animSpeed=1;state.wordsPerLine=tpl.g||3;state.timingOffset=0;
@@ -7389,10 +7391,27 @@ function acsExpEtaPaint(){
     eta.textContent="Baaki waqt: "+acsFmtDur(acsExpRemSmooth);
   }
 }
+/* v144: export ke dauraan back dab jaye to export na ruke — pehle poochho */
+window.addEventListener("popstate",function(){
+  var o=document.getElementById("expOverlay");
+  if(o&&!o.hidden&&!window.acsBackGuardOff){
+    try{history.pushState({acsExport:1},"",location.href);}catch(e){}
+    var box=document.getElementById("expBackAsk");
+    if(box)box.hidden=false;
+  }
+});
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="expBackKeep"){var b=document.getElementById("expBackAsk");if(b)b.hidden=true;}
+  if(e.target&&e.target.id==="expBackCancel"){
+    var b2=document.getElementById("expBackAsk");if(b2)b2.hidden=true;
+    var c=document.getElementById("expCancelBtn");if(c)c.click();
+  }
+});
 function acsExpOverlayShow(){
   window.acsExportCancelled=false;var o=$("expOverlay");
   if(o){
     o.hidden=false;acsExpT0=Date.now();acsExpLastP=0;acsExpRemSmooth=null;
+    try{history.pushState({acsExport:1},"",location.href);}catch(e){}
     acsExpOverlaySet(0,"Tayyar ho raha hai…");
     if(acsExpTick)clearInterval(acsExpTick);
     acsExpTick=setInterval(acsExpEtaPaint,500);
@@ -7482,8 +7501,12 @@ function acsSnakeStop(){
   if(acsSnakeTimer){clearInterval(acsSnakeTimer);acsSnakeTimer=null;}
 }
 document.addEventListener("click",function(e){
-  var b=e.target&&e.target.closest?e.target.closest(".exp-game-pad button"):null;
-  if(b)acsSnakeDir(b.getAttribute("data-dir"));
+  var cv=e.target&&e.target.id==="expGameCanvas"?e.target:null;
+  if(!cv||!acsSnake)return;
+  var r=cv.getBoundingClientRect();
+  var tx=(e.clientX-r.left)/r.width*acsSnake.cols,ty=(e.clientY-r.top)/r.height*acsSnake.rows;
+  var dx=tx-acsSnake.x,dy=ty-acsSnake.y;
+  acsSnakeDir(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
 });
 (function(){
   var sx=0,sy=0;
@@ -8320,7 +8343,7 @@ document.querySelectorAll("[data-better]").forEach(function(btn){
     }else if(kind==="readability"){
       state.stroke=true;state.strokeWidth=Math.max(state.strokeWidth,1.25);changes.push("outline moti");
       state.shadow=true;changes.push("shadow on");
-      if(state.sizeMul<1){state.sizeMul=1;changes.push("size kam se kam 100%")}
+      if(state.sizeMul<1){state.sizeMul=.78;changes.push("size kam se kam 100%")}
       state.posY=clamp(state.posY,.7,.84);changes.push("position safe zone mein");
       if(luminance(state.color)<.45){state.color="#ffffff";changes.push("text safed (contrast)")}
     }else if(kind==="retention"){
@@ -14873,11 +14896,14 @@ requestAnimationFrame(updateSsScroll);
       lay={items:items,gap:gap,totalW:totalW};
       qgenLineCache[lk]=lay;
     }
-    var x=(1080-lay.totalW)/2;
+    /* v144: Quran captions right-to-left — pehla lafz sab se dayein */
+    var rtl=!!opts.rtl;
+    var x=rtl?(1080+lay.totalW)/2:(1080-lay.totalW)/2;
     ctx2.textAlign="left";ctx2.textBaseline="middle";
     ctx2.save();
     ctx2.shadowColor="rgba(0,0,0,0.8)";ctx2.shadowBlur=6;ctx2.shadowOffsetY=3;
     lay.items.forEach(function(it){
+      if(rtl)x-=it.wd;
       ctx2.save();
       /* v62f: reveal variety — sirf tab jab revealP diya gaya ho (Quran);
          Studio calls revealP nahi dete, wahan sab kuch pehle jaisa. */
@@ -14896,7 +14922,7 @@ requestAnimationFrame(updateSsScroll);
       ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
       ctx2.fillText(it.isScript?toTitle(it.w.text):it.w.text.toUpperCase(),x,y);
       ctx2.restore();
-      x+=it.wd+lay.gap;
+      x+=rtl?-lay.gap:(it.wd+lay.gap);
     });
     ctx2.restore();
   }
@@ -15009,7 +15035,7 @@ requestAnimationFrame(updateSsScroll);
     /* caption block: centre = Q.capPos (v62: user poori azadi se upar-neeche
        kar sakta hai, default 45%); size = Q.capSize (default 100%) */
     if(g){
-      var qcs=(Q.capSize==null?100:Q.capSize)/100;
+      var qcs=(Q.capSize==null?78:Q.capSize)/100;
       var cy=H*((Q.capPos==null?45:Q.capPos)/100);
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs,qcs);ctx2.translate(-W/2,-cy);
       /* v67: word-sync — fade bole gaye waqt par KHATAM ho (0.2s pehle
@@ -15087,11 +15113,11 @@ requestAnimationFrame(updateSsScroll);
       ctx2.fillText(keyTxt,W/2,ky);
       ctx2.restore();
       /* top line: small words + script (template font + script rang) */
-      drawWordsLine(ctx2,g.pre,topY,W*0.9/qcs,44,{t:t,scriptWord:g.script,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP});
+      drawWordsLine(ctx2,g.pre,topY,W*0.9/qcs,44,{t:t,scriptWord:g.script,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,rtl:true});
       /* bottom lines: baaqi chhote lafz — har line max 5 lafz */
       if(post.length){
         for(var li=0;li<post.length;li+=5){
-          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP});
+          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,rtl:true});
         }
       }
       ctx2.restore();
@@ -18152,15 +18178,16 @@ requestAnimationFrame(updateSsScroll);
     <div class="exp-overlay-bar"><i id="expOverlayBar"></i></div>
     <div class="exp-overlay-eta" id="expOverlayEta">Tayyar ho raha hai…</div>
     <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
+    <div id="expBackAsk" hidden style="margin:12px 0;padding:14px;border:1px solid rgba(244,201,106,.4);border-radius:14px;background:rgba(244,201,106,.08);text-align:center">
+      <b>Export chal rahi hai</b>
+      <div style="font-size:13px;opacity:.85;margin:6px 0 12px">Back dab gaya hai — export jari rakhoon ya cancel kar doon?</div>
+      <button type="button" id="expBackKeep" style="min-height:46px;padding:0 18px;border:0;border-radius:12px;background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206;font-weight:800;cursor:pointer">Export jari rakho</button>
+      <button type="button" id="expBackCancel" style="min-height:46px;padding:0 18px;margin-left:8px;border-radius:12px;background:transparent;border:1px solid rgba(255,120,120,.6);color:#ff9a9a;font-weight:700;cursor:pointer">Cancel kar do</button>
+    </div>
     <div class="exp-game">
       <div class="exp-game-head"><span>Waqt guzaaro — Snake khelo</span><b id="expGameScore">Score: 0</b></div>
       <canvas id="expGameCanvas" width="280" height="168" aria-label="Snake game"></canvas>
-      <div class="exp-game-pad">
-        <button type="button" data-dir="left" aria-label="Left">&#8592;</button>
-        <button type="button" data-dir="up" aria-label="Up">&#8593;</button>
-        <button type="button" data-dir="down" aria-label="Down">&#8595;</button>
-        <button type="button" data-dir="right" aria-label="Right">&#8594;</button>
-      </div>
+      <div class="exp-game-hint">Game par ungli ghaseeto ya jis taraf jana hai wahan tap karo</div>
       <div class="exp-game-hint">Canvas par swipe karo ya teer wale button dabao. Sunehra dana khao, deewar se bacho.</div>
     </div>
     <button type="button" id="expCancelBtn" class="exp-cancel-btn">Export cancel karo</button>
