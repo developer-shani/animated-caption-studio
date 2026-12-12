@@ -341,6 +341,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-sel
 .ss-grid .tpl:nth-child(6){animation-delay:.15s}
 @keyframes ssCard{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:380px){.ss-grid{grid-template-columns:repeat(2,1fr)!important}}
+/* v156: header mein Urdu wala Lafzo bhi, studio mein sirf English */
+.pub-nav .brand-sub{display:inline!important;font-size:17px;color:var(--amber-hi);line-height:1}
+body[data-page="studio"] .studio-brand .brand-sub{display:none!important}
 .mobile-nav{display:none}
 /* v140: AI chat compact saaf design — kam jagah, samajh aaye */
 #aiKeyHint{display:none!important}
