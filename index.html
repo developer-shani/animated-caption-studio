@@ -1037,7 +1037,26 @@ body[data-route="quran"] #studioControls{display:none}
 body[data-page="home"] [data-page-sec="home"],
 body[data-page="pricing"] [data-page-sec="pricing"],
 body[data-page="guides"] [data-page-sec="guides"],
+body[data-page="updates"] [data-page-sec="updates"],
 body[data-page="compare"] [data-page-sec="compare"]{display:block}
+/* v90 Updates page */
+.upd-date{margin:34px 0 12px;font-weight:900;letter-spacing:.04em}
+.upd-item{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;margin-bottom:10px;border-radius:16px}
+.upd-tag{flex:none;font-size:11px;font-weight:900;letter-spacing:.06em;padding:5px 10px;border-radius:999px;margin-top:2px}
+.upd-tag.fix{background:#a8dc2e;color:#141812}
+.upd-tag.new{background:#141812;color:#fff}
+.upd-tag.offer{background:#e0521f;color:#fff}
+.upd-item b{display:block;margin-bottom:3px}
+.upd-item p{margin:0;line-height:1.6}
+.bug-form{display:grid;gap:14px;padding:20px;border-radius:20px;margin-top:16px}
+.bug-form label{font-weight:800;display:grid;gap:7px}
+.bug-form select,.bug-form textarea,.bug-form input{min-height:52px;border-radius:12px;padding:12px 14px;font:inherit;width:100%;box-sizing:border-box}
+.bug-form textarea{min-height:120px;resize:vertical}
+.bug-form .bug-row{display:grid;gap:14px}
+@media(min-width:700px){.bug-form .bug-row{grid-template-columns:1fr 1fr}}
+body:not([data-page="studio"]) .upd-item,body:not([data-page="studio"]) .bug-form{background:#fff;border:1px solid #e2e6dc;box-shadow:0 8px 24px rgba(20,30,10,.05)}
+body:not([data-page="studio"]) .upd-item p{color:#4c5548}
+body:not([data-page="studio"]) .bug-form select,body:not([data-page="studio"]) .bug-form textarea,body:not([data-page="studio"]) .bug-form input{border:1px solid #d9ded2;background:#fbfcfa;color:#141812}
 body:not([data-page="studio"]) #tool,
 body:not([data-page="studio"]) .toolbar,
 body:not([data-page="studio"]) .mobile-nav,
@@ -2388,6 +2407,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/earn" data-route="earn"><span class="idx">04</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/guides" data-route="guides"><span class="idx">05</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/quran" data-route="quran"><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
@@ -2450,6 +2470,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/earn" data-route="earn">Earn</a>
     <a href="#/guides" data-route="guides">Guides</a>
     <a href="#/quran" data-route="quran">Quran</a>
+    <a href="#/updates" data-route="updates">Updates</a>
     <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a>
   </nav>
   <button class="pub-login" id="navLogin" type="button">Login</button>
@@ -2471,6 +2492,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/earn" data-route="earn"><span class="idx">04</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/guides" data-route="guides"><span class="idx">05</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/quran" data-route="quran"><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
@@ -3272,6 +3294,59 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   </section>
 
 
+
+  <section class="land-sec" data-page-sec="updates" aria-label="Updates aur bug report">
+    <p class="chapter">Updates — kya naya hai, kya fix hua</p>
+    <h2>Lafzo updates</h2>
+    <p class="lead">Har fix aur har nayi cheez yahan date ke hisab se likhi jati hai. <b>Koi masla aa raha hai?</b> Neeche bug report kar do — hamari team fix karne ke liye available hai. Jo masla tum bataoge, us ka fix yahin updates mein nazar aayega.</p>
+
+    <h3 class="upd-date">12 December 2026</h3>
+    <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions mein lafz ghalat aana theek kiya</b><p>"Maa baap" jaise lafz aur naam kabhi ghalat likhe jate thay. Ab auto-correction har transcript ko check karti hai, aur Fast model ko video ki saaf awaz bheji jati hai taake lafz sahi sunai dein.</p></div></div>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Khaas lafz wala box</b><p>Studio mein apna naam, brand ya sheher likh do — captions mein wo lafz hamesha sahi likha aayega. Maslan naam "Gulshaan" likha ho to ghalat suna gaya lafz khud theek ho jayega.</p></div></div>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Ye Updates page + bug report</b><p>Ab har fix yahan date ke saath dikhega, aur tum apna masla yahin se report kar sakte ho.</p></div></div>
+    <div class="upd-item"><span class="upd-tag offer">OFFER</span><div><b>Pro Rs 999 (pehle 100 users) · Lifetime Rs 2,900</b><p>Offer chal rahi hai — Pricing page par detail hai.</p></div></div>
+    <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Credits khatam hon to saaf rasta</b><p>Credits kam hon to ab doston ko invite karke free credits kamane ka option aur apna coupon copy karne ka button wahin mil jata hai.</p></div></div>
+
+    <h3 class="upd-date">11 December 2026</h3>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Quran video maker sab ke liye khula</b><p>Login karke koi bhi Quran video bana sakta hai — tarjuma voices aur saare 93 caption styles sab logged-in users ke liye hain.</p></div></div>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Cloud export</b><p>Video ab server par bhi ban sakti hai — phone slow ho to bhi export rukta nahi.</p></div></div>
+    <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Color Match</b><p>Kisi pasandeeda video ya photo ke rang apni video par copy karo — preview aur export dono mein.</p></div></div>
+    <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Captions awaz ke saath bilkul time par</b><p>Har lafz usi lamhe screen par aata hai jab bola jata hai, aur preview bilkul smooth chalta hai — lag khatam.</p></div></div>
+
+    <h3 class="upd-date" style="margin-top:44px">Bug report karo — team fix karegi</h3>
+    <p class="lead">Jo bhi masla aa raha hai, seedha likh do. Screenshot ho to report ke baad WhatsApp par bhej dena, fix aur jaldi hoga.</p>
+    <form class="bug-form" id="bugForm" novalidate>
+      <label>Masla kahan aaya?
+        <select id="bugType">
+          <option>Captions / lafz ghalat</option>
+          <option>Video upload</option>
+          <option>Export / video download</option>
+          <option>Credits / payment</option>
+          <option>Login / account</option>
+          <option>Quran video</option>
+          <option>Style / design</option>
+          <option>Kuch aur</option>
+        </select>
+      </label>
+      <label>Masla detail mein likho
+        <textarea id="bugDetail" maxlength="2000" placeholder="Maslan: video analyze ki to 'maa baap' ghalat likha aaya. Ya: export 50% par ruk gaya."></textarea>
+      </label>
+      <div class="bug-row">
+        <label>Tumhara naam (optional)
+          <input type="text" id="bugName" maxlength="80" placeholder="Naam" autocomplete="name">
+        </label>
+        <label>WhatsApp ya email (jawab ke liye, optional)
+          <input type="text" id="bugContact" maxlength="120" placeholder="03XX-XXXXXXX ya email" autocomplete="tel">
+        </label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="bugSubmit" type="submit" style="min-height:56px;padding:14px 26px;font-weight:900">Bug report bhejo</button>
+        <a class="btn" id="bugWhatsApp" href="https://wa.me/447446270523?text=Assalamualaikum%2C%20Lafzo%20mein%20ek%20masla%20aa%20raha%20hai%3A%20" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px">WhatsApp par batao</a>
+      </div>
+      <div class="status" id="bugStatus" aria-live="polite"></div>
+    </form>
+  </section>
+
   <section class="land-sec" data-page-sec="compare" data-owner-only aria-label="Competitor comparison aur SEO">
     <p class="chapter">Chapter 01 — Compare</p>
     <h2>Compare — bare caption tools</h2>
@@ -3692,6 +3767,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <button type="button" data-adm-tab="users">Users</button>
           <button type="button" data-adm-tab="orders">Orders</button>
           <button type="button" data-adm-tab="withdraw">Withdrawals</button>
+          <button type="button" data-adm-tab="bugs">Bug reports</button>
           <button type="button" data-adm-tab="numbers">WhatsApp numbers</button>
           <button type="button" data-adm-tab="settings">Settings</button>
           <p class="side-eyebrow">Website</p>
@@ -3700,6 +3776,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <a href="#/pricing">Pricing</a>
           <a href="#/earn">Earn</a>
           <a href="#/quran">Quran</a>
+          <a href="#/updates">Updates</a>
         </nav>
         <div class="admin-main">
           <div id="adminDash">
@@ -3802,6 +3879,20 @@ match /acs_withdrawals/{id} {
   allow update: if request.auth != null
     &amp;&amp; request.auth.token.email == 'gulshaankhan2@gmail.com';
   allow delete: if false;
+}
+match /acs_bug_reports/{id} {
+  allow create: if request.resource.data.keys().hasOnly(
+        ['type','detail','name','contact','uid','email','ts','date','status','page','ua'])
+    &amp;&amp; request.resource.data.type is string
+    &amp;&amp; request.resource.data.type.size() &lt;= 60
+    &amp;&amp; request.resource.data.detail is string
+    &amp;&amp; request.resource.data.detail.size() &gt;= 5
+    &amp;&amp; request.resource.data.detail.size() &lt;= 2000
+    &amp;&amp; request.resource.data.ts is int
+    &amp;&amp; request.resource.data.status == 'new';
+  allow get, list, update: if request.auth != null
+    &amp;&amp; request.auth.token.email == 'gulshaankhan2@gmail.com';
+  allow delete: if false;
 }</pre>
           <button class="btn" id="admCopyRules" type="button">Rules copy karo</button>
         </details>
@@ -3821,6 +3912,15 @@ match /acs_withdrawals/{id} {
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshWithdraw" type="button">Withdrawals refresh karo</button>
         </div>
+            </section>
+            <section class="admin-panel" data-adm-panel="bugs">
+        <h4 class="adm-h">Bug reports — users ke masle</h4>
+        <div class="status" id="admBugsStatus" style="margin-top:0">Bug reports load ho rahi hain…</div>
+        <div id="admBugs"><p class="note">Abhi load nahi huin.</p></div>
+        <div class="admin-actions">
+          <button class="btn primary" id="admRefreshBugs" type="button">Bug reports refresh karo</button>
+        </div>
+        <p class="note">Reports Updates page se aati hain (acs_bug_reports). Fix ho jaye to "Fix ho gaya" dabao — phir Updates page par date ke saath fix likhna hai.</p>
             </section>
             <section class="admin-panel" data-adm-panel="numbers">
         <h4 class="adm-h">Users ke WhatsApp numbers</h4>
@@ -15659,6 +15759,7 @@ requestAnimationFrame(updateSsScroll);
   var titles={home:"Free Roman Urdu Videos Caption Generator | Lafzo",
     studio:"Studio — Lafzo",pricing:"Pricing — Lafzo",earn:"Earn — 30% commission | Lafzo",
     guides:"Guides — Roman Urdu Captions | Lafzo",
+    updates:"Updates aur bug report — Lafzo",
     compare:"Compare — Lafzo",quran:"Quran — Lafzo",
     "reset-password":"Password reset — Lafzo"};
   var quranActive=false;
@@ -15918,6 +16019,47 @@ requestAnimationFrame(updateSsScroll);
   /* auth state pehle aaye to uid ke saath log ho; na aaye to 4s baad
      anonymous log ho jaye — session flag doosri dafa rok deta hai. */
   setTimeout(logVisit,4000);
+
+  /* v90 bug report — Updates page ka form. Firestore mein save hota hai
+     (acs_bug_reports); rules abhi publish na hon ya net band ho to
+     WhatsApp wala rasta khul jata hai taake report kabhi gum na ho. */
+  function bugWhatsAppLink(type,detail,name,contact){
+    var msg="Assalamualaikum, Lafzo mein masla aa raha hai.\n\nMasla: "+type+"\nDetail: "+detail+
+      (name?"\nNaam: "+name:"")+(contact?"\nContact: "+contact:"");
+    return "https://wa.me/447446270523?text="+encodeURIComponent(msg);
+  }
+  (function bugFormSetup(){
+    var form=$("bugForm");if(!form)return;
+    form.addEventListener("submit",function(ev){
+      ev.preventDefault();
+      var type=$("bugType").value,detail=$("bugDetail").value.trim(),
+          name=$("bugName").value.trim(),contact=$("bugContact").value.trim(),
+          st=$("bugStatus"),btn=$("bugSubmit");
+      if(detail.length<5){
+        st.innerHTML="<b>Masla thora detail mein likho</b> — kya kiya tha aur kya hua, taake team wahi cheez check karke fix kare.";
+        $("bugDetail").focus();return;
+      }
+      btn.disabled=true;btn.textContent="Bheja ja raha hai…";
+      var now=Date.now();
+      var doc={type:String(type).slice(0,60),detail:detail.slice(0,2000),
+        name:name.slice(0,80),contact:contact.slice(0,120),
+        uid:currentUser&&currentUser.uid?currentUser.uid:"",
+        email:currentUser&&currentUser.email?String(currentUser.email).slice(0,120):"",
+        ts:now,date:pktDay(now),status:"new",
+        page:String(location.hash||"#/updates").slice(0,200),
+        ua:String(navigator.userAgent||"").slice(0,300)};
+      function waFallback(){
+        btn.disabled=false;btn.textContent="Bug report bhejo";
+        st.innerHTML="<b>Report yahan save nahi hui</b> — koi baat nahi, <a href=\""+bugWhatsAppLink(type,detail,name,contact)+"\" target=\"_blank\" rel=\"noopener\">WhatsApp par yahi report bhej do</a>, team wahi se jawab degi aur fix karegi.";
+      }
+      if(!db){waFallback();return}
+      db.collection("acs_bug_reports").add(doc).then(function(){
+        btn.disabled=false;btn.textContent="Bug report bhejo";
+        $("bugDetail").value="";
+        st.innerHTML="<b>Report mil gayi, shukriya!</b> Team isay check karke fix karegi — fix hote hi isi Updates page par date ke saath likha aayega. Screenshot ho to <a href=\""+bugWhatsAppLink(type,detail,name,contact)+"\" target=\"_blank\" rel=\"noopener\">WhatsApp par bhej do</a>, fix aur jaldi hoga.";
+      }).catch(waFallback);
+    });
+  })();
 
   function growth(){try{return window.acsGrowthSnapshot?window.acsGrowthSnapshot():{}}catch(e){return{}}}
   /* v69 BUG 1: signup/launch grant device-local bhi pakka do — Firestore
@@ -16853,8 +16995,42 @@ requestAnimationFrame(updateSsScroll);
   }
   if($("admRefreshWithdraw"))$("admRefreshWithdraw").addEventListener("click",loadWithdrawals);
 
+  /* v90 admin: bug reports list + fix mark */
+  function loadBugReports(){
+    var st=$("admBugsStatus"),box=$("admBugs");if(!st||!box)return;
+    if(!db){st.innerHTML="<b>Firestore connect nahi hua.</b>";return}
+    st.innerHTML="Bug reports load ho rahi hain…";
+    db.collection("acs_bug_reports").orderBy("ts","desc").limit(200).get().then(function(snap){
+      var rows=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;rows.push(r)});
+      var open=rows.filter(function(r){return r.status!=="fixed"}).length;
+      st.innerHTML="<b>"+rows.length+" bug reports</b> — "+open+" fix baqi, "+(rows.length-open)+" fix ho gaye.";
+      if(!rows.length){box.innerHTML='<p class="note">Abhi koi bug report nahi aayi.</p>';return}
+      box.innerHTML=rows.map(function(r){
+        var digits=String(r.contact||"").replace(/\D/g,"");
+        return '<div class="order-card"><b>'+esc(r.type||"Masla")+'</b> · '+esc(r.status==="fixed"?"Fix ho gaya ✓":"Fix baqi")+
+          '<br>'+esc(r.detail||"")+
+          '<br><span style="color:var(--muted);font-size:12.5px">'+esc(r.name||"")+
+          (r.contact?" · "+esc(r.contact):"")+(r.email?" · "+esc(r.email):"")+
+          " · "+esc(r.date||"")+'</span>'+
+          (digits.length>=10?' <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">WhatsApp</a>':"")+
+          (r.status!=="fixed"
+            ?'<div class="g-row"><button class="btn primary bug-fixed" data-id="'+esc(r.id)+'">Fix ho gaya</button></div>'
+            :"")+"</div>";
+      }).join("");
+      box.querySelectorAll(".bug-fixed").forEach(function(b){
+        b.addEventListener("click",function(){
+          db.collection("acs_bug_reports").doc(b.dataset.id).update({status:"fixed",fixedAt:Date.now()})
+            .then(loadBugReports).catch(function(){});
+        })});
+    }).catch(function(err){
+      st.innerHTML="<b>Bug reports load nahi huin.</b> Firestore rules mein acs_bug_reports wala block publish karo (Users panel mein rules diye hain). ("+esc((err&&err.code)||"error")+")";
+      box.innerHTML="";
+    });
+  }
+  if($("admRefreshBugs"))$("admRefreshBugs").addEventListener("click",loadBugReports);
+
   window.acsAdminOpened=function(){
-    loadAdminUsers();loadAdminVisits();loadFsOrders();loadWithdrawals();
+    loadAdminUsers();loadAdminVisits();loadFsOrders();loadWithdrawals();loadBugReports();
   };
 
   paintAuthButtons();
