@@ -803,7 +803,7 @@ footer{max-width:1320px}
 @media(min-width:960px){.reel-sec{margin-top:44px}.reel-card{width:clamp(280px,21.5vw,330px)}.reel-track{gap:18px}}
 @media(prefers-reduced-motion:reduce){.reel-card{transition:none}.reel-img.kb{animation:none}}
 /* --- auto quran video generator (logged-in users, #/quran) --- */
-.qgen-panel .qgen-hint{display:none}.qgen-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px;margin-top:10px}
+.qgen-panel .qgen-hint{display:none}.qgen-steps-bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.qgen-steps-bar span{flex:1;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap}.qgen-panel .ai-chip{min-height:48px;font-size:15px;padding:10px 16px}.qgen-panel .ai-dur{font-weight:800}.qgen-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px;margin-top:10px}
 body[data-route="quran"] .preview-controls>.qgen-panel{grid-column:1/-1}
 body[data-route="quran"] .qgen-panel.qgen-on{display:block}
 /* MUTUALLY EXCLUSIVE FLOW: Quran generator khula ho to normal Studio
@@ -2700,6 +2700,22 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         </div>
         <div class="qgen-panel" id="qgenPanel">
           <strong>Quran Video — sirf 4 steps</strong>
+          <div class="qgen-steps-bar" aria-label="Steps"><span>1 🎲 Ayat</span><span>2 🎙 Awaz</span><span>3 🔍 Analyze</span><span>4 🎬 Videos</span><span>5 ✅ Banao</span></div>
+          <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
+          <div id="aiChatPanel" role="region" aria-label="AI Chat">
+            <div class="ai-chat-head">
+              <div><b>💬 Chat — topic likho ya Auto dabao</b></div>
+              <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
+            </div>
+            <div class="ai-key-hint" id="aiKeyHint" hidden>AI key lagao — free hai <button type="button" id="aiKeyHintBtn">API Settings kholo</button></div>
+            <div id="aiChatMsgs"></div>
+            <div class="ai-chips" id="aiDurChips" role="group" aria-label="Reel ki lambai"></div>
+            <div class="ai-chips" id="aiChatChips"></div>
+            <div class="ai-chat-foot">
+              <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: sabr, rizq, roza)" aria-label="Apna topic likho">
+              <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
+            </div>
+          </div>
           <div class="qgen-row"><button type="button" class="btn primary" id="qgenStylesBtn" style="flex:1;min-height:52px">AA Styles — style badlo (long-press = 2-3 select)</button></div>
           <div class="qgen-step" id="qgenAiBox">
             <b>🎲 Ayat AI se chuno — ya neeche khud</b>
@@ -2812,21 +2828,6 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
             <span class="qgen-hint">Browser export: 1080×1920 · 30fps · H.264 + AAC — exact 60fps + CRF 16 + loudnorm −16 LUFS server version mein.</span>
           </div>
           <div class="qgen-status" id="qgenStatus"></div>
-          <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
-          <div id="aiChatPanel" role="region" aria-label="AI Chat">
-            <div class="ai-chat-head">
-              <div><b>💬 AI Chat</b><span class="ai-chat-sub">Quran video idea · Foran jawab — koi intezar nahi</span></div>
-              <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
-            </div>
-            <div class="ai-key-hint" id="aiKeyHint" hidden>AI key lagao — free hai <button type="button" id="aiKeyHintBtn">API Settings kholo</button></div>
-            <div id="aiChatMsgs"></div>
-            <div class="ai-chips" id="aiDurChips" role="group" aria-label="Reel ki lambai"></div>
-            <div class="ai-chips" id="aiChatChips"></div>
-            <div class="ai-chat-foot">
-              <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: sabr, rizq, roza)" aria-label="Apna topic likho">
-              <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
-            </div>
-          </div>
         </div>
         <div class="save-line" id="saveStatus"><b>Auto-save on hai</b> — video ya captions aate hi project History mein save ho jayega, galti se back ho jaye to wahan se wapas khul jayega.</div>
       </div>
