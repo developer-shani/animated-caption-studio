@@ -13091,7 +13091,7 @@ window.acsWebCodecsExport=async function(opts){
   }
   function encodeFrame(tsUs){
     var frame=new VideoFrame(cv,{timestamp:tsUs,duration:Math.round(1000000/fps)});
-    vEnc.encode(frame,{keyFrame:framesDone%60===0});
+    vEnc.encode(frame,{keyFrame:framesDone%30===0});
     frame.close();framesDone++;
     if(encErr)throw encErr;
   }
@@ -16056,11 +16056,11 @@ requestAnimationFrame(updateSsScroll);
       var hwModes=["prefer-hardware","no-preference","prefer-software"];
       /* variable bitrate pehle (main export jaisa) — 10 Mbps target wahi,
          aasan frames par kam data = tez encode, quality same. */
-      var qbrModes=["variable","constant"];
+      var qbrModes=["constant","variable"];
       for(var bi3=0;bi3<qbrModes.length&&!vCfg;bi3++){
       for(var ci=0;ci<codecs.length&&!vCfg;ci++){
         for(var hi=0;hi<hwModes.length&&!vCfg;hi++){
-          var cand={codec:codecs[ci],width:W,height:H,bitrate:8000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3]};
+          var cand={codec:codecs[ci],width:W,height:H,bitrate:16000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3]};
           try{var sup=await VideoEncoder.isConfigSupported(cand);if(sup&&sup.supported)vCfg=sup.config||cand;}catch(e){}
         }
       }
@@ -16121,7 +16121,7 @@ requestAnimationFrame(updateSsScroll);
           });
         }
         return waitOnce().then(function(){
-          if(Math.abs(vv.currentTime-lt)>0.02&&vv.readyState>=2)return waitOnce();
+          if(Math.abs(vv.currentTime-lt)>0.001&&vv.readyState>=2)return waitOnce();
         });
       }
       var cvs=$("qgenCanvas");
@@ -16134,7 +16134,7 @@ requestAnimationFrame(updateSsScroll);
         var hit=groupAt(target);
         if(hit&&hit.g.scene&&hit.g.scene.kind==="video"){
           var vv=hit.g.scene.el,lt=(target-hit.g.start)%(vv.duration||1);
-          if(Math.abs(vv.currentTime-lt)>0.06){
+          if(Math.abs(vv.currentTime-lt)>0.001){
             try{await qgenSeekVideo(vv,lt);}catch(e){}
           }
         }
