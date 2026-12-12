@@ -14202,7 +14202,10 @@ requestAnimationFrame(updateSsScroll);
       d.remove();Q.autoBg=true;Q.autoFlow=false;
       Q.groups.forEach(function(g){g.scene=null;g.loading=false;});
       if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
-      setStatus("<b>Auto background lag gaya</b> — preview mein dekho, jab tayyar ho to GENERATE dabao. Export khud nahi hoga.");
+      /* v178: preview lazmi — stage samne lao, play dabane par
+         awaz + captions + background sab chalega */
+      try{var st=document.querySelector(".qgen-stage")||document.getElementById("qgenCanvas");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+      setStatus("<b>Auto background lag gaya</b> — neeche play dabakar poora preview dekho — awaz, captions aur background sab chalega. Jab pasand aaye to GENERATE dabao. Export khud nahi hoga.");
       if(window.acsShowExportHint)window.acsShowExportHint("qgenGenerate");
     });
     d.querySelector("#qgenPopFiles").addEventListener("change",function(){
