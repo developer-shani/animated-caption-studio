@@ -16953,10 +16953,14 @@ requestAnimationFrame(updateSsScroll);
     else if(!auth)setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");
     else if(!authReady)setStatus("Login check ho raha hai…");
     else setStatus("");
+    /* v137: gate se khud khula modal nishan lagao — login milte hi
+       foran band hoga, app khulte hi beech mein nahi aayega */
+    window.acsAuthAutoOpen=!!reason;
     $("authModal").classList.add("open");
   }
   window.acsOpenAuth=openAuth;
   function closeAuth(){
+    window.acsAuthAutoOpen=false;
     $("authModal").classList.remove("open");
     /* login kiye baghair popup band kiya to Studio ki koshish khatam —
        user Home par rehta hai, Studio phir bhi nahi khulta */
@@ -17328,6 +17332,10 @@ requestAnimationFrame(updateSsScroll);
           paintAuthButtons();syncStudioAuth();
           if(needsProfile){
             openAuth("signup","<b>Bas WhatsApp number de do</b> — phir Studio khul jayega.");
+          }else if(window.acsAuthAutoOpen&&$("authModal").classList.contains("open")){
+            /* v137: app khulte hi gate modal beech mein aaya tha aur
+               login pehle se tha — foran band, koi rukawat nahi */
+            closeAuth();
           }else if(!maybeStudioAfterAuth()&&$("authModal").classList.contains("open")){
             setStatus("<b>Login ho gaya.</b> Ab video banao — 1 video = 5 credits.");
             setTimeout(closeAuth,900);
