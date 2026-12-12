@@ -15611,6 +15611,18 @@ requestAnimationFrame(updateSsScroll);
     for(var i=0;i<AI_TOPICS.length;i++){var t=AI_TOPICS[i];for(var k=0;k<t.keys.length;k++){if(q.indexOf(t.keys[k])>=0)return aiExtendPick(t,secs);}}
     return null;
   }
+  /* AI jawab se Surah:ayat pakro — button lazmi aaye */
+  function aiParseReply(txt,q){
+    if(!txt)return null;
+    var m=/(\d{1,3})\s*[:：]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?/.exec(txt);
+    if(!m)m=/ayat\s*(\d{1,3})/i.exec(txt)&&null;
+    if(!m)return null;
+    var surah=Number(m[1]),from=Number(m[2]),to=m[3]?Number(m[3]):from;
+    if(surah<1||surah>114||from<1)return null;
+    var maxA=surahByN(surah)[2]||to;to=Math.min(maxA,Math.max(from,to));
+    var dm=/(10|20|30|45|60)\s*(second|sec)/.exec(q||"");
+    return {topic:(q||"Quran").slice(0,40),hook:"Ye ayat suno, dil ko sukoon milega",surah:surah,from:from,to:to,reciter:"shamshad",dur:dm?Number(dm[1]):aiDur};
+  }
   function aiAnswerHtml(pk,q){
     var secs=pk.dur||Math.max(10,(pk.to-pk.from+1)*5);
     var mins=/(\d+)\s*(min|minute)/.exec(q||"");
@@ -15709,7 +15721,7 @@ requestAnimationFrame(updateSsScroll);
     try{
       aiGeminiReply(q,function(txt){
         var triedKey=false;try{triedKey=!!geminiKey();}catch(e){}
-        if(txt){finish(txt,pk||null);}
+        if(txt){finish(txt,pk||aiParseReply(txt,q));}
         else if(pk){finish(triedKey?"AI se jawab nahi mila — ye idea dekho:":null,pk);}
         else if(triedKey){finish("AI se jawab nahi mila (key ya net check karo). Is baare mein thora aur batao — kis cheez par reel banani hai? Jaise namaz, sabr, rizq, roza… ya neeche wali chips mein se koi dabao, main foran idea deta hoon.",null);}
         else{finish(window._aiErr?("AI error: "+window._aiErr):null,null);}
