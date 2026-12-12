@@ -2425,10 +2425,10 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   <nav class="side-nav" aria-label="Pages">
     <a href="#/" data-route="home"><span class="idx">01</span><span class="lbl2">Home</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" data-route="studio" class="on"><span class="idx">02</span><span class="lbl2">Studio</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/pricing" data-route="pricing"><span class="idx">03</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/earn" data-route="earn"><span class="idx">04</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/guides" data-route="guides"><span class="idx">05</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/quran" data-route="quran"><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/quran" data-route="quran"><span class="idx">03</span><span class="lbl2">Quran Majeed — video banao</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/pricing" data-route="pricing"><span class="idx">04</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/earn" data-route="earn"><span class="idx">05</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
@@ -2488,10 +2488,10 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   <nav aria-label="Pages">
     <a href="#/" data-route="home">Home</a>
     <a href="#/studio" data-route="studio">Studio</a>
+    <a href="#/quran" data-route="quran">Quran Majeed</a>
     <a href="#/pricing" data-route="pricing">Pricing</a>
     <a href="#/earn" data-route="earn">Earn</a>
     <a href="#/guides" data-route="guides">Guides</a>
-    <a href="#/quran" data-route="quran">Quran</a>
     <a href="#/updates" data-route="updates">Updates</a>
     <a href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener">WhatsApp channel</a>
   </nav>
@@ -2510,10 +2510,10 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   <nav class="side-nav" aria-label="Pages">
     <a href="#/" data-route="home"><span class="idx">01</span><span class="lbl2">Home</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" data-route="studio"><span class="idx">02</span><span class="lbl2">Studio</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/pricing" data-route="pricing"><span class="idx">03</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/earn" data-route="earn"><span class="idx">04</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/guides" data-route="guides"><span class="idx">05</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/quran" data-route="quran"><span class="idx">06</span><span class="lbl2">Quran</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/quran" data-route="quran"><span class="idx">03</span><span class="lbl2">Quran Majeed — video banao</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/pricing" data-route="pricing"><span class="idx">04</span><span class="lbl2">Pricing</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/earn" data-route="earn"><span class="idx">05</span><span class="lbl2">Earn — 30% commission</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
@@ -3565,6 +3565,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 <nav class="mobile-nav" aria-label="Mobile navigation">
   <button id="navPreview"><span>▶</span>Preview</button>
   <button id="navStyles" aria-expanded="false"><span class="aa">Aa</span>Styles</button>
+  <button id="navQuran"><span>☪</span>Quran</button>
   <button id="navHistory"><span>◷</span>History</button>
   <button id="navCaptions"><span>☰</span>Captions</button>
   <button id="navExport"><span>⇪</span>Export</button>
@@ -15000,6 +15001,8 @@ requestAnimationFrame(updateSsScroll);
       if(m&&m.classList.contains("open")&&!m.contains(e.target))m.classList.remove("open");
     });
   })();
+  var navQ=document.getElementById("navQuran");
+  if(navQ)navQ.addEventListener("click",function(){location.hash="#/quran";});
   buildChips();
   chatRender(); /* v64: inline box — greeting + chips tab khulte hi dikho */
   var chipRow=$("aiChatChips");
