@@ -943,6 +943,22 @@ body[data-route="quran"] #studioControls{display:none}
 .wm-seg button.on{background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206}
 .wm-slider{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px;font-weight:700;opacity:.9}
 .wm-slider input{flex:1;min-height:36px;accent-color:var(--accent)}
+.wm-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;min-height:48px}
+.wm-toggle span{display:flex;flex-direction:column;gap:2px}
+.wm-toggle small{font-size:11.5px;opacity:.65}
+.wm-toggle input{position:absolute;opacity:0;pointer-events:none}
+.wm-toggle i{flex:none;width:52px;height:30px;border-radius:99px;background:rgba(242,233,216,.16);position:relative;transition:background .2s ease}
+.wm-toggle i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#f2e9d8;transition:transform .2s ease}
+.wm-toggle input:checked+i{background:linear-gradient(160deg,#f4c96a,#e2a63d)}
+.wm-toggle input:checked+i::after{transform:translateX(22px);background:#1a1206}
+.wm-body{margin-top:14px;display:grid;gap:12px}
+.wm-body[hidden]{display:none}
+.wm-field{display:grid;gap:6px;font-size:12.5px;font-weight:700}
+.wm-field input{min-height:46px;border-radius:11px;border:1px solid rgba(242,233,216,.18);background:rgba(0,0,0,.3);color:var(--text);padding:0 12px;font-weight:700;letter-spacing:.06em}
+.wm-check{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;min-height:40px}
+.wm-check input{width:20px;height:20px;accent-color:var(--accent)}
+/* preview hamesha nazar aaye jab settings change ho rahi hon */
+.qgen-stage{position:sticky;top:64px;z-index:20}
 .qgen-wm-pos>b{font-size:13.5px}
 
 
@@ -3025,28 +3041,21 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
               <button type="button" class="btn primary" id="qgenGenerate">GENERATE — video banao</button>
             </div>
             <div class="qgen-wm-pos" id="qgenWmPosBox">
-              <div class="wm-head"><b>Watermark jagah</b><span>Ek hi control — button ya slider, dono saath chalte hain</span></div>
-              <div class="wm-seg" role="group" aria-label="Watermark jagah">
-                <button type="button" data-wmpos="top">Upar</button>
-                <button type="button" data-wmpos="middle">Beech</button>
-                <button type="button" data-wmpos="bottom" class="on">Neeche</button>
-              </div>
-              <label class="wm-slider"><span>Upar</span><input type="range" id="qgenWmDy" min="-300" max="300" value="0" aria-label="Watermark upar neeche"><span>Neeche</span></label>
-            </div>
-            <details class="qgen-wm" id="qgenWmBox">
-              <summary>Watermark aur ayat number</summary>
-              <div class="qgen-row">
-                <label>Watermark likha <input type="text" id="qgenWmText" value="QURAN WITH GULSHAAN"></label>
-              </div>
-              <div class="qgen-row">
-                <label>Size <input type="range" id="qgenWmSize" min="70" max="140" value="100"></label>
-                <label>Opacity <input type="range" id="qgenWmOp" min="30" max="100" value="85"></label>
-              </div>
-              <div class="qgen-row">
-                <label><input type="checkbox" id="qgenWmAyah" checked> Ayat number dikhao (65:3 · SURAH AT-TALAQ)</label>
+              <label class="wm-toggle"><span><b>Add watermark</b><small>Video par naam likha aayega</small></span><input type="checkbox" id="qgenWmOn" checked><i aria-hidden="true"></i></label>
+              <div class="wm-body" id="qgenWmBody">
+                <div class="wm-seg" role="group" aria-label="Watermark jagah">
+                  <button type="button" data-wmpos="top">Upar</button>
+                  <button type="button" data-wmpos="middle">Beech</button>
+                  <button type="button" data-wmpos="bottom" class="on">Neeche</button>
+                </div>
+                <label class="wm-slider"><span>Upar</span><input type="range" id="qgenWmDy" min="-300" max="300" value="0" aria-label="Watermark upar neeche"><span>Neeche</span></label>
+                <label class="wm-field">Watermark likha <input type="text" id="qgenWmText" value="QURAN WITH GULSHAAN"></label>
+                <label class="wm-slider"><span>Size</span><input type="range" id="qgenWmSize" min="70" max="140" value="100"></label>
+                <label class="wm-slider"><span>Opacity</span><input type="range" id="qgenWmOp" min="30" max="100" value="85"></label>
+                <label class="wm-check"><input type="checkbox" id="qgenWmAyah" checked> Ayat number dikhao</label>
                 <button type="button" class="btn" id="qgenWmReset">Reset</button>
               </div>
-            </details>
+            </div>
             <div class="qgen-progress"><span id="qgenProgBar"></span></div>
             <div id="qgenProg"></div>
             <span class="qgen-hint">Browser export: 1080×1920 · 30fps · H.264 + AAC — exact 60fps + CRF 16 + loudnorm −16 LUFS server version mein.</span>
@@ -13820,7 +13829,7 @@ requestAnimationFrame(updateSsScroll);
     playing:false,playCtx:null,playSrc:null,playT0:0,raf:null,analyzed:false,
     headerText:"65:3 · SURAH AT-TALAQ",generating:false};
   /* watermark/ayah-number settings — device par save, Reset se default */
-  var WM_DEF={text:"QURAN WITH GULSHAAN",pos:"bottom",dy:0,size:1,opacity:0.85,ayahNo:true};
+  var WM_DEF={on:true,text:"QURAN WITH GULSHAAN",pos:"bottom",dy:0,size:1,opacity:0.85,ayahNo:true};
   function wmLoad(){try{var v=JSON.parse(lsGet("lafzo_qgen_wm")||"null");if(v&&typeof v==="object")return Object.assign({},WM_DEF,v);}catch(e){}return Object.assign({},WM_DEF);}
   Q.wm=wmLoad();
   function wmSave(){lsSet("lafzo_qgen_wm",JSON.stringify(Q.wm));}
@@ -13831,6 +13840,8 @@ requestAnimationFrame(updateSsScroll);
     var sz=$("qgenWmSize");if(sz)sz.value=Math.round(Q.wm.size*100);
     var op=$("qgenWmOp");if(op)op.value=Math.round(Q.wm.opacity*100);
     var an=$("qgenWmAyah");if(an)an.checked=!!Q.wm.ayahNo;
+    var on=$("qgenWmOn");if(on)on.checked=Q.wm.on!==false;
+    var body=$("qgenWmBody");if(body)body.hidden=Q.wm.on===false;
   }
   function wmApply(){
     var t=$("qgenWmText");if(t)Q.wm.text=t.value.trim()||"QURAN WITH GULSHAAN";
@@ -13838,10 +13849,12 @@ requestAnimationFrame(updateSsScroll);
     var sz=$("qgenWmSize");if(sz)Q.wm.size=Math.max(.7,Math.min(1.4,Number(sz.value)/100));
     var op=$("qgenWmOp");if(op)Q.wm.opacity=Math.max(.3,Math.min(1,Number(op.value)/100));
     var an=$("qgenWmAyah");if(an)Q.wm.ayahNo=!!an.checked;
+    var on=$("qgenWmOn");if(on)Q.wm.on=!!on.checked;
+    var body=$("qgenWmBody");if(body)body.hidden=!Q.wm.on;
     wmSave();
     try{qgenDraw((Q&&typeof Q.lastT==="number")?Q.lastT:0);}catch(e){}
   }
-  ["qgenWmText","qgenWmDy","qgenWmSize","qgenWmOp","qgenWmAyah"].forEach(function(id){
+  ["qgenWmText","qgenWmDy","qgenWmSize","qgenWmOp","qgenWmAyah","qgenWmOn"].forEach(function(id){
     var el=$(id);if(el)el.addEventListener("input",wmApply);
   });
   /* v57: watermark position presets (Upar/Beech/Neeche) — slider ke saath,
@@ -15181,11 +15194,14 @@ requestAnimationFrame(updateSsScroll);
     }
     /* watermark: text/position/size/opacity settings se (upar ho aur
        ayat number on ho to header se neeche, warna header ki jagah) */
-    var wm=Q.wm,baseY=wm.pos==="top"?(wm.ayahNo?150:96):(wm.pos==="middle"?Math.round(H/2):H-72),wy=Math.max(40,Math.min(H-40,baseY+(wm.dy||0)));
-    ctx2.textAlign="center";ctx2.textBaseline="middle";
-    ctx2.fillStyle="rgba(255,255,255,"+wm.opacity+")";
-    ctx2.font="700 "+Math.round(26*wm.size)+"px Archivo, sans-serif";
-    ctx2.fillText(wm.text||"QURAN WITH GULSHAAN",W/2,wy);
+    var wm=Q.wm;
+    if(wm.on!==false){
+      var baseY=wm.pos==="top"?(wm.ayahNo?150:96):(wm.pos==="middle"?Math.round(H/2):H-72),wy=Math.max(40,Math.min(H-40,baseY+(wm.dy||0)));
+      ctx2.textAlign="center";ctx2.textBaseline="middle";
+      ctx2.fillStyle="rgba(255,255,255,"+wm.opacity+")";
+      ctx2.font="700 "+Math.round(26*wm.size)+"px Archivo, sans-serif";
+      ctx2.fillText(wm.text||"QURAN WITH GULSHAAN",W/2,wy);
+    }
     /* v62: ONE preview — Quran route par yahi frame upar wale stage (#cv)
        par bhi dikhao (neeche wala qgen-stage chhupa hai); export ke waqt
        mirror band (Q.generating) taake encode par bojh na pare. */
