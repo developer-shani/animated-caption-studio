@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v211: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v212: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -2655,6 +2655,8 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body[data-page="studio"]:not([data-route="quran"]) .tpl.sig-card{grid-column:auto}
   body[data-page="studio"]:not([data-route="quran"]) .tpl.sig-card .prev{height:112px}
 }
+
+@media(max-width:640px){body[data-page="studio"] .tpl .meta{flex-wrap:nowrap}body[data-page="studio"] .tpl .meta .hot{flex:none;font-size:8.5px;padding:2px 5px}}
 </style>
 </head>
 <body data-page="home" data-route="home">
@@ -18607,5 +18609,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v211 --></body>
+<!-- v212 --></body>
 </html>
