@@ -2658,6 +2658,14 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 
 @media(max-width:640px){body[data-page="studio"] .tpl .meta{flex-wrap:nowrap}body[data-page="studio"] .tpl .meta .hot{flex:none;font-size:8.5px;padding:2px 5px}}
 </style>
+<style>
+.clips-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px}
+body[data-route="clips"] .preview-controls>.clips-panel{display:block;grid-column:1/-1}
+body[data-route="clips"] #qgenPanel,body[data-route="clips"] #qgenModeGate,body[data-route="clips"] #quranPanel{display:none!important}
+body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{display:none!important}
+.clips-steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.clips-steps button{flex:1;min-width:56px;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font-size:13px;font-weight:700;cursor:pointer}
+</style>
 </head>
 <body data-page="home" data-route="home">
 <div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-sub">All Languages Caption Studio</div><div class="boot-bar"><i></i></div></div>
@@ -2693,6 +2701,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/clips" data-owner-only data-route="clips"><span class="idx">10</span><span class="lbl2">Viral Clips</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
@@ -2782,6 +2791,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/clips" data-owner-only data-route="clips"><span class="idx">10</span><span class="lbl2">Viral Clips</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
@@ -3129,6 +3139,36 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           </div>
           <div class="qgen-status" id="qgenStatus"></div>
         </div>
+        <div class="clips-panel" id="clipsPanel">
+          <strong style="font-size:17px">Viral Clips — sirf admin</strong>
+          <p class="note" style="margin:6px 0">YouTube link dalo, AI poori video se 5 sab se viral hisse chune ga. Clip tap karo, oopar preview mein aa jayegi. Phir captions, style, size, position aur export — sab yahin.</p>
+          <div class="clips-steps">
+            <button type="button" data-clip-go="clipsPanel">1 Link</button>
+            <button type="button" data-clip-go="ytClips">2 Clips</button>
+            <button type="button" data-clip-go="step1">3 Captions</button>
+            <button type="button" data-clip-go="step2">4 Style / Size</button>
+            <button type="button" data-clip-go="step5">5 Export</button>
+          </div>
+          <div id="clipsSlot"></div>
+          <div style="margin-top:12px">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <strong style="flex:1">Transcript</strong>
+              <button class="btn" id="clipTrRoman" type="button">Roman Urdu</button>
+              <button class="btn" id="clipTrEnglish" type="button">English</button>
+              <button class="btn" id="clipTrOriginal" type="button">Original</button>
+            </div>
+            <div id="clipTranscript" class="status" style="margin-top:8px;max-height:260px;overflow:auto;line-height:1.7">Video check hone ke baad transcript yahan aayega. Clip tap karo to sirf us clip ka transcript dikhega.</div>
+          </div>
+          <div class="ctrl" style="margin-top:12px"><label for="clipSize">Caption size</label>
+            <input type="range" id="clipSize" min="55" max="170" value="78"></div>
+          <div class="ctrl"><label for="clipPos">Caption position (upar ↔ neeche)</label>
+            <input type="range" id="clipPos" min="0" max="100" value="78"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn primary" id="clipGenBtn" type="button">Captions banao</button>
+            <button class="btn" id="clipStyleBtn" type="button">Style badlo</button>
+            <button class="btn primary" id="clipExpBtn" type="button">Export karo</button>
+          </div>
+        </div>
         <div class="save-line" id="saveStatus"><b>Auto-save on hai</b> — video ya captions aate hi project History mein save ho jayega, galti se back ho jaye to wahan se wapas khul jayega.</div>
       </div>
     </div>
@@ -3299,7 +3339,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     </div>
 
     <div class="panel" id="step5">
-      <h2><span class="step-num">5</span> Export karo</h2>
+      <h2 id="step5"><span class="step-num">5</span> Export karo</h2>
       <p class="sub">MP4 download karo.</p>
       <div class="field-row" style="margin:0 0 12px">
         <span class="lbl">Video format</span>
@@ -16932,7 +16972,7 @@ requestAnimationFrame(updateSsScroll);
     studio:"Studio — Lafzo",pricing:"Pricing — Lafzo",earn:"Earn — 30% commission | Lafzo",
     guides:"Guides — Roman Urdu Captions | Lafzo",
     updates:"Updates aur bug report — Lafzo",
-    compare:"Compare — Lafzo",quran:"Quran — Lafzo",
+    compare:"Compare — Lafzo",quran:"Quran — Lafzo",clips:"Viral Clips — Lafzo",
     "reset-password":"Password reset — Lafzo"};
   var quranActive=false;
   function paint(page,routeName){
@@ -16997,6 +17037,13 @@ requestAnimationFrame(updateSsScroll);
         return;
       }
       paint("compare");return;
+    }
+    if(h==="clips"){
+      if(!window.acsIsOwner){
+        if(!window.acsAuthKnown){window.acsPendingOwnerRoute="#/clips";if(location.hash!=="#/")location.hash="#/";paint("home");return}
+        if(location.hash!=="#/")location.hash="#/";paint("home");return;
+      }
+      paint("studio","clips");return;
     }
     if(h==="quran"){
       /* v81: Quran ab sab logged-in users ke liye khula hai — sirf
@@ -18669,6 +18716,51 @@ requestAnimationFrame(updateSsScroll);
 /* v224 YouTube viral clips */
 (function(){
   var btn=$("ytBtn");if(!btn)return;
+  /* v230 clips page: yt controls clips panel mein, size/pos/generate/export yahin */
+  (function(){
+    var slot=$("clipsSlot");
+    if(slot){slot.appendChild($("ytRow"));slot.appendChild($("ytStatus"));slot.appendChild($("ytClips"))}
+    function go(id){var el=$(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+    document.querySelectorAll("[data-clip-go]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-clip-go"))})});
+    var cs=$("clipSize"),cp=$("clipPos");
+    if(cs)cs.addEventListener("input",function(){var t=$("sizeRange");if(t){t.value=cs.value;t.dispatchEvent(new Event("input"))}});
+    if(cp)cp.addEventListener("input",function(){var t=$("posRange");if(t){t.value=cp.value;t.dispatchEvent(new Event("input"))}});
+    if($("clipGenBtn"))$("clipGenBtn").addEventListener("click",function(){var t=$("transcribeBtn");if(t)t.click();go("step1")});
+    if($("clipStyleBtn"))$("clipStyleBtn").addEventListener("click",function(){go("step2")});
+    if($("clipExpBtn"))$("clipExpBtn").addEventListener("click",function(){go("step5")});
+    var trLang="original",trClip=null;
+    function trLines(){
+      var segs=window.__clipSegs||[];
+      if(trClip)segs=segs.filter(function(sg){return sg.end>trClip.start&&sg.start<trClip.end});
+      return segs;
+    }
+    window.__showClipTranscript=async function(clip){
+      if(clip!==undefined)trClip=clip;
+      var box=$("clipTranscript");if(!box)return;
+      var segs=trLines();
+      if(!segs.length){box.textContent="Transcript abhi nahi aaya — pehle video check karo.";return}
+      var key=trLang+"|"+(trClip?trClip.start+"-"+trClip.end:"full");
+      window.__clipTrCache=window.__clipTrCache||{};
+      if(window.__clipTrCache[key]){box.innerHTML=window.__clipTrCache[key];return}
+      var html=segs.map(function(sg){return "<b>"+fmt(sg.start)+"</b> "+escHtml(sg.text)}).join("<br>");
+      if(trLang==="original"){box.innerHTML=html;return}
+      box.innerHTML="<b>Tarjuma ho raha hai…</b>";
+      try{
+        var plain=segs.map(function(sg){return sg.text}).join(" ");
+        var target=trLang==="roman"?"Roman Urdu (Urdu zaban, English haroof mein)":"English";
+        var body={contents:[{role:"user",parts:[{text:"Is transcript ka tarjuma "+target+" mein karo. Sirf tarjuma do, koi extra baat nahi. Jumle alag alag line mein rakho:\n\n"+plain.slice(0,8000)}]}]};
+        var r=await window.geminiFetch("gemini-2.5-flash-lite",body);
+        var jj=await r.json();
+        var txt=jj.candidates[0].content.parts.map(function(x){return x.text||""}).join("").trim();
+        if(!txt)throw new Error("empty");
+        var out=escHtml(txt).replace(/\n/g,"<br>");
+        window.__clipTrCache[key]=out;box.innerHTML=out;
+      }catch(e){box.innerHTML=html+"<br><small>Tarjuma nahi hua, original dikha raha hoon.</small>"}
+    };
+    if($("clipTrRoman"))$("clipTrRoman").addEventListener("click",function(){trLang="roman";window.__showClipTranscript(trClip)});
+    if($("clipTrEnglish"))$("clipTrEnglish").addEventListener("click",function(){trLang="english";window.__showClipTranscript(trClip)});
+    if($("clipTrOriginal"))$("clipTrOriginal").addEventListener("click",function(){trLang="original";window.__showClipTranscript(trClip)});
+  })();
   setInterval(function(){var on=!!window.acsIsOwner;$("ytRow").hidden=!on;$("ytStatus").hidden=!on;$("ytClips").style.display=on?"grid":"none"},1000);
   function base(){var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];return eps.length?eps[0].url.replace(/\/$/,""):"https://lafzo-server-export-production.up.railway.app"}
   async function tok(){var u=window.acsAuthUser?window.acsAuthUser():null;if(!u)throw new Error("pehle login karo");return await u.getIdToken()}
@@ -18703,6 +18795,8 @@ requestAnimationFrame(updateSsScroll);
     st.innerHTML="<b>Video check ho rahi hai…</b> transcript nikal raha hai, phir AI sab se viral clips chune ga. 1-2 minute lag sakte hain.";
     try{
       var j=await ytJob("/yt/analyze",{url:link},btn);
+      window.__clipSegs=j.segments||[];window.__clipTrCache={};
+      if(window.__showClipTranscript)window.__showClipTranscript(null);
       st.innerHTML="<b>"+escHtml(j.title||"Video")+"</b> — "+j.clips.length+" viral clips mile. Jo pasand aaye us par tap karo, clip studio mein aa jayegi, captions khud lagenge, style baad mein badal sakte ho.";
       j.clips.forEach(function(c){
         var d=document.createElement("button");d.type="button";d.className="btn";
@@ -18715,6 +18809,7 @@ requestAnimationFrame(updateSsScroll);
             st.innerHTML="<b>Clip studio mein aa gayi.</b> Generate dabao — captions khud lagenge, style badal sakte ho, phir Export karke upload kar do.";
             return;
           }
+          if(window.__showClipTranscript)window.__showClipTranscript(c);
           d.disabled=true;st.innerHTML="<b>Clip kat rahi hai…</b> vertical reel ban rahi hai. Baaki clips bhi tap kar sakte ho, 3 ek sath kategi.";
           try{
             var jr=await ytJob("/yt/clip",{url:link,start:c.start,end:c.end},d);
@@ -18849,5 +18944,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v229 --></body>
+<!-- v230 --></body>
 </html>
