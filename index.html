@@ -7587,34 +7587,6 @@ function acsSnakeReset(){
   var sc=$("expGameScore");if(sc)sc.textContent="Score: 0";
   acsSnakePaintHigh();
 }
-/* v208: auto-play — saanp khud khane ki taraf jata hai, deewaar/jism se bachta hai */
-function acsSnakeAuto(){
-  var g=acsSnake;if(!g||Date.now()<(g.manualUntil||0))return;
-  var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
-  var best=null,bestScore=1e9;
-  for(var i=0;i<dirs.length;i++){
-    var dx=dirs[i][0],dy=dirs[i][1];
-    if(dx===-g.dx&&dy===-g.dy)continue;
-    var nx=g.x+dx,ny=g.y+dy;
-    if(nx<0||ny<0||nx>=g.cols||ny>=g.rows)continue;
-    var hit=false;
-    for(var j=0;j<g.body.length-1;j++){if(g.body[j][0]===nx&&g.body[j][1]===ny){hit=true;break;}}
-    if(hit)continue;
-    var dist=Math.abs(nx-g.food[0])+Math.abs(ny-g.food[1]);
-    /* aage band gali ho to saza do */
-    var exits=0;
-    for(var k=0;k<dirs.length;k++){
-      var ex=nx+dirs[k][0],ey=ny+dirs[k][1];
-      if(ex<0||ey<0||ex>=g.cols||ey>=g.rows)continue;
-      var eh=false;
-      for(var m=0;m<g.body.length-1;m++){if(g.body[m][0]===ex&&g.body[m][1]===ey){eh=true;break;}}
-      if(!eh)exits++;
-    }
-    var sc2=dist+(exits===0?100:exits===1?6:0);
-    if(sc2<bestScore){bestScore=sc2;best=[dx,dy];}
-  }
-  if(best){g.dx=best[0];g.dy=best[1];}
-}
 function acsSnakeFood(){
   var g=acsSnake;
   while(true){
@@ -7641,7 +7613,6 @@ function acsSnakeDraw(){
 }
 function acsSnakeStep(){
   var g=acsSnake;if(!g||g.over)return;
-  acsSnakeAuto();
   g.x+=g.dx;g.y+=g.dy;
   if(g.x<0||g.y<0||g.x>=g.cols||g.y>=g.rows||g.body.some(function(b){return b[0]===g.x&&b[1]===g.y;})){
     g.over=true;acsSnakeDraw();
@@ -7660,7 +7631,6 @@ function acsSnakeStep(){
 function acsSnakeDir(d){
   var g=acsSnake;if(!g)return;
   if(g.over){acsSnakeReset();acsSnakeDraw();return;}
-  g.manualUntil=Date.now()+2500;
   if(d==="left"&&g.dx!==1){g.dx=-1;g.dy=0;}
   else if(d==="right"&&g.dx!==-1){g.dx=1;g.dy=0;}
   else if(d==="up"&&g.dy!==1){g.dx=0;g.dy=-1;}
@@ -18603,5 +18573,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v208 --></body>
+<!-- v209 --></body>
 </html>
