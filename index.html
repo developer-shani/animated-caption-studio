@@ -3141,7 +3141,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
         </div>
         <div class="clips-panel" id="clipsPanel">
           <strong style="font-size:17px">Viral Clips — sirf admin</strong>
-          <p class="note" style="margin:6px 0">YouTube link dalo, AI poori video se 5 sab se viral hisse chune ga. Clip tap karo, oopar preview mein aa jayegi. Phir captions, style, size, position aur export — sab yahin.</p>
+          <p class="note" style="margin:6px 0">YouTube link dalo, AI poori video — shuru, beech, aakhir — se 5 se 8 sab se viral hisse chune ga. Clip tap karo, oopar preview mein aa jayegi. Phir captions, style, size, position aur export — sab yahin.</p>
           <div class="clips-steps">
             <button type="button" data-clip-go="clipsPanel">1 Link</button>
             <button type="button" data-clip-go="ytClips">2 Clips</button>
@@ -18798,6 +18798,27 @@ requestAnimationFrame(updateSsScroll);
       window.__clipSegs=j.segments||[];window.__clipTrCache={};
       if(window.__showClipTranscript)window.__showClipTranscript(null);
       st.innerHTML="<b>"+escHtml(j.title||"Video")+"</b> — "+j.clips.length+" viral clips mile. Jo pasand aaye us par tap karo, clip studio mein aa jayegi, captions khud lagenge, style baad mein badal sakte ho.";
+      if(j.reel&&j.reel.length>=3){
+        var rb=document.createElement("button");rb.type="button";rb.className="btn primary";
+        rb.style.cssText="display:block;width:100%;min-height:56px;font-size:16px;font-weight:900";
+        var tot=j.reel.reduce(function(a,x){return a+(x.end-x.start)},0);
+        rb.textContent="EK REEL BANAO — poori video se "+j.reel.length+" best hissay, hook pehle, boring hata kar ("+tot+"s)";
+        rb.addEventListener("click",async function(){
+          rb.disabled=true;st.innerHTML="<b>Reel ban rahi hai…</b> har hissay ki silence saaf karke merge ho raha hai.";
+          try{
+            var jr=await ytJob("/yt/reel",{url:link,segments:j.reel},rb);
+            var r2=await fetch(base()+jr.download);
+            if(!r2.ok)throw new Error("reel nahi bani, dobara tap karo");
+            var blob=await r2.blob();
+            var file=new File([blob],"lafzo-reel.mp4",{type:"video/mp4"});
+            if(window.acsHandleChosenFiles)window.acsHandleChosenFiles([file]);else loadVideo(file);
+            rb.textContent="REEL TAYYAR — preview mein aa gayi";
+            st.innerHTML="<b>Reel aa gayi.</b> Oopar preview dekho. Ab Captions banao dabao, style/size/position theek karo, phir Export karke upload kar do.";
+          }catch(e){rb.textContent="EK REEL BANAO — dobara try karo";st.innerHTML="<b>"+escHtml(e.message)+"</b>"}
+          rb.disabled=false;
+        });
+        box.appendChild(rb);
+      }
       j.clips.forEach(function(c){
         var d=document.createElement("button");d.type="button";d.className="btn";
         d.style.cssText="text-align:left;display:block;width:100%";
@@ -18944,5 +18965,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v230 --></body>
+<!-- v231 --></body>
 </html>
