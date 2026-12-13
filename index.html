@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v221: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v222: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -6641,7 +6641,7 @@ function encodeWav16k(audio){
   return new Blob([buf],{type:"audio/wav"});
 }
 
-/* v221: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
+/* v222: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
    slow net par upload ka waqt yahin bachta hai. Fail ho to WAV. */
 async function encodeMp3_16k(audio){
   try{
@@ -7211,7 +7211,7 @@ async function transcribeScribe(){
        jawab, randomness nahi. Secondary languages = Urdu video mein
        English lafz (aur ulta) bhi sahi sunai dein. Keyterms NAHI —
        un ka extra kharcha hai, user order: paisa nahi lagana. */
-    /* v221: Quran generator wali setting — temperature/secondary nahi,
+    /* v222: Quran generator wali setting — temperature/secondary nahi,
        seedha model, foran jawab. */
     var res=await scribeUpload(form,key,function(frac){
       setProgress(15+55*frac);
@@ -13625,7 +13625,7 @@ function openStyleSheet(){
       x.classList.toggle("on",x.dataset.f==="quran");});
   }
   buildStyleSheet();
-  /* v221: style kholne/select par window preview se neeche na jaye */
+  /* v222: style kholne/select par window preview se neeche na jaye */
   $("ssGrid").scrollTop=0;
   /* v153: sheet ke andar live preview mirror */
   (function(){
@@ -18629,21 +18629,32 @@ requestAnimationFrame(updateSsScroll);
     });
   }catch(e){}
 })();
-/* v221 YouTube viral clips */
+/* v222 YouTube viral clips */
 (function(){
   var btn=$("ytBtn");if(!btn)return;
   function base(){var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];return eps.length?eps[0].url.replace(/\/$/,""):"https://lafzo-server-export-production.up.railway.app"}
   async function tok(){var u=window.acsAuthUser?window.acsAuthUser():null;if(!u)throw new Error("pehle login karo");return await u.getIdToken()}
   function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+  async function ytJob(path,payload){
+    var r=await fetch(base()+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+await tok()},body:JSON.stringify(payload)});
+    var j=await r.json().catch(function(){return{}});
+    if(!r.ok||!j.jobId)throw new Error(j.error||"kaam shuru nahi hua");
+    for(var i=0;i<90;i++){
+      await new Promise(function(res){setTimeout(res,4000)});
+      var r2=await fetch(base()+"/yt/job/"+j.jobId);
+      var j2=await r2.json().catch(function(){return{}});
+      if(j2.status==="done")return j2.result;
+      if(j2.status==="error")throw new Error(j2.error||"video nahi mili");
+    }
+    throw new Error("bohat waqt lag gaya, dobara try karo");
+  }
   btn.addEventListener("click",async function(){
     var link=$("ytLink").value.trim(),st=$("ytStatus"),box=$("ytClips");
     if(!/youtube\.com|youtu\.be/.test(link)){st.innerHTML="<b>YouTube ka link dalo</b> pehle.";return}
     btn.disabled=true;box.innerHTML="";
     st.innerHTML="<b>Video check ho rahi hai…</b> transcript nikal raha hai, phir AI sab se viral clips chune ga. 1-2 minute lag sakte hain.";
     try{
-      var r=await fetch(base()+"/yt/analyze",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+await tok()},body:JSON.stringify({url:link})});
-      var j=await r.json().catch(function(){return{}});
-      if(!r.ok||!j.clips)throw new Error(j.error||"clips nahi mile");
+      var j=await ytJob("/yt/analyze",{url:link});
       st.innerHTML="<b>"+escHtml(j.title||"Video")+"</b> — "+j.clips.length+" viral clips mile. Jo pasand aaye us par tap karo, clip studio mein aa jayegi, captions khud lagenge, style baad mein badal sakte ho.";
       j.clips.forEach(function(c){
         var d=document.createElement("button");d.type="button";d.className="btn";
@@ -18652,8 +18663,9 @@ requestAnimationFrame(updateSsScroll);
         d.addEventListener("click",async function(){
           d.disabled=true;st.innerHTML="<b>Clip kat rahi hai…</b> vertical reel ban rahi hai.";
           try{
-            var r2=await fetch(base()+"/yt/clip",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+await tok()},body:JSON.stringify({url:link,start:c.start,end:c.end})});
-            if(!r2.ok){var e2=await r2.json().catch(function(){return{}});throw new Error(e2.error||"clip nahi bana")}
+            var jr=await ytJob("/yt/clip",{url:link,start:c.start,end:c.end});
+            var r2=await fetch(base()+jr.download);
+            if(!r2.ok)throw new Error("clip nahi bana");
             var blob=await r2.blob();
             var file=new File([blob],"lafzo-clip.mp4",{type:"video/mp4"});
             if(window.acsHandleChosenFiles)window.acsHandleChosenFiles([file]);else loadVideo(file);
@@ -18668,5 +18680,5 @@ requestAnimationFrame(updateSsScroll);
   });
 })();
 </script>
-<!-- v221 --></body>
+<!-- v222 --></body>
 </html>
