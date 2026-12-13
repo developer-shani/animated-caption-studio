@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v216: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v217: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -5613,11 +5613,11 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
     var cyQ=state.posY*H+(yOff||0);
     var keyCap=keyPxQ*(tpl.qcap||.72);
     if(preQ.length){
-      var topY=cyQ-keyCap/2-W*.075*qScale-topPx*.36;
+      var topY=cyQ-keyCap/2-W*.052*qScale-topPx*.36;
       placeLine(preQ,W/2,topY,gapTop,t,true,false);
       preQ.forEach(function(it){
         qAlpha(it,it.raw===scriptWord?.45:.42,it.raw===scriptWord?.22:.42);
-        if(it.raw===scriptWord)it.y-=scriptPxQ*.34;
+        if(it.raw===scriptWord)it.y-=scriptPxQ*.20;
         drawWord(it,t);
       });
     }
@@ -6634,7 +6634,7 @@ function encodeWav16k(audio){
   return new Blob([buf],{type:"audio/wav"});
 }
 
-/* v216: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
+/* v217: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
    slow net par upload ka waqt yahin bachta hai. Fail ho to WAV. */
 async function encodeMp3_16k(audio){
   try{
@@ -7204,7 +7204,7 @@ async function transcribeScribe(){
        jawab, randomness nahi. Secondary languages = Urdu video mein
        English lafz (aur ulta) bhi sahi sunai dein. Keyterms NAHI —
        un ka extra kharcha hai, user order: paisa nahi lagana. */
-    /* v216: Quran generator wali setting — temperature/secondary nahi,
+    /* v217: Quran generator wali setting — temperature/secondary nahi,
        seedha model, foran jawab. */
     var res=await scribeUpload(form,key,function(frac){
       setProgress(15+55*frac);
@@ -18626,5 +18626,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v216 --></body>
+<!-- v217 --></body>
 </html>
