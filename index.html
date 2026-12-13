@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v218: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v219: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -6634,7 +6634,7 @@ function encodeWav16k(audio){
   return new Blob([buf],{type:"audio/wav"});
 }
 
-/* v218: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
+/* v219: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
    slow net par upload ka waqt yahin bachta hai. Fail ho to WAV. */
 async function encodeMp3_16k(audio){
   try{
@@ -7131,7 +7131,7 @@ function finalizeTranscript(words,conf,note){
   setStatus("<b>Ho gaya!</b> "+words.length+" lafz <b>"+conf.label+"</b> mein timing ke saath mil gaye"+(note||"")+warn+
     ". Preview chala kar dekho — jo lafz ghalat lage, neeche step 5 mein tap karke theek kar do. Phir style chuno aur export karo.");
   seekTo(0);togglePlay(true);
-  if(!$("styleSheet").hidden)setTimeout(acsEnsureStageVisible,450);
+  
   if(typeof runSelfCheck==="function")runSelfCheck(false);
   setTimeout(function(){$("prog").classList.remove("show")},1200);
 }
@@ -7204,7 +7204,7 @@ async function transcribeScribe(){
        jawab, randomness nahi. Secondary languages = Urdu video mein
        English lafz (aur ulta) bhi sahi sunai dein. Keyterms NAHI —
        un ka extra kharcha hai, user order: paisa nahi lagana. */
-    /* v218: Quran generator wali setting — temperature/secondary nahi,
+    /* v219: Quran generator wali setting — temperature/secondary nahi,
        seedha model, foran jawab. */
     var res=await scribeUpload(form,key,function(frac){
       setProgress(15+55*frac);
@@ -13618,10 +13618,8 @@ function openStyleSheet(){
       x.classList.toggle("on",x.dataset.f==="quran");});
   }
   buildStyleSheet();
-  document.querySelector(".stage-wrap").scrollIntoView({behavior:"smooth",block:"start"});
-  /* sheet hamesha oopar se khule — sab se popular styles sab se pehle dikhen */
+  /* v219: style kholne/select par window preview se neeche na jaye */
   $("ssGrid").scrollTop=0;
-  setTimeout(acsEnsureStageVisible,450);
   /* v153: sheet ke andar live preview mirror */
   (function(){
     var pv=$("ssPreview");if(!pv)return;
@@ -18626,5 +18624,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v218 --></body>
+<!-- v219 --></body>
 </html>
