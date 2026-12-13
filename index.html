@@ -2692,7 +2692,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/image-edit" class="menu-admin" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
@@ -2781,7 +2781,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/image-edit" class="menu-admin" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
@@ -18734,6 +18734,13 @@ var img=null,srcStats=null,refStats=null,refName="";
 var P={intensity:70,brightness:0,contrast:0,saturation:0,warmth:0};
 var presets=[
  {n:"Original",m:null},
+ {n:"Deadpool Red",m:[0.381,0.351,0.377],s:[0.242,0.262,0.265],c:["#1b0909","#3c0e11","#5e252e","#87515f","#a28a88","#cacad2","#7f8595","#34424f","#131c23","#070c0f"]},
+ {n:"Gone Girl Dark",m:[0.174,0.163,0.171],s:[0.128,0.133,0.135],c:["#727268","#524c4e","#271c1a","#230c16","#331c2c","#524a55","#82969d","#495b5d","#222a2c","#0c1013"]},
+ {n:"Warm Bedroom",m:[0.272,0.207,0.189],s:[0.168,0.165,0.167],c:["#0d0908","#2b1919","#70514f","#b28e90","#d2aca9","#c8c2b6","#99968d","#232b1e","#272018","#3f2116"]},
+ {n:"Blue Doorway",m:[0.211,0.229,0.277],s:[0.181,0.181,0.183],c:["#2d3b48","#747a86","#1f2533","#1d3444","#53637c","#b8b9ab","#9bc3b8","#a88d9e","#07111b","#143449"]},
+ {n:"American Psycho",m:[0.467,0.43,0.442],s:[0.2,0.216,0.228],c:["#2d262d","#69625c","#707686","#cccedb","#fbebeb","#bca198","#6f4d4b","#452822","#240e11","#0d0709"]},
+ {n:"Mad Hatter Autumn",m:[0.429,0.255,0.162],s:[0.227,0.186,0.156],c:["#c98011","#cd595a","#750616","#642013","#a73906","#bd654d","#c7aa9a","#9a9460","#855f0e","#302f1a"]},
+ {n:"Red Roses",m:[0.301,0.1,0.122],s:[0.16,0.174,0.184],c:["#e2a8b4","#af6b84","#78404b","#4c2329","#341211","#2b0206","#490305","#7b0305","#87031a","#b90f3e"]},
  {n:"Teal Orange Film",m:[.42,.48,.50],s:[.24,.22,.20],c:["#0f3b3f","#1b6a6e","#d9a05b","#f2c184","#7a3b1e"]},
  {n:"Golden Hour",m:[.58,.46,.32],s:[.24,.20,.17],c:["#3a2410","#8a5a24","#e2a63d","#f4c96a","#fff0d0"]},
  {n:"Vintage Film",m:[.52,.46,.38],s:[.19,.18,.16],c:["#2e2620","#6b5844","#a68a64","#d8c8a8","#f0e6d2"]},
@@ -18787,6 +18794,7 @@ document.addEventListener("DOMContentLoaded",function(){
  var pal=$("iePalettes");
  presets.forEach(function(p){
   var btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent=p.n;
+  if(p.c)btn.style.cssText="background:linear-gradient(90deg,"+p.c.join(",")+");color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.25)";
   btn.onclick=function(){
    bwMode=!!p.bw;
    refStats=p.m?{mean:p.m,std:p.s}:null;refName=p.n;
@@ -18831,5 +18839,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v227 --></body>
+<!-- v228 --></body>
 </html>
