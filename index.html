@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v212: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v213: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -7607,6 +7607,7 @@ function acsExpOverlaySet(p,label){
   $("expOverlayBar").style.width=pct+"%";
   var rf=$("expRingFill");if(rf)rf.style.strokeDashoffset=(502.65*(1-pct/100)).toFixed(1);
   acsExpLastP=p;
+  if(label){var sub2=$("expOverlaySub");if(sub2)sub2.textContent=label;}
   var eta=$("expOverlayEta");
   if(eta){
     if(p>0.03&&acsExpT0)acsExpEtaPaint();
@@ -13054,7 +13055,7 @@ window.acsWebCodecsExport=async function(opts){
     throw new Error("captions frame mein nazar nahi aa rahe — style ya caption rang check karke dobara export karo");
   var W=cv.width,H=cv.height,fps=30;
   var scale=(W*H)/(1080*1920);
-  var bitrate=Math.round(Math.max(4000000,(green?10000000:16000000)*scale)); /* v146 quality */
+  var bitrate=Math.round(Math.max(4000000,(green?8000000:10000000)*scale)); /* v146 quality */
   var vCfg=null;
   var codecs=["avc1.64002a","avc1.640028","avc1.4d402a","avc1.42002a","avc1.42E01E"];
   var hwModes=["prefer-hardware","no-preference","prefer-software"];
@@ -13130,15 +13131,15 @@ window.acsWebCodecsExport=async function(opts){
   }
   async function drain(){
     var t0=Date.now();
-    while(vEnc.encodeQueueSize>14){
+    while(vEnc.encodeQueueSize>30){
       if(encErr)throw encErr;
       if(Date.now()-t0>30000)throw new Error("encoder ruk gaya");
-      await acsSleep(15);
+      await acsSleep(5);
     }
   }
   function encodeFrame(tsUs){
     var frame=new VideoFrame(cv,{timestamp:tsUs,duration:Math.round(1000000/fps)});
-    vEnc.encode(frame,{keyFrame:framesDone%30===0});
+    vEnc.encode(frame,{keyFrame:framesDone%60===0});
     frame.close();framesDone++;
     if(encErr)throw encErr;
   }
@@ -13178,13 +13179,13 @@ window.acsWebCodecsExport=async function(opts){
           var ready=!video.seeking&&video.readyState>=2&&!!video.videoWidth;
           /* seek mukammal ho jaye to wahi frame qabool hai, chahe source
              video ke fps ki wajah se waqt thora idhar udhar ho */
-          if(ready&&(seekDone||Math.abs(video.currentTime-targetT)<=0.02))
+          if(ready&&(seekDone||Math.abs(video.currentTime-targetT)<=0.034))
             return true;
           if(!video.seeking&&!seekDone&&
              (Math.abs(video.currentTime-targetT)>0.02||video.readyState<2)){
             try{video.currentTime=targetT}catch(e){return false}
           }
-          await acsSleep(12);
+          await acsSleep(4);
         }
         return !video.seeking&&video.readyState>=2&&!!video.videoWidth;
       }finally{
@@ -13211,15 +13212,15 @@ window.acsWebCodecsExport=async function(opts){
       if(i%10===9||i===totalFrames-1||Date.now()-lastProgAt>1000){
         lastProgAt=Date.now();
         onProgress((i+1)/totalFrames,green
-          ?"Green-screen MP4 ban raha hai — smooth frame-by-frame…"
-          :"Smooth MP4 ban raha hai — frame-by-frame, lag ke baghair…");
+          ?"Green-screen video ban rahi hai…"
+          :"Captions video par lag rahe hain…");
         await drain();await acsSleep(0);
       }
     }
     if(framesDone<totalFrames)
       throw new Error("video ke frames adhoore encode hue");
     encodeAudioUntil(dur);
-    onProgress(0.99,"MP4 file mukammal ho rahi hai…");
+    onProgress(0.99,"Aakhri hissa — file mukammal ho rahi hai…");
     await Promise.race([vEnc.flush(),
       acsSleep(240000).then(function(){throw new Error("encoder flush timeout")})]);
     if(aEnc)await aEnc.flush();
@@ -16172,7 +16173,7 @@ requestAnimationFrame(updateSsScroll);
       }
       async function drain(){
         var t0=Date.now();
-        while(vEnc.encodeQueueSize>14){
+        while(vEnc.encodeQueueSize>30){
           if(encErr)throw encErr;
           if(Date.now()-t0>30000)throw new Error("encoder ruk gaya");
           await acsSleep(15);
@@ -18521,6 +18522,7 @@ requestAnimationFrame(updateSsScroll);
     </div>
     <div class="exp-overlay-bar"><i id="expOverlayBar"></i></div>
     <div class="exp-overlay-eta" id="expOverlayEta">Tayyar ho raha hai…</div>
+    <div class="exp-overlay-stage" id="expOverlaySub" style="font-size:16px;font-weight:700;color:#f4c96a;margin-top:6px">Tayyar ho raha hai…</div>
     <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
     <div id="expBackAsk" hidden style="margin:12px 0;padding:14px;border:1px solid rgba(244,201,106,.4);border-radius:14px;background:rgba(244,201,106,.08);text-align:center">
       <b>Export chal rahi hai</b>
@@ -18609,5 +18611,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v212 --></body>
+<!-- v213 --></body>
 </html>
