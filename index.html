@@ -2692,6 +2692,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/image-edit" class="menu-admin" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
@@ -2780,6 +2781,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
     <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/image-edit" class="menu-admin" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
@@ -4089,6 +4091,32 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   </div>
 </div>
 
+<div class="modal-backdrop" id="ieModal" data-owner-only role="dialog" aria-label="Image Edit">
+  <div class="sheet admin-sheet">
+    <div class="sheet-head">
+      <div><h3>Image Edit</h3><p>Sirf admin ke liye — palette / film frame ke rang apni image par lagao.</p></div>
+      <div class="spacer"></div>
+      <button class="sheet-close" id="ieClose" aria-label="Image Edit band karo">✕</button>
+    </div>
+    <div class="sheet-body">
+        <h4 class="adm-h">Image Edit — sirf admin</h4>
+        <p class="note">Apni image upload karo, phir kisi film frame / palette wali image se rang copy karo ya ready film palette chuno. Zyada/kam slider se adjust karo, phir download kar lo.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <label class="btn primary" style="cursor:pointer">1. Apni image upload<input id="ieFile" type="file" accept="image/*" hidden></label>
+          <label class="btn" style="cursor:pointer">2. Palette / film frame upload<input id="ieRef" type="file" accept="image/*" hidden></label>
+        </div>
+        <div id="iePalettes" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"></div>
+        <div id="ieStrip" style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0"></div>
+        <canvas id="ieCanvas" style="width:100%;max-height:55vh;object-fit:contain;background:#111;border-radius:12px"></canvas>
+        <div id="ieSliders"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn" id="ieReset" type="button">Reset</button>
+          <button class="btn primary" id="ieDownload" type="button">Edited image download karo</button>
+        </div>
+        <p class="note" id="ieStatus">Pehle apni image upload karo.</p>
+    </div>
+  </div>
+</div>
 <div class="modal-backdrop" id="adminModal" data-owner-only role="dialog" aria-label="Admin">
   <div class="sheet admin-sheet">
     <div class="sheet-head">
@@ -4107,7 +4135,6 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <button type="button" data-adm-tab="bugs">Bug reports</button>
           <button type="button" data-adm-tab="numbers">WhatsApp numbers</button>
           <button type="button" data-adm-tab="settings">Settings</button>
-          <button type="button" data-adm-tab="imageedit">Image Edit</button>
           <p class="side-eyebrow">Website</p>
           <a href="#/">Home</a>
           <a href="#/studio">Studio</a>
@@ -4138,23 +4165,6 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         </div>
 
         
-            </section>
-            <section class="admin-panel" data-adm-panel="imageedit">
-        <h4 class="adm-h">Image Edit — sirf admin</h4>
-        <p class="note">Apni image upload karo, phir kisi film frame / palette wali image se rang copy karo ya ready film palette chuno. Zyada/kam slider se adjust karo, phir download kar lo.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-          <label class="btn primary" style="cursor:pointer">1. Apni image upload<input id="ieFile" type="file" accept="image/*" hidden></label>
-          <label class="btn" style="cursor:pointer">2. Palette / film frame upload<input id="ieRef" type="file" accept="image/*" hidden></label>
-        </div>
-        <div id="iePalettes" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"></div>
-        <div id="ieStrip" style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0"></div>
-        <canvas id="ieCanvas" style="width:100%;max-height:55vh;object-fit:contain;background:#111;border-radius:12px"></canvas>
-        <div id="ieSliders"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-          <button class="btn" id="ieReset" type="button">Reset</button>
-          <button class="btn primary" id="ieDownload" type="button">Edited image download karo</button>
-        </div>
-        <p class="note" id="ieStatus">Pehle apni image upload karo.</p>
             </section>
             <section class="admin-panel" data-adm-panel="users">
         <h4 class="adm-h">Saare users — Firestore (acs_users)</h4>
@@ -18769,6 +18779,11 @@ function process(cv){
 function loadFile(file,cb){var im=new Image();im.onload=function(){cb(im)};im.src=URL.createObjectURL(file)}
 document.addEventListener("DOMContentLoaded",function(){
  if(!$("ieFile"))return;
+ function ieOpen(){if(window.acsIsOwner)$("ieModal").classList.add("open")}
+ document.querySelectorAll("#menuImageEdit").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();ieOpen()})});
+ $("ieClose").onclick=function(){$("ieModal").classList.remove("open")};
+ $("ieModal").addEventListener("click",function(e){if(e.target===$("ieModal"))$("ieModal").classList.remove("open")});
+ if(location.hash==="#/image-edit")setTimeout(ieOpen,600);
  var pal=$("iePalettes");
  presets.forEach(function(p){
   var btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent=p.n;
@@ -18816,5 +18831,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v226 --></body>
+<!-- v227 --></body>
 </html>
