@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v214: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v215: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -6594,8 +6594,7 @@ function preloadWhisper(){
     if(!state.hasVideo)return;
     /* Fast model key hai to wahi chalega — 80 MB model fazool download nahi.
        Key na ho to button Free model par hi jata hai, is liye preload karo. */
-    if(transcribeEngine!=="whisper"&&$("scribeKey").value.trim())return;
-    getWhisperTranscriber(langConf()).catch(function(){});
+    getWhisperTranscriber(langConf(),true).catch(function(){});
   }catch(e){}
 }
 function trimSilence(audio){
@@ -6635,7 +6634,7 @@ function encodeWav16k(audio){
   return new Blob([buf],{type:"audio/wav"});
 }
 
-/* v214: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
+/* v215: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
    slow net par upload ka waqt yahin bachta hai. Fail ho to WAV. */
 async function encodeMp3_16k(audio){
   try{
@@ -6942,7 +6941,7 @@ async function correctThenFinalize(words,conf,note){
     var key="";
     try{key=(typeof geminiKey==="function"?geminiKey():"")}catch(e){}
     var toggle=document.getElementById("aiFixToggle");
-    if((!toggle||toggle.checked)&&conf.roman){
+    if((!toggle||toggle.checked)&&conf.roman&&!conf.fastSkip){
       setStatus("<b>AI lafz check kar raha hai…</b> ghalat lafz context dekh kar theek ho rahe hain.");
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.95,"AI lafz check kar raha hai…");
       words=await aiFixWords(words,conf);
@@ -7205,10 +7204,8 @@ async function transcribeScribe(){
        jawab, randomness nahi. Secondary languages = Urdu video mein
        English lafz (aur ulta) bhi sahi sunai dein. Keyterms NAHI —
        un ka extra kharcha hai, user order: paisa nahi lagana. */
-    form.append("temperature","0");
-    var secondary=conf.scribe==="urd"||conf.scribe==="hin"?["eng"]
-      :conf.scribe==="eng"?["urd"]:["urd","eng","hin"];
-    secondary.forEach(function(code){form.append("secondary_language_codes",code)});
+    /* v215: Quran generator wali setting — temperature/secondary nahi,
+       seedha model, foran jawab. */
     var res=await scribeUpload(form,key,function(frac){
       setProgress(15+55*frac);
       if(frac>=1){
@@ -7264,7 +7261,7 @@ async function transcribeScribe(){
         cur+=dur;
       });
     });
-    effConf=Object.assign({},effConf,{studio:true});
+    effConf=Object.assign({},effConf,{studio:true,fastSkip:true});
     words=cleanWords(words,effConf);
     if(!words.length){
       var noSpeech=new Error("Fast model ko awaz samajh nahi aayi — video mein saaf bolna zaroori hai");
@@ -18629,5 +18626,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v214 --></body>
+<!-- v215 --></body>
 </html>
