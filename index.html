@@ -4107,6 +4107,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
           <button type="button" data-adm-tab="bugs">Bug reports</button>
           <button type="button" data-adm-tab="numbers">WhatsApp numbers</button>
           <button type="button" data-adm-tab="settings">Settings</button>
+          <button type="button" data-adm-tab="imageedit">Image Edit</button>
           <p class="side-eyebrow">Website</p>
           <a href="#/">Home</a>
           <a href="#/studio">Studio</a>
@@ -4137,6 +4138,23 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         </div>
 
         
+            </section>
+            <section class="admin-panel" data-adm-panel="imageedit">
+        <h4 class="adm-h">Image Edit — sirf admin</h4>
+        <p class="note">Apni image upload karo, phir kisi film frame / palette wali image se rang copy karo ya ready film palette chuno. Zyada/kam slider se adjust karo, phir download kar lo.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <label class="btn primary" style="cursor:pointer">1. Apni image upload<input id="ieFile" type="file" accept="image/*" hidden></label>
+          <label class="btn" style="cursor:pointer">2. Palette / film frame upload<input id="ieRef" type="file" accept="image/*" hidden></label>
+        </div>
+        <div id="iePalettes" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"></div>
+        <div id="ieStrip" style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0"></div>
+        <canvas id="ieCanvas" style="width:100%;max-height:55vh;object-fit:contain;background:#111;border-radius:12px"></canvas>
+        <div id="ieSliders"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn" id="ieReset" type="button">Reset</button>
+          <button class="btn primary" id="ieDownload" type="button">Edited image download karo</button>
+        </div>
+        <p class="note" id="ieStatus">Pehle apni image upload karo.</p>
             </section>
             <section class="admin-panel" data-adm-panel="users">
         <h4 class="adm-h">Saare users — Firestore (acs_users)</h4>
@@ -18698,5 +18716,105 @@ requestAnimationFrame(updateSsScroll);
   });
 })();
 </script>
-<!-- v225 --></body>
+
+<script>
+/* v226 admin Image Edit: palette/frame color grade on own image */
+(function(){
+var img=null,srcStats=null,refStats=null,refName="";
+var P={intensity:70,brightness:0,contrast:0,saturation:0,warmth:0};
+var presets=[
+ {n:"Original",m:null},
+ {n:"Teal Orange Film",m:[.42,.48,.50],s:[.24,.22,.20],c:["#0f3b3f","#1b6a6e","#d9a05b","#f2c184","#7a3b1e"]},
+ {n:"Golden Hour",m:[.58,.46,.32],s:[.24,.20,.17],c:["#3a2410","#8a5a24","#e2a63d","#f4c96a","#fff0d0"]},
+ {n:"Vintage Film",m:[.52,.46,.38],s:[.19,.18,.16],c:["#2e2620","#6b5844","#a68a64","#d8c8a8","#f0e6d2"]},
+ {n:"Cool Cinematic",m:[.38,.44,.54],s:[.20,.21,.23],c:["#101c2c","#274b6d","#5b84a8","#a8c4dc","#e8f2fa"]},
+ {n:"Warm Portrait",m:[.56,.44,.36],s:[.22,.19,.17],c:["#33201a","#7a4a38","#c08a6a","#e8c4a8","#faf0e6"]},
+ {n:"Black White",m:[.48,.48,.48],s:[.24,.24,.24],c:["#000","#444","#888","#ccc","#fff"],bw:1},
+ {n:"Moody Dark",m:[.34,.36,.38],s:[.20,.20,.20],c:["#0a0c0e","#242a30","#4a545e","#8a949e","#d8dee4"]},
+ {n:"Bright Clean",m:[.56,.56,.54],s:[.20,.20,.20],c:["#8a949e","#c4ccd4","#e8ecef","#f6f8fa","#ffffff"]}
+];
+var bwMode=false;
+function $(id){return document.getElementById(id)}
+function strip(colors){$("ieStrip").innerHTML=(colors||[]).map(function(c){return '<i style="flex:1;background:'+c+'"></i>'}).join("")}
+function render(){
+ var cv=$("ieCanvas");if(!img||!cv)return;
+ var cap=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));
+ cv.width=Math.round(img.naturalWidth*cap);cv.height=Math.round(img.naturalHeight*cap);
+ process(cv);
+}
+function process(cv){
+ var x=cv.getContext("2d",{willReadFrequently:true});
+ x.drawImage(img,0,0,cv.width,cv.height);
+ var d=x.getImageData(0,0,cv.width,cv.height),px=d.data;
+ var k=P.intensity/100,br=P.brightness/100,ct=1+P.contrast/100,sat=1+P.saturation/100,wa=P.warmth/100;
+ var sm=srcStats?srcStats.mean:[.45,.45,.45],ss=srcStats?srcStats.std:[.22,.22,.22];
+ for(var i=0;i<px.length;i+=4){
+  var r=px[i]/255,g=px[i+1]/255,b=px[i+2]/255;
+  if(refStats){
+   var ratio=[0,1,2].map(function(ch){return Math.min(1.35,Math.max(.7,refStats.std[ch]/Math.max(.02,ss[ch])))});
+   var shift=[0,1,2].map(function(ch){return Math.min(.2,Math.max(-.2,refStats.mean[ch]-sm[ch]))});
+   var mr=(r-sm[0])*ratio[0]+sm[0]+shift[0],mg=(g-sm[1])*ratio[1]+sm[1]+shift[1],mb=(b-sm[2])*ratio[2]+sm[2]+shift[2];
+   r=r+(mr-r)*k;g=g+(mg-g)*k;b=b+(mb-b)*k;
+  }
+  if(bwMode){var lum=.2126*r+.7152*g+.0722*b;r=r+(lum-r)*k;g=g+(lum-g)*k;b=b+(lum-b)*k}
+  r*=1+br;g*=1+br;b*=1+br;
+  r=(r-.5)*ct+.5;g=(g-.5)*ct+.5;b=(b-.5)*ct+.5;
+  var l=.2126*r+.7152*g+.0722*b;
+  r=l+(r-l)*sat;g=l+(g-l)*sat;b=l+(b-l)*sat;
+  r+=wa*.08;b-=wa*.08;
+  px[i]=Math.max(0,Math.min(255,r*255));px[i+1]=Math.max(0,Math.min(255,g*255));px[i+2]=Math.max(0,Math.min(255,b*255));
+ }
+ x.putImageData(d,0,0);
+}
+function loadFile(file,cb){var im=new Image();im.onload=function(){cb(im)};im.src=URL.createObjectURL(file)}
+document.addEventListener("DOMContentLoaded",function(){
+ if(!$("ieFile"))return;
+ var pal=$("iePalettes");
+ presets.forEach(function(p){
+  var btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent=p.n;
+  btn.onclick=function(){
+   bwMode=!!p.bw;
+   refStats=p.m?{mean:p.m,std:p.s}:null;refName=p.n;
+   strip(p.c||[]);render();
+   $("ieStatus").textContent=p.m?("Palette lag gaya: "+p.n+" — Intensity se zyada/kam karo."):"Original rang wapas aa gaye.";
+  };
+  pal.appendChild(btn);
+ });
+ [["intensity","Palette zyada / kam",0,100],["brightness","Brightness",-50,50],["contrast","Contrast",-50,50],["saturation","Rang tez / halke",-100,100],["warmth","Warm / Cool",-100,100]].forEach(function(cfg){
+  var row=document.createElement("label");row.style.cssText="display:block;margin:10px 0;font-size:13px";
+  row.innerHTML=cfg[1]+' <b id="ieV_'+cfg[0]+'">'+P[cfg[0]]+'</b><input type="range" min="'+cfg[2]+'" max="'+cfg[3]+'" value="'+P[cfg[0]]+'" style="width:100%">';
+  row.querySelector("input").addEventListener("input",function(e){P[cfg[0]]=+e.target.value;$("ieV_"+cfg[0]).textContent=e.target.value;render()});
+  $("ieSliders").appendChild(row);
+ });
+ $("ieFile").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  loadFile(f,function(im){img=im;srcStats=window.gradeStatsFrom?gradeStatsFrom(im,im.naturalWidth,im.naturalHeight):null;render();
+   $("ieStatus").textContent="Image aa gayi ("+im.naturalWidth+"x"+im.naturalHeight+"). Ab palette chuno ya film frame upload karo.";});
+ });
+ $("ieRef").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  loadFile(f,function(im){
+   var st=window.gradeStatsFrom?gradeStatsFrom(im,im.naturalWidth,im.naturalHeight):null;
+   if(!st){$("ieStatus").textContent="Is frame se rang nahi mile, doosri image try karo.";return}
+   refStats=st;bwMode=false;refName="tumhara frame";strip(st.palette);render();
+   $("ieStatus").textContent="Frame ke rang tumhari image par lag gaye. Intensity se zyada/kam karo.";
+  });
+ });
+ $("ieReset").onclick=function(){refStats=null;bwMode=false;P={intensity:70,brightness:0,contrast:0,saturation:0,warmth:0};
+  document.querySelectorAll("#ieSliders input").forEach(function(inp,i){inp.value=[70,0,0,0,0][i]});
+  ["intensity","brightness","contrast","saturation","warmth"].forEach(function(k2){$("ieV_"+k2).textContent=P[k2]});
+  strip([]);render();$("ieStatus").textContent="Reset ho gaya — original image.";};
+ $("ieDownload").onclick=function(){
+  if(!img){$("ieStatus").textContent="Pehle apni image upload karo.";return}
+  var cv=document.createElement("canvas");cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+  process(cv);
+  cv.toBlob(function(blob){
+   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lafzo-edited-image.jpg";a.click();
+   $("ieStatus").textContent="Download ho gayi — full size "+cv.width+"x"+cv.height+".";
+  },"image/jpeg",.95);
+ };
+});
+})();
+</script>
+<!-- v226 --></body>
 </html>
