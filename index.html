@@ -18682,13 +18682,15 @@ requestAnimationFrame(updateSsScroll);
     var r=await fetch(base()+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+await tok()},body:JSON.stringify(payload)});
     var j=await r.json().catch(function(){return{}});
     if(!r.ok||!j.jobId)throw new Error(j.error||"kaam shuru nahi hua");
-    var t0=Date.now();
-    for(var i=0;i<90;i++){
+    var t0=Date.now(),lastStatus="pending";
+    for(var i=0;i<300;i++){
       await new Promise(function(res){setTimeout(res,2000)});
-      if(btn){var el=(Date.now()-t0)/1000;var pct=Math.min(95,Math.round(8+el*0.75));
-        ytProgress(btn,pct,path.indexOf("clip")>=0?"Clip kat rahi hai":"Video check ho rahi hai")}
-      var r2=await fetch(base()+"/yt/job/"+j.jobId);
-      var j2=await r2.json().catch(function(){return{}});
+      if(btn){var el=(Date.now()-t0)/1000;var pct=Math.min(95,Math.round(8+el*0.45));
+        var lbl=lastStatus==="pending"?"Queue mein hai, number aane wala hai":(path.indexOf("clip")>=0?"Clip kat rahi hai":"Video check ho rahi hai");
+        ytProgress(btn,pct,lbl)}
+      var j2={};
+      try{var r2=await fetch(base()+"/yt/job/"+j.jobId);j2=await r2.json().catch(function(){return{}})}catch(e){continue}
+      if(j2.status)lastStatus=j2.status;
       if(j2.status==="done")return j2.result;
       if(j2.status==="error")throw new Error(j2.error||"video nahi mili");
     }
@@ -18706,17 +18708,25 @@ requestAnimationFrame(updateSsScroll);
         var d=document.createElement("button");d.type="button";d.className="btn";
         d.style.cssText="text-align:left;display:block;width:100%";
         d.innerHTML="<b>"+escHtml(c.title)+"</b> · "+fmt(c.start)+"–"+fmt(c.end)+" ("+(c.end-c.start)+"s) · Viral score "+c.score+"<br><small>"+escHtml(c.why)+"</small>";
+        var origHtml=d.innerHTML,cachedFile=null;
         d.addEventListener("click",async function(){
-          d.disabled=true;st.innerHTML="<b>Clip kat rahi hai…</b> vertical reel ban rahi hai.";
+          if(cachedFile){
+            if(window.acsHandleChosenFiles)window.acsHandleChosenFiles([cachedFile]);else loadVideo(cachedFile);
+            st.innerHTML="<b>Clip studio mein aa gayi.</b> Generate dabao — captions khud lagenge, style badal sakte ho, phir Export karke upload kar do.";
+            return;
+          }
+          d.disabled=true;st.innerHTML="<b>Clip kat rahi hai…</b> vertical reel ban rahi hai. Baaki clips bhi tap kar sakte ho, 3 ek sath kategi.";
           try{
             var jr=await ytJob("/yt/clip",{url:link,start:c.start,end:c.end},d);
             var r2=await fetch(base()+jr.download);
-            if(!r2.ok)throw new Error("clip nahi bana");
+            if(!r2.ok)throw new Error("clip nahi bana, dobara tap karo");
             var blob=await r2.blob();
-            var file=new File([blob],"lafzo-clip.mp4",{type:"video/mp4"});
-            if(window.acsHandleChosenFiles)window.acsHandleChosenFiles([file]);else loadVideo(file);
+            cachedFile=new File([blob],"lafzo-clip-"+fmt(c.start).replace(":","-")+".mp4",{type:"video/mp4"});
+            d.innerHTML=origHtml+"<br><small><b>Tayyar hai — tap karo, studio mein khul jayegi</b></small>";
+            d.style.background="";d.style.color="";
+            if(window.acsHandleChosenFiles)window.acsHandleChosenFiles([cachedFile]);else loadVideo(cachedFile);
             st.innerHTML="<b>Clip aa gayi.</b> Ab Generate dabao — captions khud lagenge. Style oopar se badal sakte ho, phir Export karke upload kar do.";
-          }catch(e){st.innerHTML="<b>"+escHtml(e.message)+"</b>"}
+          }catch(e){d.innerHTML=origHtml;d.style.background="";d.style.color="";st.innerHTML="<b>"+escHtml(e.message)+"</b>"}
           d.disabled=false;
         });
         box.appendChild(d);
@@ -18839,5 +18849,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v228 --></body>
+<!-- v229 --></body>
 </html>
