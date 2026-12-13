@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v222: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v223: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -3144,12 +3144,12 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
         <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.webm,.m4v" multiple aria-label="Apni videos chuno — aik ya 2 se 4 aik saath">
         <span class="choose-hint">MP4, MOV, WebM best hai.</span>
       </div>
-      <div class="field-row" style="margin-top:10px">
+      <div class="field-row" id="ytRow" hidden style="margin-top:10px">
         <label class="lbl" for="ytLink">YouTube link</label>
         <input type="url" id="ytLink" style="flex:1;min-width:200px" placeholder="YouTube video ka link dalo — viral clips khud niklenge" aria-label="YouTube video link">
         <button class="btn primary" id="ytBtn" type="button">Viral clips nikalo</button>
       </div>
-      <div class="status" id="ytStatus" style="margin-top:6px"></div>
+      <div class="status" id="ytStatus" hidden style="margin-top:6px"></div>
       <div id="ytClips" style="display:grid;gap:8px;margin-top:8px"></div>
       <div class="queue-box" id="videoQueue" hidden>
         <h3>Video queue</h3>
@@ -6641,7 +6641,7 @@ function encodeWav16k(audio){
   return new Blob([buf],{type:"audio/wav"});
 }
 
-/* v222: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
+/* v223: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
    slow net par upload ka waqt yahin bachta hai. Fail ho to WAV. */
 async function encodeMp3_16k(audio){
   try{
@@ -7211,7 +7211,7 @@ async function transcribeScribe(){
        jawab, randomness nahi. Secondary languages = Urdu video mein
        English lafz (aur ulta) bhi sahi sunai dein. Keyterms NAHI —
        un ka extra kharcha hai, user order: paisa nahi lagana. */
-    /* v222: Quran generator wali setting — temperature/secondary nahi,
+    /* v223: Quran generator wali setting — temperature/secondary nahi,
        seedha model, foran jawab. */
     var res=await scribeUpload(form,key,function(frac){
       setProgress(15+55*frac);
@@ -13625,7 +13625,7 @@ function openStyleSheet(){
       x.classList.toggle("on",x.dataset.f==="quran");});
   }
   buildStyleSheet();
-  /* v222: style kholne/select par window preview se neeche na jaye */
+  /* v223: style kholne/select par window preview se neeche na jaye */
   $("ssGrid").scrollTop=0;
   /* v153: sheet ke andar live preview mirror */
   (function(){
@@ -18629,9 +18629,10 @@ requestAnimationFrame(updateSsScroll);
     });
   }catch(e){}
 })();
-/* v222 YouTube viral clips */
+/* v223 YouTube viral clips */
 (function(){
   var btn=$("ytBtn");if(!btn)return;
+  setInterval(function(){var on=!!window.acsIsOwner;$("ytRow").hidden=!on;$("ytStatus").hidden=!on;$("ytClips").style.display=on?"grid":"none"},1000);
   function base(){var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];return eps.length?eps[0].url.replace(/\/$/,""):"https://lafzo-server-export-production.up.railway.app"}
   async function tok(){var u=window.acsAuthUser?window.acsAuthUser():null;if(!u)throw new Error("pehle login karo");return await u.getIdToken()}
   function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -18680,5 +18681,5 @@ requestAnimationFrame(updateSsScroll);
   });
 })();
 </script>
-<!-- v222 --></body>
+<!-- v223 --></body>
 </html>
