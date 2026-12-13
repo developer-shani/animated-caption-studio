@@ -7580,9 +7580,40 @@ function acsExpOverlaySet(p,label){
 function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;if(acsExpTick){clearInterval(acsExpTick);acsExpTick=null;}acsSnakeStop();}
 /* v132: Snake mini-game export/analyze overlay mein */
 var acsSnakeTimer=null,acsSnake=null;
+function acsSnakeHigh(){try{return parseInt(lsGet("lafzo_snake_high")||"0",10)||0;}catch(e){return 0;}}
+function acsSnakePaintHigh(){var h=$("expGameHigh");if(h)h.textContent="Highest Score: "+acsSnakeHigh();}
 function acsSnakeReset(){
-  acsSnake={x:10,y:6,dx:1,dy:0,body:[[10,6],[9,6],[8,6]],food:[15,6],score:0,cols:20,rows:12};
+  acsSnake={x:10,y:6,dx:1,dy:0,body:[[10,6],[9,6],[8,6]],food:[15,6],score:0,cols:20,rows:12,manualUntil:0};
   var sc=$("expGameScore");if(sc)sc.textContent="Score: 0";
+  acsSnakePaintHigh();
+}
+/* v208: auto-play — saanp khud khane ki taraf jata hai, deewaar/jism se bachta hai */
+function acsSnakeAuto(){
+  var g=acsSnake;if(!g||Date.now()<(g.manualUntil||0))return;
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  var best=null,bestScore=1e9;
+  for(var i=0;i<dirs.length;i++){
+    var dx=dirs[i][0],dy=dirs[i][1];
+    if(dx===-g.dx&&dy===-g.dy)continue;
+    var nx=g.x+dx,ny=g.y+dy;
+    if(nx<0||ny<0||nx>=g.cols||ny>=g.rows)continue;
+    var hit=false;
+    for(var j=0;j<g.body.length-1;j++){if(g.body[j][0]===nx&&g.body[j][1]===ny){hit=true;break;}}
+    if(hit)continue;
+    var dist=Math.abs(nx-g.food[0])+Math.abs(ny-g.food[1]);
+    /* aage band gali ho to saza do */
+    var exits=0;
+    for(var k=0;k<dirs.length;k++){
+      var ex=nx+dirs[k][0],ey=ny+dirs[k][1];
+      if(ex<0||ey<0||ex>=g.cols||ey>=g.rows)continue;
+      var eh=false;
+      for(var m=0;m<g.body.length-1;m++){if(g.body[m][0]===ex&&g.body[m][1]===ey){eh=true;break;}}
+      if(!eh)exits++;
+    }
+    var sc2=dist+(exits===0?100:exits===1?6:0);
+    if(sc2<bestScore){bestScore=sc2;best=[dx,dy];}
+  }
+  if(best){g.dx=best[0];g.dy=best[1];}
 }
 function acsSnakeFood(){
   var g=acsSnake;
@@ -7610,15 +7641,18 @@ function acsSnakeDraw(){
 }
 function acsSnakeStep(){
   var g=acsSnake;if(!g||g.over)return;
+  acsSnakeAuto();
   g.x+=g.dx;g.y+=g.dy;
   if(g.x<0||g.y<0||g.x>=g.cols||g.y>=g.rows||g.body.some(function(b){return b[0]===g.x&&b[1]===g.y;})){
     g.over=true;acsSnakeDraw();
-    var sc=$("expGameScore");if(sc)sc.textContent="Out! Score: "+g.score+" — dobara khelne ke liye tap karo";
+    if(g.score>acsSnakeHigh()){try{lsSet("lafzo_snake_high",String(g.score));}catch(e){}acsSnakePaintHigh();}
+    var sc=$("expGameScore");if(sc)sc.textContent="Out! Score: "+g.score+" — khud dobara shuru ho rahi hai";
+    setTimeout(function(){if(acsSnakeTimer){acsSnakeReset();acsSnakeDraw();}},900);
     return;
   }
   g.body.unshift([g.x,g.y]);
   if(g.x===g.food[0]&&g.y===g.food[1]){
-    g.score+=10;var sc=$("expGameScore");if(sc)sc.textContent="Score: "+g.score;
+    g.score+=10;var sc=$("expGameScore");if(sc)sc.textContent="Score: "+g.score;if(g.score>acsSnakeHigh()){try{lsSet("lafzo_snake_high",String(g.score));}catch(e){}acsSnakePaintHigh();}
     acsSnakeFood();
   }else g.body.pop();
   acsSnakeDraw();
@@ -7626,6 +7660,7 @@ function acsSnakeStep(){
 function acsSnakeDir(d){
   var g=acsSnake;if(!g)return;
   if(g.over){acsSnakeReset();acsSnakeDraw();return;}
+  g.manualUntil=Date.now()+2500;
   if(d==="left"&&g.dx!==1){g.dx=-1;g.dy=0;}
   else if(d==="right"&&g.dx!==-1){g.dx=1;g.dy=0;}
   else if(d==="up"&&g.dy!==1){g.dx=0;g.dy=-1;}
@@ -7633,7 +7668,8 @@ function acsSnakeDir(d){
 }
 function acsSnakeStart(){
   if(acsSnakeTimer)return;
-  if(!acsSnake)acsSnakeReset();
+  if(!acsSnake||acsSnake.over)acsSnakeReset();
+  acsSnakePaintHigh();
   acsSnakeDraw();
   acsSnakeTimer=setInterval(acsSnakeStep,150);
 }
@@ -18487,7 +18523,7 @@ requestAnimationFrame(updateSsScroll);
       <button type="button" id="expBackCancel" style="min-height:46px;padding:0 18px;margin-left:8px;border-radius:12px;background:transparent;border:1px solid rgba(255,120,120,.6);color:#ff9a9a;font-weight:700;cursor:pointer">Cancel kar do</button>
     </div>
     <div class="exp-game">
-      <div class="exp-game-head"><span>Waqt guzaaro — Snake khelo</span><b id="expGameScore">Score: 0</b></div>
+      <div class="exp-game-head"><span id="expGameHigh">Highest Score: 0</span><b id="expGameScore">Score: 0</b></div>
       <canvas id="expGameCanvas" width="280" height="168" aria-label="Snake game"></canvas>
       <div class="exp-game-hint">Poore box mein kahin bhi ungli rakho ya ghaseeto — saanp udhar jayega</div>
     </div>
@@ -18567,5 +18603,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v207 --></body>
+<!-- v208 --></body>
 </html>
