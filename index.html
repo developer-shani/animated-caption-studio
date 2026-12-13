@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v220: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v221: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -6641,7 +6641,7 @@ function encodeWav16k(audio){
   return new Blob([buf],{type:"audio/wav"});
 }
 
-/* v220: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
+/* v221: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
    slow net par upload ka waqt yahin bachta hai. Fail ho to WAV. */
 async function encodeMp3_16k(audio){
   try{
@@ -7211,7 +7211,7 @@ async function transcribeScribe(){
        jawab, randomness nahi. Secondary languages = Urdu video mein
        English lafz (aur ulta) bhi sahi sunai dein. Keyterms NAHI —
        un ka extra kharcha hai, user order: paisa nahi lagana. */
-    /* v220: Quran generator wali setting — temperature/secondary nahi,
+    /* v221: Quran generator wali setting — temperature/secondary nahi,
        seedha model, foran jawab. */
     var res=await scribeUpload(form,key,function(frac){
       setProgress(15+55*frac);
@@ -13625,7 +13625,7 @@ function openStyleSheet(){
       x.classList.toggle("on",x.dataset.f==="quran");});
   }
   buildStyleSheet();
-  /* v220: style kholne/select par window preview se neeche na jaye */
+  /* v221: style kholne/select par window preview se neeche na jaye */
   $("ssGrid").scrollTop=0;
   /* v153: sheet ke andar live preview mirror */
   (function(){
@@ -15435,7 +15435,6 @@ requestAnimationFrame(updateSsScroll);
      dikhao aur screen par le aao; user ko Preview dabana na pare. */
   window.acsShowQuranPreview=function(){
     if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
-    try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   };
   /* v62: caption position/size — Studio sliders se bhi Quran preview
      chalao (Q IIFE ke andar hai, is liye window setter). */
@@ -18630,7 +18629,7 @@ requestAnimationFrame(updateSsScroll);
     });
   }catch(e){}
 })();
-/* v220 YouTube viral clips */
+/* v221 YouTube viral clips */
 (function(){
   var btn=$("ytBtn");if(!btn)return;
   function base(){var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];return eps.length?eps[0].url.replace(/\/$/,""):"https://lafzo-server-export-production.up.railway.app"}
@@ -18669,5 +18668,5 @@ requestAnimationFrame(updateSsScroll);
   });
 })();
 </script>
-<!-- v220 --></body>
+<!-- v221 --></body>
 </html>
