@@ -2640,6 +2640,21 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   .word.sel,.rpm-pop,.play-btn.play-pulse,.status-pop{animation:none}
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
+
+/* v211: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+@media(max-width:640px){
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
+  body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
+  body[data-page="studio"] .toolbar{gap:8px;padding:8px 12px}
+  body[data-page="studio"] .toolbar .studio-brand{gap:8px;margin-right:auto}
+  body[data-page="studio"] .toolbar #topCredits,
+  body[data-page="studio"] .toolbar #ssAddRef{height:34px;min-height:34px;padding:0 11px;border-radius:9px;
+    display:inline-flex;align-items:center;font-size:11.5px}
+  body[data-page="studio"] .toolbar .logo-dot{width:34px;height:34px;border-radius:9px}
+  body[data-page="studio"]:not([data-route="quran"]) .play-btn{width:44px;height:44px}
+  body[data-page="studio"]:not([data-route="quran"]) .tpl.sig-card{grid-column:auto}
+  body[data-page="studio"]:not([data-route="quran"]) .tpl.sig-card .prev{height:112px}
+}
 </style>
 </head>
 <body data-page="home" data-route="home">
@@ -18592,5 +18607,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v210 --></body>
+<!-- v211 --></body>
 </html>
