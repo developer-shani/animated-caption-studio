@@ -2641,7 +2641,7 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
   body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{transition:none}
 }
 
-/* v213: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
+/* v214: main studio header Quran jaisa saaf + UI box sizes perfect (user order 2026-12-13) */
 @media(max-width:640px){
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-name,
   body[data-page="studio"]:not([data-route="quran"]) .toolbar .studio-brand .brand-sub{display:none}
@@ -6339,7 +6339,7 @@ function loadVideo(file){
       }
       eb.scrollIntoView({behavior:"smooth",block:"center"});
       clearTimeout(window._expHintT2);
-      window._expHintT2=setTimeout(function(){eb.classList.remove("export-hint");var h=eb.querySelector(".exp-click-hint");if(h)h.remove();},12000);
+      window._expHintT2=setTimeout(function(){eb.classList.remove("export-hint");var h=eb.querySelector(".exp-click-hint");if(h)h.remove();},6000);
       eb.addEventListener("click",function(){eb.classList.remove("export-hint");var h=eb.querySelector(".exp-click-hint");if(h)h.remove();},{once:true});
     }catch(e){}
   };
@@ -6634,6 +6634,23 @@ function encodeWav16k(audio){
   }
   return new Blob([buf],{type:"audio/wav"});
 }
+
+/* v214: awaz MP3 32kbps mein bhejo — WAV se ~8 guna chhoti file,
+   slow net par upload ka waqt yahin bachta hai. Fail ho to WAV. */
+async function encodeMp3_16k(audio){
+  try{
+    if(!window.lamejs)await acsLoadScript("https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js");
+    if(!window.lamejs)throw new Error("mp3 encoder nahi mila");
+    var enc=new window.lamejs.Mp3Encoder(1,16000,32),parts=[];
+    for(var i=0;i<audio.length;i+=1152){
+      var chunk=new Int16Array(Math.min(1152,audio.length-i));
+      for(var j=0;j<chunk.length;j++){var x=Math.max(-1,Math.min(1,audio[i+j]));chunk[j]=x<0?x*0x8000:x*0x7FFF;}
+      var d=enc.encodeBuffer(chunk);if(d.length)parts.push(new Uint8Array(d));
+    }
+    var end=enc.flush();if(end.length)parts.push(new Uint8Array(end));
+    return new Blob(parts,{type:"audio/mpeg"});
+  }catch(e){return encodeWav16k(audio);}
+}
 function fmtMB(bytes){return (bytes/1048576).toFixed(1)+" MB"}
 /* --- transcription engine: Fast model (Pro) (server, fast + accurate)
    ya Free model (free, phone ke andar). Fast model par video Fast model ko jati
@@ -6927,6 +6944,7 @@ async function correctThenFinalize(words,conf,note){
     var toggle=document.getElementById("aiFixToggle");
     if((!toggle||toggle.checked)&&conf.roman){
       setStatus("<b>AI lafz check kar raha hai…</b> ghalat lafz context dekh kar theek ho rahe hain.");
+      if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.95,"AI lafz check kar raha hai…");
       words=await aiFixWords(words,conf);
       markDoubtful(words);
     }
@@ -7171,8 +7189,8 @@ async function transcribeScribe(){
     setStatus("<b>Video se saaf awaz nikali ja rahi hai…</b> poori video upload nahi hogi, captions jaldi aur saaf baneinge.");
     try{
       var trimmed=trimSilence(await decodeAudio16k());
-      var wav=encodeWav16k(normalizeAudio(trimmed.audio));
-      uploadFile=wav;uploadName="audio.wav";offset=trimmed.offset;
+      var mp3=await encodeMp3_16k(normalizeAudio(trimmed.audio));
+      uploadFile=mp3;uploadName=mp3.type==="audio/mpeg"?"audio.mp3":"audio.wav";offset=trimmed.offset;
     }catch(extractErr){/* awaz na nikle to purana tareeqa: poori video */}
     setProgress(15);
     setStatus("<b>Fast model (Pro) ko awaz bheji ja rahi hai ("+conf.label+", "+fmtMB(uploadFile.size)+")…</b> transcript aam tor par seconds mein aa jata hai. Tab khula rakho.");
@@ -18611,5 +18629,5 @@ requestAnimationFrame(updateSsScroll);
   }catch(e){}
 })();
 </script>
-<!-- v213 --></body>
+<!-- v214 --></body>
 </html>
