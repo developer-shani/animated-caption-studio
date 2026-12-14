@@ -17439,6 +17439,16 @@ requestAnimationFrame(updateSsScroll);
     $("loginForm").hidden=!login||needsProfile;
     $("authSignupForm").hidden=login||needsProfile;
     $("profileForm").hidden=!needsProfile;
+    if(needsProfile){
+      /* jo pehle de diya wo dobara nahi mangna — bhara hua dikhao */
+      var knownName=String((profile&&profile.name)||(currentUser&&currentUser.displayName)||growth().name||"").trim();
+      var knownWa=String((profile&&profile.whatsapp)||growth().wa||"").trim();
+      if(knownName&&$("pfName")&&!$("pfName").value)$("pfName").value=knownName;
+      if(knownWa&&$("pfWa")&&!$("pfWa").value)$("pfWa").value=knownWa.replace(/^\+\d{1,3}\s*/,"");
+      var pf=$("profileForm");
+      if(pf){var st=pf.querySelector(".status");
+        if(st)st.innerHTML="<b>Bas aik step baqi hai.</b> "+(knownName?esc(knownName)+", ":"")+"sirf jo khaali hai wo bhar do — jo pehle diya tha wo dobara nahi mangenge.";}
+    }
     $("authTitle").textContent=needsProfile?"WhatsApp number do":(login?"Login karo":"Account banao");
   }
   function openAuth(tab,reason){
@@ -17455,9 +17465,9 @@ requestAnimationFrame(updateSsScroll);
       $("authForms").hidden=true;$("authAccount").hidden=false;
       $("authTitle").textContent="Tumhara account";
       var g=growth(),pro=g.planUntil>Date.now(),owner=isOwnerUser(currentUser);
-      $("authAccountText").innerHTML="<b>"+esc((profile&&profile.name)||currentUser.displayName||"")+"</b><br>"+
+      $("authAccountText").innerHTML="Naam: <b>"+esc((profile&&profile.name)||currentUser.displayName||growth().name||"")+"</b><br>Email: "+
         esc(currentUser.email||"")+
-        ((profile&&profile.whatsapp)?"<br>WhatsApp: "+esc(profile.whatsapp):"")+
+        (((profile&&profile.whatsapp)||growth().wa)?"<br>WhatsApp number: "+esc((profile&&profile.whatsapp)||growth().wa):"")+
         (owner
           ?"<br>Plan: <b>Owner</b> · Credits: <b>UNLIMITED</b> · Videos: <b>"+esc(g.videos||0)+"</b>"
           :"<br>Plan: <b>"+esc(pro?(g.plan||"Pro"):"Free")+"</b> · Credits: <b>"+esc(g.credits||0)+"</b> ("+esc(Math.floor(Number(g.credits||0)/5))+" videos, 1 video = 5 credits) · Videos banayi: <b>"+esc(g.videos||0)+"</b>"+((g.launchGrantV52||g.signupGrantV52)?"<br>Launch grant: <b>25 credits claimed/granted</b> (aik dafa)":""))+
@@ -17620,7 +17630,11 @@ requestAnimationFrame(updateSsScroll);
       signupGrantV52:!!(profile.signupGrantV52||g.signupGrantV52),
       signedUp:true};
     if(window.acsApplyGrowth)window.acsApplyGrowth(merged);
-    needsProfile=!validWa(profile.whatsapp);
+    if(pendingSignup&&(pendingSignup.name||pendingSignup.wa)){
+      if(!profile.name)profile.name=pendingSignup.name;
+      if(!validWa(profile.whatsapp))profile.whatsapp=pendingSignup.wa;
+    }
+    needsProfile=!validWa(profile.whatsapp)&&!validWa(merged.wa);
     paintAuthButtons();
     if(needsProfile&&$("authModal").classList.contains("open"))showTab("signup");
     return syncProfile({name:merged.name,whatsapp:merged.wa});
@@ -17894,6 +17908,7 @@ requestAnimationFrame(updateSsScroll);
        account ban jaye, koi masla nahi — device duplicate par credits
        nahi rukenge, sirf Admin mein duplicate nazar aayega. */
     if(deviceDup)sus.reasons.push("is device par pehle account ban chuka");
+    if(window.acsApplyGrowth)window.acsApplyGrowth({name:name,wa:wa});
     pendingSignup={name:name,wa:wa,refCode:refCode,riskScore:sus.score,
       suspicion:sus.reasons,deviceDup:deviceDup,grantKey:grantKey};
     auth.createUserWithEmailAndPassword(email,pass).then(function(cred){
@@ -18965,5 +18980,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v231 --></body>
+<!-- v232 --></body>
 </html>
