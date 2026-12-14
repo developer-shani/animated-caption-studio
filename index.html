@@ -14362,16 +14362,21 @@ requestAnimationFrame(updateSsScroll);
     if(voiceCancelled)return null;
     var r=RECITERS[Q.reciter],g=globalAyah(s,a);
     var urls=[r.url(s,a,g)];if(r.alt)urls.push(r.alt(s,a,g));
+    /* Bhai fix v246: slow net par voice ruk jati thi — har ayat
+       3 dafa try, 45 second tak intezaar, khud dobara koshish. */
+    for(var attempt=0;attempt<3;attempt++){
     for(var i=0;i<urls.length;i++){
       if(voiceCancelled)return null;
       try{
-        var res=await fetchWithTimeout(urls[i],20000);
+        var res=await fetchWithTimeout(urls[i],45000);
         if(!res.ok)continue;
         var buf=await res.arrayBuffer();
         return await decodeBuf(buf);
       }catch(e){
         if(voiceCancelled)return null;
       }
+    }
+    if(attempt<2)await acsSleep(1500);
     }
     return null;
   }
@@ -19117,5 +19122,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v245 --></body>
+<!-- v246 --></body>
 </html>
