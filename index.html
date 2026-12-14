@@ -4780,7 +4780,7 @@ function setAspect(a){
   var stage=$("stage");stage.className="stage "+(a==="9:16"?"a916":a==="16:9"?"a169":"a11");
   /* HD default: preview aur export aik hi resolution par — 1080p best,
      720p sirf tab jab user khud halki quality chune (slow phone) */
-  var hd=window.acsQuality!=="720";
+  var hd=window.acsQuality!=="720"&&!window.acsPreviewLow;
   if(a==="9:16"){cv.width=hd?1080:720;cv.height=hd?1920:1280}
   else if(a==="16:9"){cv.width=hd?1920:1280;cv.height=hd?1080:720}
   else{cv.width=hd?1080:720;cv.height=hd?1080:720}
@@ -5945,7 +5945,21 @@ function loop(ts){
   var paceOk=!state.playing||nowMs-(loopLastRenderMs||0)>=33;
   if((state.playing||key!==loopLastKey)&&paceOk){
     loopLastKey=key;loopLastRenderMs=nowMs;
-    render(t);
+    var _rt0=performance.now();render(t);
+    /* Faizan fix: slow phone par preview atakay to khud halka (720p)
+       preview kar do — export phir bhi full HD hoga */
+    if(!window.acsPreviewLow&&cv.width>=1080){
+      window._acsRt=(window._acsRt||0)+(performance.now()-_rt0);
+      window._acsRn=(window._acsRn||0)+1;
+      if(window._acsRn>=40){
+        if(window._acsRt/window._acsRn>26){
+          window.acsPreviewLow=true;setAspect(state.aspect);loopLastKey="";
+          var _st=document.getElementById("status");
+          if(_st)_st.innerHTML="<b>Preview halka kar diya</b> taake website na atkay — export phir bhi full HD hoga.";
+        }
+        window._acsRt=0;window._acsRn=0;
+      }
+    }
     var cc=document.getElementById("cloneCanvas");
     if(cc&&cc.offsetParent!==null){
       if(cc.width!==cv.width||cc.height!==cv.height){cc.width=cv.width;cc.height=cv.height}
@@ -8483,7 +8497,7 @@ function syncCloneControls(){
   $("cloneShadowTgl").classList.toggle("on",state.shadow);
   /* keep step-3 controls showing the same values */
   $("fontSel").value=state.font;
-  if(typeof paintFontPreview==="function")paintFontPreview();
+  clearTimeout(window._acsPaintT);window._acsPaintT=setTimeout(function(){if(typeof paintFontPreview==="function")paintFontPreview()},180);
   $("sizeRange").value=Math.round(state.sizeMul*100);
   $("posRange").value=Math.round(state.posY*100);
   /* styles sheet wale size/position sliders bhi hamesha sync rahen */
@@ -13294,6 +13308,7 @@ window.acsWebCodecsExport=async function(opts){
        captions awaz ke saath sync, playback har jagah smooth.
        Export thora zyada time le sakta hai — smoothness pehle. */
     window.acsExportDriving=true;
+    if(window.acsPreviewLow){window._acsWasLow=true;window.acsPreviewLow=false;setAspect(state.aspect)}
     video.muted=true;
     if(state.hasVideo){
       togglePlay(false);
@@ -13400,6 +13415,7 @@ window.acsWebCodecsExport=async function(opts){
       fps:fps,frames:framesDone,expectedFrames:totalFrames};
   }finally{
     window.acsExportDriving=false;
+    if(window._acsWasLow){window._acsWasLow=false;window.acsPreviewLow=true;setAspect(state.aspect)}
     loopLastKey="";
     video.muted=wasMuted;
     try{if(vEnc.state!=="closed")vEnc.close()}catch(e){}
@@ -19062,5 +19078,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v238 --></body>
+<!-- v239 --></body>
 </html>
