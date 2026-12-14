@@ -1079,6 +1079,26 @@ body[data-route="quran"] #studioControls{display:none}
 .boot-chips{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:26px;padding:0 20px;max-width:430px}
 .boot-chips span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e8dcc0;border:1px solid rgba(244,201,106,.32);background:rgba(244,201,106,.07);border-radius:99px;padding:7px 12px;transition:all .3s ease}
 .boot-chips span.on{color:#0a0908;background:linear-gradient(180deg,#f4c96a,#e2a63d);border-color:#f4c96a;font-weight:700}
+
+/* v237 Awwwards editorial splash */
+#acsBootVeil{justify-content:flex-start;padding:26px 22px 0;background:#0a0908}
+.boot-top{position:relative;width:100%;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:#8f7f5c}
+.boot-giant{position:absolute;right:-.18em;top:6%;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:78vmin;line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(244,201,106,.16);pointer-events:none}
+.boot-word{margin-top:13vh;font-size:clamp(84px,26vw,150px);gap:0;letter-spacing:-.02em;font-style:italic;align-self:flex-start}
+.boot-line{margin-top:6px;align-self:flex-start}
+@keyframes bootLine{to{width:min(420px,78vw)}}
+.boot-feature{align-items:flex-start;text-align:left;padding:0;margin-top:7vh;min-height:118px;width:100%}
+.boot-feature small{font-size:11px;letter-spacing:.34em;color:#8f7f5c;text-transform:uppercase}
+.boot-feature b{font-size:clamp(38px,11vw,58px);color:#f2e9d8;line-height:.98;font-weight:500}
+.boot-feature b em{color:#f4c96a;font-style:italic}
+.boot-feature span{font-size:14px;color:#b7a67f;max-width:300px}
+.boot-dots{margin-top:8px;align-self:flex-start}
+.boot-dots i{width:44px}
+.boot-chips{display:none}
+.boot-marquee{position:absolute;left:0;right:0;bottom:0;border-top:1px solid rgba(244,201,106,.22);padding:12px 0;overflow:hidden;white-space:nowrap;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#8f7f5c}
+.boot-marquee div{display:inline-block;animation:bootMarq 16s linear infinite}
+@keyframes bootMarq{to{transform:translateX(-50%)}}
+.boot-bar{margin-top:20px;align-self:flex-start;width:min(300px,64vw)}
 .boot-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#b97e1e,#f4c96a);animation:bootBar 1.15s ease-in-out infinite}
 @keyframes bootBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 .qgen-gate-box h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:40px!important;letter-spacing:.02em}
@@ -2680,8 +2700,8 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
 </style>
 </head>
 <body data-page="home" data-route="home">
-<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span></div><div class="boot-line"></div><div class="boot-feature" id="bootFeature"><b>Quran Video Maker</b><span>Surah aur ayat chuno, awaz aur captions khud ban jayenge</span></div><div class="boot-dots" id="bootDots"><i class="on"></i><i></i><i></i><i></i></div><div class="boot-chips" id="bootChips"><span class="on">Quran Videos</span><span>Roman Urdu Captions</span><span>Har Language</span><span>Share Karke Earning</span></div><div class="boot-bar"><i></i></div></div>
-<script>(function(){var f=[["Quran Video Maker","Surah aur ayat chuno, awaz aur captions khud ban jayenge"],["Roman Urdu Captions","Video daalo, lafz ba lafz animated captions tayyar"],["Har Language Ke Captions","Urdu, English, Arabic — jis language mein bolo, captions usi mein"],["Share Karo, Earning Karo","Doston ko Lafzo bhejo, un ke plan par tumhari kamai"]],i=0,el=document.getElementById("bootFeature"),dots=document.querySelectorAll("#bootDots i"),chips=document.querySelectorAll("#bootChips span");if(!el)return;setInterval(function(){var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none")return;i=(i+1)%4;el.style.opacity="0";el.style.transform="translateY(8px)";setTimeout(function(){el.innerHTML="<b>"+f[i][0]+"</b><span>"+f[i][1]+"</span>";el.style.opacity="1";el.style.transform="translateY(0)";dots.forEach(function(d,j){d.className=j===i?"on":""});chips.forEach(function(c,j){c.className=j===i?"on":""})},300)},1900)})();</script>
+<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-giant">L</div><div class="boot-top"><span>Caption Studio</span><span>Est. 2026</span></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span></div><div class="boot-line"></div><div class="boot-feature" id="bootFeature"><small>01 / 04</small><b>Quran <em>Video</em> Maker</b><span>Surah aur ayat chuno, awaz aur captions khud ban jayenge</span></div><div class="boot-dots" id="bootDots"><i class="on"></i><i></i><i></i><i></i></div><div class="boot-bar"><i></i></div><div class="boot-marquee"><div>Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning — Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning —&nbsp;</div></div></div>
+<script>(function(){var f=[["Quran <em>Video</em> Maker","Surah aur ayat chuno, awaz aur captions khud ban jayenge"],["Roman Urdu <em>Captions</em>","Video daalo, lafz ba lafz animated captions tayyar"],["Har <em>Language</em> Captions","Urdu, English, Arabic — jis language mein bolo, captions usi mein"],["Share Karo, <em>Earning</em> Karo","Doston ko Lafzo bhejo, un ke plan par tumhari kamai"]],i=0,el=document.getElementById("bootFeature"),dots=document.querySelectorAll("#bootDots i");if(!el)return;setInterval(function(){var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none")return;i=(i+1)%4;el.style.opacity="0";el.style.transform="translateY(14px)";setTimeout(function(){el.innerHTML="<small>0"+(i+1)+" / 04</small><b>"+f[i][0]+"</b><span>"+f[i][1]+"</span>";el.style.opacity="1";el.style.transform="translateY(0)";dots.forEach(function(d,j){d.className=j===i?"on":""})},320)},2000)})();</script>
 
 <div class="toolbar">
   <a class="studio-brand" href="#/" aria-label="Menu kholo" title="Menu kholo"><span class="brand-burger" aria-hidden="true">☰</span><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span></a>
@@ -19030,5 +19050,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v236 --></body>
+<!-- v237 --></body>
 </html>
