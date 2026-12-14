@@ -1063,7 +1063,7 @@ body[data-route="quran"] #studioControls{display:none}
 @keyframes bootLetter{to{opacity:1;transform:translateY(0)}}
 .boot-line{position:relative;height:2px;width:0;margin-top:14px;background:linear-gradient(90deg,transparent,#e2a63d,transparent);animation:bootLine 1s .45s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes bootLine{to{width:min(300px,62vw)}}
-.boot-sub{position:relative;margin-top:14px;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#c9b98f}
+.boot-sub{position:relative;margin-top:14px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#c9b98f;text-align:center;padding:0 18px;transition:opacity .26s ease}
 .boot-sub{color:#c9b98f;opacity:0;animation:bootFade .8s .8s forwards}
 @keyframes bootFade{to{opacity:1}}
 .boot-bar{position:relative;margin-top:30px;width:min(220px,52vw);height:3px;border-radius:99px;background:rgba(242,233,216,.14);overflow:hidden}
@@ -2668,7 +2668,8 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
 </style>
 </head>
 <body data-page="home" data-route="home">
-<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-sub">All Languages Caption Studio</div><div class="boot-bar"><i></i></div></div>
+<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span></div><div class="boot-line"></div><div class="boot-sub" id="bootFeature">Quran Video Maker</div><div class="boot-bar"><i></i></div></div>
+<script>(function(){var f=["Quran Video Maker","Roman Urdu Captions","Doston ko share karo, earning karo","Har language ke captions","Animated captions, ek tap mein"],i=0,el=document.getElementById("bootFeature");if(!el)return;setInterval(function(){var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none")return;i=(i+1)%f.length;el.style.opacity="0";setTimeout(function(){el.textContent=f[i];el.style.opacity="1"},260)},1700)})();</script>
 
 <div class="toolbar">
   <a class="studio-brand" href="#/" aria-label="Menu kholo" title="Menu kholo"><span class="brand-burger" aria-hidden="true">☰</span><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span></a>
@@ -19017,5 +19018,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v234 --></body>
+<!-- v235 --></body>
 </html>
