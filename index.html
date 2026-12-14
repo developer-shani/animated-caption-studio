@@ -25,7 +25,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Nastaliq+Urdu:wght@500&family=Anton&family=Bebas+Neue&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Poppins:wght@600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600;1,700;1,800&family=Permanent+Marker&family=Caveat:wght@600;700&family=Luckiest+Guy&family=Archivo+Black&family=Rubik:wght@600;700;800;900&family=Inter:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&family=Barlow+Condensed:wght@600;700&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Kalam:wght@700&family=Titan+One&family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@600;700&family=Shadows+Into+Light&family=Great+Vibes&family=Allura&family=Pinyon+Script&family=Alex+Brush&family=Sacramento&family=Dancing+Script:wght@600;700&family=Parisienne&family=Cinzel:wght@700;800&family=Gulzar&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Nastaliq+Urdu:wght@500&family=Anton&family=Bebas+Neue&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Poppins:wght@600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600;1,700;1,800&family=Permanent+Marker&family=Caveat:wght@600;700&family=Luckiest+Guy&family=Archivo+Black&family=Rubik:wght@600;700;800;900&family=Inter:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&family=Barlow+Condensed:wght@600;700&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Kalam:wght@700&family=Titan+One&family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@600;700&family=Shadows+Into+Light&family=Great+Vibes&family=Allura&family=Pinyon+Script&family=Alex+Brush&family=Sacramento&family=Dancing+Script:wght@600;700&family=Parisienne&family=Cinzel:wght@700;800&family=Gulzar&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Amiri+Quran&family=Reem+Kufi:wght@500;700&family=Cairo:wght@700;900&family=Tajawal:wght@700;900&family=Almarai:wght@700;800&family=Lateef:wght@500;700&family=Harmattan:wght@500;700&family=Markazi+Text:wght@600;700&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@600;700&family=Mirza:wght@600;700&family=Rakkas&family=Lalezar&family=Katibeh&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0b0b10; --panel:#14141c; --panel2:#1b1b26; --line:#262633;
@@ -3119,6 +3119,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
                   <option value="farhat">Dr Farhat Hashmi — Urdu tarjuma (lafzi, word-by-word)</option>
                   <option value="alafasy">Mishary Alafasy — Arabic tilawat</option>
                   <option value="basit">Abdul Basit Murattal — Arabic tilawat</option>
+                  <option value="sudais">Abdur-Rahman as-Sudais — Arabic tilawat</option>
                 </select>
                 <div class="qgen-voice" id="qgenVoiceBox">
                   <button type="button" class="btn primary qgen-voice-btn" id="qgenFetchVoice" aria-label="Voice lao ya roko">
@@ -4441,7 +4442,8 @@ var FONT_GROUPS=[
  ["Clean Sans",["Inter","Montserrat","Poppins","Archivo","Rubik","Plus Jakarta Sans","Space Grotesk"]],
  ["Serif Italic",["Playfair Display","DM Serif Display","Cinzel","Cormorant Garamond"]],
  ["Script / Handwritten",["Caveat","Great Vibes","Allura","Pinyon Script","Alex Brush","Sacramento","Dancing Script","Parisienne","Pacifico","Permanent Marker","Kalam","Shadows Into Light"]],
- ["Condensed",["Oswald","Barlow Condensed"]]
+ ["Condensed",["Oswald","Barlow Condensed"]],
+ ["Arabic / Quran",["Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Noto Nastaliq Urdu","Gulzar","Aref Ruqaa","Reem Kufi","El Messiri","Markazi Text","Lateef","Harmattan","Mirza","Rakkas","Lalezar","Katibeh","Cairo","Tajawal","Almarai"]]
 ];
 var FONTS=[];FONT_GROUPS.forEach(function(g){g[1].forEach(function(f){FONTS.push(f)})});
 var FONT_W={"Anton":400,"Archivo Black":400,"Bebas Neue":400,"Luckiest Guy":400,"Titan One":400,
@@ -4467,6 +4469,14 @@ var TEMPLATES=[
 {n:"Lafzo Scheherazade",f:"Anton",w:400,f2:"Scheherazade New",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#7DD3FC",qcyc:["#7DD3FC","#F4C96A","#F5A9C6"],qk:.262,qkw:.85,qs:.175,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["صبر","SABR"]},
 {n:"Lafzo Naskh",f:"Bebas Neue",w:400,f2:"Noto Naskh Arabic",f3:"Montserrat",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB923C",qcyc:["#FB923C","#F4C96A","#2EE6A8"],qk:.27,qkw:.85,qs:.16,qt:.044,qb:.035,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["شکر","SHUKR"]},
 {n:"Lafzo Dua",f:"Oswald",w:600,f2:"Gulzar",f3:"Poppins",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#C4B5FD",qcyc:["#C4B5FD","#F5A9C6","#F4C96A"],qk:.245,qkw:.85,qs:.185,qt:.043,qb:.034,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["دعا","DUA"]},
+{n:"Arabic Noor",f:"Anton",w:400,f2:"Amiri Quran",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#F5A9C6","#7DD3FC"],qk:.27,qkw:.88,qs:.18,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["نور","NOOR"]},
+{n:"Arabic Ruqaa",f:"Bebas Neue",w:400,f2:"Aref Ruqaa",f3:"Montserrat",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#2EE6A8",qcyc:["#2EE6A8","#F4C96A","#F5A9C6"],qk:.27,qkw:.88,qs:.17,qt:.044,qb:.035,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["سلام","SALAAM"]},
+{n:"Arabic Kufi",f:"Oswald",w:600,f2:"Reem Kufi",f3:"Poppins",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#7DD3FC",qcyc:["#7DD3FC","#F4C96A","#F5A9C6"],qk:.26,qkw:.88,qs:.17,qt:.043,qb:.034,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["رحمة","RAHMAT"]},
+{n:"Arabic Messiri",f:"Anton",w:400,f2:"El Messiri",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#F5A9C6",qcyc:["#F5A9C6","#F4C96A","#2EE6A8"],qk:.27,qkw:.88,qs:.18,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["قلب","QALB"]},
+{n:"Arabic Markazi",f:"Bebas Neue",w:400,f2:"Markazi Text",f3:"Montserrat",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB923C",qcyc:["#FB923C","#F4C96A","#2EE6A8"],qk:.28,qkw:.88,qs:.17,qt:.044,qb:.035,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["هدى","HUDA"]},
+{n:"Arabic Lateef",f:"Oswald",w:600,f2:"Lateef",f3:"Poppins",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#C4B5FD",qcyc:["#C4B5FD","#F5A9C6","#F4C96A"],qk:.28,qkw:.88,qs:.18,qt:.043,qb:.034,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["بركة","BARKAT"]},
+{n:"Arabic Rakkas",f:"Anton",w:400,f2:"Rakkas",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FFD60A",qcyc:["#FFD60A","#FF8FAB","#8CE99A"],qk:.26,qkw:.88,qs:.17,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["جنة","JANNAT"]},
+{n:"Arabic Cairo",f:"Montserrat",w:900,f2:"Cairo",f3:"Plus Jakarta Sans",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#2EE6A8",qcyc:["#2EE6A8","#F4C96A","#7DD3FC"],qk:.25,qkw:.88,qs:.16,qt:.042,qb:.034,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["ايمان","IMAAN"]},
 /* --- most popular creator styles (website previews se match) --- */
 /* --- Classic Gold: minimalist premium, beech mein --- */
 {n:"Quran Gulshaan",f:"Anton",w:400,f2:"Great Vibes",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB3238",qcyc:["#FB3238","#FF8604","#F5A9C6"],qk:.262,qkw:.85,qkx:1.08,qs:.175,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["Jo","BHAROSA"]},
@@ -19135,5 +19145,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v247 --></body>
+<!-- v248 --></body>
 </html>
