@@ -13341,23 +13341,21 @@ window.acsWebCodecsExport=async function(opts){
        mile to ghalat background bake karne ke bajaye export doosray
        tareeqay par chala jata hai. */
     async function waitVideoFrame(targetT){
-      var deadline=Date.now()+4000,seekDone=false;
+      /* Bhai fix: har frame par EXACT background frame lazmi —
+         pehle qareebi frame qabool ho jata tha, is liye background
+         ruk ruk kar (lag) chalta tha. Ab seek lazmi, seeked ka
+         intezaar lazmi, phir hi frame encode hoga. */
+      var deadline=Date.now()+6000,seekDone=false;
       function onSeeked(){seekDone=true}
       video.addEventListener("seeked",onSeeked);
       try{
+        try{video.currentTime=targetT}catch(e){return false}
         while(Date.now()<deadline){
-          var ready=!video.seeking&&video.readyState>=2&&!!video.videoWidth;
-          /* seek mukammal ho jaye to wahi frame qabool hai, chahe source
-             video ke fps ki wajah se waqt thora idhar udhar ho */
-          if(ready&&(seekDone||Math.abs(video.currentTime-targetT)<=0.034))
+          if(seekDone&&!video.seeking&&video.readyState>=2&&!!video.videoWidth)
             return true;
-          if(!video.seeking&&!seekDone&&
-             (Math.abs(video.currentTime-targetT)>0.02||video.readyState<2)){
-            try{video.currentTime=targetT}catch(e){return false}
-          }
-          await acsSleep(4);
+          await acsSleep(3);
         }
-        return !video.seeking&&video.readyState>=2&&!!video.videoWidth;
+        return seekDone&&!video.seeking&&video.readyState>=2;
       }finally{
         video.removeEventListener("seeked",onSeeked);
       }
@@ -19093,5 +19091,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v243 --></body>
+<!-- v244 --></body>
 </html>
