@@ -1099,6 +1099,18 @@ body[data-route="quran"] #studioControls{display:none}
 .boot-marquee div{display:inline-block;animation:bootMarq 16s linear infinite}
 @keyframes bootMarq{to{transform:translateX(-50%)}}
 .boot-bar{margin-top:20px;align-self:flex-start;width:min(300px,64vw)}
+
+/* v238 splash balance */
+#acsBootVeil{justify-content:center;padding:26px 22px 54px}
+.boot-top{position:absolute;top:24px;left:22px;right:22px;width:auto}
+.boot-giant{right:-.05em;top:50%;transform:translateY(-52%);font-size:min(92vmin,640px);-webkit-text-stroke:1px rgba(244,201,106,.22)}
+.boot-word{margin-top:0;font-size:clamp(88px,24vw,170px)}
+.boot-line{width:min(520px,82vw)}
+@keyframes bootLine{to{width:min(520px,82vw)}}
+.boot-feature{margin-top:6vh}
+.boot-feature span{max-width:420px}
+.boot-bar{display:none}
+@media(min-width:900px){.boot-word{font-size:190px}.boot-feature b{font-size:72px}}
 .boot-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#b97e1e,#f4c96a);animation:bootBar 1.15s ease-in-out infinite}
 @keyframes bootBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 .qgen-gate-box h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:40px!important;letter-spacing:.02em}
@@ -19050,5 +19062,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v237 --></body>
+<!-- v238 --></body>
 </html>
