@@ -8273,6 +8273,7 @@ async function exportVideo(green,bgColor){
     }
     if(!window.MediaRecorder||!cv.captureStream)
       throw new Error("is browser mein video recording support nahi hai — Chrome mein kholo");
+    if(window.acsPreviewLow){window._acsWasLow=true;window.acsPreviewLow=false;setAspect(state.aspect)}
     var stream=cv.captureStream(30),hasAudio=false;
     if(state.hasVideo&&!green){
       try{
@@ -13220,6 +13221,7 @@ window.acsWebCodecsExport=async function(opts){
   if(!window.Mp4Muxer)throw new Error("MP4 muxer load nahi hua");
   if(green&&!acsCaptionsVisible())
     throw new Error("captions frame mein nazar nahi aa rahe — style ya caption rang check karke dobara export karo");
+  if(window.acsPreviewLow){window._acsWasLow=true;window.acsPreviewLow=false;setAspect(state.aspect)}
   var W=cv.width,H=cv.height,fps=30;
   var scale=(W*H)/(1080*1920);
   var bitrate=Math.round(Math.max(4000000,(green?8000000:10000000)*scale)); /* v146 quality */
@@ -19091,5 +19093,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v242 --></body>
+<!-- v243 --></body>
 </html>
