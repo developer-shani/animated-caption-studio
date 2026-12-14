@@ -4077,7 +4077,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
 <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-label="Login ya signup">
   <div class="sheet grow-sheet">
     <div class="sheet-head">
-      <div><h3 id="authTitle">Login karo</h3><p id="authSub">Captions banane aur export karne ke liye login lazmi hai. Signup par 25 credits free (5 videos).</p></div>
+      <div><h3 id="authTitle">Login karo</h3><p id="authSub">Captions banane aur export karne ke liye login lazmi hai. Email verify karne par 25 credits free (5 videos).</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="authClose" aria-label="Band karo">✕</button>
     </div>
@@ -16431,9 +16431,7 @@ requestAnimationFrame(updateSsScroll);
   if(!G.affiliate)G.affiliate={refs:0,sales:0,pending:0,approved:0};
   if(!Array.isArray(G.usedCoupons))G.usedCoupons=[];
   /* one-time launch grant: purane signed-up users ko 25 credits, sirf aik dafa */
-  if(G.signedUp&&!G.launchGrantV52&&!G.signupGrantV52){
-    G.credits=Number(G.credits||0)+LAUNCH_GRANT;G.launchGrantV52=true;
-  }
+  /* credits sirf email verify ke baad — load par auto grant nahi */
   function refLink(){return "https://lafzo.vercel.app/?ref="+G.code}
   window.acsRefLink=refLink;
   function saveG(){lsSet(GKEY,JSON.stringify(G));paintWallet();if(window.acsOnGrowthSave)try{window.acsOnGrowthSave(G)}catch(e){}}
@@ -17610,10 +17608,12 @@ requestAnimationFrame(updateSsScroll);
        uid se derived code hi canonical hai. */
     var myCode=(currentUser&&window.acsRefCodeForUid)?window.acsRefCodeForUid(currentUser.uid):"";
     var credits=window.acsBanned?0:Math.max(Number(g.credits||0),Number(profile.credits||0));
-    var launch=false;
-    /* one-time launch grant: har purane account ko 25 credits, sirf aik dafa */
-    if(!window.acsBanned&&!profile.launchGrantV52&&!profile.signupGrantV52&&!g.launchGrantV52&&!g.signupGrantV52){
-      credits+=25;launch=true;
+    var launch=false,signupNow=false;
+    /* Bhai ka rule: email verification ke baad hi 25 credits.
+       Verify se pehle credits 0 rahenge, verify karte hi mil jayenge. */
+    var emailOk=!!(currentUser&&currentUser.emailVerified);
+    if(emailOk&&!window.acsBanned&&!profile.signupGrantV52&&!g.signupGrantV52&&Number(profile.riskScore||0)<3){
+      credits+=25+(profile.referredBy?5:0);signupNow=true;profile.signupGrantV52=true;
     }
     var merged={
       credits:credits,
@@ -17627,7 +17627,7 @@ requestAnimationFrame(updateSsScroll);
       code:myCode||profile.code||g.code||"",referredBy:profile.referredBy||g.referredBy||"",
       affiliate:profile.affiliate||g.affiliate,
       launchGrantV52:!!(profile.launchGrantV52||g.launchGrantV52||launch),
-      signupGrantV52:!!(profile.signupGrantV52||g.signupGrantV52),
+      signupGrantV52:!!(profile.signupGrantV52||g.signupGrantV52||signupNow),
       signedUp:true};
     if(window.acsApplyGrowth)window.acsApplyGrowth(merged);
     if(pendingSignup&&(pendingSignup.name||pendingSignup.wa)){
@@ -17637,7 +17637,7 @@ requestAnimationFrame(updateSsScroll);
     needsProfile=!validWa(profile.whatsapp)&&!validWa(merged.wa);
     paintAuthButtons();
     if(needsProfile&&$("authModal").classList.contains("open"))showTab("signup");
-    return syncProfile({name:merged.name,whatsapp:merged.wa});
+    return syncProfile({name:merged.name,whatsapp:merged.wa,signupGrantV52:merged.signupGrantV52,credits:merged.credits});
   }
 
   function afterLogin(isNew,name,wa){
@@ -17658,11 +17658,11 @@ requestAnimationFrame(updateSsScroll);
         whatsapp:wa||g.wa||"",createdAt:Date.now(),
         /* signup grant: 25 credits free + referral code bonus 5.
            v92: shak score 3+ par grant roka, admin review flag. */
-        credits:Number(g.credits||0)+((g.signupGrantV52||g.launchGrantV52||(pendingSignup&&pendingSignup.riskScore>=3))?0:25)+(refCode&&!(pendingSignup&&pendingSignup.riskScore>=3)?5:0),
+        credits:0,
         videos:Number(g.videos||0),
         planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
         plan:g.plan||"Free",code:g.code||"",referredBy:refCode,
-        signupGrantV52:true,launchGrantV52:true,
+        signupGrantV52:false,launchGrantV52:true,
         affiliate:{refs:0,sales:0,pending:0,approved:0},
         verified:false,deviceId:window.acsDeviceId?window.acsDeviceId():"",
         normalizedEmail:normalizeEmail(currentUser.email||""),
@@ -17677,14 +17677,12 @@ requestAnimationFrame(updateSsScroll);
         return applyProfile(doc);
       }).catch(function(err){
         profile=doc;needsProfile=!validWa(doc.whatsapp);paintAuthButtons();
-        if(window.acsGrantSignupLocal)window.acsGrantSignupLocal();
         setStatus("<b>Login ho gaya.</b> Lekin profile save nahi hui — admin ko batao ke Firestore rules mein acs_users ki permission lagaye. ("+esc((err&&err.code)||"")+")");
       });
     }).catch(function(){
       /* rules ki wajah se profile parh nahi sakay — login phir bhi chalega.
          v69 BUG 1: purane user ka aik-dafa launch grant yahin device par
          do, warna wo hamesha 0 credits par rehta. */
-      if(window.acsGrantLaunchLocal)window.acsGrantLaunchLocal();
       needsProfile=false;profile=profile||{name:currentUser.displayName||""};paintAuthButtons();
     }).then(function(){
       /* referral unlock check + apni earning collect karo */
@@ -17916,12 +17914,8 @@ requestAnimationFrame(updateSsScroll);
       /* v69 BUG 1: 25-credit signup grant foran device par do — Firestore
          read fail ho to bhi naya account 0 credits par na rahe.
          v92: shak score 3+ ya device duplicate ho to grant nahi. */
-      if(pendingSignup&&pendingSignup.riskScore>=3){
-        /* grant roka gaya — admin review ke baad credits mil sakte hain */
-      }else{
-        if(window.acsGrantSignupLocal)window.acsGrantSignupLocal();
-        try{localStorage.setItem("acs_device_grant",pendingSignup?pendingSignup.grantKey:"")}catch(e){}
-      }
+      try{localStorage.setItem("acs_device_grant",pendingSignup?pendingSignup.grantKey:"")}catch(e){}
+      /* credits email verify ke baad milenge */
       if(cred.user.sendEmailVerification)cred.user.sendEmailVerification().catch(function(){});
       return cred.user.updateProfile({displayName:name}).catch(function(){})
         .then(function(){return afterLogin(true,name,wa)});
@@ -17930,8 +17924,8 @@ requestAnimationFrame(updateSsScroll);
       syncStudioAuth();
       if(!needsProfile&&!maybeStudioAfterAuth()){
         setStatus(window.acsRiskHeld
-          ?"<b>Account ban gaya.</b> Kuch details check ho rahi hain — sahi WhatsApp number aur email verify kar lo, credits team review ke baad mil jayenge."
-          :"<b>Account ban gaya — 25 credits free mil gaye (5 videos).</b> Email verify kar lo taake referral earning bhi mile.");
+          ?"<b>Account ban gaya.</b> Kuch details check ho rahi hain — email verify kar lo, credits team review ke baad mil jayenge."
+          :"<b>Account ban gaya.</b> Ab apna email verify karo — inbox mein verification email gaya hai. Verify karte hi 25 credits free mil jayenge (5 videos).");
         setTimeout(closeAuth,1400);
       }
     }).catch(function(err){
@@ -18980,5 +18974,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v232 --></body>
+<!-- v233 --></body>
 </html>
