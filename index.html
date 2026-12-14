@@ -8146,6 +8146,10 @@ async function acsTryServerExport(opts) {
    state dikhata hai — fake toggle nahi: Cloud button tab hi on hota hai
    jab acsServerEndpoints() mein asal endpoint ho. */
 var acsExportCloud="cloud";
+/* Bhai order v247: mobile par hamesha cloud rendering — phone par
+   local render nahi hoga. */
+var acsIsMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<=820;
+if(acsIsMobile)acsExportCloud="cloud";
 function acsCloudMode(){return acsExportCloud}
 function acsCloudServerName(){
   try{var eps=acsServerEndpoints();return eps.length?eps[0].name:""}catch(e){return""}
@@ -8157,6 +8161,7 @@ function paintExpCloud(){
   if(seg)seg.querySelectorAll("button").forEach(function(b){
     b.classList.toggle("on",b.dataset.cloud===acsExportCloud);
     if(b.dataset.cloud==="cloud")b.disabled=!configured;
+    if(b.dataset.cloud==="local"&&acsIsMobile)b.disabled=true;
   });
   if(st)st.innerHTML=!configured
     ?"<b>Cloud server set nahi hai</b> — export is device par hogi."
@@ -8189,12 +8194,20 @@ async function exportVideo(green,bgColor){
   var cloudOff=false;
   try{cloudOff=(typeof acsCloudMode==="function"&&acsCloudMode()==="local")}catch(e){}
   if(window.acsTryServerExport&&!cloudOff){
+    for(var _ct=0;_ct<(acsIsMobile?3:1);_ct++){
     try{
       var srv=await window.acsTryServerExport({green:green});
-      if(srv&&srv.done)return; // server export complete — local nahi chahiye
+      if(srv&&srv.done)return;
       if(srv&&srv.cancelled){$("expStatus").innerHTML="<b>Export cancel kar diya.</b>";return;}
-      if(srv&&srv.error)acsSrvFailed=true; // asal failure — skip nahi
-    }catch(e){ acsSrvFailed=true; /* server fail -> neeche local export chalega */ }
+      if(srv&&srv.error)acsSrvFailed=true;
+      if(srv&&srv.skipped)break;
+    }catch(e){ acsSrvFailed=true; }
+    if(acsIsMobile&&_ct<2){$("expStatus").innerHTML="<b>Cloud dobara try ho raha hai…</b>";await acsSleep(2000);}
+    }
+    if(acsIsMobile){
+      $("expStatus").innerHTML="<b>Cloud rendering nahi ho rahi.</b> Net check karke dobara Export dabao — mobile par phone-render band hai taake video smooth bane.";
+      return;
+    }
   }
   if(!window.VideoEncoder&&(!window.MediaRecorder||!cv.captureStream)){
     $("expStatus").textContent="Ye browser video export support nahi karta — Chrome mein kholo.";return;
@@ -19122,5 +19135,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v246 --></body>
+<!-- v247 --></body>
 </html>
