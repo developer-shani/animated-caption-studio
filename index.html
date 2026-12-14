@@ -15033,7 +15033,7 @@ requestAnimationFrame(updateSsScroll);
       var v=document.createElement("video");
       v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
       v.addEventListener("loadeddata",function(){
-        Q.pool.push({kind:"video",el:v,url:url,name:f.name,color:"#FFD400",anim:"fade"});
+        Q.pool.push({kind:"video",el:v,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade"});
         paintSceneNeed();
       });
     }else{
@@ -15127,7 +15127,7 @@ requestAnimationFrame(updateSsScroll);
       var v=document.createElement("video");
       v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
       v.addEventListener("loadeddata",function(){
-        var sc={kind:"video",el:v,url:url,name:f.name,color:"#FFD400",anim:"fade"};
+        var sc={kind:"video",el:v,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade"};
         Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
         paintScenes();paintSceneNeed();
         var ap=Q.autoPreviewSlot;
@@ -16370,14 +16370,40 @@ requestAnimationFrame(updateSsScroll);
         var target=i/fps;
         /* v60: video scenes — seek poora hone ka intezar karo (0.02s
            tolerance; pehle se sahi jagah par ho to seek chhoro) */
-        var hit=groupAt(target);
+        var hit=groupAt(target),_restoreEl=null,_restoreScene=null;
         if(hit&&hit.g.scene&&hit.g.scene.kind==="video"){
           var vv=hit.g.scene.el,lt=(target-hit.g.start)%(vv.duration||1);
-          if(Math.abs(vv.currentTime-lt)>0.001){
+          /* Bhai fix v245: seek wala tareeqa background ko atkta tha.
+             Ab Mediabunny se EXACT frame decode karke lagta hai —
+             har frame naya, koi dohra frame nahi. File na ho to
+             purana seek fallback. */
+          var _exact=false;
+          if(hit.g.scene.file&&window.Mediabunny&&window.Mediabunny.VideoSampleSink){
+            try{
+              if(!hit.g.scene._sink){
+                var _inp=new window.Mediabunny.Input({source:new window.Mediabunny.BlobSource(hit.g.scene.file),formats:window.Mediabunny.ALL_FORMATS});
+                var _trk=await _inp.getPrimaryVideoTrack();
+                hit.g.scene._sink=new window.Mediabunny.VideoSampleSink(_trk);
+                hit.g.scene._input=_inp;
+              }
+              var _sample=await hit.g.scene._sink.getSample(lt);
+              if(_sample){
+                if(!hit.g.scene._fc)hit.g.scene._fc=document.createElement("canvas");
+                var _fc=hit.g.scene._fc;
+                _fc.width=_sample.displayWidth||720;_fc.height=_sample.displayHeight||1280;
+                _sample.draw(_fc.getContext("2d"),0,0,_fc.width,_fc.height);
+                if(_sample.close)_sample.close();
+                _restoreEl=hit.g.scene.el;_restoreScene=hit.g.scene;
+                hit.g.scene.el=_fc;_exact=true;
+              }
+            }catch(e){_exact=false}
+          }
+          if(!_exact&&Math.abs(vv.currentTime-lt)>0.001){
             try{await qgenSeekVideo(vv,lt);}catch(e){}
           }
         }
         qgenDraw(target);
+        if(_restoreScene)_restoreScene.el=_restoreEl;
         var frame=new VideoFrame(cvs,{timestamp:Math.round(i*1000000/fps),duration:Math.round(1000000/fps)});
         vEnc.encode(frame,{keyFrame:framesDone%60===0});
         frame.close();framesDone++;
@@ -19091,5 +19117,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v244 --></body>
+<!-- v245 --></body>
 </html>
