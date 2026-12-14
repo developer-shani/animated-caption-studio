@@ -4361,6 +4361,14 @@ match /acs_withdrawals/{id} {
     &amp;&amp; request.auth.token.email == 'gulshaankhan2@gmail.com';
   allow delete: if false;
 }
+match /acs_visits/{id} {
+  allow create: if request.resource.data.keys().hasOnly(
+        ['visitorId','ts','date','path','ref','device','uid','country'])
+    &amp;&amp; request.resource.data.ts is int;
+  allow get, list: if request.auth != null
+    &amp;&amp; request.auth.token.email == 'gulshaankhan2@gmail.com';
+  allow update, delete: if false;
+}
 match /acs_bug_reports/{id} {
   allow create: if request.resource.data.keys().hasOnly(
         ['type','detail','name','contact','uid','email','ts','date','status','page','ua'])
@@ -18590,7 +18598,7 @@ requestAnimationFrame(updateSsScroll);
     if(!box||!st||!isOwnerUser(currentUser))return;
     if(!db){st.innerHTML="<b>Login system load nahi hua</b> — internet check karke page refresh karo.";return}
     st.textContent="Visitors load ho rahe hain…";
-    db.collection("acs_visits").orderBy("ts","desc").limit(1000).get().then(function(snap){
+    db.collection("acs_visits").limit(1000).get().then(function(snap){
       var visits=[];snap.forEach(function(d){visits.push(d.data())});
       var capped=visits.length>=1000;
       paintVisitsSummary(visits,capped);
@@ -18612,7 +18620,7 @@ requestAnimationFrame(updateSsScroll);
     if(!db){st.innerHTML="<b>Login system load nahi hua</b> — internet check karke page refresh karo.";return}
     if($("admUsersSummary"))$("admUsersSummary").hidden=true;
     st.textContent="Users load ho rahe hain…";
-    var usersP=db.collection("acs_users").orderBy("createdAt","desc").limit(500).get();
+    var usersP=db.collection("acs_users").limit(500).get();
     var refsP=db.collection("acs_referrals").get().catch(function(){return null});
     var ordersP=db.collection("acs_orders").get().catch(function(){return null});
     Promise.all([usersP,refsP,ordersP]).then(function(res){
@@ -19341,5 +19349,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v250 --></body>
+<!-- v251 --></body>
 </html>
