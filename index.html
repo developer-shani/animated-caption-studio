@@ -15071,7 +15071,7 @@ requestAnimationFrame(updateSsScroll);
     }else{
       var im=new Image();
       im.onload=function(){
-        Q.pool.push({kind:"img",el:im,url:url,name:f.name,color:sampleColor(im),anim:"fade"});
+        Q.pool.push({kind:"img",el:im,url:url,file:f,name:f.name,color:sampleColor(im),anim:"fade"});
         paintSceneNeed();
       };
       im.src=url;
@@ -15168,7 +15168,7 @@ requestAnimationFrame(updateSsScroll);
     }else{
       var im=new Image();
       im.onload=function(){
-        var sc={kind:"img",el:im,url:url,name:f.name,color:sampleColor(im),anim:"fade"};
+        var sc={kind:"img",el:im,url:url,file:f,name:f.name,color:sampleColor(im),anim:"fade"};
         Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
         paintScenes();paintSceneNeed();
         var ap=Q.autoPreviewSlot;
@@ -16302,6 +16302,151 @@ requestAnimationFrame(updateSsScroll);
     window.Mediabunny=await import("https://cdn.jsdelivr.net/npm/mediabunny@1/+esm");
     if(!window.Mediabunny)throw new Error("Export engine load nahi hua — internet check karo");
   }
+
+  /* ===== v250 Quran CLOUD rendering (Bhai order: mobile par hamesha
+     cloud, screen on rakh kar baithna na pade) ===== */
+  function qgenCloudIsMobile(){
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")||
+      Math.min(screen.width||9999,screen.height||9999)<=820;
+  }
+  function qgenMixWavBlob(mix){
+    /* mix (48k stereo) -> 24k stereo WAV: upload halka, quality kaafi */
+    var rate=24000,n=Math.floor(mix.duration*rate);
+    var c0=mix.getChannelData(0),c1=mix.numberOfChannels>1?mix.getChannelData(1):c0;
+    var ratio=mix.sampleRate/rate,buf=new ArrayBuffer(44+n*4),v=new DataView(buf);
+    function ws(o,str){for(var i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));}
+    ws(0,"RIFF");v.setUint32(4,36+n*4,true);ws(8,"WAVE");ws(12,"fmt ");
+    v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+    v.setUint32(24,rate,true);v.setUint32(28,rate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);
+    ws(36,"data");v.setUint32(40,n*4,true);
+    for(var i=0;i<n;i++){
+      var j=Math.min(c0.length-1,Math.floor(i*ratio));
+      var a=Math.max(-1,Math.min(1,c0[j])),b=Math.max(-1,Math.min(1,c1[j]));
+      v.setInt16(44+i*4,a<0?a*32768:a*32767,true);
+      v.setInt16(46+i*4,b<0?b*32768:b*32767,true);
+    }
+    return new Blob([buf],{type:"audio/wav"});
+  }
+  async function qgenCloudGenerate(){
+    var cfg=window.ACS_SERVER_EXPORT||{};
+    var eps=(typeof acsServerEndpoints==="function")?acsServerEndpoints():[];
+    if(!cfg.enabled||!eps.length)throw new Error("cloud server set nahi hai");
+    var base=eps[0].url.replace(/\/$/,"");
+    /* scenes unique list; purani scene bina file ke ho to saaf batao */
+    var sceneFiles=[],sceneMeta=[],missingFile=[];
+    var groupPayload=Q.groups.map(function(g,i){
+      var idx=-1;
+      if(g.scene){
+        if(!g.scene.file){missingFile.push(i+1);}
+        else{
+          idx=sceneFiles.indexOf(g.scene.file);
+          if(idx<0){
+            var ext=(g.scene.file.name.split(".").pop()||"").toLowerCase();
+            if(g.scene.kind==="img"&&["jpg","jpeg","png","webp"].indexOf(ext)<0)ext="jpg";
+            if(g.scene.kind!=="img"&&["mp4","mov","webm","m4v"].indexOf(ext)<0)ext="mp4";
+            sceneFiles.push(g.scene.file);
+            sceneMeta.push({kind:g.scene.kind==="img"?"img":"video",ext:ext});
+            idx=sceneFiles.length-1;
+          }
+        }
+      }
+      return {words:(g.words||[]).map(function(w){return{text:w.text,start:w.start,end:w.end,imp:!!w.imp};}),
+        start:g.start,end:g.end,sceneIndex:idx};
+    });
+    if(missingFile.length){
+      var e1=new Error("Scene "+missingFile.join(", ")+" purani lagi hui hai — cloud ke liye background videos dobara upload karo, phir GENERATE dabao.");
+      e1.qgenNoRetry=true;throw e1;
+    }
+    setProg(0.03,"Cloud par bhejne ki tayyari — awaz mix ho rahi hai…");
+    var mix=await qgenMix();
+    var audioBlob=qgenMixWavBlob(mix);
+    var tpl=(typeof state!=="undefined"&&state.template)||{};
+    var qcs=(Q.capSize==null?78:Q.capSize)/100;
+    var overlay=[];
+    if(Q.wm&&Q.wm.ayahNo&&Q.headerText)overlay.push({text:Q.headerText,y:96,size:34,opacity:0.92});
+    if(Q.wm&&Q.wm.on!==false){
+      var baseY=Q.wm.pos==="top"?(Q.wm.ayahNo?150:96):(Q.wm.pos==="middle"?960:1848);
+      overlay.push({text:Q.wm.text||"QURAN WITH GULSHAAN",
+        y:Math.max(40,Math.min(1880,baseY+(Q.wm.dy||0))),
+        size:Math.round(26*(Q.wm.size||1)),opacity:Q.wm.opacity==null?0.85:Q.wm.opacity});
+    }
+    var payload={
+      words:(Q.words||[]).map(function(w){return{text:w.text,start:w.start,end:w.end,imp:!!w.imp};}),
+      groups:groupPayload,scenes:sceneMeta,duration:Q.audioDur,overlayTexts:overlay,
+      style:{template:tpl.n,layout:"quran",
+        font:(typeof state!=="undefined"&&state.font)||tpl.f||"Anton",
+        font2:(typeof state!=="undefined"&&state.font2)||tpl.f2||"Great Vibes",
+        font3:tpl.f3||"Archivo",weight:tpl.w||400,weight3:tpl.w3||800,sw:tpl.sw,
+        size:tpl.s||1,sizeMul:qcs,
+        color:(typeof state!=="undefined"&&state.color)||tpl.c||"#ffffff",
+        accent:(typeof state!=="undefined"&&state.accent)||tpl.a||"#FB3238",
+        posY:(Q.capPos==null?54:Q.capPos)/100,upper:true,
+        qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
+        qcyc:tpl.qcyc,qcap:tpl.qcap,
+        quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
+      settings:{aspect:"9:16",quality:"1080"}
+    };
+    function srvFetch(url,opts,timeoutMs){
+      return acsServerFetch(url,opts,timeoutMs);
+    }
+    setProg(0.05,"Cloud job ban raha hai…");
+    var r1=await srvFetch(base+"/quran-export",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    if(!r1.ok)throw new Error("cloud job nahi bana (HTTP "+r1.status+")");
+    var j1=await r1.json();
+    if(!j1.jobId)throw new Error("cloud jobId nahi mila");
+    /* uploads: audio + scenes, progress ke saath */
+    var uploads=[{url:base+"/quran-export/"+j1.jobId+"/audio",blob:audioBlob,label:"awaz"}];
+    sceneFiles.forEach(function(f,i){
+      uploads.push({url:base+"/quran-export/"+j1.jobId+"/scene/"+i,blob:f,label:"scene "+(i+1)});
+    });
+    var totalBytes=uploads.reduce(function(a,u){return a+(u.blob.size||0);},0)||1,sentBytes=0;
+    for(var ui=0;ui<uploads.length;ui++){
+      if(window.acsExportCancelled)throw new Error("cancelled-by-user");
+      await new Promise(function(resolve,reject){
+        var xhr=new XMLHttpRequest();
+        xhr.open("PUT",uploads[ui].url,true);
+        if(cfg.key)xhr.setRequestHeader("x-lafzo-key",cfg.key);
+        xhr.timeout=cfg.uploadTimeoutMs||600000;
+        var baseSent=sentBytes;
+        xhr.upload.onprogress=function(ev){
+          if(ev.lengthComputable){
+            var p=0.05+0.3*((baseSent+ev.loaded)/totalBytes);
+            setProg(p,"Cloud par upload ho raha hai — "+uploads[ui].label+" ("+Math.round(p*100)+"%)… screen on rakhna zaroori nahi, tab band na karo");
+          }
+        };
+        xhr.onload=function(){
+          if(xhr.status>=200&&xhr.status<300){sentBytes=baseSent+(uploads[ui].blob.size||0);resolve();}
+          else reject(new Error("upload fail HTTP "+xhr.status+" ("+uploads[ui].label+")"));
+        };
+        xhr.onerror=function(){reject(new Error("upload network error ("+uploads[ui].label+")"));};
+        xhr.ontimeout=function(){reject(new Error("upload timeout ("+uploads[ui].label+")"));};
+        xhr.send(uploads[ui].blob);
+      });
+    }
+    setProg(0.36,"Cloud rendering shuru ho rahi hai…");
+    var rs=await srvFetch(base+"/quran-export/"+j1.jobId+"/start",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:"{}"});
+    if(!rs.ok)throw new Error("cloud render shuru nahi hua (HTTP "+rs.status+")");
+    var t0=Date.now();
+    while(Date.now()-t0<(cfg.maxWaitMs||600000)){
+      if(window.acsExportCancelled)throw new Error("cancelled-by-user");
+      var r2=await srvFetch(base+"/quran-export/"+j1.jobId,{method:"GET"});
+      if(!r2.ok)throw new Error("cloud status HTTP "+r2.status);
+      var j2=await r2.json();
+      if(j2.status==="done"&&j2.downloadUrl){
+        setProg(0.96,"Cloud se video download ho rahi hai…");
+        var r3=await srvFetch(base+j2.downloadUrl,{method:"GET"},180000);
+        if(!r3.ok)throw new Error("download HTTP "+r3.status);
+        return await r3.blob();
+      }
+      if(j2.status==="error")throw new Error("cloud render error: "+(j2.error||"?"));
+      var p2=0.36+0.58*(j2.progress||0);
+      setProg(p2,"Cloud par video ban rahi hai ("+Math.round(p2*100)+"%) — phone free hai, screen on rakhna zaroori nahi, tab band na karo");
+      await acsSleep(cfg.pollMs||2000);
+    }
+    throw new Error("cloud render timeout");
+  }
   $("qgenGenerate").addEventListener("click",async function(){
     if(Q.generating)return;
     if(!Q.analyzed||!Q.groups.length){setStatus("<b>Pehle Analyze karo</b> — phir GENERATE dabao.");if(Q.autoFlow)qgenFlowFail("Captions tayyar nahi thay, is liye video nahi bani.");return;}
@@ -16310,11 +16455,58 @@ requestAnimationFrame(updateSsScroll);
     var missing=[];
     Q.groups.forEach(function(g,i){if(!g.scene)missing.push(i+1);});
     if(missing.length)setStatus("<b>"+missing.length+" scene khali hain</b> — wahan background nahi aayega, gallery se videos bhejo…");
-    if(!window.VideoEncoder||!window.VideoFrame){setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Chrome/Edge mein kholo — ya server version ka intezar karo.");return;}
     Q.generating=true;
     var btn=$("qgenGenerate");btn.disabled=true;
     if(typeof acsExpOverlayShow==="function")acsExpOverlayShow();
     stopPreview();
+    /* v250: pehle CLOUD. Mobile par local fallback NAHI (Bhai order) —
+       fail ho to 2 retry, phir saaf error. Desktop par cloud fail ho
+       to neeche local rasta chalega. */
+    try{
+      var _attempts=qgenCloudIsMobile()?3:1,_cloudErr=null;
+      for(var _ca=0;_ca<_attempts;_ca++){
+        try{
+          var _blob=await qgenCloudGenerate();
+          var _name="quran-reel-"+Q.surah+"-"+Q.from+(Q.to>Q.from?"-"+Q.to:"")+".mp4";
+          var _a=document.createElement("a");_a.href=URL.createObjectURL(_blob);_a.download=_name;_a.click();
+          setTimeout(function(){URL.revokeObjectURL(_a.href);},8000);
+          try{if(typeof acsRecordExport==="function")acsRecordExport(_blob,_name,"Quran reel (cloud)");}catch(e){}
+          setProg(1,"Ho gaya — "+_name+" ("+(_blob.size/1048576).toFixed(1)+" MB). Cloud par bani, download shuru ho gaya.");
+          setStatus("<b>Video ban gayi — "+esc(_name)+".</b> Cloud rendering: 1080×1920 · 30fps · H.264 + AAC. Phone par render nahi hua.");
+          if(Q.autoFlow){Q.autoFlow=false;qgenFlowStep(6);}
+          Q.generating=false;btn.disabled=false;
+          if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
+          return;
+        }catch(_ce){
+          _cloudErr=_ce;
+          if(window.acsExportCancelled||/cancelled-by-user/.test(String(_ce&&_ce.message||""))){
+            setProg(0,"");setStatus("<b>Export cancel kar diya.</b> Dobara karna ho to GENERATE dabao.");
+            Q.generating=false;btn.disabled=false;
+            if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
+            return;
+          }
+          if(_ce&&_ce.qgenNoRetry)break;
+          if(_ca<_attempts-1){setProg(0.04,"Cloud dobara try ho raha hai ("+(_ca+2)+"/"+_attempts+")…");await acsSleep(2000);}
+        }
+      }
+      if(qgenCloudIsMobile()){
+        setProg(0,"");
+        setStatus("<b>Cloud rendering nahi ho rahi</b> ("+esc(String(_cloudErr&&_cloudErr.message||_cloudErr||"").slice(0,160))+"). Net check karke dobara GENERATE dabao — mobile par phone-render band hai taake video smooth bane aur screen on na rakhna pade.");
+        if(Q.autoFlow)qgenFlowFail("Cloud rendering nahi hui — net check karke dobara GENERATE dabao.");
+        Q.generating=false;btn.disabled=false;
+        if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
+        return;
+      }
+      setStatus("<b>Cloud nahi chala, is device par bana rahe hain…</b> ("+esc(String(_cloudErr&&_cloudErr.message||"").slice(0,80))+")");
+    }catch(_outer){
+      if(qgenCloudIsMobile()){
+        setProg(0,"");setStatus("<b>Cloud rendering nahi ho rahi.</b> Dobara GENERATE dabao.");
+        Q.generating=false;btn.disabled=false;
+        if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
+        return;
+      }
+    }
+    if(!window.VideoEncoder||!window.VideoFrame){setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Chrome/Edge mein kholo.");Q.generating=false;btn.disabled=false;if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();return;}
     try{
       setProg(0.02,"Muxer tayyar ho raha hai…");
       await ensureMuxer();
@@ -19149,5 +19341,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v249 --></body>
+<!-- v250 --></body>
 </html>
