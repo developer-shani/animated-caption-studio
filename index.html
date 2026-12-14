@@ -4107,6 +4107,11 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
           <div class="f-field"><label for="pfWa">WhatsApp number (lazmi)</label><div class="wa-row"><select id="pfWaCc" aria-label="Country code"><option value="+92" data-country="PK" selected>Pakistan +92</option><option value="+91" data-country="IN">India +91</option><option value="+880" data-country="BD">Bangladesh +880</option><option value="+971" data-country="AE">UAE +971</option><option value="+966" data-country="SA">Saudi Arabia +966</option><option value="+44" data-country="GB">United Kingdom +44</option><option value="+1" data-country="US">United States +1</option><option value="+1" data-country="CA">Canada +1</option><option value="+974" data-country="QA">Qatar +974</option><option value="+965" data-country="KW">Kuwait +965</option><option value="+968" data-country="OM">Oman +968</option><option value="+973" data-country="BH">Bahrain +973</option><option value="+61" data-country="AU">Australia +61</option><option value="+49" data-country="DE">Germany +49</option><option value="+33" data-country="FR">France +33</option><option value="+39" data-country="IT">Italy +39</option><option value="+34" data-country="ES">Spain +34</option><option value="+90" data-country="TR">Turkey +90</option><option value="+62" data-country="ID">Indonesia +62</option><option value="+60" data-country="MY">Malaysia +60</option><option value="+63" data-country="PH">Philippines +63</option><option value="+94" data-country="LK">Sri Lanka +94</option><option value="+977" data-country="NP">Nepal +977</option><option value="+93" data-country="AF">Afghanistan +93</option><option value="+98" data-country="IR">Iran +98</option></select><input type="tel" id="pfWa" autocomplete="tel" inputmode="tel" placeholder="300 4567812"></div></div>
           <button class="btn primary" type="submit" id="profileSubmit" style="width:100%;min-height:56px;font-weight:900">Save karo aur shuru karo</button>
         </form>
+        <div id="emailVerifyBox" hidden>
+          <p class="status" style="margin-top:0"><b>Account ban gaya — ab email confirm karo.</b><br><span id="verifyEmailText"></span> par verification email bheja hai. Inbox kholo, link par tap karo, phir yahan wapas aakar neeche wala button dabao. Email confirm hote hi 25 credits mil jayenge aur studio khul jayega.</p>
+          <button class="btn primary" type="button" id="verifyCheckBtn" style="width:100%;min-height:56px;font-weight:900">Email confirm kar liya — check karo</button>
+          <button class="auth-link" type="button" id="verifyResendBtn">Verification email dobara bhejo</button>
+        </div>
       </div>
       <div id="authAccount" hidden>
         <p class="status" style="margin-top:0" id="authAccountText"></p>
@@ -17430,13 +17435,24 @@ requestAnimationFrame(updateSsScroll);
     if($("drawerAccount"))$("drawerAccount").hidden=!fullName;
     if($("drawerName"))$("drawerName").textContent=fullName;
   }
+  function needsVerify(){
+    if(!currentUser)return false;
+    if(isOwnerUser(currentUser))return false;
+    var providers=(currentUser.providerData||[]).map(function(p){return p.providerId});
+    if(providers.indexOf("google.com")>-1)return false;
+    return !currentUser.emailVerified;
+  }
+  window.acsNeedsVerify=needsVerify;
   function showTab(tab){
     var login=tab==="login";
     $("authTabLogin").classList.toggle("on",login);
     $("authTabSignup").classList.toggle("on",!login);
-    $("loginForm").hidden=!login||needsProfile;
-    $("authSignupForm").hidden=login||needsProfile;
+    var nv=needsVerify()&&!needsProfile;
+    $("loginForm").hidden=!login||needsProfile||nv;
+    $("authSignupForm").hidden=login||needsProfile||nv;
     $("profileForm").hidden=!needsProfile;
+    if($("emailVerifyBox"))$("emailVerifyBox").hidden=!nv;
+    if(nv&&$("verifyEmailText"))$("verifyEmailText").textContent=currentUser.email||"";
     if(needsProfile){
       /* jo pehle de diya wo dobara nahi mangna — bhara hua dikhao */
       var knownName=String((profile&&profile.name)||(currentUser&&currentUser.displayName)||growth().name||"").trim();
@@ -17447,19 +17463,19 @@ requestAnimationFrame(updateSsScroll);
       if(pf){var st=pf.querySelector(".status");
         if(st)st.innerHTML="<b>Bas aik step baqi hai.</b> "+(knownName?esc(knownName)+", ":"")+"sirf jo khaali hai wo bhar do — jo pehle diya tha wo dobara nahi mangenge.";}
     }
-    $("authTitle").textContent=needsProfile?"WhatsApp number do":(login?"Login karo":"Account banao");
+    $("authTitle").textContent=needsProfile?"WhatsApp number do":(nv?"Email confirm karo":(login?"Login karo":"Account banao"));
   }
   function openAuth(tab,reason){
     /* v142: login pehle se hai to gate wala modal KABHI mat kholo —
        app khulte hi account beech mein aa raha tha. Account sirf
        user ke apne tap par khulega (reason ke baghair). */
-    if(currentUser&&!needsProfile&&reason)return;
+    if(currentUser&&!needsProfile&&!needsVerify()&&reason)return;
     /* v76: login modal hamesha page ke top par khule — neeche scrolled
        page ke peeche modal na khule (audit: page ~426-599px neeche rehta tha).
        Instant jump — html par scroll-behavior:smooth hai, warna scrollTop
        animate hota aur modal ke peeche page hilta rehta. */
     try{window.scrollTo({top:0,left:0,behavior:"instant"})}catch(e){document.documentElement.scrollTop=0;document.body.scrollTop=0;}
-    if(currentUser&&!needsProfile){
+    if(currentUser&&!needsProfile&&!needsVerify()){
       $("authForms").hidden=true;$("authAccount").hidden=false;
       $("authTitle").textContent="Tumhara account";
       var g=growth(),pro=g.planUntil>Date.now(),owner=isOwnerUser(currentUser);
@@ -17491,17 +17507,17 @@ requestAnimationFrame(updateSsScroll);
     $("authModal").classList.remove("open");
     /* login kiye baghair popup band kiya to Studio ki koshish khatam —
        user Home par rehta hai, Studio phir bhi nahi khulta */
-    if(window.acsPendingStudio&&!(currentUser&&!needsProfile))
+    if(window.acsPendingStudio&&!(currentUser&&!needsProfile&&!needsVerify()))
       window.acsPendingStudio=false;
   }
   function syncStudioAuth(){
-    if(window.acsSetAuth)window.acsSetAuth(!!currentUser&&!needsProfile);
+    if(window.acsSetAuth)window.acsSetAuth(!!currentUser&&!needsProfile&&!needsVerify());
     if(window.acsPaintWallet)window.acsPaintWallet();
     if(currentUser&&$("earnLoginNote"))
       $("earnLoginNote").textContent="Link copy karke doston ko bhejo. Jo is link se register karega, wo tumhara referral ban jayega.";
   }
   function maybeStudioAfterAuth(){
-    if(window.acsPendingStudio&&currentUser&&!needsProfile){
+    if(window.acsPendingStudio&&currentUser&&!needsProfile&&!needsVerify()){
       window.acsPendingStudio=false;
       syncStudioAuth();
       closeAuth();
@@ -17536,7 +17552,7 @@ requestAnimationFrame(updateSsScroll);
       openAuth("login","<b>Ye account band hai.</b> Team ko shak hua ke ye asal account nahi hai — sahi details ke saath WhatsApp par rabta karo, review ke baad khul sakta hai.");
       return;
     }
-    if(currentUser&&!needsProfile)return;
+    if(currentUser&&!needsProfile&&!needsVerify())return;
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
     /* v76: gated export button par Export panel mein bhi wajah dikhao. */
     var _gx=e.target.closest("#expBurn,#expGreen,#expSrt,#expVtt");
@@ -17861,8 +17877,8 @@ requestAnimationFrame(updateSsScroll);
       if(user){
         afterLogin(false).then(function(){
           paintAuthButtons();syncStudioAuth();
-          if(needsProfile){
-            openAuth("signup","<b>Bas WhatsApp number de do</b> — phir Studio khul jayega.");
+          if(needsProfile||needsVerify()){
+            openAuth("signup",needsVerify()&&!needsProfile?"<b>Email confirm karo</b> — confirm karte hi 25 credits aur studio khul jayega.":"<b>Bas WhatsApp number de do</b> — phir Studio khul jayega.");
           }else if(window.acsAuthAutoOpen&&$("authModal").classList.contains("open")){
             /* v137: app khulte hi gate modal beech mein aaya tha aur
                login pehle se tha — foran band, koi rukawat nahi */
@@ -17922,7 +17938,8 @@ requestAnimationFrame(updateSsScroll);
     }).then(function(){
       busy("signupSubmit",false,"Account banao");
       syncStudioAuth();
-      if(!needsProfile&&!maybeStudioAfterAuth()){
+      if(needsVerify()&&!needsProfile){showTab("signup");setStatus("<b>Account ban gaya.</b> Ab email confirm karo — inbox check karo.");}
+      else if(!needsProfile&&!maybeStudioAfterAuth()){
         setStatus(window.acsRiskHeld
           ?"<b>Account ban gaya.</b> Kuch details check ho rahi hain — email verify kar lo, credits team review ke baad mil jayenge."
           :"<b>Account ban gaya.</b> Ab apna email verify karo — inbox mein verification email gaya hai. Verify karte hi 25 credits free mil jayenge (5 videos).");
@@ -17948,7 +17965,8 @@ requestAnimationFrame(updateSsScroll);
     }).then(function(){
       busy("loginSubmit",false,"Login karo");
       syncStudioAuth();
-      if(!needsProfile&&!maybeStudioAfterAuth()){
+      if(needsVerify()&&!needsProfile){showTab("signup");setStatus("<b>Login ho gaya.</b> Ab email confirm karo — phir studio khulega.");}
+      else if(!needsProfile&&!maybeStudioAfterAuth()){
         setStatus("<b>Login ho gaya.</b> Ab video banao.");
         setTimeout(closeAuth,800);
       }
@@ -17956,6 +17974,31 @@ requestAnimationFrame(updateSsScroll);
       busy("loginSubmit",false,"Login karo");
       setStatus(errText(err));
     });
+  });
+
+  if($("verifyResendBtn"))$("verifyResendBtn").addEventListener("click",function(){
+    if(!currentUser)return;
+    busy("verifyResendBtn",true,"Bhej rahe hain…");
+    currentUser.sendEmailVerification().then(function(){
+      busy("verifyResendBtn",false,"Verification email dobara bhejo");
+      setStatus("<b>Verification email dobara bhej diya</b> — "+esc(currentUser.email||"")+" ka inbox aur spam folder check karo.");
+    }).catch(function(err){busy("verifyResendBtn",false,"Verification email dobara bhejo");setStatus(errText(err))});
+  });
+  if($("verifyCheckBtn"))$("verifyCheckBtn").addEventListener("click",function(){
+    if(!currentUser)return;
+    busy("verifyCheckBtn",true,"Check ho raha hai…");
+    currentUser.reload().then(function(){
+      busy("verifyCheckBtn",false,"Email confirm kar liya — check karo");
+      if(currentUser.emailVerified){
+        afterLogin(false).then(function(){
+          paintAuthButtons();syncStudioAuth();
+          setStatus("<b>Email confirm ho gaya — 25 credits mil gaye.</b> Ab video banao.");
+          if(!maybeStudioAfterAuth())setTimeout(closeAuth,1200);
+        });
+      }else{
+        setStatus("<b>Abhi confirm nahi hua.</b> Inbox mein verification link par tap karo, phir dobara ye button dabao. Email na aaya ho to neeche se dobara bhejo.");
+      }
+    }).catch(function(err){busy("verifyCheckBtn",false,"Email confirm kar liya — check karo");setStatus(errText(err))});
   });
 
   $("profileForm").addEventListener("submit",function(e){
@@ -18974,5 +19017,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v233 --></body>
+<!-- v234 --></body>
 </html>
