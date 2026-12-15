@@ -16289,6 +16289,16 @@ requestAnimationFrame(updateSsScroll);
     function showSaved(){ind.style.opacity="1";clearTimeout(indT);indT=setTimeout(function(){ind.style.opacity="0"},1600);}
     window.acsShowSaved=showSaved;
     var lastFp="",timer=null,undoStack=[];
+    /* v284: scene files IndexedDB mein save — refresh ke baad background gayab nahi hoga */
+    function qIdb(){return new Promise(function(res,rej){var r=indexedDB.open("lafzo_q_scenes",1);r.onupgradeneeded=function(){r.result.createObjectStore("scenes")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};});}
+    async function saveScenes(){try{var db=await qIdb();var tx=db.transaction("scenes","readwrite");var st=tx.objectStore("scenes");st.clear();(Q.groups||[]).forEach(function(g,i){if(g.scene&&g.scene.file)st.put({file:g.scene.file,kind:g.scene.kind,name:g.scene.name,anim:g.scene.anim||"fade"},i);});}catch(e){}}
+    async function loadScenes(){try{var db=await qIdb();var st=db.transaction("scenes","readonly").objectStore("scenes");var all=await new Promise(function(res){var out={},rq=st.openCursor();rq.onsuccess=function(){var c=rq.result;if(c){out[c.key]=c.value;c.continue();}else res(out);};rq.onerror=function(){res(out);};});
+      (Q.groups||[]).forEach(function(g,i){var rec=all[i];if(!rec||!rec.file)return;var url=URL.createObjectURL(rec.file);var el;if(rec.kind==="img"){el=new Image();el.src=url;}else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;}
+        g.scene={kind:rec.kind,el:el,url:url,file:rec.file,name:rec.name,color:"#FFD400",anim:rec.anim||"fade"};});
+      if(typeof paintScenes==="function")paintScenes();if(typeof paintSceneNeed==="function")paintSceneNeed();
+      if(typeof window.acsRedrawQuran==="function")setTimeout(window.acsRedrawQuran,300);
+    }catch(e){}}
+    window.acsSaveQScenes=saveScenes;window.acsLoadQScenes=loadScenes;
     function snap(){
       try{return{surah:Q.surah,from:Q.from,to:Q.to,reciter:Q.reciter,surahName:Q.surahName,
         headerText:Q.headerText,words:Q.words||[],audioDur:Q.audioDur||0,
@@ -16297,13 +16307,13 @@ requestAnimationFrame(updateSsScroll);
     }
     function save(){
       var d=snap();if(!d||!d.words.length)return;
-      try{lsSet("lafzo_q_draft",JSON.stringify(d));showSaved();}catch(e){}
+      try{lsSet("lafzo_q_draft",JSON.stringify(d));saveScenes();showSaved();}catch(e){}
     }
     setInterval(function(){
       try{
         var d=snap();if(!d)return;
         var fp=JSON.stringify([d.surah,d.from,d.to,d.reciter,d.words.length,
-          d.words.length?d.words[d.words.length-1].end:0,d.style,d.size,d.posY]);
+          d.words.length?d.words[d.words.length-1].end:0,d.style,d.size,d.posY,(Q.groups||[]).map(function(g){return g.scene?(g.scene.name+":"+(g.scene.file?g.scene.file.size:0)):"-";}).join("|")]);
         if(fp!==lastFp){if(lastFp&&d.words.length){undoStack.push(lastFp);if(undoStack.length>20)undoStack.shift();}
           lastFp=fp;clearTimeout(timer);timer=setTimeout(save,700);}
       }catch(e){}
@@ -16352,7 +16362,7 @@ requestAnimationFrame(updateSsScroll);
         if(d.style&&typeof applyStyleSnapshot==="function")applyStyleSnapshot(d.style,false);
         if(typeof paintQgenLangMode==="function")paintQgenLangMode();
         window.acsQuranSetWords(JSON.parse(JSON.stringify(d.words)));
-        Q.analyzed=true;
+        Q.analyzed=true;loadScenes();
         showSaved();
         }
       }catch(e){}
@@ -17034,6 +17044,20 @@ requestAnimationFrame(updateSsScroll);
     var base=eps[0].url.replace(/\/$/,"");
     /* scenes unique list; purani scene bina file ke ho to saaf batao */
     var sceneFiles=[],sceneMeta=[],missingFile=[];
+    /* v284: scene gayab ho to kala background kabhi nahi — saaf background khud lagao */
+    if(Q.groups.some(function(g){return !g.scene||!g.scene.file;})){
+      try{var _c=document.createElement("canvas");_c.width=1080;_c.height=1920;var _x=_c.getContext("2d");
+      var _gr=_x.createLinearGradient(0,0,0,1920);_gr.addColorStop(0,"#0b2e24");_gr.addColorStop(.55,"#071a14");_gr.addColorStop(1,"#04100c");
+      _x.fillStyle=_gr;_x.fillRect(0,0,1080,1920);
+      var _rg=_x.createRadialGradient(540,760,80,540,760,900);_rg.addColorStop(0,"rgba(244,201,106,0.16)");_rg.addColorStop(1,"rgba(244,201,106,0)");
+      _x.fillStyle=_rg;_x.fillRect(0,0,1080,1920);
+      var _blob=await new Promise(function(r){_c.toBlob(r,"image/jpeg",0.9);});
+      var _f=new File([_blob],"lafzo-clean-bg.jpg",{type:"image/jpeg"});var _url=URL.createObjectURL(_f);var _im=new Image();_im.src=_url;
+      var _shared={kind:"img",el:_im,url:_url,file:_f,name:"Lafzo saaf background",color:"#F4C96A"};
+      Q.groups.forEach(function(g){if(!g.scene||!g.scene.file)g.scene=_shared;});
+      if(typeof paintScenes==="function")paintScenes();
+      }catch(e){}
+    }
     /* v267: bina file wali scene (sample poster / purani) url se file banao,
        warna cloud yahin ruk jata tha aur desktop local par gir jata tha. */
     for(var _si=0;_si<Q.groups.length;_si++){
@@ -20059,5 +20083,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v283 --></body>
+<!-- v284 --></body>
 </html>
