@@ -5685,7 +5685,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var csQ=Math.floor(actQ/perQ)*perQ;
       var lineQ=words.slice(csQ,csQ+perQ);
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.089,gapQ=W*.012; /* v266 tight natural spacing */
+      var pxQ=W*.107,gapQ=W*.012; /* v268 darmiyana universal size, tight spacing */
       function buildLineQ(pxv){
         return lineQ.map(function(w,i){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
@@ -15649,7 +15649,7 @@ requestAnimationFrame(updateSsScroll);
     words.forEach(function(w,i){if(t>=w.start)act=i;});
     var per=5,cs=Math.floor(act/per)*per;
     var line=words.slice(cs,cs+per);
-    var px=140,gap=px*0.04 /* v268 universal Arabic size */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
+    var px=168,gap=px*0.04 /* v268 darmiyana universal Arabic size (proof4 se chhota, proof5 se bara) */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
     function measure(){
       items=line.map(function(w){
         var useV2=!!(w.code&&w.page);
