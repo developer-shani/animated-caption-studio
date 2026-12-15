@@ -2763,6 +2763,21 @@ body[data-route="clips"] #qgenPanel,body[data-route="clips"] #qgenModeGate,body[
 body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{display:none!important}
 .clips-steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .clips-steps button{flex:1;min-width:56px;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font-size:13px;font-weight:700;cursor:pointer}
+
+/* v294: style card preview — lafz kata/dohra nahi, poora centre mein.
+   Quran/Arabic card uncha, script font ko saans ki jagah, har card
+   ka text card ke andar fit. */
+.tpl .prev .t{max-width:100%;min-width:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px}
+.tpl .prev .t>span{max-width:100%;text-align:center;overflow-wrap:anywhere}
+.tpl.quran-card .prev{height:118px;padding:12px 10px}
+.ss-grid .tpl.quran-card .prev{height:106px!important;padding:10px 8px}
+.tpl.quran-card .prev .t>span:first-child{line-height:1.55!important;padding-top:4px}
+.tpl.quran-card .prev .t>span:last-child{line-height:1.3!important;padding-bottom:2px}
+.tpl.arabic-card .prev .t>span{line-height:1.9!important;padding:6px 0}
+.tpl.quran-card.live .prev .t>span{animation-name:tplFade}
+@media(max-width:380px){.ss-grid .tpl.quran-card .prev{height:100px!important}}
+@media(max-height:620px){.ss-grid .tpl.quran-card .prev{height:96px!important}}
 </style>
 </head>
 <body data-page="home" data-route="home">
@@ -6369,7 +6384,7 @@ function buildTemplates(){
     if(filter==="duo"&&!tpl.duo)return;
     }
     if(q&&tpl.n.toLowerCase().indexOf(q)<0)return;
-    var b=document.createElement("div");b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");b.dataset.name=tpl.n;b.dataset.anim=tpl.anim||"pop";
+    var b=document.createElement("div");b.className="tpl"+(tpl.sig?" sig-card":tpl.arabic?" quran-card arabic-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");b.dataset.name=tpl.n;b.dataset.anim=tpl.anim||"pop";
     b.style.setProperty("--d",(-(tplIdx++%9)*.27)+"s");
     if(tpl===state.template)b.classList.add("on");
     var mainBtn=document.createElement("button");mainBtn.className="tpl-main";mainBtn.type="button";
@@ -6404,8 +6419,16 @@ function buildTemplates(){
     else if(tpl.boxBg){t.style.background=tpl.boxBg;t.style.padding="6px 10px";t.style.borderRadius="8px"}
     else t.style.textShadow=tpl.glow?("0 0 14px "+tpl.a):tpl.min?"0 1px 8px rgba(0,0,0,.45)":"0 2px 10px rgba(0,0,0,.65)";
     if(tpl.anim==="box"&&!tpl.boxBg){s2.style.background=tpl.a;s2.style.color="#111";s2.style.padding="1px 7px";s2.style.borderRadius="6px"}
-    if(tpl.quran){s1.style.fontSize=(tpl.qcard1||34)+"px";s1.style.color=tpl.a;s1.style.fontWeight=String(tpl.sw||400);
-      s2.style.fontSize=(tpl.qcard2||30)+"px";s2.style.color="#ffffff";s2.style.letterSpacing=".03em";s2.style.whiteSpace="nowrap"}
+    if(tpl.arabic){s1.style.display="none";
+      s2.style.fontSize="42px";s2.style.color="#ffffff";s2.style.fontWeight="400";
+      s2.style.letterSpacing="0";s2.style.whiteSpace="nowrap";s2.style.lineHeight="1.9";
+      s2.style.height="84px";s2.style.display="flex";s2.style.alignItems="center";s2.style.justifyContent="center";
+      t.style.textShadow="0 2px 12px rgba(0,0,0,.75)"}
+    else if(tpl.quran){var _urdu=/[^\x00-\x7F]/.test(tpl.sample[0]);
+      s1.style.fontSize=Math.min(tpl.qcard1||30,_urdu?24:27)+"px";s1.style.color=tpl.a;s1.style.fontWeight=String(tpl.sw||400);s1.style.lineHeight="1.55";
+      s1.style.height="46px";s1.style.display="flex";s1.style.alignItems="center";s1.style.justifyContent="center";
+      s2.style.fontSize=Math.min(tpl.qcard2||26,25)+"px";s2.style.color="#ffffff";s2.style.letterSpacing=".03em";s2.style.whiteSpace="nowrap";s2.style.lineHeight="1.3";
+      s2.style.height="34px";s2.style.display="flex";s2.style.alignItems="center";s2.style.justifyContent="center"}
     else if(tpl.clone){s1.style.fontSize="15px";s1.style.whiteSpace="nowrap";s1.style.color="#ffffff";s1.style.fontWeight="700";
       s2.style.fontSize="24px";s2.style.whiteSpace="nowrap";s2.style.color="#10C9F8";s2.style.fontWeight="400"}
     t.appendChild(s1);t.appendChild(s2);prev.appendChild(t);
@@ -13846,7 +13869,7 @@ function ssBadge(tpl,meta){
 }
 function ssCard(tpl){
   var b=document.createElement("div");
-  b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");
+  b.className="tpl"+(tpl.sig?" sig-card":tpl.arabic?" quran-card arabic-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");
   b.dataset.name=tpl.n;b.dataset.anim=tpl.anim||"pop";
   var mainBtn=document.createElement("button");mainBtn.className="tpl-main";mainBtn.type="button";
   mainBtn.setAttribute("aria-label",tpl.n+" style lagao");
@@ -13878,8 +13901,16 @@ function ssCard(tpl){
   else if(tpl.boxBg){t.style.background=tpl.boxBg;t.style.padding="6px 10px";t.style.borderRadius="8px"}
   else t.style.textShadow=tpl.glow?("0 0 14px "+tpl.a):tpl.min?"0 1px 8px rgba(0,0,0,.45)":"0 2px 10px rgba(0,0,0,.65)";
   if(tpl.anim==="box"&&!tpl.boxBg){s2.style.background=tpl.a;s2.style.color="#111";s2.style.padding="1px 7px";s2.style.borderRadius="6px"}
-  if(tpl.quran){s1.style.fontSize=(tpl.qcard1||34)+"px";s1.style.color=tpl.a;s1.style.fontWeight=String(tpl.sw||400);
-    s2.style.fontSize=(tpl.qcard2||30)+"px";s2.style.color="#ffffff";s2.style.letterSpacing=".03em";s2.style.whiteSpace="nowrap"}
+  if(tpl.arabic){s1.style.display="none";
+      s2.style.fontSize="42px";s2.style.color="#ffffff";s2.style.fontWeight="400";
+      s2.style.letterSpacing="0";s2.style.whiteSpace="nowrap";s2.style.lineHeight="1.9";
+      s2.style.height="84px";s2.style.display="flex";s2.style.alignItems="center";s2.style.justifyContent="center";
+      t.style.textShadow="0 2px 12px rgba(0,0,0,.75)"}
+    else if(tpl.quran){var _urdu=/[^\x00-\x7F]/.test(tpl.sample[0]);
+      s1.style.fontSize=Math.min(tpl.qcard1||30,_urdu?24:27)+"px";s1.style.color=tpl.a;s1.style.fontWeight=String(tpl.sw||400);s1.style.lineHeight="1.55";
+      s1.style.height="46px";s1.style.display="flex";s1.style.alignItems="center";s1.style.justifyContent="center";
+      s2.style.fontSize=Math.min(tpl.qcard2||26,25)+"px";s2.style.color="#ffffff";s2.style.letterSpacing=".03em";s2.style.whiteSpace="nowrap";s2.style.lineHeight="1.3";
+      s2.style.height="34px";s2.style.display="flex";s2.style.alignItems="center";s2.style.justifyContent="center"}
   else if(tpl.clone){s1.style.fontSize="15px";s1.style.whiteSpace="nowrap";s1.style.color="#ffffff";s1.style.fontWeight="700";
     s2.style.fontSize="24px";s2.style.whiteSpace="nowrap";s2.style.color="#10C9F8";s2.style.fontWeight="400"}
   t.appendChild(s1);t.appendChild(s2);prev.appendChild(t);
@@ -13934,7 +13965,7 @@ function buildLandingPopular(){
   sortedTemplates().filter(function(tpl){return !tpl.quran||window.acsLoggedIn})
     .slice(0,12).forEach(function(tpl){
     var b=document.createElement("div");
-    b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");
+    b.className="tpl"+(tpl.sig?" sig-card":tpl.arabic?" quran-card arabic-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");
     b.dataset.name=tpl.n;b.dataset.anim=tpl.anim||"pop";
     b.style.setProperty("--d",(-(idx++%9)*.27)+"s");
     var mainBtn=document.createElement("button");mainBtn.className="tpl-main";mainBtn.type="button";
@@ -13967,8 +13998,16 @@ function buildLandingPopular(){
     else if(tpl.boxBg){t.style.background=tpl.boxBg;t.style.padding="6px 10px";t.style.borderRadius="8px"}
     else t.style.textShadow=tpl.glow?("0 0 14px "+tpl.a):tpl.min?"0 1px 8px rgba(0,0,0,.45)":"0 2px 10px rgba(0,0,0,.65)";
     if(tpl.anim==="box"&&!tpl.boxBg){s2.style.background=tpl.a;s2.style.color="#111";s2.style.padding="1px 7px";s2.style.borderRadius="6px"}
-    if(tpl.quran){s1.style.fontSize=(tpl.qcard1||34)+"px";s1.style.color=tpl.a;s1.style.fontWeight=String(tpl.sw||400);
-      s2.style.fontSize=(tpl.qcard2||30)+"px";s2.style.color="#ffffff";s2.style.letterSpacing=".03em";s2.style.whiteSpace="nowrap"}
+    if(tpl.arabic){s1.style.display="none";
+      s2.style.fontSize="42px";s2.style.color="#ffffff";s2.style.fontWeight="400";
+      s2.style.letterSpacing="0";s2.style.whiteSpace="nowrap";s2.style.lineHeight="1.9";
+      s2.style.height="84px";s2.style.display="flex";s2.style.alignItems="center";s2.style.justifyContent="center";
+      t.style.textShadow="0 2px 12px rgba(0,0,0,.75)"}
+    else if(tpl.quran){var _urdu=/[^\x00-\x7F]/.test(tpl.sample[0]);
+      s1.style.fontSize=Math.min(tpl.qcard1||30,_urdu?24:27)+"px";s1.style.color=tpl.a;s1.style.fontWeight=String(tpl.sw||400);s1.style.lineHeight="1.55";
+      s1.style.height="46px";s1.style.display="flex";s1.style.alignItems="center";s1.style.justifyContent="center";
+      s2.style.fontSize=Math.min(tpl.qcard2||26,25)+"px";s2.style.color="#ffffff";s2.style.letterSpacing=".03em";s2.style.whiteSpace="nowrap";s2.style.lineHeight="1.3";
+      s2.style.height="34px";s2.style.display="flex";s2.style.alignItems="center";s2.style.justifyContent="center"}
     else if(tpl.clone){s1.style.fontSize="15px";s1.style.whiteSpace="nowrap";s1.style.color="#ffffff";s1.style.fontWeight="700";
       s2.style.fontSize="24px";s2.style.whiteSpace="nowrap";s2.style.color="#10C9F8";s2.style.fontWeight="400"}
     t.appendChild(s1);t.appendChild(s2);prev.appendChild(t);
@@ -20460,5 +20499,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v293 --></body>
+<!-- v294 --></body>
 </html>
