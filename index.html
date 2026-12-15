@@ -5399,6 +5399,25 @@ function setTracking(px,font){
   try{ctx.letterSpacing="0px"}catch(e){}
 }
 var measureCache=new Map();
+var inkCache=new Map();
+/* v282: V2 glyph ki asal ink advance se bahar nikalti hai (negative
+   bearing) — sirf advance naapne se lafz ek doosre par charhte thay.
+   Ink width + center shift naapo, slot mein ink center rakho. */
+function measureInk(text,px,font,italic,weight){
+  var key=text+"|"+Math.round(px*2)+"|"+(font||"");
+  var hit=inkCache.get(key);
+  if(hit)return hit;
+  ctx.font=fontStr(px,font,italic,weight);setTracking(px,font);
+  var m=ctx.measureText(text);
+  var ink=(m.actualBoundingBoxLeft!=null&&m.actualBoundingBoxRight!=null)
+    ?m.actualBoundingBoxLeft+m.actualBoundingBoxRight:m.width;
+  var out={w:Math.max(m.width,ink)+px*.04,
+    shift:(m.actualBoundingBoxRight!=null&&m.actualBoundingBoxLeft!=null)
+      ?(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2:0};
+  if(inkCache.size>4000)inkCache.clear();
+  inkCache.set(key,out);
+  return out;
+}
 function measureWord(text,px,font,italic,weight){
   /* har frame har lafz dobara measure karna phone par lag ki bari wajah
      tha — aik dafa measure karke cache rakho, frame mein wahi width lo */
@@ -5446,7 +5465,7 @@ function drawWord(it,t){
   var tpl=state.template,px=it.px;
   ctx.save();
   ctx.globalAlpha=clamp(it.alpha,0,1);
-  ctx.translate(it.x+it.dx*px,it.y+it.dy*px);
+  ctx.translate(it.x-(it.inkShift||0)+it.dx*px,it.y+it.dy*px);
   if(it.rot)ctx.rotate(it.rot);
   ctx.scale(it.scale*(it.scaleX||1),it.scale);
   ctx.font=fontStr(px,it.font,it.italic,it.weight);
@@ -5537,10 +5556,11 @@ function makeItem(raw,px,font,italic,weight,color,opts){
   var text=opts.forceCase==="upper"?raw.text.toUpperCase()
     :opts.forceCase==="title"?raw.text.charAt(0).toUpperCase()+raw.text.slice(1).toLowerCase()
     :caseText(raw.text);
+  var _ink=/^QCF2\d+$/.test(font||"")?measureInk(text,px,font,italic,weight):null;
   return{raw:raw,text:text,px:px,font:font,italic:italic,weight:weight,color:color,
     grad:opts.grad||null,glow:!!opts.glow,crisp:!!opts.crisp,glowColor:opts.glowColor||null,box:!!opts.box,
-    noKaraoke:!!opts.noKaraoke,
-    w:measureWord(text,px,font,italic,weight),x:0,y:0,alpha:1,scale:1,dx:0,dy:0,rot:0,
+    noKaraoke:!!opts.noKaraoke,inkShift:_ink?_ink.shift:0,
+    w:_ink?_ink.w:measureWord(text,px,font,italic,weight),x:0,y:0,alpha:1,scale:1,dx:0,dy:0,rot:0,
     isActive:false,isPast:false,p:0};
 }
 function placeLine(items,cx,y,gap,t,appear,wave){
@@ -5551,7 +5571,8 @@ function placeLine(items,cx,y,gap,t,appear,wave){
     var f=maxW/total0;
     items.forEach(function(it){
       it.px=Math.max(12,it.px*f);
-      it.w=measureWord(it.text,it.px,it.font,it.italic,it.weight);
+      if(/^QCF2\d+$/.test(it.font||"")){var _mi=measureInk(it.text,it.px,it.font,it.italic,it.weight);it.w=_mi.w;it.inkShift=_mi.shift;}
+      else it.w=measureWord(it.text,it.px,it.font,it.italic,it.weight);
     });
     gap=Math.max(6,gap*f);
   }
@@ -5705,13 +5726,27 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
     /* v270 Arabic LINE-BY-LINE: White (default, sab pure white + white
        glow) ya Sunehra (maujooda gold highlight). */
     if(isArQ){
-      var actQ=0;
-      words.forEach(function(w,i){if(t>=w.start)actQ=i;});
-      var perQ=words.length>8?5:4;
-      var csQ=Math.floor(actQ/perQ)*perQ;
-      var lineQ=words.slice(csQ,csQ+perQ);
+      /* v282: line ayat par tootti hai — agli ayat ka lafz/marker pehle
+         kabhi nahi; jo lafz bola nahi gaya wo chhupa rehta hai (jagah
+         reserve, line jump nahi karti). Marker sirf ayat khatam par. */
+      var effQ=words.map(function(w,i){
+        return w.endMark&&i>0?Math.max(w.start,words[i-1].end):w.start;});
+      var actQ=-1;
+      words.forEach(function(w,i){if(t>=effQ[i])actQ=i;});
+      if(actQ<0)return;
+      var linesQ=[],_segQ=[];
+      words.forEach(function(w,i){_segQ.push(i);if(w.endMark){linesQ.push(_segQ);_segQ=[];}});
+      if(_segQ.length)linesQ.push(_segQ);
+      var chunksQ=[];
+      linesQ.forEach(function(seg){
+        var nc=Math.ceil(seg.length/5),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
+        for(var c=0;c<nc;c++){var sz=bs+(c<rm?1:0);chunksQ.push(seg.slice(at,at+sz));at+=sz;}
+      });
+      var chunkQ=chunksQ.filter(function(c){return c.indexOf(actQ)>=0;})[0]||chunksQ[0];
+      var csQ=chunkQ[0];
+      var lineQ=chunkQ.map(function(i){return words[i];});
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.075,gapQ=W*.007; /* v274 scale kam, full center, max ~60% width */
+      var pxQ=W*.075,gapQ=pxQ*.10; /* v282 gap bara, overlap khatam */
       /* v272: Studio Arabic bhi sirf King Fahad Complex V2 glyph —
          code/page na ho to fallback font NAHI, saaf error. */
       if(lineQ.some(function(w){return !w.code||!w.page;})){
@@ -5725,23 +5760,23 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         return lineQ.map(function(w,i){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
           var goldQ=false;try{goldQ=localStorage.getItem("lafzo_q_ar_color")==="gold";}catch(e){}
-          var gw={text:w.code,start:w.start,end:w.end};
+          var gw={text:w.code,start:effQ[csQ+i],end:w.end};
           return makeItem(gw,on&&!goldQ?pxv*1.06:pxv,"QCF2"+w.page,false,400,
             goldQ?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF",{noKaraoke:true,glow:true,crisp:true,
             glowColor:"rgba(0,0,0,.72)"});
         });
       }
       var itemsQ=buildLineQ(pxQ);
-      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.60){pxQ-=3;gapQ=Math.max(4,pxQ*.08);itemsQ=buildLineQ(pxQ);}
+      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.60){pxQ-=3;gapQ=pxQ*.10;itemsQ=buildLineQ(pxQ);}
       var cyL=H*0.5; /* v273 full center: horizontal + vertical 50% */
       /* line-height 1.6 tashkeel ke liye jagah */
       placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
       var lsQ=lineQ.length?lineQ[0].start:0;
       var lpQ=clamp((t-(lsQ-.35))/.35,0,1),leQ=1-Math.pow(1-lpQ,3);
       itemsQ.forEach(function(it){
-        it.alpha=1;it.dy=0;it.scale=1;
-        var goldA=false;try{goldA=localStorage.getItem("lafzo_q_ar_color")==="gold";}catch(e){}
-        it.alpha=goldA&&it.raw.start>t?.75:1;
+        it.dy=0;it.scale=1;
+        /* v282: aane wala lafz/marker bilkul chhupa — pehle show nahi */
+        it.alpha=it.raw.start>t?0:1;
         drawWord(it,t);
       });
       return;
@@ -15883,11 +15918,25 @@ requestAnimationFrame(updateSsScroll);
       ctx2.fillStyle="#F2E9D8";ctx2.fillText("King Fahad Complex V2 font load ho raha hai…",W/2,H*0.5);ctx2.restore();
       return;
     }
-    var act=0;
-    words.forEach(function(w,i){if(t>=w.start)act=i;});
-    var per=5,cs=Math.floor(act/per)*per;
-    var line=words.slice(cs,cs+per);
-    var px=116,gap=px*0.035 /* v274 scale kam, full center, max ~60% width */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
+    /* v282: line ayat par tootti hai, agli ayat pehle nahi; aane wala
+       lafz/marker chhupa (jagah reserve), marker sirf ayat khatam par */
+    var eff=words.map(function(w,i){
+      return w.endMark&&i>0?Math.max(w.start,words[i-1].end):w.start;});
+    var act=-1;
+    words.forEach(function(w,i){if(t>=eff[i])act=i;});
+    if(act<0)return;
+    var _segs=[],_seg=[];
+    words.forEach(function(w,i){_seg.push(i);if(w.endMark){_segs.push(_seg);_seg=[];}});
+    if(_seg.length)_segs.push(_seg);
+    var _chunks=[];
+    _segs.forEach(function(seg){
+      var nc=Math.ceil(seg.length/5),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
+      for(var c=0;c<nc;c++){var sz=bs+(c<rm?1:0);_chunks.push(seg.slice(at,at+sz));at+=sz;}
+    });
+    var chunk=_chunks.filter(function(c){return c.indexOf(act)>=0;})[0]||_chunks[0];
+    var cs=chunk[0];
+    var line=chunk.map(function(i){return words[i];});
+    var px=116,gap=px*0.10 /* v282 gap bara, overlap khatam */,items=[];
     function measure(){
       items=line.map(function(w){
         var txt=w.code;
@@ -15897,18 +15946,20 @@ requestAnimationFrame(updateSsScroll);
         /* v272: V2 glyph ink advance se bahar nikalta hai — asal ink
            width reserve karo, warna line kinaron se kat ti hai. */
         var ink=(m.actualBoundingBoxLeft!=null&&m.actualBoundingBoxRight!=null)?(m.actualBoundingBoxLeft+m.actualBoundingBoxRight):m.width;
-        return {w:w,txt:txt,fam:fam,wd:Math.max(m.width,ink),off:(m.actualBoundingBoxLeft||0)};
+        /* slot highlight (1.06x) समेत reserve — bara lafz padosi par nahi charhta */
+        return {w:w,txt:txt,fam:fam,ink:ink,wd:Math.max(m.width,ink),off:(m.actualBoundingBoxLeft||0)};
       });
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>48&&total>W*0.60) /* v274 scale kam safe margins */{px-=2;gap=px*0.035;total=measure();}
+    while(px>48&&total>W*0.60){px-=2;gap=px*0.10;total=measure();}
     var cy=H*0.5; /* v273 full center */
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
     items.forEach(function(it,i){
       x-=it.wd;
-      var on=(cs+i)===act&&t>=it.w.start;
+      if(eff[chunk[i]]>t){x-=gap;return;} /* v282 aane wala lafz chhupa */
+      var on=chunk[i]===act;
       ctx2.save();
       ctx2.globalAlpha=1;
       ctx2.font='400 '+px+'px "'+it.fam+'"';
@@ -15919,7 +15970,8 @@ requestAnimationFrame(updateSsScroll);
       ctx2.shadowColor="rgba(0,0,0,0.72)";
       ctx2.shadowBlur=5;ctx2.shadowOffsetY=2;
       ctx2.fillStyle=gold?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF";
-      ctx2.fillText(it.txt,x+it.off-(on&&!gold?it.wd*0.03:0),cy);
+      var _inkD=it.ink*drawPx/px;
+      ctx2.fillText(it.txt,x+(it.wd-_inkD)/2+it.off*drawPx/px,cy);
       ctx2.restore();
       x-=gap;
     });
@@ -20008,5 +20060,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v281 --></body>
+<!-- v282 --></body>
 </html>
