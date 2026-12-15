@@ -3040,7 +3040,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
       <div class="qgen-pos-size" id="qgenPosSize">
         <label><span>Caption position &#8593;&#8595; <b id="qgenCapPosVal">45%</b></span><input type="range" id="qgenCapPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche"></label>
         <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
-        <label><span>Words per line <b id="qgenWordsVal">5 lafz</b></span><input type="range" id="qgenWords" min="1" max="7" step="1" value="5" aria-label="Words per line kam zyada"></label>
+        <label><span>Words per line <b id="qgenWordsVal">5 lafz</b></span><input type="range" id="qgenWords" min="1" max="10" step="1" value="5" aria-label="Words per line kam zyada"></label>
       </div>
       <div class="qgen-transport" id="qgenTransport">
         <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
@@ -3411,7 +3411,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
             <option value="type">Typewriter — harf harf karke</option>
           </select></div>
         <div class="ctrl"><label for="editWordsRange">Words per line <span class="val" id="editWordsVal"></span></label>
-          <input type="range" id="editWordsRange" min="1" max="7" step="1" value="3"></div>
+          <input type="range" id="editWordsRange" min="1" max="10" step="1" value="3"></div>
         <div class="ctrl"><label for="editSpeedRange">Animation speed <span class="val" id="editSpeedVal"></span></label>
           <input type="range" id="editSpeedRange" min="50" max="200" step="5" value="100"></div>
       </div>
@@ -5745,7 +5745,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       words.forEach(function(w,i){_segQ.push(i);if(w.endMark){linesQ.push(_segQ);_segQ=[];}});
       if(_segQ.length)linesQ.push(_segQ);
       var chunksQ=[];
-      var perQ=Math.max(1,Math.min(7,Math.round(state.wordsPerLine||5))); /* v286 words kam-zyada option */
+      var perQ=Math.max(1,Math.min(10,Math.round(state.wordsPerLine||5))); /* v289 words 1-10 */
       linesQ.forEach(function(seg){
         var nc=Math.ceil(seg.length/perQ),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
         for(var c=0;c<nc;c++){var sz=bs+(c<rm?1:0);chunksQ.push(seg.slice(at,at+sz));at+=sz;}
@@ -5776,7 +5776,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         });
       }
       var itemsQ=buildLineQ(pxQ);
-      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.86){pxQ-=3;gapQ=pxQ*.16;itemsQ=buildLineQ(pxQ);}
+      while(pxQ>22&&lineWidth(itemsQ,gapQ)>W*.86){pxQ-=3;gapQ=pxQ*.16;itemsQ=buildLineQ(pxQ);}
       var cyL=H*(state.posY==null?0.5:state.posY); /* v285 position slider upar-neeche */
       /* line-height 1.6 tashkeel ke liye jagah */
       placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
@@ -8685,7 +8685,7 @@ function syncCloneControls(){
   $("clonePos").value=Math.round(state.posY*100);
   $("animSpeedRange").value=Math.round(state.animSpeed*100);
   $("wordsLineRange").value=state.wordsPerLine;
-  if($("qgenWords")){$("qgenWords").value=Math.max(1,Math.min(7,state.wordsPerLine||5));var _qw=$("qgenWordsVal");if(_qw)_qw.textContent=Math.max(1,Math.min(7,state.wordsPerLine||5))+" lafz";} /* v286 */
+  if($("qgenWords")){$("qgenWords").value=Math.max(1,Math.min(10,state.wordsPerLine||5));var _qw=$("qgenWordsVal");if(_qw)_qw.textContent=Math.max(1,Math.min(10,state.wordsPerLine||5))+" lafz";} /* v286 */
   $("timingRange").value=Math.round(state.timingOffset*1000);
   $("strokeRange").value=Math.round(state.strokeWidth*100);
   $("popRange").value=Math.round(state.popIntensity*100);
@@ -15705,10 +15705,36 @@ requestAnimationFrame(updateSsScroll);
   function groupAt(t){
     for(var i=0;i<Q.groups.length;i++){
       var g=Q.groups[i];
-      var nextStart=i+1<Q.groups.length?Q.groups[i+1].start:g.end+0.4;
-      if(t>=g.start-0.04&&t<Math.max(nextStart,g.end+0.05))return {g:g,i:i};
+      /* v289: pehla scene video ke shuru (t=0) se, aakhri scene voice
+         ke aakhri saans (audioDur) tak chalta rahe — beech/end mein
+         kala khaali frame kabhi nahi */
+      var from=i===0?0:g.start-0.04;
+      var nextStart=i+1<Q.groups.length?Q.groups[i+1].start:Math.max(g.end+0.4,Q.audioDur||0);
+      if(t>=from&&t<Math.max(nextStart,g.end+0.05))return {g:g,i:i};
     }
     return null;
+  }
+  /* v289 scene video hamesha apne slot ke shuru se: slot start par
+     video 0 se, phir jaisi chal rahi hai waisi; end wala hissa pehle
+     kabhi nahi. Crossfade ke doran pichla scene bhi chalta rehta hai. */
+  function qgenSyncScenes(t,playing){
+    var hit=groupAt(t),active=[];
+    if(hit){active.push(hit.g);if(hit.i>0&&t-hit.g.start<0.6)active.push(Q.groups[hit.i-1]);}
+    var activeEls=active.map(function(gg){return gg.scene&&gg.scene.el;});
+    Q.groups.forEach(function(gg){
+      if(!gg.scene||gg.scene.kind!=="video")return;
+      var vv=gg.scene.el,on=active.indexOf(gg)>=0;
+      if(on){
+        if(vv.duration&&isFinite(vv.duration)){
+          var want=Math.max(0,t-gg.start)%vv.duration;
+          var drift=Math.abs((vv.currentTime||0)-want);
+          drift=Math.min(drift,Math.abs(drift-vv.duration));
+          if(drift>0.35&&vv.readyState>=1){try{vv.currentTime=want;}catch(e){}}
+        }
+        if(playing&&vv.paused&&vv.readyState>=2){try{vv.play();}catch(e){}}
+        if(!playing&&!vv.paused)vv.pause();
+      }else if(activeEls.indexOf(vv)<0&&!vv.paused)vv.pause();
+    });
   }
   /* v73: Quran scene ka Color Match grade — source stats usi scene ke
      frame se (per-scene cache, har frame dobara nahi); ref/Intensity/
@@ -15948,7 +15974,7 @@ requestAnimationFrame(updateSsScroll);
     words.forEach(function(w,i){_seg.push(i);if(w.endMark){_segs.push(_seg);_seg=[];}});
     if(_seg.length)_segs.push(_seg);
     var _chunks=[];
-    var perLine=Math.max(1,Math.min(7,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))); /* v286 words option */
+    var perLine=Math.max(1,Math.min(10,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))); /* v289 words 1-10 */
     _segs.forEach(function(seg){
       var nc=Math.ceil(seg.length/perLine),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
       for(var c=0;c<nc;c++){var sz=bs+(c<rm?1:0);_chunks.push(seg.slice(at,at+sz));at+=sz;}
@@ -15972,7 +15998,7 @@ requestAnimationFrame(updateSsScroll);
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>36&&total>W*0.86){px-=2;gap=px*0.16;total=measure();}
+    while(px>24&&total>W*0.86){px-=2;gap=px*0.16;total=measure();} /* v289 10 lafz fit */
     var cy=H*((Q.capPos==null?50:Q.capPos)/100); /* v285 position slider */
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
@@ -16017,54 +16043,48 @@ requestAnimationFrame(updateSsScroll);
     ctx2.fillStyle="rgb("+qBg+","+Math.round(qBg*.9)+","+Math.round(qBg*.8)+")";
     ctx2.fillRect(0,0,W,H);
     var hit=groupAt(t),g=hit?hit.g:null;
-    /* background: scene (slow drift) */
-    if(g&&g.scene&&g.scene.el){
-      var img=g.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
-      /* v60: scene video ko lambi side 1920px tak cap karke offscreen par
-         aik dafa scale karo — 4K clip har frame poora scale nahi hota.
-         Offscreen tab hi dobara banta hai jab video ka frame badle
-         (preview 60fps par aik frame do dafa draw hota tha). Geometry
-         wahi rehti hai: neeche wala hisaab canvas ki size se chalta hai. */
-      if(g.scene.kind==="video"&&iw&&ih){
+    /* v289 background scenes order se: beech mein mix/crossfade
+       (pichla scene neeche chalta rehta hai, naya us par ghulta hai),
+       pehla scene shuru se full, koi end-part pehle nahi */
+    function drawBg(gg,alphaMul){
+      if(!gg||!gg.scene||!gg.scene.el)return;
+      var img=gg.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
+      if(gg.scene.kind==="video"&&iw&&ih){
         var vt=img.currentTime||0;
-        if(!g.scene._v60c||Math.abs((g.scene._v60t||-1)-vt)>0.001){
+        if(!gg.scene._v60c||Math.abs((gg.scene._v60t||-1)-vt)>0.001){
           var s2=Math.min(1,1440/Math.max(iw,ih));
           var cw=Math.max(2,Math.round(iw*s2)),ch=Math.max(2,Math.round(ih*s2));
-          var oc=g.scene._v60c;
-          if(!oc){oc=document.createElement("canvas");g.scene._v60c=oc;}
+          var oc=gg.scene._v60c;
+          if(!oc){oc=document.createElement("canvas");gg.scene._v60c=oc;}
           if(oc.width!==cw||oc.height!==ch){oc.width=cw;oc.height=ch;}
           oc.getContext("2d").drawImage(img,0,0,cw,ch);
-          g.scene._v60t=vt;g.scene._v60w=cw;g.scene._v60h=ch;
+          gg.scene._v60t=vt;gg.scene._v60w=cw;gg.scene._v60h=ch;
         }
-        img=g.scene._v60c;iw=g.scene._v60w;ih=g.scene._v60h;
+        img=gg.scene._v60c;iw=gg.scene._v60w;ih=gg.scene._v60h;
       }
       if(iw&&ih){
-        var sc=Math.max(W/iw,H/ih)*1.02,drift=1+0.05*Math.min(1,(t-g.start)/Math.max(1,(g.end-g.start)));
-        /* v59c: scene transition — pehle 0.4s, sirf t ka function (preview = export) */
-        var anim=(g.scene&&g.scene.anim)||"fade";
-        var ap=Math.max(0,Math.min(1,(t-g.start)/0.4));
-        /* v79: zoom 100% se shuru hota hai (pehle 108% se shuru hota tha —
-           start frame sirf ~93% dikhta tha, 0.4s mein 100% hota tha). Ab
-           zoom-IN hai: 100% -> 108%, frame kabhi 100% se neeche nahi jata. */
+        var sc=Math.max(W/iw,H/ih)*1.02,drift=1+0.05*Math.min(1,Math.max(0,t-gg.start)/Math.max(1,(gg.end-gg.start)));
+        var anim=(gg.scene&&gg.scene.anim)||"fade";
+        var ap=Math.max(0,Math.min(1,(t-gg.start)/0.4));
         var zx=anim==="zoom"?(1+0.08*ap):1;
         var sx=anim==="slide"?((1-ap)*W):0;
         var dw=iw*sc*drift*zx,dh=ih*sc*drift*zx;
         ctx2.save();
-        if(anim==="fade")ctx2.globalAlpha=ap;
-        /* v73: Color Match grade — scene ke apne rangon (per-scene cache)
-           se match; preview aur export dono yahi qgenDraw chalte hain */
+        ctx2.globalAlpha=Math.max(0,Math.min(1,alphaMul));
         var qdx=(W-dw)/2+sx,qdy=(H-dh)/2;
-        if(!(gradeActive()&&qgenGradeScene(g.scene,img,iw,ih,ctx2,qdx,qdy,dw,dh)))
+        if(!(gradeActive()&&qgenGradeScene(gg.scene,img,iw,ih,ctx2,qdx,qdy,dw,dh)))
           ctx2.drawImage(img,qdx,qdy,dw,dh);
         ctx2.restore();
-      }else if(g.scene.kind==="video"){
-        /* v57: video abhi decode nahi hui — frozen frame ki jagah saaf
-           "loading…" dikhao, kabhi atki hui tasveer nahi */
+      }else if(gg.scene.kind==="video"){
         ctx2.fillStyle="rgba(255,255,255,0.85)";
         ctx2.font="700 44px Archivo, sans-serif";ctx2.textAlign="center";ctx2.textBaseline="middle";
-        ctx2.fillText("Scene "+(Q.groups.indexOf(g)+1)+" loading…",W/2,H/2);
+        ctx2.fillText("Scene "+(Q.groups.indexOf(gg)+1)+" loading…",W/2,H/2);
       }
     }
+    var prevG=hit&&hit.i>0?Q.groups[hit.i-1]:null;
+    var sinceG=g?t-g.start:99;
+    if(prevG&&sinceG<0.6){drawBg(prevG,1);drawBg(g,sinceG/0.6);}
+    else drawBg(g,1);
     /* soft dark gradient behind the whole caption block */
     if(!qgenDraw._grad){var _g=ctx2.createLinearGradient(0,H*0.28,0,H*0.62);_g.addColorStop(0,"rgba(0,0,0,0)");_g.addColorStop(0.5,"rgba(0,0,0,0.55)");_g.addColorStop(1,"rgba(0,0,0,0)");qgenDraw._grad=_g;}
     ctx2.fillStyle=qgenDraw._grad;ctx2.fillRect(0,H*0.28,W,H*0.34);
@@ -16197,6 +16217,14 @@ requestAnimationFrame(updateSsScroll);
       ctx2.fillStyle="rgba(242,233,216,"+wm.opacity+")";
       ctx2.font="italic 600 "+Math.round(38*wm.size)+"px \"Cormorant Garamond\", Georgia, serif";
       ctx2.fillText(wm.text||"Lafzo Quran App",W/2,wy);
+    }
+    /* v289 voice ke end par black fade out — aakhri 0.8s mein poora
+       frame (scene+captions) naram kaala ho jata hai */
+    var _durE=Q.audioDur||0,_fdE=Math.min(0.8,_durE*0.15);
+    if(_durE>0&&_fdE>0&&t>_durE-_fdE){
+      var _fp=Math.max(0,Math.min(1,(t-(_durE-_fdE))/_fdE));
+      ctx2.save();ctx2.fillStyle="rgba(0,0,0,"+(_fp*_fp*(3-2*_fp)).toFixed(3)+")";
+      ctx2.fillRect(0,0,W,H);ctx2.restore();
     }
     /* v62: ONE preview — Quran route par yahi frame upar wale stage (#cv)
        par bhi dikhao (neeche wala qgen-stage chhupa hai); export ke waqt
@@ -16525,7 +16553,7 @@ requestAnimationFrame(updateSsScroll);
           try{paintMethod();}catch(e){}
           if(d.style&&typeof applyStyleSnapshot==="function")applyStyleSnapshot(d.style,false);
           if(typeof d.wordsPerLine==="number"){state.wordsPerLine=d.wordsPerLine;
-            var qw=$("qgenWords");if(qw){qw.value=Math.max(1,Math.min(7,d.wordsPerLine));
+            var qw=$("qgenWords");if(qw){qw.value=Math.max(1,Math.min(10,d.wordsPerLine));
               var qwv=$("qgenWordsVal");if(qwv)qwv.textContent=qw.value+" lafz";}}
           if(typeof window.acsSetCap==="function")window.acsSetCap(typeof d.capPos==="number"?d.capPos:(typeof d.posY==="number"?d.posY*100:null),typeof d.capSize==="number"?d.capSize:null);
           if(typeof paintQgenLangMode==="function")paintQgenLangMode();
@@ -17122,6 +17150,7 @@ requestAnimationFrame(updateSsScroll);
     return Q.mixBuf;
   }
   function stopPreview(){
+    (Q.groups||[]).forEach(function(gg){if(gg.scene&&gg.scene.kind==="video"&&gg.scene.el&&!gg.scene.el.paused)gg.scene.el.pause();});
     if(Q.playSrc){try{Q.playSrc.stop();}catch(e){}}
     if(Q.playCtx){try{Q.playCtx.close();}catch(e){}}
     Q.playing=false;Q.playSrc=null;Q.playCtx=null;
@@ -17146,7 +17175,7 @@ requestAnimationFrame(updateSsScroll);
       var dur=(Q&&Q.audioDur)||0;if(!dur)return;
       var t=dur*Number(sc.value)/1000;
       if(Q.playing){stopPreview();Q.playFrom=t;var p=$("qgenPlay");if(p)p.click();}
-      else{Q.lastT=t;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}
+      else{Q.lastT=t;try{qgenSyncScenes(t,false);}catch(e){}if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}
       qgenSyncTransport();
     });
   })();
@@ -17177,15 +17206,8 @@ requestAnimationFrame(updateSsScroll);
         if(!Q.playing)return;
         var t=ctx2.currentTime-Q.playT0;
         if(t>=Q.audioDur){stopPreview();return;}
-        /* video scenes: active wali chalao, baaki roko */
-        var hg=groupAt(t);
-        Q.groups.forEach(function(gg){
-          if(gg.scene&&gg.scene.kind==="video"){
-            var vv=gg.scene.el;
-            if(hg&&gg===hg.g){if(vv.paused&&vv.readyState>=2){try{vv.play();}catch(e){}}}
-            else if(!vv.paused){vv.pause();}
-          }
-        });
+        /* v289 scenes order se shuru se sync, crossfade mein pichla bhi */
+        qgenSyncScenes(t,true);
         Q.lastT=t;
         /* v63: 30fps pacing — har rAF par 2MP canvas na banao; frame chhoro,
            audio clock chalta rehta hai (main thread par bojh kam, chat
@@ -17322,7 +17344,7 @@ requestAnimationFrame(updateSsScroll);
         posY:(Q.capPos==null?((tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic())?50:54):Q.capPos)/100,upper:!(tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic()),
         qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
         qcyc:tpl.qcyc,qcap:tpl.qcap,
-        wordsPerLine:Math.max(1,Math.min(7,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))), /* v286 */
+        wordsPerLine:Math.max(1,Math.min(10,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))), /* v289 words 1-10 cloud ko bhi */
         arabic:!!tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic(),arColor:Q.arColor==="gold"?"gold":"white",
         quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
       settings:{aspect:"9:16",quality:"1080"}
@@ -17540,31 +17562,34 @@ requestAnimationFrame(updateSsScroll);
         var target=i/fps;
         /* v60: video scenes — seek poora hone ka intezar karo (0.02s
            tolerance; pehle se sahi jagah par ho to seek chhoro) */
-        var hit=groupAt(target),_restoreEl=null,_restoreScene=null;
-        if(hit&&hit.g.scene&&hit.g.scene.kind==="video"){
-          var vv=hit.g.scene.el,lt=(target-hit.g.start)%(vv.duration||1);
-          /* Bhai fix v245: seek wala tareeqa background ko atkta tha.
-             Ab Mediabunny se EXACT frame decode karke lagta hai —
-             har frame naya, koi dohra frame nahi. File na ho to
-             purana seek fallback. */
+        /* v289 crossfade: pichla + maujooda dono scene exact frame se,
+           har scene apne slot ke shuru (lt=0) se chalta hai */
+        var hit=groupAt(target),_restores=[];
+        var _targets=[];
+        if(hit){if(hit.i>0&&target-hit.g.start<0.6)_targets.push(Q.groups[hit.i-1]);_targets.push(hit.g);}
+        for(var _ti=0;_ti<_targets.length;_ti++){
+          var _tg=_targets[_ti];
+          if(!_tg.scene||_tg.scene.kind!=="video")continue;
+          if(_restores.some(function(r){return r.scene===_tg.scene;}))continue;
+          var vv=_tg.scene.el,lt=Math.max(0,target-_tg.start)%(vv.duration||1);
           var _exact=false;
-          if(hit.g.scene.file&&window.Mediabunny&&window.Mediabunny.VideoSampleSink){
+          if(_tg.scene.file&&window.Mediabunny&&window.Mediabunny.VideoSampleSink){
             try{
-              if(!hit.g.scene._sink){
-                var _inp=new window.Mediabunny.Input({source:new window.Mediabunny.BlobSource(hit.g.scene.file),formats:window.Mediabunny.ALL_FORMATS});
+              if(!_tg.scene._sink){
+                var _inp=new window.Mediabunny.Input({source:new window.Mediabunny.BlobSource(_tg.scene.file),formats:window.Mediabunny.ALL_FORMATS});
                 var _trk=await _inp.getPrimaryVideoTrack();
-                hit.g.scene._sink=new window.Mediabunny.VideoSampleSink(_trk);
-                hit.g.scene._input=_inp;
+                _tg.scene._sink=new window.Mediabunny.VideoSampleSink(_trk);
+                _tg.scene._input=_inp;
               }
-              var _sample=await hit.g.scene._sink.getSample(lt);
+              var _sample=await _tg.scene._sink.getSample(lt);
               if(_sample){
-                if(!hit.g.scene._fc)hit.g.scene._fc=document.createElement("canvas");
-                var _fc=hit.g.scene._fc;
+                if(!_tg.scene._fc)_tg.scene._fc=document.createElement("canvas");
+                var _fc=_tg.scene._fc;
                 _fc.width=_sample.displayWidth||720;_fc.height=_sample.displayHeight||1280;
                 _sample.draw(_fc.getContext("2d"),0,0,_fc.width,_fc.height);
                 if(_sample.close)_sample.close();
-                _restoreEl=hit.g.scene.el;_restoreScene=hit.g.scene;
-                hit.g.scene.el=_fc;_exact=true;
+                _restores.push({scene:_tg.scene,el:_tg.scene.el});
+                _tg.scene.el=_fc;_exact=true;
               }
             }catch(e){_exact=false}
           }
@@ -17573,7 +17598,7 @@ requestAnimationFrame(updateSsScroll);
           }
         }
         qgenDraw(target);
-        if(_restoreScene)_restoreScene.el=_restoreEl;
+        _restores.forEach(function(r){r.scene.el=r.el;});
         var frame=new VideoFrame(cvs,{timestamp:Math.round(i*1000000/fps),duration:Math.round(1000000/fps)});
         vEnc.encode(frame,{keyFrame:framesDone%60===0});
         frame.close();framesDone++;
@@ -20287,5 +20312,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v288 --></body>
+<!-- v289 --></body>
 </html>
