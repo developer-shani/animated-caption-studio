@@ -5714,7 +5714,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       if(lineQ.some(function(w){return !w.code||!w.page;})){
         ctx.save();ctx.font="600 "+Math.max(22,W*.032)+"px Archivo,sans-serif";
         ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#F2E9D8";
-        ctx.fillText("King Fahad Complex V2 glyph nahi mila — dobara Analyze karo",W/2,H*0.54);
+        ctx.fillText("King Fahad Complex V2 glyph nahi mila — dobara Analyze karo",W/2,H*0.5);
         ctx.restore();return;
       }
       function buildLineQ(pxv){
@@ -5729,7 +5729,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       }
       var itemsQ=buildLineQ(pxQ);
       while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.72){pxQ-=3;gapQ=Math.max(4,pxQ*.08);itemsQ=buildLineQ(pxQ);}
-      var cyL=H*0.54; /* v262 fixed center */
+      var cyL=H*0.5; /* v273 full center: horizontal + vertical 50% */
       /* line-height 1.6 tashkeel ke liye jagah */
       placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
       var lsQ=lineQ.length?lineQ[0].start:0;
@@ -15639,7 +15639,7 @@ requestAnimationFrame(updateSsScroll);
   }
 
   /* v262 Arabic LINE-BY-LINE (preview + local export): ek line 4-5 lafz,
-     barabar size, center fixed 54%, pure white + white glow highlight, King Fahad Complex V2 font.
+     barabar size, full center 50% (horizontal+vertical), pure white + white glow highlight, King Fahad Complex V2 font.
      Huge keyword / chhote supporting wala layout Arabic mein NAHI. */
   function qgenIsArabic(){
     try{
@@ -15717,9 +15717,9 @@ requestAnimationFrame(updateSsScroll);
     if(words.some(function(w){return !w.code||!w.page;})){
       ctx2.save();ctx2.font='600 34px Archivo,sans-serif';ctx2.textAlign="center";ctx2.textBaseline="middle";
       ctx2.fillStyle="#F2E9D8";
-      ctx2.fillText("King Fahad Complex V2 glyph nahi mila",W/2,H*0.54-24);
+      ctx2.fillText("King Fahad Complex V2 glyph nahi mila",W/2,H*0.5-24);
       ctx2.font='400 30px Archivo,sans-serif';ctx2.fillStyle="rgba(242,233,216,.75)";
-      ctx2.fillText("Voice lao phir dobara Analyze karo",W/2,H*0.54+24);
+      ctx2.fillText("Voice lao phir dobara Analyze karo",W/2,H*0.5+24);
       ctx2.restore();
       if(!qgenDrawArabicLine._errShown){qgenDrawArabicLine._errShown=true;
         try{setStatus("<b>Quran.com V2 glyph nahi mila</b> — purani captions hain. <b>Voice lao</b> phir <b>Analyze karo</b>, phir preview dekho. Fallback font nahi chalaya gaya.");}catch(e){}}
@@ -15731,7 +15731,7 @@ requestAnimationFrame(updateSsScroll);
       acsEnsureArabicFont().then(function(){try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}})
         .catch(function(){try{setStatus("<b>Quran.com V2 font load nahi hua</b> — net check karke page refresh karo. Fallback font nahi chalaya gaya.");}catch(e){}});
       ctx2.save();ctx2.font='600 34px Archivo,sans-serif';ctx2.textAlign="center";ctx2.textBaseline="middle";
-      ctx2.fillStyle="#F2E9D8";ctx2.fillText("King Fahad Complex V2 font load ho raha hai…",W/2,H*0.54);ctx2.restore();
+      ctx2.fillStyle="#F2E9D8";ctx2.fillText("King Fahad Complex V2 font load ho raha hai…",W/2,H*0.5);ctx2.restore();
       return;
     }
     var act=0;
@@ -15754,7 +15754,7 @@ requestAnimationFrame(updateSsScroll);
     }
     var total=measure();
     while(px>56&&total>W*0.72) /* v271 safe margins, line phaili hui nahi */{px-=2;gap=px*0.035;total=measure();}
-    var cy=H*0.54;
+    var cy=H*0.5; /* v273 full center */
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
     items.forEach(function(it,i){
@@ -15960,8 +15960,9 @@ requestAnimationFrame(updateSsScroll);
     if(wm.on!==false){
       var baseY=wm.pos==="top"?(wm.ayahNo?150:96):(wm.pos==="middle"?Math.round(H/2):H-72),wy=Math.max(40,Math.min(H-40,baseY+(wm.dy||0)));
       ctx2.textAlign="center";ctx2.textBaseline="middle";
-      ctx2.fillStyle="rgba(255,255,255,"+wm.opacity+")";
-      ctx2.font="700 "+Math.round(26*wm.size)+"px Archivo, sans-serif";
+      /* v273 watermark footer wala style: Cormorant Garamond italic cream */
+      ctx2.fillStyle="rgba(242,233,216,"+wm.opacity+")";
+      ctx2.font="italic 600 "+Math.round(38*wm.size)+"px \"Cormorant Garamond\", Georgia, serif";
       ctx2.fillText(wm.text||"Lafzo Quran App",W/2,wy);
     }
     /* v62: ONE preview — Quran route par yahi frame upar wale stage (#cv)
@@ -16796,7 +16797,8 @@ requestAnimationFrame(updateSsScroll);
       var baseY=Q.wm.pos==="top"?(Q.wm.ayahNo?150:96):(Q.wm.pos==="middle"?960:1848);
       overlay.push({text:Q.wm.text||"Lafzo Quran App",
         y:Math.max(40,Math.min(1880,baseY+(Q.wm.dy||0))),
-        size:Math.round(26*(Q.wm.size||1)),opacity:Q.wm.opacity==null?0.85:Q.wm.opacity});
+        size:Math.round(38*(Q.wm.size||1)),opacity:Q.wm.opacity==null?0.85:Q.wm.opacity,
+        font:"Cormorant Garamond",italic:true,weight:600,color:"#f2e9d8"});
     }
     var payload={
       words:(Q.words||[]).map(function(w){return{text:w.text,code:w.code||"",page:w.page||0,endMark:!!w.endMark,start:w.start,end:w.end,imp:!!w.imp};}),
@@ -16808,7 +16810,7 @@ requestAnimationFrame(updateSsScroll);
         size:tpl.s||1,sizeMul:qcs,
         color:(typeof state!=="undefined"&&state.color)||tpl.c||"#ffffff",
         accent:(typeof state!=="undefined"&&state.accent)||tpl.a||"#FB3238",
-        posY:tpl.arabic?0.54:(Q.capPos==null?54:Q.capPos)/100,upper:!tpl.arabic,
+        posY:tpl.arabic?0.5:(Q.capPos==null?54:Q.capPos)/100,upper:!tpl.arabic,
         qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
         qcyc:tpl.qcyc,qcap:tpl.qcap,
         arabic:!!tpl.arabic,arColor:Q.arColor==="gold"?"gold":"white",
@@ -19775,5 +19777,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v272 --></body>
+<!-- v273 --></body>
 </html>
