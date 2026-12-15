@@ -5481,11 +5481,14 @@ function drawWord(it,t){
      OFF ho to pehle wala naram look — halki outline (Outline toggle ke
      mutabiq) aur soft shadow. Minimalist styles OFF mein aur bhi saaf. */
   var onBox=!!(((tpl.boxBg&&tpl.boxBg.indexOf("rgba")!==0)||tpl.bar)||it.box);
-  if(state.shadow&&!onBox){
+  if((state.shadow||it.perfectShadow)&&!onBox){ /* v288 Arabic White shadow hamesha */
     if(it.glow){
       ctx.shadowColor=it.glowColor||"rgba(244,201,106,.55)";
-      /* v276 Arabic crisp: rang wala glow nahi, sirf halka gehra shadow */
-      ctx.shadowBlur=it.crisp?Math.min(px*.045,6):Math.min(px*.20,34);ctx.shadowOffsetY=it.crisp?px*.018:px*.025;
+      /* v288 Arabic White: full white + behtreen soft drop shadow
+         (gehra, naram blur, halka neeche offset — har background par
+         saaf parha jaye; Sunehra purana halka shadow hi rakhta hai) */
+      if(it.perfectShadow){ctx.shadowColor="rgba(0,0,0,.88)";ctx.shadowBlur=Math.min(px*.11,13);ctx.shadowOffsetY=px*.042;ctx.shadowOffsetX=0;}
+      else{ctx.shadowBlur=it.crisp?Math.min(px*.045,6):Math.min(px*.20,34);ctx.shadowOffsetY=it.crisp?px*.018:px*.025;}
     }else if(tpl.quran&&!state.contrast){
       ctx.shadowColor="rgba(0,0,0,.38)";ctx.shadowBlur=Math.min(px*.045,12);
       ctx.shadowOffsetY=px*.018;
@@ -5545,6 +5548,9 @@ function drawWord(it,t){
     ctx.restore();return;
   }
   ctx.fillText(txt,0,0);
+  /* v288: doosra pass chhote shadow ke saath — oopar soft saaya,
+     neeche crisp kinara, lafz pure white hi rehta hai */
+  if(it.perfectShadow){ctx.shadowColor="rgba(0,0,0,.92)";ctx.shadowBlur=Math.min(px*.045,6);ctx.shadowOffsetY=px*.02;ctx.fillText(txt,0,0);}
   if(tpl.anim==="karaoke"&&it.isActive&&!it.noKaraoke){
     ctx.save();ctx.beginPath();
     ctx.rect(-it.w/2,-px*.7,it.w*it.p,px*1.4);ctx.clip();
@@ -5559,7 +5565,7 @@ function makeItem(raw,px,font,italic,weight,color,opts){
     :caseText(raw.text);
   var _ink=/^QCF2\d+$/.test(font||"")?measureInk(text,px,font,italic,weight):null;
   return{raw:raw,text:text,px:px,font:font,italic:italic,weight:weight,color:color,
-    grad:opts.grad||null,glow:!!opts.glow,crisp:!!opts.crisp,glowColor:opts.glowColor||null,box:!!opts.box,
+    grad:opts.grad||null,glow:!!opts.glow,crisp:!!opts.crisp,perfectShadow:!!opts.perfectShadow,glowColor:opts.glowColor||null,box:!!opts.box,
     noKaraoke:!!opts.noKaraoke,inkShift:_ink?_ink.shift:0,
     w:_ink?_ink.w:measureWord(text,px,font,italic,weight),x:0,y:0,alpha:1,scale:1,dx:0,dy:0,rot:0,
     isActive:false,isPast:false,p:0};
@@ -5765,8 +5771,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
           var gw={text:w.code,start:effQ[csQ+i],end:w.end};
           /* v286 highlight sirf rang — lafz bara/upar jump nahi */
           return makeItem(gw,pxv,"QCF2"+w.page,false,400,
-            goldQ?(on?"#FFD97A":"#FFFFFF"):(on?"#FFFFFF":"rgba(255,255,255,.75)"),{noKaraoke:true,glow:true,crisp:true,
-            glowColor:"rgba(0,0,0,.72)"});
+            goldQ?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF",{noKaraoke:true,glow:true,crisp:true,perfectShadow:!goldQ,
+            glowColor:"rgba(0,0,0,.72)"}); /* v288 White full white, highlight bhi white */
         });
       }
       var itemsQ=buildLineQ(pxQ);
@@ -15979,12 +15985,25 @@ requestAnimationFrame(updateSsScroll);
       var gold=Q.arColor==="gold";
       var drawPx=px; /* v286 highlight sirf rang, size wahi */
       ctx2.font='400 '+drawPx+'px "'+it.fam+'"';
-      /* v276: glow khatam — crisp white, sirf halka gehra shadow */
-      ctx2.shadowColor="rgba(0,0,0,0.72)";
-      ctx2.shadowBlur=5;ctx2.shadowOffsetY=2;
-      ctx2.fillStyle=gold?(on?"#FFD97A":"#FFFFFF"):(on?"#FFFFFF":"rgba(255,255,255,.75)"); /* v286 */
       var _advD=it.adv*drawPx/px;
-      ctx2.fillText(it.txt,x+(it.wd-_advD)/2,cy);
+      if(gold){
+        /* Sunehra waisa hi: halka gehra shadow */
+        ctx2.shadowColor="rgba(0,0,0,0.72)";
+        ctx2.shadowBlur=5;ctx2.shadowOffsetY=2;
+        ctx2.fillStyle=on?"#FFD97A":"#FFFFFF";
+        ctx2.fillText(it.txt,x+(it.wd-_advD)/2,cy);
+      }else{
+        /* v288 White: saare lafz pure white (highlight bhi white,
+           jump nahi) + behtreen layered drop shadow — pehla pass
+           naram gehra saaya, doosra crisp kinara */
+        ctx2.fillStyle="#FFFFFF";
+        ctx2.shadowColor="rgba(0,0,0,0.88)";
+        ctx2.shadowBlur=Math.min(drawPx*.11,13);ctx2.shadowOffsetY=drawPx*.042;ctx2.shadowOffsetX=0;
+        ctx2.fillText(it.txt,x+(it.wd-_advD)/2,cy);
+        ctx2.shadowColor="rgba(0,0,0,0.92)";
+        ctx2.shadowBlur=Math.min(drawPx*.045,6);ctx2.shadowOffsetY=drawPx*.02;
+        ctx2.fillText(it.txt,x+(it.wd-_advD)/2,cy);
+      }
       ctx2.restore();
       x-=gap;
     });
@@ -20268,5 +20287,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v287 --></body>
+<!-- v288 --></body>
 </html>
