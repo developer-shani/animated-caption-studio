@@ -3306,7 +3306,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
         <span><b>AI se lafz theek karo</b> — free AI key save ho to transcript padh kar ghalat lafz khud theek kar dega. Key na ho to auto-correction phir bhi chalegi.</span>
       </label>
       <div class="status" id="qualityNote" style="margin-top:10px"></div>
-      <div class="status" id="scribeKeyHint" hidden><button type="button" class="linklike" id="scribeKeyLink">API Settings mein key dalo</button> — Fast model ke liye key chahiye, warna Free model chalega.</div>
+      <div class="status" id="scribeKeyHint" hidden>Fast model server se chalta hai — koi key nahi chahiye, bas login hona chahiye.</div>
       <div class="progress" id="prog"><i id="progBar"></i></div>
       <div class="status" id="status">Sample chal raha hai — koi bhi template tap karo aur animation dekho. Apni video ke liye upar upload karo.</div>
       <details>
@@ -6592,7 +6592,7 @@ function loadVideo(file){
   $("transcribeBtn").disabled=false;$("transcribeBtn").classList.add("ready");
   drop.querySelector("strong").textContent=file.name;
   drop.querySelector("span").textContent="Video load ho gayi — ab neeche captions wala button dabao.";
-  setStatus("<b>Video ready hai.</b> Language <b>"+langLabel()+"</b>, model <b>"+engineLabel()+"</b> — ab captions wala button dabao, AI video sun kar usi language mein lafz likhega."+(transcribeEngine==="scribe"?" Pro key daali hui hai to transcript seconds mein aayega.":" AI model peeche tayyar ho raha hai taake button dabate hi captions shuru hon."));
+  setStatus("<b>Video ready hai.</b> Language <b>"+langLabel()+"</b>, model <b>"+engineLabel()+"</b> — ab captions wala button dabao, AI video sun kar usi language mein lafz likhega."+(transcribeEngine==="scribe"?" Fast model server se chalega, transcript seconds mein aayega.":" AI model peeche tayyar ho raha hai taake button dabate hi captions shuru hon."));
   /* analyze fast: Free model model button dabane se pehle hi peeche load
      hona shuru — download/load ka waqt button ke baad nahi lagta */
   if(typeof preloadWhisper==="function")preloadWhisper();
@@ -6820,9 +6820,9 @@ async function detectWhisperLanguage(transcriber,audio){
 function preloadWhisper(){
   try{
     if(!state.hasVideo)return;
-    /* Fast model key hai to wahi chalega — 80 MB model fazool download nahi.
-       Key na ho to button Free model par hi jata hai, is liye preload karo. */
-    getWhisperTranscriber(langConf(),true).catch(function(){});
+    /* v263: Fast server se chalta hai — 80 MB Free model sirf tab preload
+       karo jab user ne Free chuna ho. */
+    if(transcribeEngine==="whisper")getWhisperTranscriber(langConf(),true).catch(function(){});
   }catch(e){}
 }
 function trimSilence(audio){
@@ -6890,15 +6890,12 @@ function paintEngine(){
     b.classList.toggle("on",b.dataset.engine===transcribeEngine);
   });
   var kh=$("scribeKeyHint");
-  if(kh)kh.hidden=!(transcribeEngine==="scribe"&&!($("scribeKey")&&$("scribeKey").value.trim()));
+  if(kh)kh.hidden=true; /* v263: Fast server se chalta hai, key kabhi nahi mangni */
   $("transcribeBtn").textContent="Generate free captions";
   var qn=$("qualityNote");
   if(qn){
-    var hasKey=$("scribeKey")&&$("scribeKey").value.trim();
     qn.innerHTML=transcribeEngine==="scribe"
-      ?(hasKey
-        ?"<b>Best quality on hai:</b> Fast model (Pro) (sab se accurate) + HD 1080p export default hai."
-        :"<b>Fast model on hai</b> — captions seconds mein banenge.")
+      ?"<b>Fast model on hai</b> — server se chalta hai, koi key nahi chahiye, captions seconds mein banenge."
       :"<b>Free model:</b> pehli dafa ~80 MB download hoga (Wi-Fi best), phir cache se chalega.";
   }
 }
@@ -6920,7 +6917,7 @@ document.querySelectorAll("#engineSeg button").forEach(function(b){
     if(state.hasVideo&&state.captionsSource!=="ai")
       setStatus("Model <b>"+engineLabel()+"</b> chuna hai, language <b>"+langLabel()+"</b>."+
         (transcribeEngine==="scribe"
-          ?" Pro key daal kar captions wala button dabao — transcript seconds mein aayega."
+          ?" Captions wala button dabao — Fast model server se chalega, koi key nahi chahiye, transcript seconds mein aayega."
           :" Model peeche tayyar ho raha hai — captions wala button dabao, analyze foran shuru hoga."));
     else if(state.hasVideo)
       setStatus("Model <b>"+engineLabel()+"</b> ho gaya hai — naye captions ke liye button dobara dabao.");
@@ -6971,7 +6968,7 @@ function geminiKey(){try{return (lsGet(LS_GEMINI)||"").trim();}catch(e){return""
 })();
 (function restoreKey(){
   var saved=lsGet(LS_KEY);
-  if(!saved){transcribeEngine="whisper";paintEngine()}
+  /* v263: naya browser/device ho tab bhi Fast default — server key route, device key par depend nahi */
   if(saved){$("scribeKey").value=saved;
     $("scribeKeyStatus").innerHTML="<b>Key save hai is device par</b> — dobara daalne ki zaroorat nahi. Video upload karke Fast model wala button dabao.";
   }
@@ -7363,20 +7360,23 @@ function finalizeTranscript(words,conf,note){
   if(typeof runSelfCheck==="function")runSelfCheck(false);
   setTimeout(function(){$("prog").classList.remove("show")},1200);
 }
+function acsWithTimeout(p,ms,msg){
+  return Promise.race([p,new Promise(function(_,rej){
+    setTimeout(function(){rej(new Error(msg))},ms);
+  })]);
+}
 async function scribeUpload(form,key,onProgress){
-  /* v99: apni key ho to seedha, warna server proxy se — key server par
-     chhupi hai, har logged-in user ka Fast model hamari key se chalta
-     hai. XHR is liye ke upload ka asal % nazar aaye. */
-  var url="https://api.elevenlabs.io/v1/speech-to-text",headers={};
-  if(key)headers["xi-api-key"]=key;
-  else{
-    var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];
-    if(!eps.length)throw new Error("Fast model server set nahi hai");
-    url=eps[0].url.replace(/\/$/,"")+"/transcribe";
-    var user=window.acsAuthUser?window.acsAuthUser():null;
-    if(!user)throw new Error("Fast model ke liye pehle login karo");
-    headers["Authorization"]="Bearer "+await user.getIdToken();
-  }
+  /* v263: HAMESHA server key route — device-local key par kabhi depend
+     nahi (naya browser/cloud ho to bhi Fast chalega, koi key nahi
+     mangega). Key server par chhupi hai, har logged-in user ka Fast
+     model hamari key se chalta hai. XHR is liye ke upload ka asal %
+     nazar aaye. */
+  var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];
+  var base=eps.length?eps[0].url.replace(/\/$/,""):"https://lafzo-server-export-production.up.railway.app";
+  var url=base+"/transcribe",headers={};
+  var user=window.acsAuthUser?window.acsAuthUser():null;
+  if(!user)throw new Error("Fast model ke liye pehle login karo — key nahi chahiye, bas login");
+  headers["Authorization"]="Bearer "+await user.getIdToken();
   return new Promise(function(resolve,reject){
     var xhr=new XMLHttpRequest();
     xhr.open("POST",url);
@@ -7387,6 +7387,8 @@ async function scribeUpload(form,key,onProgress){
     };
     xhr.onload=function(){resolve({status:xhr.status,text:xhr.responseText||""})};
     xhr.onerror=function(){reject(new Error("network — internet check karo, phir dobara try karo"))};
+    xhr.timeout=180000;
+    xhr.ontimeout=function(){reject(new Error("Fast model server ne 3 minute mein jawab nahi diya — dobara try karo"))};
     xhr.send(form);
   });
 }
@@ -7456,7 +7458,7 @@ async function transcribeScribe(){
       if(/payment_required/i.test(detail))
         throw new Error("Fast model account ka payment pending hai (payment_required) — billing clear karne ke baad Fast model chalega");
       if(res.status===401||res.status===403)
-        throw new Error("Pro key qabool nahi hui ("+res.status+") — key theek hai aur us par caption permission hai, ye check karo"+(detail?": "+detail.slice(0,120):""));
+        throw new Error("Login session qabool nahi hua ("+res.status+") — page refresh karke dobara login karo, key nahi chahiye"+(detail?": "+detail.slice(0,120):""));
       if(res.status===429)
         throw new Error("Fast model limit lag gayi (429) — thori der baad try karo ya credits check karo");
       throw new Error("Fast model ne error diya ("+res.status+")"+(detail?": "+detail.slice(0,140):""));
@@ -7562,7 +7564,7 @@ async function transcribeWhisper(){
     modelP.catch(function(){});
     var trimmed=trimSilence(await audioP);
     var audio=trimmed.audio,offset=trimmed.offset;
-    var transcriber=await modelP;
+    var transcriber=await acsWithTimeout(modelP,240000,"Free model 4 minute mein load nahi hua — internet slow hai. Model Fast kar lo (key nahi chahiye) ya dobara try karo");
     whisperProgressCb=null;
     /* Auto-detect: pehle video ki language pehchano, phir captions
        usi language mein likho. Urdu/Hindi Roman mein, baaki apni
@@ -7662,7 +7664,7 @@ async function transcribeWhisper(){
       setStatus("<b>Transcription mein repeat mila</b> — dobara try kar raha hoon (loop se bachne wali setting se)…");
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.6,"Repeat mila — dobara try kar raha hoon…");
       var opts2=Object.assign({},opts,{temperature:0.2,repetition_penalty:1.1,no_repeat_ngram_size:3});
-      var out2=await inferOnce(opts2);
+      var out2=await acsWithTimeout(inferOnce(opts2),150000,"Free model atak gaya — model Fast kar lo (key nahi chahiye) ya dobara try karo");
       words=cleanWords(whisperWordsFromChunks((out2&&out2.chunks)||[],effConf,offset),effConf);
     }
     if(!words.length)throw new Error("awaz samajh nahi aayi — video mein saaf bolna zaroori hai");
@@ -7672,7 +7674,7 @@ async function transcribeWhisper(){
     setProgress(0);$("prog").classList.remove("show");
     btn.classList.add("ready");
     setStatus("<b>Free model captions nahi ban sake</b> ("+escHtml(String(err&&err.message||err).slice(0,120))+
-      "). Internet check karke dobara dabao — ya model <b>Fast (Pro)</b> kar lo (Pro key chahiye, fast + accurate), ya neeche 'Transcript khud likhna hai' se script paste kar do. Sample wale lafz aapki video par nahi lagenge.");
+      "). Dobara dabao (retry) — ya model <b>Fast</b> kar lo, wo server se chalta hai aur koi key nahi chahiye. Ya neeche 'Transcript khud likhna hai' se script paste kar do. Sample wale lafz aapki video par nahi lagenge.");
   }finally{
     if(typeof acsAnalyzeHide==="function")acsAnalyzeHide();
     whisperProgressCb=null;
@@ -14691,16 +14693,14 @@ requestAnimationFrame(updateSsScroll);
   /* --- Fast / Free model (Studio wala Fast — ElevenLabs Scribe) ---
      Key kabhi yahan nazar nahi aati: sirf API Settings (menu) mein
      save hoti hai; yahan sirf saved key chup-chaap use hoti hai. */
-  Q.engine=(function(){var k=($("scribeKey")&&$("scribeKey").value.trim())||(typeof lsGet==="function"?lsGet(LS_KEY):null);return k?"scribe":"whisper";})();
+  Q.engine="scribe"; /* v263: Fast default har browser/device par — server key route, device key par depend nahi */
   function qgenKey(){return ($("scribeKey")&&$("scribeKey").value.trim())||(typeof lsGet==="function"?lsGet(LS_KEY)||"":"");}
   function paintQEngine(){
     document.querySelectorAll("#qgenEngineSeg button").forEach(function(b){
       b.classList.toggle("on",b.dataset.qengine===Q.engine);
     });
     var note=$("qgenEngineNote");if(!note)return;
-    var hasKey=!!qgenKey();
-    if(Q.engine==="scribe"&&hasKey)note.innerHTML="<b>Fast model on hai</b> — captions seconds mein baneinge.";
-    else if(Q.engine==="scribe")note.innerHTML="<b>Fast model ke liye key chahiye</b> — <button type=\"button\" class=\"linklike\" id=\"qgenKeyLink\">API Settings mein key dalo</button>, ya <b>Free model</b> chuno.";
+    if(Q.engine==="scribe")note.innerHTML="<b>Fast model on hai</b> — server se chalta hai, koi key nahi chahiye, captions seconds mein baneinge.";
     else note.innerHTML="<b>Free model:</b> pehli dafa ~80 MB download hoga (Wi-Fi best), phir cache se chalega.";
   }
   document.querySelectorAll("#qgenEngineSeg button").forEach(function(b){
@@ -14736,7 +14736,7 @@ requestAnimationFrame(updateSsScroll);
       var detail="";
       if(data){var d=data.detail||data.message||data.error||"";detail=typeof d==="string"?d:JSON.stringify(d);}
       if(/payment_required/i.test(detail))throw new Error("Fast model account ka payment pending hai (payment_required) — billing clear karne ke baad Fast model chalega");
-      if(res.status===401||res.status===403)throw new Error("Pro key qabool nahi hui ("+res.status+") — key theek hai aur us par caption permission hai, ye check karo"+(detail?": "+detail.slice(0,120):""));
+      if(res.status===401||res.status===403)throw new Error("Login session qabool nahi hua ("+res.status+") — page refresh karke dobara login karo, key nahi chahiye"+(detail?": "+detail.slice(0,120):""));
       if(res.status===429)throw new Error("Fast model limit lag gayi (429) — thori der baad try karo ya credits check karo");
       throw new Error("Fast model ne error diya ("+res.status+")"+(detail?": "+detail.slice(0,140):""));
     }
@@ -14908,12 +14908,54 @@ requestAnimationFrame(updateSsScroll);
     if(Q.method!=="upload"&&qgenReciterLang()==="ar"&&!Q._uthmaniDone){
       Q._uthmaniDone=true;
       var rg0=readRange(),reqs=[];
-      for(var a0=rg0.from;a0<=rg0.to;a0++)reqs.push(fetch("https://api.alquran.cloud/v1/ayah/"+rg0.s[0]+":"+a0+"/quran-uthmani").then(function(r){return r.json()}).catch(function(){return null}));
+      for(var a0=rg0.from;a0<=rg0.to;a0++)(function(aa){
+        var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+        var to=ctl?setTimeout(function(){ctl.abort()},15000):null;
+        reqs.push(fetch("https://api.alquran.cloud/v1/ayah/"+rg0.s[0]+":"+aa+"/quran-uthmani",ctl?{signal:ctl.signal}:undefined)
+          .then(function(r){return r.json()}).catch(function(){return null})
+          .then(function(j){if(to)clearTimeout(to);return j;}));
+      })(a0);
       Promise.all(reqs).then(function(res){
         var aw=[];
-        res.forEach(function(j){if(j&&j.data&&j.data.text)aw=aw.concat(j.data.text.split(/\s+/).filter(Boolean));});
+        res.forEach(function(j){if(j&&j.data&&j.data.text)aw=aw.concat(j.data.text.split(/\s+/).filter(function(w){return /[\u0621-\u064A\u0671-\u06D3]/.test(w);}));}); /* waqf nishan alag lafz nahi baneinge */
         if(aw.length&&words.length){
-          words.forEach(function(w,i){w.text=aw[Math.min(aw.length-1,Math.floor(i*aw.length/words.length))];});
+          /* v263: captions = Quran API ka asal Uthmani text tashkeel ke
+             saath, lafz-ba-lafz exact (transcription ke ghalat lafz
+             kabhi screen par nahi). Timing transcription se: jo lafz
+             tashkeel hata kar match ho jaye us ka asal waqt anchor,
+             baqi anchors ke darmiyan barabar baant do. */
+          function normAr(t){return String(t||"").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0671\u0622\u0623\u0625]/g,"\u0627").replace(/\u0649/g,"\u064A");}
+          var tw=words.map(function(w){return normAr(w.text);});
+          var anchor={},ptr=0;
+          aw.forEach(function(t,i){
+            var nt=normAr(t);
+            for(var k=ptr;k<Math.min(tw.length,ptr+4);k++){
+              if(tw[k]&&tw[k]===nt){anchor[i]=k;ptr=k+1;break;}
+            }
+          });
+          var t0=words[0].start,t1=words[words.length-1].end;
+          var rebuilt=aw.map(function(t,i){
+            var st,en;
+            if(anchor[i]!=null){st=words[anchor[i]].start;en=words[anchor[i]].end;}
+            else{
+              var pi=-1,ni=-1;
+              for(var a=i-1;a>=0;a--)if(anchor[a]!=null){pi=a;break;}
+              for(var b=i+1;b<aw.length;b++)if(anchor[b]!=null){ni=b;break;}
+              var ps=(pi>=0)?words[anchor[pi]].end:t0;
+              var ne=(ni>=0)?words[anchor[ni]].start:t1;
+              var lo=(pi>=0)?pi:-1,hi=(ni>=0)?ni:aw.length;
+              var frac=(i-lo)/(hi-lo);
+              st=ps+(ne-ps)*frac;
+              en=ps+(ne-ps)*((i+1-lo)/(hi-lo));
+            }
+            if(!(en>st))en=st+0.25;
+            return {text:t,start:st,end:en,imp:false,energy:0};
+          });
+          for(var m=1;m<rebuilt.length;m++){
+            if(rebuilt[m].start<rebuilt[m-1].start)rebuilt[m].start=rebuilt[m-1].start;
+            if(rebuilt[m].end<=rebuilt[m].start)rebuilt[m].end=rebuilt[m].start+0.25;
+          }
+          words=rebuilt;
         }
         Q._uthmaniDone=false;qgenAfterWords(words,secs);
       });
@@ -14968,26 +15010,21 @@ requestAnimationFrame(updateSsScroll);
     if(typeof acsAnalyzeShow==="function")acsAnalyzeShow("Shuru ho raha hai…");
     var oldCb=window.whisperProgressCb;
     try{
-      /* Fast model pehle: key ho to Scribe se seconds mein lafz lo;
-         na chale to Free model khud start ho jata hai (neeche). */
+      /* v263: Fast hamesha server key route se — naya browser ho ya
+         cloud, koi key nahi mangega. Na chale to Free model (timeout
+         ke saath) khud start ho jata hai (neeche). */
       if(Q.engine==="scribe"){
-        var qk=qgenKey();
-        if(!qk){
+        try{
+          if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.1,"Fast model se lafz nikal raha hoon…");
+          var sw=await qgenTranscribeScribe("");
+          if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.92,"Breaks aur strong lafz nikal raha hoon…");
+          qgenAfterWords(sw,Math.round((Date.now()-anT0)/1000));
+          if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(1,"Mukammal!");
+          return;
+        }catch(se){
+          if(se&&se.noFallback)throw se;
           Q.engine="whisper";paintQEngine();
-          setStatus("<b>Fast model key save nahi hai</b> — is liye <b>Free model</b> chal raha hai. Key daal do (menu → API Settings) to agli dafa Fast model chalega.");
-        }else{
-          try{
-            if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.1,"Fast model se lafz nikal raha hoon…");
-            var sw=await qgenTranscribeScribe(qk);
-            if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.92,"Breaks aur strong lafz nikal raha hoon…");
-            qgenAfterWords(sw,Math.round((Date.now()-anT0)/1000));
-            if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(1,"Mukammal!");
-            return;
-          }catch(se){
-            if(se&&se.noFallback)throw se;
-            Q.engine="whisper";paintQEngine();
-            setStatus("<b>Fast model nahi chala</b> ("+esc(String(se&&se.message||se).slice(0,200))+") — waqt zaya na ho, is liye <b>Free model khud start kar diya hai</b>, captions phone par ban rahe hain.");
-          }
+          setStatus("<b>Fast model nahi chala</b> ("+esc(String(se&&se.message||se).slice(0,200))+") — waqt zaya na ho, is liye <b>Free model khud start kar diya hai</b>, captions phone par ban rahe hain.");
         }
       }
       setStatus("<b>AI sun raha hai…</b> Whisper model (pehli dafa ~80 MB download, phir cache).");
@@ -15004,7 +15041,7 @@ requestAnimationFrame(updateSsScroll);
          kiya hua); WebGPU EP par "ur" ka natija sandbox mein verify nahi
          ho saka (SwiftShader par inference 13 minute mein mukammal nahi
          hui) aur wahi ghalat-lafz wali shakal ka shak hai. */
-      var transcriber=await getWhisperTranscriber(conf,true);
+      var transcriber=await acsWithTimeout(getWhisperTranscriber(conf,true),240000,"Free model 4 minute mein load nahi hua — internet slow hai. Upar Fast model chuno (key nahi chahiye) ya dobara Analyze dabao (retry)");
       window.whisperProgressCb=null;
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.65,"Voice sun raha hoon — lafz aur timing nikal raha hoon…");
       setStatus("<b>AI video sun raha hai (Urdu)…</b> lafz aur un ki timing nikal raha hai.");
@@ -15012,7 +15049,12 @@ requestAnimationFrame(updateSsScroll);
          (Arabic tilawat waghera) — us par "ur" zabardasti lagane se Whisper ghalat
          English/Japanese lafz likhta hai ("businessman", "ambassador" waghera),
          is liye upload par auto-detect. */
-      var out=await transcriber(Q.audio16,{return_timestamps:"word",chunk_length_s:30,stride_length_s:5,task:"transcribe",language:Q.method==="upload"?undefined:qgenReciterLang()});
+      /* v263: Free model hang guard — pehle yahan koi timeout nahi tha,
+         21 minute atak jata tha. Ab waqt par saaf error + retry/Fast. */
+      var out=await acsWithTimeout(
+        transcriber(Q.audio16,{return_timestamps:"word",chunk_length_s:30,stride_length_s:5,task:"transcribe",language:Q.method==="upload"?undefined:qgenReciterLang()}),
+        Math.min(420000,Math.max(180000,(Q.audioDur||60)*3000)),
+        "Free model atak gaya — dobara Analyze dabao (retry), ya upar Fast model chuno, wo server se seconds mein kar dega aur key nahi chahiye");
       var chunks=(out&&out.chunks)||[],words=[];
       chunks.forEach(function(c){
         var text=String(c.text||"").trim();if(!text)return;
@@ -15029,7 +15071,7 @@ requestAnimationFrame(updateSsScroll);
       qgenAfterWords(words,Math.round((Date.now()-anT0)/1000));
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(1,"Mukammal!");
     }catch(e){
-      setStatus("<b>Analyze nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,120))+"). Internet check karke dobara dabao.");
+      setStatus("<b>Analyze nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,200))+"). Dobara Analyze dabao (retry) — ya Fast model chuno, koi key nahi chahiye.");
       if(Q.autoFlow)qgenFlowFail("Captions nahi bane — internet check karke dobara Auto dabao.");
     }finally{
       if(typeof acsAnalyzeHide==="function")acsAnalyzeHide();
@@ -19533,5 +19575,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v262 --></body>
+<!-- v263 --></body>
 </html>
