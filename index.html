@@ -2745,6 +2745,8 @@ body[data-route="quran"] .stage canvas{max-width:100%}
   .qgen-arcolor-row{gap:8px}
   .qgen-steps-bar span{flex:1 1 0;min-width:0;padding:9px 2px;font-size:12px;white-space:normal;line-height:1.2}
 }
+/* v275 style tabs: overlap nahi, phone par scroll */
+.ss-tools{min-width:0}.ss-tools .seg{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden}.ss-tools .seg button{flex:0 0 auto;min-width:max-content;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style>
 .clips-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px}
@@ -4519,7 +4521,7 @@ var TEMPLATES=[
 {n:"Lafzo Scheherazade",f:"Anton",w:400,f2:"Scheherazade New",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#7DD3FC",qcyc:["#7DD3FC","#F4C96A","#F5A9C6"],qk:.262,qkw:.85,qs:.175,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["صبر","SABR"]},
 {n:"Lafzo Naskh",f:"Bebas Neue",w:400,f2:"Noto Naskh Arabic",f3:"Montserrat",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB923C",qcyc:["#FB923C","#F4C96A","#2EE6A8"],qk:.27,qkw:.85,qs:.16,qt:.044,qb:.035,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["شکر","SHUKR"]},
 {n:"Lafzo Dua",f:"Oswald",w:600,f2:"Gulzar",f3:"Poppins",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#C4B5FD",qcyc:["#C4B5FD","#F5A9C6","#F4C96A"],qk:.245,qkw:.85,qs:.185,qt:.043,qb:.034,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["دعا","DUA"]},
-{n:"Quran.com V2",f:"UthmanicHafs",w:400,f2:"UthmanicHafs",f3:"UthmanicHafs",w3:400,dm:"small",duo:1,c:"#ffffff",a:"#FFFFFF",qcyc:["#FFFFFF","#FFFFFF","#FFFFFF"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["نُور","نُور"]},
+{n:"Quran.com V2",f:"UthmanicHafs",w:400,f2:"UthmanicHafs",f3:"UthmanicHafs",w3:400,dm:"small",duo:1,c:"#ffffff",a:"#FFFFFF",qcyc:["#FFFFFF","#FFFFFF","#FFFFFF"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.5,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["نُور","نُور"]},
 /* --- most popular creator styles (website previews se match) --- */
 /* --- Classic Gold: minimalist premium, beech mein --- */
 {n:"Quran Gulshaan",f:"Anton",w:400,f2:"Great Vibes",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB3238",qcyc:["#FB3238","#FF8604","#F5A9C6"],qk:.262,qkw:.85,qkx:1.08,qs:.175,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["Jo","BHAROSA"]},
@@ -5714,7 +5716,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       if(lineQ.some(function(w){return !w.code||!w.page;})){
         ctx.save();ctx.font="600 "+Math.max(22,W*.032)+"px Archivo,sans-serif";
         ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#F2E9D8";
-        ctx.fillText("King Fahad Complex V2 glyph nahi mila — dobara Analyze karo",W/2,H*0.5);
+        try{if(window.acsRepairArabicGlyphs)window.acsRepairArabicGlyphs().then(function(){loopLastKey="";});}catch(e){}
+        ctx.fillText("Arabic glyph load ho raha hai…",W/2,H*0.5);
         ctx.restore();return;
       }
       function buildLineQ(pxv){
@@ -6189,7 +6192,7 @@ function applyTemplate(tpl,announce){
   state.weight=tpl.w||FONT_W[tpl.f]||800;
   state.color=tpl.c;state.accent=tpl.a;
   state.upper=!!tpl.up;state.low=!!tpl.low;state.italic=!!tpl.italic;state.sizeMul=.78;
-  state.posY=tpl.pos||.78;state.stroke=true;state.shadow=tpl.shadow!==false;
+  state.posY=tpl.arabic?0.5:(tpl.pos||.78);state.stroke=true;state.shadow=tpl.shadow!==false;
   var _sp=lsGet("acs_shadow");if(_sp!=null)state.shadow=_sp==="1";
   state.animSpeed=1;state.wordsPerLine=tpl.g||3;state.timingOffset=0;
   state.strokeWidth=1;state.popIntensity=1;
@@ -6205,6 +6208,7 @@ function applyTemplate(tpl,announce){
   });
   paintSwatches();
   if(typeof syncCloneControls==="function")syncCloneControls();
+  if(tpl.arabic&&typeof window.acsSetCap==="function"){try{window.acsSetCap(50,78);}catch(e){}}
   persistLastStyle();
   $("nowTemplate").innerHTML="Style: <b style='color:var(--text)'>"+tpl.n+"</b>"+
     (tpl.sig?" · minimalist signature style":tpl.quran?" · Quran style":tpl.clone?" · creator style":tpl.casual?" · casual style":tpl.pop?" · most popular":tpl.duo?" · duo combo":"")+" · "+(state.mode==="important"?"Important":"Full")+" captions";
@@ -8098,7 +8102,7 @@ function acsServerJobPayload(green) {
   var tpl = state.template || {};
   return {
     words: (state.words || []).map(function (w) {
-      return { text: w.text, start: w.start, end: w.end, imp: !!w.imp };
+      return { text: w.text, code: w.code || "", page: w.page || 0, endMark: !!w.endMark, start: w.start, end: w.end, imp: !!w.imp };
     }),
     style: {
       template: tpl.n, layout: tpl.lay || "phrase",
@@ -8106,13 +8110,15 @@ function acsServerJobPayload(green) {
       weight: state.weight, weight3: tpl.w3,
       size: tpl.s || 1, sizeMul: state.sizeMul || 1,
       color: state.color, accent: state.accent,
-      posY: state.posY, upper: !!state.upper, low: !!state.low, italic: !!state.italic,
+      posY: tpl.arabic ? 0.5 : state.posY, upper: tpl.arabic ? false : !!state.upper, low: !!state.low, italic: !!state.italic,
       stroke: !!state.stroke, shadow: state.shadow !== false, contrast: !!state.contrast,
       wordsPerLine: state.wordsPerLine, mode: state.mode, g: tpl.g,
       dm: tpl.dm, sig: !!tpl.sig, clone: !!tpl.clone,
       l1s: tpl.l1s, l2s: tpl.l2s,
       qk: tpl.qk, qkw: tpl.qkw, qkx: tpl.qkx, qs: tpl.qs, qt: tpl.qt, qb: tpl.qb,
-      qcyc: tpl.qcyc, qcap: tpl.qcap, quranCycle: state.quranCycle !== false
+      qcyc: tpl.qcyc, qcap: tpl.qcap, quranCycle: state.quranCycle !== false,
+      arabic: !!tpl.arabic || (state.words||[]).some(function(w){return /[\u0600-\u06FF]/.test(w.text||"");}),
+      arColor: (function(){try{return localStorage.getItem("lafzo_q_ar_color")==="gold"?"gold":"white";}catch(e){return "white";}})()
     },
     settings: {
       aspect: state.aspect, quality: window.acsQuality || "1080",
@@ -8302,6 +8308,20 @@ function acsSrvFailNote(){
 async function exportVideo(green,bgColor){
   if(state.exporting)return;
   if(!captionsGuard())return;
+  /* v275 Arabic: sirf Arabic V2 captions — glyph khud lao, Roman/small/script kabhi nahi */
+  if((state.template&&state.template.arabic)||(state.words||[]).some(function(w){return /[\u0600-\u06FF]/.test(w.text||"");})){
+    try{
+      if(window.acsRepairArabicGlyphs)await window.acsRepairArabicGlyphs();
+      if(window.acsEnsureArabicFont)await window.acsEnsureArabicFont();
+      var _qw=window.acsQuranGetWords?window.acsQuranGetWords():null;
+      if(_qw&&_qw.length&&_qw.every(function(w){return w.code&&w.page;}))state.words=_qw;
+      if(!(state.words||[]).length||state.words.some(function(w){return !w.code||!w.page;}))
+        throw new Error("glyph nahi mila");
+    }catch(e){
+      $("expStatus").innerHTML="<b>Arabic glyph load nahi hua</b> — net check karke dobara Export dabao. Doosra caption nahi chalaya gaya.";
+      return;
+    }
+  }
   acsSrvFailed=false;
   var cloudOff=false;
   try{cloudOff=(typeof acsCloudMode==="function"&&acsCloudMode()==="local")}catch(e){}
@@ -8597,6 +8617,7 @@ function applyStyleSnapshot(s,announce){
   function num(v,lo,hi,def){v=Number(v);return isFinite(v)?clamp(v,lo,hi):def}
   state.sizeMul=num(s.sizeMul,.55,1.7,1);
   state.posY=num(s.posY,0,1,.78);
+  if(state.template&&state.template.arabic){if(Math.abs(state.posY-.54)<.005)state.posY=.5;if(!s.sizeMul)state.sizeMul=.78;}
   if(/^#[0-9a-f]{6}$/i.test(s.color||""))state.color=s.color;
   if(/^#[0-9a-f]{6}$/i.test(s.accent||""))state.accent=s.accent;
   state.stroke=s.stroke!==false;state.upper=!!s.upper;
@@ -13896,6 +13917,7 @@ function openStyleSheet(){
     document.querySelectorAll("#ssFilter button").forEach(function(x){
       x.classList.toggle("on",x.dataset.f==="quran");});
   }
+  if(typeof syncCloneControls==="function")syncCloneControls();
   buildStyleSheet();
   /* v224: style kholne/select par window preview se neeche na jaye */
   $("ssGrid").scrollTop=0;
@@ -15678,14 +15700,132 @@ requestAnimationFrame(updateSsScroll);
     })();
     return _acsV2P[page];
   }
-  function acsEnsureArabicFont(){
+  /* v275 AUTO GLYPH REPAIR: purani captions (bina code_v2) par user ko
+     Voice/Analyze dobara nahi karna — Surah/ayat (Q, draft ya header)
+     se Quran.com se glyph khud la kar timings par laga do. */
+  var _acsGlyphRepairP=null,_acsGlyphRepairFailAt=0;
+  function acsNormAr(t){return String(t||"").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0671\u0622\u0623\u0625]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/[^\u0621-\u064A]/g,"");}
+  async function acsFetchGlyphs(surah,from,to){
+    var reqs=[];
+    for(var a=from;a<=to;a++)(function(aa){
+      reqs.push((async function(){
+        for(var att=0;att<2;att++){
+          try{
+            var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+            var to2=ctl?setTimeout(function(){ctl.abort()},15000):null;
+            var r=await fetch("https://api.quran.com/api/v4/verses/by_key/"+surah+":"+aa+"?words=true&word_fields=code_v2,page_number,text_uthmani",ctl?{signal:ctl.signal}:undefined);
+            if(to2)clearTimeout(to2);
+            var j=await r.json();
+            if(j&&j.verse&&j.verse.words)return j;
+          }catch(e){}
+        }
+        return null;
+      })());
+    })(a);
+    var res=await Promise.all(reqs),aw=[];
+    res.forEach(function(j){if(j&&j.verse&&j.verse.words)j.verse.words.forEach(function(w){
+      if(w.text_uthmani)aw.push({text:String(w.text_uthmani).replace(/\s+/g," ").trim(),code:w.code_v2||"",page:w.page_number||0,end:w.char_type_name==="end"});
+    });});
+    return aw;
+  }
+  function acsGlyphScore(aw,words){
+    var tw=words.map(function(w){return acsNormAr(w.text);}),ptr=0,hit=0;
+    aw.forEach(function(t){
+      var nt=acsNormAr(t.text);if(!nt)return;
+      for(var k=ptr;k<Math.min(tw.length,ptr+5);k++){
+        if(tw[k]&&tw[k]===nt){hit++;ptr=k+1;break;}
+      }
+    });
+    return hit;
+  }
+  function acsRepairArabicGlyphs(){
+    if(_acsGlyphRepairP)return _acsGlyphRepairP;
+    if(Date.now()-_acsGlyphRepairFailAt<8000)return Promise.reject(new Error("glyph repair retry wait"));
+    _acsGlyphRepairP=(async function(){
+      var words=(Q.words||[]).filter(function(w){return w&&w.text;});
+      if(!words.length)throw new Error("captions nahi hain");
+      if(!words.some(function(w){return !w.code||!w.page;}))return true;
+      var cands=[],seen={};
+      function addC(su,fr,to){
+        su=+su;fr=+fr;to=+to||fr;
+        if(!(su>=1&&su<=114&&fr>=1&&to>=fr&&to-fr<40))return;
+        var k=su+":"+fr+"-"+to;if(seen[k])return;seen[k]=1;
+        cands.push({surah:su,from:fr,to:to});
+      }
+      try{var d=JSON.parse(lsGet("lafzo_q_draft")||"null");if(d)addC(d.surah,d.from,d.to);}catch(e){}
+      addC(Q.surah,Q.from,Q.to);
+      try{var hm=String(Q.headerText||"").match(/(\d{1,3}):(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?/);if(hm)addC(hm[1],hm[2],hm[3]||hm[2]);}catch(e){}
+      try{var rg=readRange();addC(rg.s[0],rg.from,rg.to);}catch(e){}
+      var best=null;
+      for(var ci=0;ci<cands.length;ci++){
+        var aw=await acsFetchGlyphs(cands[ci].surah,cands[ci].from,cands[ci].to);
+        if(!aw.length||aw.some(function(t){return !t.code||!t.page;}))continue;
+        var score=acsGlyphScore(aw,words);
+        if(!best||score>best.score)best={c:cands[ci],aw:aw,score:score};
+        if(score>=Math.min(words.length,aw.length)*0.8)break;
+      }
+      if(!best||(qgenReciterLang()!=="ar"&&best.score<Math.max(2,Math.min(words.length,best.aw.length)*0.3)))
+        throw new Error("King Fahad Complex V2 glyph nahi mila");
+      var aw2=best.aw;
+      /* timings purani captions se, text/glyph Quran.com se (anchor match) */
+      var tw=words.map(function(w){return acsNormAr(w.text);});
+      var anchor={},ptr=0;
+      aw2.forEach(function(t,i){
+        var nt=acsNormAr(t.text);
+        for(var k=ptr;k<Math.min(tw.length,ptr+5);k++){
+          if(tw[k]&&tw[k]===nt){anchor[i]=k;ptr=k+1;break;}
+        }
+      });
+      var t0=words[0].start,t1=words[words.length-1].end;
+      var rebuilt=aw2.map(function(t,i){
+        var st,en;
+        if(anchor[i]!=null){st=words[anchor[i]].start;en=words[anchor[i]].end;}
+        else{
+          var pi=-1,ni=-1;
+          for(var a=i-1;a>=0;a--)if(anchor[a]!=null){pi=a;break;}
+          for(var b=i+1;b<aw2.length;b++)if(anchor[b]!=null){ni=b;break;}
+          var ps=(pi>=0)?words[anchor[pi]].end:t0;
+          var ne=(ni>=0)?words[anchor[ni]].start:t1;
+          var lo=(pi>=0)?pi:-1,hi=(ni>=0)?ni:aw2.length;
+          st=ps+(ne-ps)*((i-lo)/(hi-lo));
+          en=ps+(ne-ps)*((i+1-lo)/(hi-lo));
+        }
+        if(!(en>st))en=st+0.25;
+        return {text:t.text,code:t.code,page:t.page,endMark:!!t.end,start:st,end:en,imp:false,energy:0};
+      });
+      for(var m=1;m<rebuilt.length;m++){
+        if(rebuilt[m].start<rebuilt[m-1].start)rebuilt[m].start=rebuilt[m-1].start;
+        if(rebuilt[m].end<=rebuilt[m].start)rebuilt[m].end=rebuilt[m].start+0.25;
+      }
+      Q.surah=best.c.surah;Q.from=best.c.from;Q.to=best.c.to;
+      try{var sn=surahByN(Q.surah);Q.surahName=sn[1];
+        Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
+        surahSel.value=String(Q.surah);$("qgenFrom").value=Q.from;$("qgenTo").value=Q.to;
+      }catch(e){}
+      Q.capPos=50;Q.capSize=78;
+      if(typeof window.acsQuranSetWords==="function")window.acsQuranSetWords(rebuilt);
+      else{Q.words=rebuilt;Q.groups=qgenGroups(rebuilt);Q.analyzed=true;paintAnalysis();}
+      try{lsSet("lafzo_q_draft",JSON.stringify({surah:Q.surah,from:Q.from,to:Q.to,reciter:Q.reciter,surahName:Q.surahName,headerText:Q.headerText,words:Q.words,audioDur:Q.audioDur,ts:Date.now()}));}catch(e){}
+      try{setStatus("<b>✓ Arabic glyph khud lag gaye</b> — preview center mein dekho, GENERATE kar sakte ho.");}catch(e){}
+      if(window.acsRedrawQuran)window.acsRedrawQuran();
+      return true;
+    })().catch(function(e){_acsGlyphRepairFailAt=Date.now();throw e;})
+      .then(function(v){_acsGlyphRepairP=null;return v;},function(e){_acsGlyphRepairP=null;throw e;});
+    return _acsGlyphRepairP;
+  }
+  window.acsRepairArabicGlyphs=acsRepairArabicGlyphs;
+  async function acsEnsureArabicFont(){
     var pages={},hasCode=false;
     (Q.words||[]).forEach(function(w){if(w&&w.code&&w.page){hasCode=true;if(!pages[w.page])pages[w.page]=w.code;}});
     /* v272: har Arabic lafz par code_v2+page lazmi — ek bhi missing
        ho to error, UthmanicHafs fallback kabhi nahi. */
     var _missing=(Q.words||[]).some(function(w){return w&&w.text&&(!w.code||!w.page);});
     if(_missing||!hasCode){
-      return Promise.reject(new Error("King Fahad Complex V2 glyph nahi mila — dobara Analyze karo"));
+      /* v275: purani captions par glyph khud lao, user ko dobara Analyze nahi */
+      await acsRepairArabicGlyphs();
+      pages={};hasCode=false;
+      (Q.words||[]).forEach(function(w){if(w&&w.code&&w.page){hasCode=true;if(!pages[w.page])pages[w.page]=w.code;}});
+      if(!hasCode)throw new Error("King Fahad Complex V2 glyph nahi mila");
     }
     if(hasCode){
       return Promise.all(Object.keys(pages).map(function(pg){return acsEnsureV2Page(+pg,pages[pg]);}))
@@ -15715,14 +15855,13 @@ requestAnimationFrame(updateSsScroll);
        mein chup chaap ban rahe thay (koi aur font lagta tha). Ab
        missing glyph par error, fallback draw bilkul nahi. */
     if(words.some(function(w){return !w.code||!w.page;})){
+      /* v275: khud glyph lao — user ko kuch nahi karna */
+      acsRepairArabicGlyphs().then(function(){if(window.acsRedrawQuran)window.acsRedrawQuran();})
+        .catch(function(){try{setStatus("<b>Glyph load nahi hua</b> — net check karo, khud dobara try hoga.");}catch(e){}});
       ctx2.save();ctx2.font='600 34px Archivo,sans-serif';ctx2.textAlign="center";ctx2.textBaseline="middle";
       ctx2.fillStyle="#F2E9D8";
-      ctx2.fillText("King Fahad Complex V2 glyph nahi mila",W/2,H*0.5-24);
-      ctx2.font='400 30px Archivo,sans-serif';ctx2.fillStyle="rgba(242,233,216,.75)";
-      ctx2.fillText("Voice lao phir dobara Analyze karo",W/2,H*0.5+24);
+      ctx2.fillText("Arabic glyph load ho raha hai…",W/2,H*0.5);
       ctx2.restore();
-      if(!qgenDrawArabicLine._errShown){qgenDrawArabicLine._errShown=true;
-        try{setStatus("<b>Quran.com V2 glyph nahi mila</b> — purani captions hain. <b>Voice lao</b> phir <b>Analyze karo</b>, phir preview dekho. Fallback font nahi chalaya gaya.");}catch(e){}}
       return;
     }
     qgenDrawArabicLine._errShown=false;
@@ -16810,10 +16949,10 @@ requestAnimationFrame(updateSsScroll);
         size:tpl.s||1,sizeMul:qcs,
         color:(typeof state!=="undefined"&&state.color)||tpl.c||"#ffffff",
         accent:(typeof state!=="undefined"&&state.accent)||tpl.a||"#FB3238",
-        posY:tpl.arabic?0.5:(Q.capPos==null?54:Q.capPos)/100,upper:!tpl.arabic,
+        posY:(tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic())?0.5:(Q.capPos==null?54:Q.capPos)/100,upper:!(tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic()),
         qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
         qcyc:tpl.qcyc,qcap:tpl.qcap,
-        arabic:!!tpl.arabic,arColor:Q.arColor==="gold"?"gold":"white",
+        arabic:!!tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic(),arColor:Q.arColor==="gold"?"gold":"white",
         quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
       settings:{aspect:"9:16",quality:"1080"}
     };
@@ -16882,7 +17021,7 @@ requestAnimationFrame(updateSsScroll);
     if(Q.generating)return;
     if(!Q.analyzed||!Q.groups.length){setStatus("<b>Pehle Analyze karo</b> — phir GENERATE dabao.");if(Q.autoFlow)qgenFlowFail("Captions tayyar nahi thay, is liye video nahi bani.");return;}
     if(qgenReciterLang()==="ar"&&Q.words.length&&!/[؀-ۿ]/.test(Q.words.map(function(w){return w.text;}).join(" "))){setStatus("<b>Arabic captions tayyar nahi</b> — purani Roman Urdu captions hain. <b>Voice lao</b> phir <b>Analyze karo</b> dabao, phir GENERATE.");return;}
-    if(qgenReciterLang()==="ar"){
+    if(qgenReciterLang()==="ar"||qgenIsArabic()){
       try{setStatus("Quran.com V2 font load ho raha hai…");await acsEnsureArabicFont();}
       catch(e){setStatus("<b>Quran.com V2 font load nahi hua</b> — net check karke dobara GENERATE dabao. Fallback font par video nahi banayi gayi.");return;}
     }
@@ -19777,5 +19916,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v274 --></body>
+<!-- v275 --></body>
 </html>
