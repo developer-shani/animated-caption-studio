@@ -2787,6 +2787,42 @@ body[data-route="quran"] #qgenLayers{display:flex}
 .tpl.quran-card.live .prev .t>span{animation-name:tplFade}
 @media(max-width:380px){.ss-grid .tpl.quran-card .prev{height:100px!important}}
 @media(max-height:620px){.ss-grid .tpl.quran-card .prev{height:96px!important}}
+
+/* v296 NEW LOOK — inspiration: Inspora/Recent/Land-book editorial,
+   Mobbin app shell, BentoGrids tiles, MagicUI/21st glass+shine,
+   ShaderGradient aurora, 60fps micro-interactions. Features untouched. */
+:root{--bg:#07070d;--panel:#10101a;--panel2:#171726;--line:rgba(255,255,255,.10);--text:#f7f3ea;--muted:#a9a3b8;--accent:#f4c96a;--accent2:#8b7cff;--radius:20px}
+body{background:radial-gradient(900px 520px at 12% -5%,rgba(139,124,255,.28),transparent 60%),radial-gradient(800px 500px at 88% 0%,rgba(45,212,191,.16),transparent 58%),radial-gradient(1000px 650px at 50% 18%,rgba(244,201,106,.14),transparent 62%),#07070d!important}
+.pub-nav{top:12px!important;max-width:1180px!important;width:calc(100% - 24px)!important;margin:12px auto 0!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:999px!important;background:rgba(12,12,20,.72)!important;box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important;padding:10px 14px!important}
+.pub-nav nav a{border-radius:999px!important;letter-spacing:.12em!important}
+.pub-nav nav a:hover,.pub-nav nav a.on{background:rgba(255,255,255,.08)!important;box-shadow:none!important;color:#fff!important}
+.pub-login,.pub-cta{border-radius:999px!important}
+.logo-dot{border-radius:12px!important;background:linear-gradient(135deg,#f4c96a,#ff8a5c 55%,#8b7cff)!important;box-shadow:0 8px 24px rgba(244,201,106,.35)}
+.hero{padding-top:58px!important}
+.hero-eyebrow{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);backdrop-filter:blur(12px);border-radius:999px;padding:9px 16px;width:max-content;max-width:100%;margin-left:auto!important;margin-right:auto!important}
+body:not([data-page="studio"]) .hero h1{font-family:"Bricolage Grotesque",Archivo,sans-serif!important;font-weight:800!important;letter-spacing:-.045em!important;line-height:.94!important}
+body:not([data-page="studio"]) .hero h1 .hl{font-family:"Cormorant Garamond",serif!important;background:linear-gradient(92deg,#f4c96a,#ff9e7a,#b7a6ff,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent!important;padding-bottom:.08em}
+body:not([data-page="studio"]) .land .btn{border-radius:999px!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+body:not([data-page="studio"]) .land .btn:hover{transform:translateY(-2px)}
+body:not([data-page="studio"]) .land .btn.primary{background:linear-gradient(135deg,#ffe1a1,#f4c96a 45%,#ff8a5c)!important;box-shadow:0 14px 38px rgba(244,201,106,.32),inset 0 1px 0 #fff8!important}
+body:not([data-page="studio"]) .chip{border-radius:999px!important;background:rgba(255,255,255,.05)!important;backdrop-filter:blur(10px)}
+.new-bento{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:12px;max-width:980px;margin:30px auto 0;text-align:left}
+.new-bento a{position:relative;overflow:hidden;text-decoration:none;color:var(--text);border:1px solid rgba(255,255,255,.11);background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-radius:24px;padding:20px;min-height:132px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:transform .2s ease,border-color .2s ease}
+.new-bento a:hover{transform:translateY(-3px);border-color:rgba(244,201,106,.55)}
+.new-bento a::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-70px;top:-90px;background:radial-gradient(circle,rgba(244,201,106,.35),transparent 68%)}
+.new-bento a:nth-child(2)::after{background:radial-gradient(circle,rgba(139,124,255,.45),transparent 68%)}
+.new-bento a:nth-child(3)::after{background:radial-gradient(circle,rgba(45,212,191,.38),transparent 68%)}
+.new-bento small{display:block;font-family:Oswald,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-size:10px;margin-bottom:12px}
+.new-bento b{display:block;font-size:21px;line-height:1.15;letter-spacing:-.02em;position:relative;z-index:1}
+.new-bento span{display:block;color:var(--muted);font-size:13.5px;line-height:1.55;margin-top:8px;position:relative;z-index:1}
+.panel,.stage-wrap,.how-card,.final-cta,.export-card,.tpl{border-radius:24px!important;border-color:rgba(255,255,255,.10)!important;background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.025))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 45px rgba(0,0,0,.22)}
+.toolbar{background:rgba(9,9,16,.76)!important;backdrop-filter:blur(18px) saturate(1.3);border-bottom-color:rgba(255,255,255,.09)!important}
+.btn,.pill,select,input[type=text],input[type=password],textarea{border-radius:14px!important}
+.btn.primary,.pill.primary,.top-export-btn{background:linear-gradient(135deg,#ffe1a1,#f4c96a 50%,#ff8a5c)!important;color:#1a1409!important;border-color:transparent!important}
+.reel-card{border-radius:28px!important;box-shadow:0 28px 70px rgba(0,0,0,.42)}
+.land-sec h2,.final-cta h2{font-family:"Bricolage Grotesque",Archivo,sans-serif!important;font-weight:800!important;letter-spacing:-.04em!important}
+@media(max-width:700px){.new-bento{grid-template-columns:1fr}.new-bento a{min-height:0}.pub-nav{border-radius:24px!important}.hero{padding-top:38px!important}}
+@media(prefers-reduced-motion:reduce){.new-bento a,body:not([data-page="studio"]) .land .btn{transition:none}}
 </style>
 </head>
 <body data-page="home" data-route="home">
@@ -2936,6 +2972,11 @@ body[data-route="quran"] #qgenLayers{display:flex}
         <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center">Free video banao</a>
         <a class="btn" href="#/pricing" style="text-decoration:none;display:inline-flex;align-items:center">Pricing dekho</a>
         <a class="btn" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp channel</a>
+      </div>
+      <div class="new-bento" aria-label="Lafzo features">
+        <a href="#/studio"><small>Caption Studio</small><b>Video daalo, lafz khud bolenge</b><span>93 animated styles, har language, preview pehle — export jab tum kaho.</span></a>
+        <a href="#/quran"><small>Quran Maker</small><b>Arabic + Roman Urdu</b><span>Surah, ayat aur qari chuno. BG Nasheed aur scenes ke saath tayyar reel.</span></a>
+        <a href="#/earn"><small>Earn</small><b>Share karo, 30% kamao</b><span>Doston ko Lafzo bhejo, un ke har plan par referral tumhara.</span></a>
       </div>
       <div class="hero-chips">
         <span class="chip"><b>93</b> caption styles</span>
@@ -20568,5 +20609,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v295 --></body>
+<!-- v296 --></body>
 </html>
