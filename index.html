@@ -1120,6 +1120,14 @@ body[data-route="quran"] #studioControls{display:none}
 /* v241 Lafzo seedha, f saaf */
 .boot-word{font-style:normal;letter-spacing:.01em}
 
+
+/* v253 splash feature stable + slide up */
+.boot-feature{height:158px;min-height:158px;overflow:hidden;justify-content:flex-start;transition:none}
+.boot-feature>*{animation:bootSlideUp .55s cubic-bezier(.2,.9,.25,1) both}
+.boot-feature b{animation-delay:.05s}
+.boot-feature span{animation-delay:.12s}
+@keyframes bootSlideUp{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:900px){.boot-feature{height:190px;min-height:190px}}
 /* v242 footer wala Lafzo splash par */
 .boot-word{font-style:italic;font-weight:500;color:#f2e9d8;align-items:baseline}
 .boot-word span{background:none;-webkit-background-clip:initial;background-clip:initial;color:#f2e9d8}
@@ -2726,7 +2734,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
 </head>
 <body data-page="home" data-route="home">
 <div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-giant">L</div><div class="boot-top"><span>Caption Studio</span><span>Est. 2026</span></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-feature" id="bootFeature"><small>01 / 04</small><b>Quran <em>Video</em> Maker</b><span>Surah aur ayat chuno, awaz aur captions khud ban jayenge</span></div><div class="boot-dots" id="bootDots"><i class="on"></i><i></i><i></i><i></i></div><div class="boot-bar"><i></i></div><div class="boot-marquee"><div>Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning — Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning —&nbsp;</div></div></div>
-<script>(function(){var f=[["Quran <em>Video</em> Maker","Surah aur ayat chuno, awaz aur captions khud ban jayenge"],["Roman Urdu <em>Captions</em>","Video daalo, lafz ba lafz animated captions tayyar"],["Har <em>Language</em> Captions","Urdu, English, Arabic — jis language mein bolo, captions usi mein"],["Share Karo, <em>Earning</em> Karo","Doston ko Lafzo bhejo, un ke plan par tumhari kamai"]],i=0,el=document.getElementById("bootFeature"),dots=document.querySelectorAll("#bootDots i");if(!el)return;setInterval(function(){var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none")return;i=(i+1)%4;el.style.opacity="0";el.style.transform="translateY(14px)";setTimeout(function(){el.innerHTML="<small>0"+(i+1)+" / 04</small><b>"+f[i][0]+"</b><span>"+f[i][1]+"</span>";el.style.opacity="1";el.style.transform="translateY(0)";dots.forEach(function(d,j){d.className=j===i?"on":""})},320)},2000)})();</script>
+<script>(function(){var f=[["Quran <em>Video</em> Maker","Surah aur ayat chuno, awaz aur captions khud ban jayenge"],["Roman Urdu <em>Captions</em>","Video daalo, lafz ba lafz animated captions tayyar"],["Har <em>Language</em> Captions","Urdu, English, Arabic — jis language mein bolo, captions usi mein"],["Share Karo, <em>Earning</em> Karo","Doston ko Lafzo bhejo, un ke plan par tumhari kamai"]],i=0,el=document.getElementById("bootFeature"),dots=document.querySelectorAll("#bootDots i");if(!el)return;setInterval(function(){var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none")return;i=(i+1)%4;setTimeout(function(){el.innerHTML="<small>0"+(i+1)+" / 04</small><b>"+f[i][0]+"</b><span>"+f[i][1]+"</span>";dots.forEach(function(d,j){d.className=j===i?"on":""})},60)},2000)})();</script>
 
 <div class="toolbar">
   <a class="studio-brand" href="#/" aria-label="Menu kholo" title="Menu kholo"><span class="brand-burger" aria-hidden="true">☰</span><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span></a>
@@ -19349,5 +19357,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v252 --></body>
+<!-- v253 --></body>
 </html>
