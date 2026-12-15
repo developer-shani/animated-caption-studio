@@ -15128,7 +15128,7 @@ requestAnimationFrame(updateSsScroll);
     Q.pool=[];
     planSfxAuto();
     paintAnalysis();
-    try{lsSet("lafzo_q_draft",JSON.stringify({surah:Q.surah,from:Q.from,to:Q.to,reciter:Q.reciter,surahName:Q.surahName,headerText:Q.headerText,words:Q.words,audioDur:Q.audioDur,ts:Date.now()}));}catch(e){}
+    try{if(window.acsSaveQProject)window.acsSaveQProject();}catch(e){}
     try{if(window.acsShowExportHint)window.acsShowExportHint("qgenGenerate");}catch(e){}
     setStatus("<b>Analyze ho gaya — "+(secs!=null?secs+" second mein mukammal ho gaya":"")+".</b> <b>"+Q.groups.length+" background videos</b> lag sakti hain (har scene taqreeban 3 second) — apni videos bhej do, ya bina scenes ke bhi <b>GENERATE</b> ho jayega.");
     /* v62: Analyze mukammal hote hi captions screen par dikhao — user ko
@@ -15863,7 +15863,7 @@ requestAnimationFrame(updateSsScroll);
       Q.capPos=50;Q.capSize=78;
       if(typeof window.acsQuranSetWords==="function")window.acsQuranSetWords(rebuilt);
       else{Q.words=rebuilt;Q.groups=qgenGroups(rebuilt);Q.analyzed=true;paintAnalysis();}
-      try{lsSet("lafzo_q_draft",JSON.stringify({surah:Q.surah,from:Q.from,to:Q.to,reciter:Q.reciter,surahName:Q.surahName,headerText:Q.headerText,words:Q.words,audioDur:Q.audioDur,ts:Date.now()}));}catch(e){}
+      try{if(window.acsSaveQProject)window.acsSaveQProject();}catch(e){}
       try{setStatus("<b>✓ Arabic glyph khud lag gaye</b> — preview center mein dekho, GENERATE kar sakte ho.");}catch(e){}
       if(window.acsRedrawQuran)window.acsRedrawQuran();
       return true;
@@ -16301,8 +16301,10 @@ requestAnimationFrame(updateSsScroll);
     try{var pb=$("qgenPlay");if(pb)pb.click();}catch(e){}
   };
 
-  /* v277 bari companies wala auto-save: har change debounce save,
-     refresh par wahi project, chhota Saved indicator, koi popup nahi */
+  /* v277 bari companies wala auto-save + v287 poora project:
+     captions + voice + BG/scene files + style/settings sab save.
+     Refresh par Continue dabate hi sab wapas — dobara Analyze ya
+     voice fetch nahi. Bari files IndexedDB mein, baqi draft mein. */
   (function(){
     var ind=document.createElement("div");ind.id="acsSavedInd";
     ind.style.cssText="position:fixed;right:12px;bottom:76px;z-index:9999;background:rgba(10,9,8,.82);color:#f2e9d8;border:1px solid rgba(226,166,61,.5);border-radius:999px;padding:5px 11px;font:600 11px Archivo,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none";
@@ -16310,32 +16312,139 @@ requestAnimationFrame(updateSsScroll);
     var indT=null;
     function showSaved(){ind.style.opacity="1";clearTimeout(indT);indT=setTimeout(function(){ind.style.opacity="0"},1600);}
     window.acsShowSaved=showSaved;
-    var lastFp="",timer=null,undoStack=[];
-    /* v284: scene files IndexedDB mein save — refresh ke baad background gayab nahi hoga */
-    function qIdb(){return new Promise(function(res,rej){var r=indexedDB.open("lafzo_q_scenes",1);r.onupgradeneeded=function(){r.result.createObjectStore("scenes")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};});}
-    async function saveScenes(){try{var db=await qIdb();var tx=db.transaction("scenes","readwrite");var st=tx.objectStore("scenes");st.clear();(Q.groups||[]).forEach(function(g,i){if(g.scene&&g.scene.file)st.put({file:g.scene.file,kind:g.scene.kind,name:g.scene.name,anim:g.scene.anim||"fade"},i);});}catch(e){}}
-    async function loadScenes(){try{var db=await qIdb();var st=db.transaction("scenes","readonly").objectStore("scenes");var all=await new Promise(function(res){var out={},rq=st.openCursor();rq.onsuccess=function(){var c=rq.result;if(c){out[c.key]=c.value;c.continue();}else res(out);};rq.onerror=function(){res(out);};});
-      (Q.groups||[]).forEach(function(g,i){var rec=all[i];if(!rec||!rec.file)return;var url=URL.createObjectURL(rec.file);var el;if(rec.kind==="img"){el=new Image();el.src=url;}else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;}
-        g.scene={kind:rec.kind,el:el,url:url,file:rec.file,name:rec.name,color:"#FFD400",anim:rec.anim||"fade"};});
-      if(typeof paintScenes==="function")paintScenes();if(typeof paintSceneNeed==="function")paintSceneNeed();
+    var lastFp="",timer=null,undoStack=[],saving=false,saveQueued=false,saveWarned=false;
+    var savedVoiceSig="",savedSceneSig="",restoring=false,qDbPromise=null;
+    function qIdb(){
+      if(qDbPromise)return qDbPromise;
+      qDbPromise=new Promise(function(res,rej){
+        var r=indexedDB.open("lafzo_q_scenes",2);
+        r.onupgradeneeded=function(){var db=r.result;
+          if(!db.objectStoreNames.contains("scenes"))db.createObjectStore("scenes");
+          if(!db.objectStoreNames.contains("voice"))db.createObjectStore("voice");};
+        r.onsuccess=function(){var db=r.result;
+          db.onversionchange=function(){try{db.close();}catch(e){}qDbPromise=null;};
+          res(db);};
+        r.onerror=function(){qDbPromise=null;rej(r.error)};
+        r.onblocked=function(){qDbPromise=null;rej(new Error("storage blocked"));};});
+      return qDbPromise;}
+    function txDone(tx){return new Promise(function(res,rej){tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)};tx.onabort=function(){rej(tx.error||new Error("storage abort"))};});}
+    function idbGet(store,key){return qIdb().then(function(db){return new Promise(function(res,rej){
+      var rq=db.transaction(store,"readonly").objectStore(store).get(key);
+      rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)};});});}
+    function idbAll(store){return qIdb().then(function(db){return new Promise(function(res,rej){
+      var out={},rq=db.transaction(store,"readonly").objectStore(store).openCursor();
+      rq.onsuccess=function(){var c=rq.result;if(c){out[c.key]=c.value;c.continue();}else res(out);};
+      rq.onerror=function(){rej(rq.error)};});});}
+    function sceneId(sc){
+      if(!sc||!sc.file)return "";
+      if(sc._saveId)return sc._saveId;
+      var f=sc.file,raw=(f.name||"scene")+"|"+f.size+"|"+(f.lastModified||0)+"|"+(f.type||"");
+      var h=0;for(var i=0;i<raw.length;i++)h=((h<<5)-h+raw.charCodeAt(i))|0;
+      sc._saveId="s"+(h>>>0).toString(36)+"_"+f.size;return sc._saveId;
+    }
+    function sceneMeta(sc){return sc&&sc.file?{id:sceneId(sc),kind:sc.kind,name:sc.name||sc.file.name,anim:sc.anim||"fade",color:sc.color||"#FFD400"}:null;}
+    function collectScenes(){
+      var files={},groupMap=[],poolIds=[];
+      (Q.groups||[]).forEach(function(g){var m=sceneMeta(g.scene);groupMap.push(m);if(m)files[m.id]=g.scene.file;});
+      (Q.pool||[]).forEach(function(sc){var m=sceneMeta(sc);if(m&&poolIds.indexOf(m.id)<0){poolIds.push(m.id);files[m.id]=sc.file;}});
+      return{files:files,groupMap:groupMap,poolIds:poolIds,
+        count:Object.keys(files).length,
+        sig:Object.keys(files).sort().map(function(id){return id+":"+files[id].size}).join("|")};
+    }
+    function voiceSig(){return Q.voice48?((Q.voiceKey||"")+"|"+Q.voice48.duration.toFixed(3)+"|"+Q.voice48.length):"";}
+    function voiceWavBlob(){
+      var b=Q.voice48,n=b.length,ch=Math.min(2,b.numberOfChannels||1),sr=b.sampleRate||48000;
+      var buf=new ArrayBuffer(44+n*ch*2),v=new DataView(buf);
+      function ws(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}
+      ws(0,"RIFF");v.setUint32(4,36+n*ch*2,true);ws(8,"WAVE");ws(12,"fmt ");
+      v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);
+      v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);
+      ws(36,"data");v.setUint32(40,n*ch*2,true);
+      var d0=b.getChannelData(0),d1=ch>1?b.getChannelData(1):d0,o=44;
+      for(var i=0;i<n;i++){var x=Math.max(-1,Math.min(1,d0[i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2;
+        if(ch>1){var y=Math.max(-1,Math.min(1,d1[i]));v.setInt16(o,y<0?y*32768:y*32767,true);o+=2;}}
+      return new Blob([buf],{type:"audio/wav"});
+    }
+    async function saveFiles(sc){
+      var vs=voiceSig(),needVoice=vs!==savedVoiceSig,needScenes=sc.sig!==savedSceneSig;
+      if(!needVoice&&!needScenes)return;
+      var db=await qIdb(),tx=db.transaction(["scenes","voice"],"readwrite");
+      if(needScenes){var st=tx.objectStore("scenes");st.clear();
+        Object.keys(sc.files).forEach(function(id){st.put(sc.files[id],id);});}
+      if(needVoice){var vt=tx.objectStore("voice");
+        if(Q.voice48)vt.put(voiceWavBlob(),"current");else vt.delete("current");}
+      await txDone(tx);
+      savedVoiceSig=vs;savedSceneSig=sc.sig;
+    }
+    async function loadScenes(d){
+      var made={};
+      if(d&&d.sceneMap){
+        var all=await idbAll("scenes");
+        function make(m){
+          if(!m||!all[m.id])return null;
+          if(made[m.id])return made[m.id];
+          var file=all[m.id],url=URL.createObjectURL(file),el;
+          if(m.kind==="img"){el=new Image();el.src=url;}
+          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.preload="metadata";}
+          made[m.id]={kind:m.kind,el:el,url:url,file:file,name:m.name,color:m.color||"#FFD400",anim:m.anim||"fade",_saveId:m.id};
+          return made[m.id];
+        }
+        (Q.groups||[]).forEach(function(g,i){g.scene=make(d.sceneMap[i]);});
+        Q.pool=(d.poolIds||[]).map(function(id){
+          var m=null;(d.sceneMap||[]).forEach(function(x){if(x&&x.id===id)m=x;});
+          return make(m||{id:id,kind:(all[id]&&all[id].type&&all[id].type.indexOf("image")===0)?"img":"video",name:all[id]?all[id].name:id});
+        }).filter(Boolean);
+        if(!Q.pool.length)Q.pool=(Q.groups||[]).filter(function(g){return g.scene;}).map(function(g){return g.scene;});
+        savedSceneSig=collectScenes().sig;
+      }else{
+        /* v284 purana draft: scene files group number se save thin */
+        var old=await idbAll("scenes");
+        (Q.groups||[]).forEach(function(g,i){var rec=old[i];if(!rec||!rec.file)return;
+          var url=URL.createObjectURL(rec.file),el;
+          if(rec.kind==="img"){el=new Image();el.src=url;}
+          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;}
+          g.scene={kind:rec.kind,el:el,url:url,file:rec.file,name:rec.name,color:"#FFD400",anim:rec.anim||"fade"};});
+        Q.pool=(Q.groups||[]).filter(function(g){return g.scene;}).map(function(g){return g.scene;});
+      }
+      if(typeof paintScenes==="function")paintScenes();
+      if(typeof paintSceneNeed==="function")paintSceneNeed();
       if(typeof window.acsRedrawQuran==="function")setTimeout(window.acsRedrawQuran,300);
-    }catch(e){}}
-    window.acsSaveQScenes=saveScenes;window.acsLoadQScenes=loadScenes;
+      return Object.keys(made).length||Q.pool.length;
+    }
+    window.acsSaveQScenes=function(){return saveFiles(collectScenes());};
+    window.acsLoadQScenes=loadScenes;
     function snap(){
-      try{return{surah:Q.surah,from:Q.from,to:Q.to,reciter:Q.reciter,surahName:Q.surahName,
-        headerText:Q.headerText,words:Q.words||[],audioDur:Q.audioDur||0,
+      try{var sc=collectScenes();
+        return{v:2,method:Q.method,surah:Q.surah,from:Q.from,to:Q.to,reciter:Q.reciter,surahName:Q.surahName,
+        headerText:Q.headerText,words:Q.words||[],audioDur:Q.audioDur||0,analyzed:!!Q.analyzed,
+        voiceKey:Q.voiceKey||"",hasVoice:!!Q.voice48,ayahStarts:Q.ayahStarts||null,
+        breaks:Q.breaks||[],sfx:Q.sfx||[],sceneMap:sc.groupMap,poolIds:sc.poolIds,sceneCount:sc.count,
         style:(typeof snapshotStyle==="function"&&state.template)?snapshotStyle(state.template.n):null,
-        size:state.scale,posY:state.posY,capPos:Q.capPos,capSize:Q.capSize,arColor:lsGet("lafzo_q_ar_color"),ts:Date.now()};}catch(e){return null}
+        size:state.scale,posY:state.posY,capPos:Q.capPos,capSize:Q.capSize,
+        wordsPerLine:state.wordsPerLine,arColor:lsGet("lafzo_q_ar_color"),
+        bgId:(typeof Q.bgId==="undefined"?"halaal":Q.bgId),bgVol:Q.bgVol,bgArabic:!!Q.bgArabic,
+        wm:Q.wm||null,voiceVol:Q.voiceVol,silenceTrim:Q.silenceTrim,ts:Date.now()};}catch(e){return null}
     }
-    function save(){
-      var d=snap();if(!d||!d.words.length)return;
-      try{lsSet("lafzo_q_draft",JSON.stringify(d));saveScenes();showSaved();}catch(e){}
+    function hasWork(d){return !!(d&&(d.words.length||d.hasVoice||d.sceneCount));}
+    async function save(){
+      if(restoring)return;
+      if(saving){saveQueued=true;return;}
+      var d=snap();if(!hasWork(d))return;
+      saving=true;
+      try{
+        await saveFiles(collectScenes());
+        lsSet("lafzo_q_draft",JSON.stringify(d));
+        saveWarned=false;showSaved();
+      }catch(e){
+        if(!saveWarned){saveWarned=true;
+          try{setStatus("<b>Auto-save poora nahi ho saka</b> — device storage full ho sakti hai. Captions screen par hain, purane projects delete karke jagah banao.");}catch(x){}}
+      }finally{saving=false;if(saveQueued){saveQueued=false;save();}}
     }
+    window.acsSaveQProject=save;
     setInterval(function(){
       try{
-        var d=snap();if(!d)return;
-        var fp=JSON.stringify([d.surah,d.from,d.to,d.reciter,d.words.length,
-          d.words.length?d.words[d.words.length-1].end:0,d.style,d.size,d.posY,d.capPos,d.capSize,(Q.groups||[]).map(function(g){return g.scene?(g.scene.name+":"+(g.scene.file?g.scene.file.size:0)):"-";}).join("|")]);
+        var d=snap();if(!hasWork(d))return;
+        var fp=JSON.stringify(d,function(k,v){return k==="ts"?undefined:v;})+"|"+voiceSig();
         if(fp!==lastFp){if(lastFp&&d.words.length){undoStack.push(lastFp);if(undoStack.length>20)undoStack.shift();}
           lastFp=fp;clearTimeout(timer);timer=setTimeout(save,700);}
       }catch(e){}
@@ -16345,24 +16454,26 @@ requestAnimationFrame(updateSsScroll);
     /* v278 refresh popup: purana continue ya naya project, ek dafa */
     setTimeout(function(){
       try{
-        if(Q.words&&Q.words.length)return;
+        if((Q.words&&Q.words.length)||Q.voice48)return;
         var d=JSON.parse(lsGet("lafzo_q_draft")||"null");
-        if(!d||!d.words||!d.words.length)return;
+        if(!d||(!d.words||!d.words.length)&&!d.hasVoice&&!d.sceneCount)return;
+        d.words=d.words||[];
         var ov=document.createElement("div");ov.id="acsResumePopup";
         ov.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(5,4,3,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0";
         var when=d.ts?new Date(d.ts):null;
         var whenTxt=when?when.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" \u00b7 "+when.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):"";
         var projName=(d.surahName||("Surah "+d.surah))+" "+(d.from||"")+(d.to&&d.to!==d.from?"\u2013"+d.to:"");
+        var detail=(d.words.length?d.words.length+" lafz":"")+(d.hasVoice?" \u00b7 voice save":"")+(d.sceneCount?" \u00b7 "+d.sceneCount+" BG":"");
         ov.innerHTML='<style>@keyframes acsPopUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}</style>'
         +'<div style="animation:acsPopUp .5s cubic-bezier(.22,1.2,.36,1);background:radial-gradient(120% 90% at 50% -10%,rgba(226,166,61,.20),transparent 55%),linear-gradient(180deg,#1a1510,#0c0a08);border-top:1px solid rgba(226,166,61,.55);border-radius:26px 26px 0 0;padding:14px 22px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:480px;color:#f2e9d8;box-shadow:0 -18px 60px rgba(0,0,0,.65)">'
         +'<div style="width:42px;height:4px;border-radius:99px;background:rgba(242,233,216,.28);margin:0 auto 20px"></div>'
         +'<div style="font:600 11px Oswald,sans-serif;letter-spacing:.32em;color:#e2a63d;text-align:center">LAFZO \u00b7 AUTO-SAVE</div>'
         +'<div style="font:italic 600 36px/1.08 \'Cormorant Garamond\',serif;text-align:center;margin:10px 0 6px">Purana project save hai</div>'
-        +'<div style="text-align:center;font:500 13px/1.5 Archivo,sans-serif;color:rgba(242,233,216,.72);margin-bottom:18px">Refresh se kuch nahi ura. Wahi se continue karo,<br>ya naya project shuru karo.</div>'
+        +'<div style="text-align:center;font:500 13px/1.5 Archivo,sans-serif;color:rgba(242,233,216,.72);margin-bottom:18px">Captions, voice aur BG videos sab save hain.<br>Wahi se continue karo, ya naya project shuru karo.</div>'
         +'<div style="display:flex;align-items:center;gap:12px;background:rgba(242,233,216,.05);border:1px solid rgba(242,233,216,.12);border-radius:16px;padding:14px 16px;margin-bottom:18px">'
         +'<div style="width:40px;height:40px;border-radius:12px;background:rgba(226,166,61,.14);border:1px solid rgba(226,166,61,.4);display:flex;align-items:center;justify-content:center;color:#f4c96a;font:600 17px Oswald,sans-serif">'+(d.surah||"Q")+'</div>'
         +'<div style="flex:1;min-width:0"><div style="font:600 15px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+projName+'</div>'
-        +'<div style="font:500 12px Archivo,sans-serif;color:rgba(242,233,216,.6);margin-top:2px">'+(whenTxt?whenTxt+" \u00b7 ":"")+(d.words.length)+' lafz \u00b7 save hai</div></div>'
+        +'<div style="font:500 12px Archivo,sans-serif;color:rgba(242,233,216,.6);margin-top:2px">'+(whenTxt?whenTxt+" \u00b7 ":"")+detail+'</div></div>'
         +'<div style="color:#e2a63d;font-size:15px">\u2713</div></div>'
         +'<button id="acsResumeOld" style="display:block;width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#171310;font:600 15px Oswald,sans-serif;letter-spacing:.08em;box-shadow:0 10px 28px rgba(226,166,61,.28)">PURANA CONTINUE KARO</button>'
         +'<button id="acsResumeNew" style="display:block;width:100%;padding:15px;margin-top:10px;border:1px solid rgba(242,233,216,.22);border-radius:16px;background:transparent;color:#f2e9d8;font:600 15px Oswald,sans-serif;letter-spacing:.08em">NAYA PROJECT</button>'
@@ -16374,19 +16485,69 @@ requestAnimationFrame(updateSsScroll);
         };
         document.getElementById("acsResumeOld").onclick=function(){ov.remove();restoreDraft(d);};
         return;
-        function restoreDraft(d){
-        Q.surah=d.surah;Q.from=d.from;Q.to=d.to;Q.reciter=d.reciter||Q.reciter;
-        Q.surahName=d.surahName;Q.headerText=d.headerText;Q.audioDur=d.audioDur||0;
-        var ss=$("qgenSurahSel")||$("surahSel");if(ss)ss.value=String(d.surah);
-        if($("qgenFrom"))$("qgenFrom").value=d.from;
-        if($("qgenTo"))$("qgenTo").value=d.to;
-        if($("qgenReciterSel"))$("qgenReciterSel").value=Q.reciter;
-        if(d.style&&typeof applyStyleSnapshot==="function")applyStyleSnapshot(d.style,false);
-        if(typeof window.acsSetCap==="function")window.acsSetCap(typeof d.capPos==="number"?d.capPos:(typeof d.posY==="number"?d.posY*100:null),typeof d.capSize==="number"?d.capSize:null);
-        if(typeof paintQgenLangMode==="function")paintQgenLangMode();
-        window.acsQuranSetWords(JSON.parse(JSON.stringify(d.words)));
-        Q.analyzed=true;loadScenes();
-        showSaved();
+        async function restoreDraft(d){
+          restoring=true;setTimeout(function(){restoring=false;},20000);
+          try{if(window.acsLoggedIn&&(location.hash||"").indexOf("#/quran")!==0)location.hash="#/quran";}catch(e){}
+          try{setStatus("<b>Purana project khul raha hai…</b> captions, voice aur BG videos wapas lag rahe hain.");}catch(e){}
+          Q.method=d.method||Q.method;Q.surah=d.surah;Q.from=d.from;Q.to=d.to;Q.reciter=d.reciter||Q.reciter;
+          Q.surahName=d.surahName;Q.headerText=d.headerText;Q.audioDur=d.audioDur||0;
+          Q.voiceKey=d.voiceKey||"";Q.ayahStarts=d.ayahStarts||null;
+          if(typeof d.voiceVol==="number")Q.voiceVol=d.voiceVol;
+          if(typeof d.silenceTrim==="boolean")Q.silenceTrim=d.silenceTrim;
+          if(d.wm){Q.wm=d.wm;try{wmSave();wmPaint();}catch(e){}}
+          Q.bgId=(typeof d.bgId==="undefined"?"halaal":d.bgId);
+          if(typeof d.bgVol==="number")Q.bgVol=d.bgVol;
+          Q.bgArabic=!!d.bgArabic;Q.bgBuf=null;Q.mixBuf=null;
+          try{bgSave();}catch(e){}
+          var ss=$("qgenSurah");if(ss)ss.value=String(d.surah);
+          if($("qgenFrom"))$("qgenFrom").value=d.from;
+          if($("qgenTo"))$("qgenTo").value=d.to;
+          if($("qgenReciterSel"))$("qgenReciterSel").value=Q.reciter;
+          try{paintMethod();}catch(e){}
+          if(d.style&&typeof applyStyleSnapshot==="function")applyStyleSnapshot(d.style,false);
+          if(typeof d.wordsPerLine==="number"){state.wordsPerLine=d.wordsPerLine;
+            var qw=$("qgenWords");if(qw){qw.value=Math.max(1,Math.min(7,d.wordsPerLine));
+              var qwv=$("qgenWordsVal");if(qwv)qwv.textContent=qw.value+" lafz";}}
+          if(typeof window.acsSetCap==="function")window.acsSetCap(typeof d.capPos==="number"?d.capPos:(typeof d.posY==="number"?d.posY*100:null),typeof d.capSize==="number"?d.capSize:null);
+          if(typeof paintQgenLangMode==="function")paintQgenLangMode();
+          /* voice IndexedDB se — dobara fetch nahi */
+          var voiceOk=false;
+          if(d.hasVoice){
+            try{
+              var blob=await idbGet("voice","current");
+              if(blob){
+                Q.voice48=await decodeBuf(await blob.arrayBuffer());
+                var off16=new OfflineAudioContext(1,Math.ceil(Q.voice48.duration*16000),16000);
+                var s16=off16.createBufferSource();s16.buffer=Q.voice48;s16.connect(off16.destination);s16.start(0);
+                Q.audio16=(await off16.startRendering()).getChannelData(0);
+                Q.audioDur=Q.voice48.duration;Q.lastBufs=[Q.voice48];voiceOk=true;
+                savedVoiceSig=voiceSig();
+              }
+            }catch(e){}
+          }
+          if(d.words&&d.words.length){
+            window.acsQuranSetWords(JSON.parse(JSON.stringify(d.words)));
+            Q.analyzed=true;
+          }else{Q.words=[];Q.groups=[];Q.analyzed=false;}
+          if(d.breaks&&d.breaks.length)Q.breaks=d.breaks;
+          var sceneOk=0;
+          try{sceneOk=await loadScenes(d);}catch(e){}
+          if(d.sfx&&d.sfx.length)Q.sfx=d.sfx;
+          Q.mixBuf=null;
+          try{paintAudioInfo();}catch(e){}
+          try{if(voiceOk){showVoicePlayer();voiceLabel("Voice aa gayi");
+            voiceSub("Save ki hui voice wapas lag gayi — dobara lane ke liye dabao");}}catch(e){}
+          try{paintAnalysis();}catch(e){}
+          try{paintBg();}catch(e){}
+          try{qgenAudioPaint();}catch(e){}
+          var g0=Q.groups&&Q.groups[0];
+          if(g0)Q.lastT=(g0.start+g0.end)/2;
+          if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
+          try{setStatus("<b>Purana project wapas aa gaya ✓</b> "+(d.words.length?d.words.length+" lafz captions":"")+
+            (voiceOk?", voice save se wapas":(d.hasVoice?", voice save nahi mili — Voice lao dabao":""))+
+            (sceneOk?", "+sceneOk+" BG scene wapas":"")+
+            (d.words.length&&voiceOk?" — dobara Analyze ya voice fetch nahi karna, preview dekho aur GENERATE dabao.":"."));}catch(e){}
+          restoring=false;lastFp="";showSaved();
         }
       }catch(e){}
     },1800);
@@ -20107,5 +20268,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v286 --></body>
+<!-- v287 --></body>
 </html>
