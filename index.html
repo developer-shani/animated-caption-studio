@@ -5685,7 +5685,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var csQ=Math.floor(actQ/perQ)*perQ;
       var lineQ=words.slice(csQ,csQ+perQ);
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.089,gapQ=W*.030;
+      var pxQ=W*.089,gapQ=W*.012; /* v266 tight natural spacing */
       function buildLineQ(pxv){
         return lineQ.map(function(w,i){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
@@ -15623,19 +15623,22 @@ requestAnimationFrame(updateSsScroll);
     words.forEach(function(w,i){if(t>=w.start)act=i;});
     var per=5,cs=Math.floor(act/per)*per;
     var line=words.slice(cs,cs+per);
-    var px=205,gap=px*0.08,items=[]; /* v265: V2 bara size, Quran.com jaisa */
+    var px=205,gap=px*0.04,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
     function measure(){
       items=line.map(function(w){
         var useV2=!!(w.code&&w.page);
         var txt=useV2?w.code:String(w.text).replace(/[.,!?;:"'\u060C\u06D4\u061F\u2026()[\]{}]/g,"");
         var fam=useV2?acsV2Family(w.page):"UthmanicHafs";
         ctx2.font='400 '+px+'px "'+fam+'"';
-        return {w:w,txt:txt,fam:fam,wd:ctx2.measureText(txt).width};
+        var m=ctx2.measureText(txt);
+        /* V2 glyph advance mein bare side-bearings hain — asal ink width lo */
+        var ink=(m.actualBoundingBoxLeft!=null&&m.actualBoundingBoxRight!=null)?(m.actualBoundingBoxLeft+m.actualBoundingBoxRight):m.width;
+        return {w:w,txt:txt,fam:fam,wd:Math.min(m.width,ink+px*0.06),off:(m.actualBoundingBoxLeft||0)};
       });
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>64&&total>W*0.96){px-=2;gap=px*0.08;total=measure();}
+    while(px>64&&total>W*0.92){px-=2;gap=px*0.04;total=measure();}
     var cy=H*0.54;
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
@@ -15647,7 +15650,7 @@ requestAnimationFrame(updateSsScroll);
       ctx2.font='400 '+px+'px "'+it.fam+'"';
       ctx2.shadowColor="rgba(0,0,0,0.55)";ctx2.shadowBlur=6;ctx2.shadowOffsetY=2;
       ctx2.fillStyle=on?"#FFD97A":"#FFFFFF";
-      ctx2.fillText(it.txt,x,cy);
+      ctx2.fillText(it.txt,x-it.off,cy);
       ctx2.restore();
       x-=gap;
     });
@@ -19641,5 +19644,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v265 --></body>
+<!-- v266 --></body>
 </html>
