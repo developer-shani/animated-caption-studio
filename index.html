@@ -2722,6 +2722,12 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 }
 
 @media(max-width:640px){body[data-page="studio"] .tpl .meta{flex-wrap:nowrap}body[data-page="studio"] .tpl .meta .hot{flex:none;font-size:8.5px;padding:2px 5px}}
+
+.qgen-lang-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.qgen-lang-btn{min-height:64px;border-radius:16px;border:2px solid rgba(244,201,106,.35);background:rgba(244,201,106,.06);color:var(--text);font-size:17px;font-weight:800;cursor:pointer;padding:10px}
+.qgen-lang-btn small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
+.qgen-lang-btn.on{background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;border-color:#f4c96a}
+.qgen-lang-btn.on small{color:#4a3a14}
 </style>
 <style>
 .clips-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px}
@@ -3063,6 +3069,10 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
         </div>
         <div class="qgen-panel" id="qgenPanel">
           <div class="qgen-row" style="align-items:center"><strong id="qgenModeTitle" style="flex:1">AI se banao — automatic</strong><button type="button" class="btn" id="qgenModeChange" style="min-height:44px">Tareeqa badlo</button></div>
+          <div class="qgen-lang-btns" role="group" aria-label="Zuban chuno">
+            <button type="button" class="qgen-lang-btn" id="qgenLangAr">Arabic Tilawat<small>Sudais · Arabic fonts</small></button>
+            <button type="button" class="qgen-lang-btn on" id="qgenLangUr">Roman Urdu Tarjuma<small>Shamshad · Urdu fonts</small></button>
+          </div>
           <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 Auto</span><span>2 Ayat select</span><span>3 Ek click</span><span>4 Video tayyar</span></div>
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
           <div id="aiChatPanel" role="region" aria-label="AI Chat">
@@ -14366,6 +14376,9 @@ requestAnimationFrame(updateSsScroll);
   });
   function paintQgenLangMode(){
     var ar=qgenReciterLang()==="ar";
+    var ba=$("qgenLangAr"),bu=$("qgenLangUr");
+    if(ba)ba.classList.toggle("on",ar);
+    if(bu)bu.classList.toggle("on",!ar);
     var el=$("qgenLangMode");
     if(el)el.innerHTML=ar?"Mode: <b>Arabic tilawat</b> — captions Arabic script + tashkeel (zabar zer pesh) mein, sirf Arabic/Quran fonts. Urdu fonts band hain."
       :"Mode: <b>Roman Urdu tarjuma</b> — captions Roman Urdu mein, Urdu fonts bhi available.";
@@ -14379,6 +14392,17 @@ requestAnimationFrame(updateSsScroll);
   }
   window.paintQgenLangMode=paintQgenLangMode;
   $("qgenReciterSel").addEventListener("change",function(){Q.reciter=$("qgenReciterSel").value;sunoStop();paintQgenLangMode();});
+  function qgenSetLang(ar){
+    Q.method="reciter";paintMethod();
+    Q.reciter=ar?"sudais":"shamshad";
+    $("qgenReciterSel").value=Q.reciter;
+    sunoStop();paintQgenLangMode();
+    try{var tn=ar?"Arabic Noor":"Quran Gulshaan";if(typeof tplByName==="function"&&tplByName(tn))applyTemplate(tplByName(tn),false);}catch(e){}
+    setStatus(ar?"<b>Arabic Tilawat</b> — Sudais voice, Arabic style aur Arabic fonts lag gaye. Ab ayat chuno aur Voice lao dabao."
+      :"<b>Roman Urdu Tarjuma</b> — Shamshad voice aur Roman Urdu style lag gaya. Ab ayat chuno aur Voice lao dabao.");
+  }
+  if($("qgenLangAr"))$("qgenLangAr").addEventListener("click",function(){qgenSetLang(true);});
+  if($("qgenLangUr"))$("qgenLangUr").addEventListener("click",function(){qgenSetLang(false);});
   /* reciter ki zuban: Shamshad = Urdu tarjuma ("ur"), Mishary/Abdul
      Basit = Arabic tilawat ("ar") — isi se Whisper/Scribe ko sahi
      language milti hai, warna auto-detect ghalat lafz deta hai. */
@@ -19392,5 +19416,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v255 --></body>
+<!-- v256 --></body>
 </html>
