@@ -16254,12 +16254,23 @@ requestAnimationFrame(updateSsScroll);
     },1200);
     window.addEventListener("pagehide",save);
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")save();});
-    /* refresh restore: draft ho aur abhi words na hon to wapas lao */
+    /* v278 refresh popup: purana continue ya naya project, ek dafa */
     setTimeout(function(){
       try{
         if(Q.words&&Q.words.length)return;
         var d=JSON.parse(lsGet("lafzo_q_draft")||"null");
         if(!d||!d.words||!d.words.length)return;
+        var ov=document.createElement("div");ov.id="acsResumePopup";
+        ov.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(5,4,3,.72);display:flex;align-items:center;justify-content:center;padding:20px";
+        ov.innerHTML='<div style="background:#14110d;border:1px solid rgba(226,166,61,.45);border-radius:18px;padding:22px;max-width:340px;width:100%;text-align:center;color:#f2e9d8;font-family:Archivo,sans-serif"><div style="font:600 20px Cormorant Garamond,serif;font-style:italic;margin-bottom:6px">Purana project mila hai</div><div style="font-size:13px;opacity:.8;margin-bottom:18px">'+(d.surahName||("Surah "+d.surah))+' '+(d.from||"")+(d.to&&d.to!==d.from?"-"+d.to:"")+' \u00b7 save hai</div><button id="acsResumeOld" style="display:block;width:100%;padding:13px;margin-bottom:10px;border:0;border-radius:12px;background:#e2a63d;color:#14110d;font:700 15px Archivo,sans-serif">Purana Continue Karo</button><button id="acsResumeNew" style="display:block;width:100%;padding:13px;border:1px solid rgba(242,233,216,.35);border-radius:12px;background:transparent;color:#f2e9d8;font:700 15px Archivo,sans-serif">Naya Project</button></div>';
+        document.body.appendChild(ov);
+        document.getElementById("acsResumeNew").onclick=function(){
+          try{var h=JSON.parse(lsGet("lafzo_q_history")||"[]");h.unshift(d);lsSet("lafzo_q_history",JSON.stringify(h.slice(0,10)));lsSet("lafzo_q_draft","");}catch(e){}
+          ov.remove();showSaved();
+        };
+        document.getElementById("acsResumeOld").onclick=function(){ov.remove();restoreDraft(d);};
+        return;
+        function restoreDraft(d){
         Q.surah=d.surah;Q.from=d.from;Q.to=d.to;Q.reciter=d.reciter||Q.reciter;
         Q.surahName=d.surahName;Q.headerText=d.headerText;Q.audioDur=d.audioDur||0;
         var ss=$("qgenSurahSel")||$("surahSel");if(ss)ss.value=String(d.surah);
@@ -16271,6 +16282,7 @@ requestAnimationFrame(updateSsScroll);
         window.acsQuranSetWords(JSON.parse(JSON.stringify(d.words)));
         Q.analyzed=true;
         showSaved();
+        }
       }catch(e){}
     },1800);
   })();
@@ -19973,5 +19985,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v277 --></body>
+<!-- v278 --></body>
 </html>
