@@ -5685,7 +5685,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var csQ=Math.floor(actQ/perQ)*perQ;
       var lineQ=words.slice(csQ,csQ+perQ);
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.107,gapQ=W*.012; /* v268 darmiyana universal size, tight spacing */
+      var pxQ=W*.098,gapQ=W*.011; /* v269 phone 9:16 best size, line ~70-75% width, safe margins */
       function buildLineQ(pxv){
         return lineQ.map(function(w,i){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
@@ -5695,7 +5695,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         });
       }
       var itemsQ=buildLineQ(pxQ);
-      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.92){pxQ-=3;itemsQ=buildLineQ(pxQ);}
+      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.78){pxQ-=3;itemsQ=buildLineQ(pxQ);}
       var cyL=H*0.54; /* v262 fixed center */
       /* line-height 1.6 tashkeel ke liye jagah */
       placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
@@ -15649,7 +15649,7 @@ requestAnimationFrame(updateSsScroll);
     words.forEach(function(w,i){if(t>=w.start)act=i;});
     var per=5,cs=Math.floor(act/per)*per;
     var line=words.slice(cs,cs+per);
-    var px=168,gap=px*0.04 /* v268 darmiyana universal Arabic size (proof4 se chhota, proof5 se bara) */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
+    var px=152,gap=px*0.04 /* v269 phone 9:16 best Arabic size, line ~70-75% width */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
     function measure(){
       items=line.map(function(w){
         var useV2=!!(w.code&&w.page);
@@ -15664,7 +15664,7 @@ requestAnimationFrame(updateSsScroll);
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>64&&total>W*0.92){px-=2;gap=px*0.04;total=measure();}
+    while(px>64&&total>W*0.78) /* v269 safe margins, TikTok/Reels buttons se door */{px-=2;gap=px*0.04;total=measure();}
     var cy=H*0.54;
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
@@ -19681,5 +19681,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v268 --></body>
+<!-- v269 --></body>
 </html>
