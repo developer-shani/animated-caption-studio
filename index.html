@@ -5685,25 +5685,25 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var csQ=Math.floor(actQ/perQ)*perQ;
       var lineQ=words.slice(csQ,csQ+perQ);
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.085*qSc,gapQ=W*.028*qSc;
+      var pxQ=W*.089,gapQ=W*.030;
       function buildLineQ(pxv){
         return lineQ.map(function(w,i){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
-          return makeItem(w,pxv,tpl.f||"UthmanicHafs",false,tpl.w||700,
+          return makeItem(w,pxv,"UthmanicHafs",false,400,
             on?"#F4C96A":"#F2E9D8",{noKaraoke:true,glow:true,
             glowColor:on?"rgba(244,201,106,.75)":"rgba(0,0,0,.5)"});
         });
       }
       var itemsQ=buildLineQ(pxQ);
       while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.92){pxQ-=3;itemsQ=buildLineQ(pxQ);}
-      var cyL=state.posY*H+(yOff||0);
+      var cyL=H*0.54; /* v262 fixed center */
       /* line-height 1.6 tashkeel ke liye jagah */
       placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
       var lsQ=lineQ.length?lineQ[0].start:0;
       var lpQ=clamp((t-(lsQ-.35))/.35,0,1),leQ=1-Math.pow(1-lpQ,3);
       itemsQ.forEach(function(it){
-        it.alpha=leQ;it.dy=(1-leQ)*.25;it.scale=1;
-        if(it.raw.start>t)it.alpha*=.55;
+        it.alpha=1;it.dy=0;it.scale=1;
+        if(it.raw.start>t)it.alpha=.75;
         drawWord(it,t);
       });
       return;
@@ -15495,6 +15495,59 @@ requestAnimationFrame(updateSsScroll);
       return drawGradedDrawable(img,iw,ih,target,dx,dy,dw,dh,scene._gradeSrc);
     }catch(e){return false}
   }
+
+  /* v262 Arabic LINE-BY-LINE (preview + local export): ek line 4-5 lafz,
+     barabar size, center fixed 54%, sunehra highlight, Madinah font.
+     Huge keyword / chhote supporting wala layout Arabic mein NAHI. */
+  function qgenIsArabic(){
+    try{
+      if(typeof qgenReciterLang==="function"&&qgenReciterLang()==="ar")return true;
+    }catch(e){}
+    var qt=(typeof state!=="undefined"&&state.template)||{};
+    if(qt.arabic)return true;
+    return (Q.words||[]).some(function(w){return /[\u0600-\u06FF]/.test(w.text||"");});
+  }
+  function qgenDrawArabicLine(ctx2,t,W,H){
+    var words=(Q.words||[]).filter(function(w){return w&&w.text;});
+    if(!words.length)return;
+    if(document.fonts&&document.fonts.load&&!qgenDrawArabicLine._fl){
+      qgenDrawArabicLine._fl=1;
+      document.fonts.load('400 90px "UthmanicHafs"').then(function(){
+        try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}
+      }).catch(function(){});
+    }
+    var act=0;
+    words.forEach(function(w,i){if(t>=w.start)act=i;});
+    var per=5,cs=Math.floor(act/per)*per;
+    var line=words.slice(cs,cs+per);
+    var px=96,gap=px*0.35,items=[];
+    function measure(){
+      items=line.map(function(w){
+        var txt=String(w.text).replace(/[.,!?;:"'\u060C\u06D4\u061F\u2026()[\]{}]/g,"");
+        ctx2.font='400 '+px+'px "UthmanicHafs","Amiri Quran","Scheherazade New",serif';
+        return {w:w,txt:txt,wd:ctx2.measureText(txt).width};
+      });
+      return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
+    }
+    var total=measure();
+    while(px>40&&total>W*0.92){px-=2;gap=px*0.35;total=measure();}
+    var cy=H*0.54;
+    var x=(W+total)/2; /* RTL: pehla lafz daayein */
+    ctx2.textAlign="left";ctx2.textBaseline="middle";
+    items.forEach(function(it,i){
+      x-=it.wd;
+      var on=(cs+i)===act&&t>=it.w.start;
+      ctx2.save();
+      ctx2.globalAlpha=it.w.start>t?0.75:1;
+      ctx2.font='400 '+px+'px "UthmanicHafs","Amiri Quran","Scheherazade New",serif';
+      ctx2.shadowColor=on?"rgba(244,201,106,0.85)":"rgba(0,0,0,0.85)";
+      ctx2.shadowBlur=on?26:10;ctx2.shadowOffsetY=on?0:3;
+      ctx2.fillStyle=on?"#F4C96A":"#F2E9D8";
+      ctx2.fillText(it.txt,x,cy);
+      ctx2.restore();
+      x-=gap;
+    });
+  }
   function qgenDraw(t){
     var cvs=$("qgenCanvas"),ctx2=cvs.getContext("2d");
     var W=1080,H=1920;
@@ -15578,7 +15631,9 @@ requestAnimationFrame(updateSsScroll);
     }
     /* caption block: centre = Q.capPos (v62: user poori azadi se upar-neeche
        kar sakta hai, default 45%); size = Q.capSize (default 100%) */
-    if(g){
+    if(g&&qgenIsArabic()){
+      qgenDrawArabicLine(ctx2,t,W,H);
+    }else if(g){
       var qcs=(Q.capSize==null?78:Q.capSize)/100;
       var cy=H*((Q.capPos==null?54:Q.capPos)/100);
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs,qcs);ctx2.translate(-W/2,-cy);
@@ -16515,7 +16570,7 @@ requestAnimationFrame(updateSsScroll);
         size:tpl.s||1,sizeMul:qcs,
         color:(typeof state!=="undefined"&&state.color)||tpl.c||"#ffffff",
         accent:(typeof state!=="undefined"&&state.accent)||tpl.a||"#FB3238",
-        posY:(Q.capPos==null?54:Q.capPos)/100,upper:true,
+        posY:tpl.arabic?0.54:(Q.capPos==null?54:Q.capPos)/100,upper:!tpl.arabic,
         qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
         qcyc:tpl.qcyc,qcap:tpl.qcap,
         arabic:!!tpl.arabic,
@@ -19478,5 +19533,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v261 --></body>
+<!-- v262 --></body>
 </html>
