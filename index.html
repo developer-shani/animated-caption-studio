@@ -3204,7 +3204,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
                   <button type="button" data-wmpos="bottom" class="on">Neeche</button>
                 </div>
                 <label class="wm-slider"><span>Upar</span><input type="range" id="qgenWmDy" min="-300" max="300" value="0" aria-label="Watermark upar neeche"><span>Neeche</span></label>
-                <label class="wm-field">Watermark likha <input type="text" id="qgenWmText" value="QURAN WITH GULSHAAN"></label>
+                <label class="wm-field">Watermark likha <input type="text" id="qgenWmText" value="Lafzo Quran App"></label>
                 <label class="wm-slider"><span>Size</span><input type="range" id="qgenWmSize" min="70" max="140" value="100"></label>
                 <label class="wm-slider"><span>Opacity</span><input type="range" id="qgenWmOp" min="30" max="100" value="85"></label>
                 <label class="wm-check"><input type="checkbox" id="qgenWmAyah" checked> Ayat number dikhao</label>
@@ -14253,8 +14253,8 @@ requestAnimationFrame(updateSsScroll);
     playing:false,playCtx:null,playSrc:null,playT0:0,raf:null,analyzed:false,
     headerText:"65:3 · SURAH AT-TALAQ",generating:false};
   /* watermark/ayah-number settings — device par save, Reset se default */
-  var WM_DEF={on:true,text:"QURAN WITH GULSHAAN",pos:"bottom",dy:0,size:1,opacity:0.85,ayahNo:true};
-  function wmLoad(){try{var v=JSON.parse(lsGet("lafzo_qgen_wm")||"null");if(v&&typeof v==="object")return Object.assign({},WM_DEF,v);}catch(e){}return Object.assign({},WM_DEF);}
+  var WM_DEF={on:true,text:"Lafzo Quran App",pos:"bottom",dy:0,size:1,opacity:0.85,ayahNo:true};
+  function wmLoad(){try{var v=JSON.parse(lsGet("lafzo_qgen_wm")||"null");if(v&&typeof v==="object"){var o=Object.assign({},WM_DEF,v);if(o.text==="QURAN WITH GULSHAAN")o.text="Lafzo Quran App";return o;}}catch(e){}return Object.assign({},WM_DEF);}
   Q.wm=wmLoad();
   function wmSave(){lsSet("lafzo_qgen_wm",JSON.stringify(Q.wm));}
   function wmPaint(){
@@ -14268,7 +14268,7 @@ requestAnimationFrame(updateSsScroll);
     var body=$("qgenWmBody");if(body)body.hidden=Q.wm.on===false;
   }
   function wmApply(){
-    var t=$("qgenWmText");if(t)Q.wm.text=t.value.trim()||"QURAN WITH GULSHAAN";
+    var t=$("qgenWmText");if(t)Q.wm.text=t.value.trim()||"Lafzo Quran App";
     var dy=$("qgenWmDy");if(dy)Q.wm.dy=Math.max(-300,Math.min(300,Number(dy.value)||0));
     var sz=$("qgenWmSize");if(sz)Q.wm.size=Math.max(.7,Math.min(1.4,Number(sz.value)/100));
     var op=$("qgenWmOp");if(op)Q.wm.opacity=Math.max(.3,Math.min(1,Number(op.value)/100));
@@ -15649,7 +15649,7 @@ requestAnimationFrame(updateSsScroll);
     words.forEach(function(w,i){if(t>=w.start)act=i;});
     var per=5,cs=Math.floor(act/per)*per;
     var line=words.slice(cs,cs+per);
-    var px=205,gap=px*0.04,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
+    var px=140,gap=px*0.04 /* v268 universal Arabic size */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
     function measure(){
       items=line.map(function(w){
         var useV2=!!(w.code&&w.page);
@@ -15744,9 +15744,9 @@ requestAnimationFrame(updateSsScroll);
     /* header top: Surah + ayat ref (toggle se band ho sakta hai) */
     if(Q.wm.ayahNo){
       ctx2.textAlign="center";ctx2.textBaseline="middle";
-      ctx2.fillStyle="rgba(255,255,255,0.92)";
-      ctx2.font="700 34px Archivo, sans-serif";
-      ctx2.fillText(Q.headerText,W/2,96);
+      ctx2.fillStyle="rgba(255,255,255,0.5)";
+      ctx2.font="700 26px Archivo, sans-serif";
+      ctx2.fillText(Q.headerText,W/2,150);
     }
     /* v74: khaali preview — koi group/scene nahi to kaala khaali frame
        nahi, saaf placeholder dikhao (preview mirror + export dono) */
@@ -15868,7 +15868,7 @@ requestAnimationFrame(updateSsScroll);
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       ctx2.fillStyle="rgba(255,255,255,"+wm.opacity+")";
       ctx2.font="700 "+Math.round(26*wm.size)+"px Archivo, sans-serif";
-      ctx2.fillText(wm.text||"QURAN WITH GULSHAAN",W/2,wy);
+      ctx2.fillText(wm.text||"Lafzo Quran App",W/2,wy);
     }
     /* v62: ONE preview — Quran route par yahi frame upar wale stage (#cv)
        par bhi dikhao (neeche wala qgen-stage chhupa hai); export ke waqt
@@ -16697,10 +16697,10 @@ requestAnimationFrame(updateSsScroll);
     var tpl=(typeof state!=="undefined"&&state.template)||{};
     var qcs=(Q.capSize==null?78:Q.capSize)/100;
     var overlay=[];
-    if(Q.wm&&Q.wm.ayahNo&&Q.headerText)overlay.push({text:Q.headerText,y:96,size:34,opacity:0.92});
+    if(Q.wm&&Q.wm.ayahNo&&Q.headerText)overlay.push({text:Q.headerText,y:150,size:26,opacity:0.5});
     if(Q.wm&&Q.wm.on!==false){
       var baseY=Q.wm.pos==="top"?(Q.wm.ayahNo?150:96):(Q.wm.pos==="middle"?960:1848);
-      overlay.push({text:Q.wm.text||"QURAN WITH GULSHAAN",
+      overlay.push({text:Q.wm.text||"Lafzo Quran App",
         y:Math.max(40,Math.min(1880,baseY+(Q.wm.dy||0))),
         size:Math.round(26*(Q.wm.size||1)),opacity:Q.wm.opacity==null?0.85:Q.wm.opacity});
     }
@@ -19681,5 +19681,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v267 --></body>
+<!-- v268 --></body>
 </html>
