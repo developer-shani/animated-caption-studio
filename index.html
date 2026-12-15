@@ -14391,9 +14391,11 @@ requestAnimationFrame(updateSsScroll);
     });
   }
   window.paintQgenLangMode=paintQgenLangMode;
-  $("qgenReciterSel").addEventListener("change",function(){Q.reciter=$("qgenReciterSel").value;sunoStop();paintQgenLangMode();});
+  $("qgenReciterSel").addEventListener("change",function(){var _w=qgenReciterLang()==="ar";Q.reciter=$("qgenReciterSel").value;if(_w!==(qgenReciterLang()==="ar")){Q.voice48=null;Q.audio16=null;Q.audioDur=0;Q.mixBuf=null;Q.analyzed=false;Q.words=[];Q.groups=[];paintAudioInfo();}sunoStop();paintQgenLangMode();});
   function qgenSetLang(ar){
+    var _wasAr=qgenReciterLang()==="ar";
     Q.method="reciter";paintMethod();
+    if(_wasAr!==ar){Q.voice48=null;Q.audio16=null;Q.audioDur=0;Q.mixBuf=null;Q.analyzed=false;Q.words=[];Q.groups=[];Q.scenes=[];Q.sfx=[];Q.ayahStarts=null;Q.lastBufs=null;try{localStorage.removeItem("lafzo_q_draft");}catch(e){}paintAudioInfo();try{paintAnalysis();}catch(e){}try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}}
     Q.reciter=ar?"sudais":"shamshad";
     $("qgenReciterSel").value=Q.reciter;
     sunoStop();paintQgenLangMode();
@@ -14682,7 +14684,7 @@ requestAnimationFrame(updateSsScroll);
     form.append("tag_audio_events","false");
     /* reciter = Urdu tarjuma (Studio ka LANG_CONF wala code);
        upload = auto-detect (language_code bheja hi nahi). */
-    if(Q.method!=="upload")form.append("language_code",qgenReciterLang()==="ar"?"ar":(LANG_CONF["roman-urdu"].scribe||"ur"));
+    if(Q.method!=="upload")form.append("language_code",qgenReciterLang()==="ar"?"ara":(LANG_CONF["roman-urdu"].scribe||"ur"));
     var res=await scribeUpload(form,key,function(frac){
       setStatus("<b>Awaz upload ho rahi hai… "+Math.round(frac*100)+"%</b> (Fast model)");
       if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.1+0.5*frac,"Fast model ko awaz bhej raha hoon… "+Math.round(frac*100)+"%");
@@ -14868,10 +14870,10 @@ requestAnimationFrame(updateSsScroll);
       Promise.all(reqs).then(function(res){
         var aw=[];
         res.forEach(function(j){if(j&&j.data&&j.data.text)aw=aw.concat(j.data.text.split(/\s+/).filter(Boolean));});
-        if(aw.length&&words.length&&aw.length/words.length>0.55&&aw.length/words.length<1.8){
+        if(aw.length&&words.length){
           words.forEach(function(w,i){w.text=aw[Math.min(aw.length-1,Math.floor(i*aw.length/words.length))];});
-          Q._uthmaniDone=false;qgenAfterWords(words,secs);
         }
+        Q._uthmaniDone=false;qgenAfterWords(words,secs);
       });
       return;
     }
@@ -16525,6 +16527,7 @@ requestAnimationFrame(updateSsScroll);
   $("qgenGenerate").addEventListener("click",async function(){
     if(Q.generating)return;
     if(!Q.analyzed||!Q.groups.length){setStatus("<b>Pehle Analyze karo</b> — phir GENERATE dabao.");if(Q.autoFlow)qgenFlowFail("Captions tayyar nahi thay, is liye video nahi bani.");return;}
+    if(qgenReciterLang()==="ar"&&Q.words.length&&!/[؀-ۿ]/.test(Q.words.map(function(w){return w.text;}).join(" "))){setStatus("<b>Arabic captions tayyar nahi</b> — purani Roman Urdu captions hain. <b>Voice lao</b> phir <b>Analyze karo</b> dabao, phir GENERATE.");return;}
     /* v121: bina scenes ke bhi export hoga — khali scene par kala
        background + captions aayenge, GENERATE rukega nahi. */
     var missing=[];
@@ -19416,5 +19419,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v256 --></body>
+<!-- v257 --></body>
 </html>
