@@ -3224,6 +3224,11 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
           <div class="qgen-step">
             <b>5 · Video banao</b>
             <div class="qgen-stage"><canvas id="qgenCanvas" width="1080" height="1920"></canvas></div>
+            <div class="seg" id="qgenExportSeg" style="margin:10px 0 6px">
+              <button type="button" data-cloud="local">Offline — phone par</button>
+              <button type="button" data-cloud="cloud">Cloud — server par</button>
+            </div>
+            <div class="status" id="qgenExportStatus" style="margin:0 0 10px"></div>
             <div class="qgen-row">
               <button type="button" class="btn primary" id="qgenPlay">Preview chalao</button>
               <button type="button" class="btn primary" id="qgenGenerate">GENERATE — video banao</button>
@@ -3246,7 +3251,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
             </div>
             <div class="qgen-progress"><span id="qgenProgBar"></span></div>
             <div id="qgenProg"></div>
-            <span class="qgen-hint">Browser export: 1080×1920 · 30fps · H.264 + AAC — exact 60fps + CRF 16 + loudnorm −16 LUFS server version mein.</span>
+            <span class="qgen-hint">Offline: phone par 1080×1920 · 30fps · perfect quality, upload nahi. Cloud: server par render, phone free.</span>
           </div>
           <div class="qgen-status" id="qgenStatus"></div>
         </div>
@@ -3471,8 +3476,8 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
       <div class="field-row" style="margin:0 0 12px">
         <span class="lbl">Export kahan ho</span>
         <div class="seg" id="expCloudSeg" style="flex:1;min-width:200px">
-          <button data-cloud="cloud" class="on">☁ Cloud — server par</button>
-          <button data-cloud="local">Is device par</button>
+          <button data-cloud="local">Offline — phone par</button>
+          <button data-cloud="cloud">☁ Cloud — server par</button>
         </div>
       </div>
       <div class="status" id="expCloudStatus" style="margin:0 0 12px"></div>
@@ -8315,34 +8320,44 @@ async function acsTryServerExport(opts) {
    (user ne is device par chuna, ya server set nahi). Ye sirf asal server
    state dikhata hai — fake toggle nahi: Cloud button tab hi on hota hai
    jab acsServerEndpoints() mein asal endpoint ho. */
-var acsExportCloud="cloud";
-/* Bhai order v247: mobile par hamesha cloud rendering — phone par
-   local render nahi hoga. */
+/* v292: Offline mobile export ON, optimized + perfect. Default Offline
+   jab phone H.264 encoder support kare (upload wait nahi), warna Cloud.
+   Choice yaad rehti hai, Studio + Quran dono par ek hi choice. */
+var acsExportCloud=(function(){
+  try{var m=localStorage.getItem("acs_export_mode_v292");if(m==="local"||m==="cloud")return m;}catch(e){}
+  return (window.VideoEncoder&&window.VideoFrame)?"local":"cloud";
+})();
 var acsIsMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<=820;
-if(acsIsMobile)acsExportCloud="cloud";
 function acsCloudMode(){return acsExportCloud}
+window.acsExportMode=acsCloudMode;
 function acsCloudServerName(){
   try{var eps=acsServerEndpoints();return eps.length?eps[0].name:""}catch(e){return""}
 }
 function paintExpCloud(){
   var configured=!!acsCloudServerName();
   if(!configured&&acsExportCloud==="cloud")acsExportCloud="local";
-  var seg=$("expCloudSeg"),st=$("expCloudStatus");
-  if(seg)seg.querySelectorAll("button").forEach(function(b){
-    b.classList.toggle("on",b.dataset.cloud===acsExportCloud);
-    if(b.dataset.cloud==="cloud")b.disabled=!configured;
-    if(b.dataset.cloud==="local"&&acsIsMobile)b.disabled=true;
+  ["expCloudSeg","qgenExportSeg"].forEach(function(id){
+    var seg=$(id);if(!seg)return;
+    seg.querySelectorAll("button").forEach(function(b){
+      b.classList.toggle("on",b.dataset.cloud===acsExportCloud);
+      if(b.dataset.cloud==="cloud")b.disabled=!configured;
+      if(b.dataset.cloud==="local")b.disabled=!(window.VideoEncoder&&window.VideoFrame);
+    });
   });
-  if(st)st.innerHTML=!configured
-    ?"<b>Cloud server set nahi hai</b> — export is device par hogi."
+  var txt=!configured
+    ?"<b>Offline ON</b> — video phone par perfect quality mein banegi, upload nahi hoga."
     :acsExportCloud==="cloud"
-    ?"<b>☁ Cloud ON</b> — export <b>"+escHtml(acsCloudServerName())+" server</b> par render hogi (1080p, 30fps). Phone free rahega."
-    :"<b>Is device par export</b> — phone par slow ho sakti hai. Cloud par karni ho to upar Cloud chuno.";
+    ?"<b>Cloud ON</b> — export server par render hogi (1080p, 30fps). Phone free rahega, upload lagega."
+    :"<b>Offline ON</b> — video phone par 1080p perfect quality mein banegi, upload ka wait nahi. Screen on rakho.";
+  ["expCloudStatus","qgenExportStatus"].forEach(function(id){var st=$(id);if(st)st.innerHTML=txt;});
 }
-document.querySelectorAll("#expCloudSeg button").forEach(function(b){
+window.acsPaintExportMode=paintExpCloud;
+document.querySelectorAll("#expCloudSeg button,#qgenExportSeg button").forEach(function(b){
   b.addEventListener("click",function(){
     if(b.disabled)return;
-    acsExportCloud=b.dataset.cloud;paintExpCloud();
+    acsExportCloud=b.dataset.cloud;
+    try{localStorage.setItem("acs_export_mode_v292",acsExportCloud);}catch(e){}
+    paintExpCloud();
   });
 });
 paintExpCloud();
@@ -8388,10 +8403,7 @@ async function exportVideo(green,bgColor){
     }catch(e){ acsSrvFailed=true; }
     if(acsIsMobile&&_ct<2){$("expStatus").innerHTML="<b>Cloud dobara try ho raha hai…</b>";await acsSleep(2000);}
     }
-    if(acsIsMobile){
-      $("expStatus").innerHTML="<b>Cloud rendering nahi ho rahi.</b> Net check karke dobara Export dabao — mobile par phone-render band hai taake video smooth bane.";
-      return;
-    }
+    if(acsSrvFailed)$("expStatus").innerHTML="<b>Cloud nahi chala — Offline phone export shuru ho raha hai…</b>";
   }
   if(!window.VideoEncoder&&(!window.MediaRecorder||!cv.captureStream)){
     $("expStatus").textContent="Ye browser video export support nahi karta — Chrome mein kholo.";return;
@@ -13428,7 +13440,7 @@ window.acsWebCodecsExport=async function(opts){
   if(window.acsPreviewLow){window._acsWasLow=true;window.acsPreviewLow=false;setAspect(state.aspect)}
   var W=cv.width,H=cv.height,fps=30;
   var scale=(W*H)/(1080*1920);
-  var bitrate=Math.round(Math.max(4000000,(green?8000000:10000000)*scale)); /* v146 quality */
+  var bitrate=Math.round(Math.max(6000000,(green?10000000:12000000)*scale)); /* v292 perfect quality */
   var vCfg=null;
   var codecs=["avc1.64002a","avc1.640028","avc1.4d402a","avc1.42002a","avc1.42E01E"];
   var hwModes=["prefer-hardware","no-preference","prefer-software"];
@@ -13504,7 +13516,7 @@ window.acsWebCodecsExport=async function(opts){
   }
   async function drain(){
     var t0=Date.now();
-    while(vEnc.encodeQueueSize>30){
+    while(vEnc.encodeQueueSize>8){ /* v292 chhoti queue: memory/hang nahi */
       if(encErr)throw encErr;
       if(Date.now()-t0>30000)throw new Error("encoder ruk gaya");
       await acsSleep(5);
@@ -17501,11 +17513,11 @@ requestAnimationFrame(updateSsScroll);
     var btn=$("qgenGenerate");btn.disabled=true;
     if(typeof acsExpOverlayShow==="function")acsExpOverlayShow();
     stopPreview();
-    /* v250: pehle CLOUD. Mobile par local fallback NAHI (Bhai order) —
-       fail ho to 2 retry, phir saaf error. Desktop par cloud fail ho
-       to neeche local rasta chalega. */
-    try{
-      var _attempts=3,_cloudErr=null;
+    /* v292: user choice — Offline seedha phone par optimized perfect,
+       Cloud fail ho to khud Offline par aa jao, kala/hang kabhi nahi. */
+    var _mode=(window.acsExportMode?window.acsExportMode():"local");
+    if(_mode==="cloud")try{
+      var _attempts=2,_cloudErr=null;
       for(var _ca=0;_ca<_attempts;_ca++){
         try{
           var _blob=await qgenCloudGenerate();
@@ -17531,28 +17543,25 @@ requestAnimationFrame(updateSsScroll);
           if(_ca<_attempts-1){setProg(0.04,"Cloud dobara try ho raha hai ("+(_ca+2)+"/"+_attempts+")…");await acsSleep(2000);}
         }
       }
-      if(qgenCloudIsMobile()){
-        setProg(0,"");
-        setStatus("<b>Cloud rendering nahi ho rahi</b> ("+esc(String(_cloudErr&&_cloudErr.message||_cloudErr||"").slice(0,160))+"). Net check karke dobara GENERATE dabao — mobile par phone-render band hai taake video smooth bane aur screen on na rakhna pade.");
-        if(Q.autoFlow)qgenFlowFail("Cloud rendering nahi hui — net check karke dobara GENERATE dabao.");
-        Q.generating=false;btn.disabled=false;
-        if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
-        return;
-      }
-      setStatus("<b>Cloud nahi chala, is device par bana rahe hain…</b> ("+esc(String(_cloudErr&&_cloudErr.message||"").slice(0,220))+")");
+      setStatus("<b>Cloud nahi chala — Offline phone par perfect quality mein bana rahe hain…</b>");
     }catch(_outer){
-      if(qgenCloudIsMobile()){
-        setProg(0,"");setStatus("<b>Cloud rendering nahi ho rahi.</b> Dobara GENERATE dabao.");
-        Q.generating=false;btn.disabled=false;
-        if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
-        return;
-      }
+      setStatus("<b>Cloud nahi chala — Offline phone par bana rahe hain…</b>");
     }
     if(!window.VideoEncoder||!window.VideoFrame){setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Chrome/Edge mein kholo.");Q.generating=false;btn.disabled=false;if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();return;}
     try{
       setProg(0.02,"Muxer tayyar ho raha hai…");
       await ensureMuxer();
       if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(e){}}
+      /* v292: scene gayab ho to kala kabhi nahi, saaf background */
+      if(Q.groups.some(function(g){return !g.scene;})){
+        try{var _c2=document.createElement("canvas");_c2.width=1080;_c2.height=1920;var _x2=_c2.getContext("2d");
+        var _g2=_x2.createLinearGradient(0,0,0,1920);_g2.addColorStop(0,"#0b2e24");_g2.addColorStop(.55,"#071a14");_g2.addColorStop(1,"#04100c");
+        _x2.fillStyle=_g2;_x2.fillRect(0,0,1080,1920);
+        var _r2=_x2.createRadialGradient(540,760,80,540,760,900);_r2.addColorStop(0,"rgba(244,201,106,0.16)");_r2.addColorStop(1,"rgba(244,201,106,0)");
+        _x2.fillStyle=_r2;_x2.fillRect(0,0,1080,1920);
+        var _shared2={kind:"img",el:_c2,url:"",file:null,name:"Lafzo saaf background"};
+        Q.groups.forEach(function(g){if(!g.scene)g.scene=_shared2;});}catch(e){}
+      }
       var mix=await qgenMix();
       var W=1080,H=1920,fps=30,dur=Q.audioDur;
       var vCfg=null;
@@ -17564,7 +17573,7 @@ requestAnimationFrame(updateSsScroll);
       for(var bi3=0;bi3<qbrModes.length&&!vCfg;bi3++){
       for(var ci=0;ci<codecs.length&&!vCfg;ci++){
         for(var hi=0;hi<hwModes.length&&!vCfg;hi++){
-          var cand={codec:codecs[ci],width:W,height:H,bitrate:8000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3]};
+          var cand={codec:codecs[ci],width:W,height:H,bitrate:12000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3],latencyMode:"quality"}; /* v292 perfect */
           try{var sup=await VideoEncoder.isConfigSupported(cand);if(sup&&sup.supported)vCfg=sup.config||cand;}catch(e){}
         }
       }
@@ -17605,7 +17614,7 @@ requestAnimationFrame(updateSsScroll);
       }
       async function drain(){
         var t0=Date.now();
-        while(vEnc.encodeQueueSize>30){
+        while(vEnc.encodeQueueSize>8){ /* v292 chhoti queue: memory/hang nahi */
           if(encErr)throw encErr;
           if(Date.now()-t0>30000)throw new Error("encoder ruk gaya");
           await acsSleep(15);
@@ -17679,9 +17688,9 @@ requestAnimationFrame(updateSsScroll);
         frame.close();framesDone++;
         if(encErr)throw encErr;
         encodeAudioUntil((i+1)/fps);
-        if(i%30===29||i===totalFrames-1){
-          setProg((i+1)/totalFrames,"Video ban rahi hai — frame "+(i+1)+"/"+totalFrames+"…");
-          await drain();
+        if(i%15===14||i===totalFrames-1){
+          setProg((i+1)/totalFrames,"Offline video ban rahi hai — "+Math.round((i+1)/totalFrames*100)+"% · perfect quality, screen on rakho");
+          await drain();await acsSleep(0);
         }
       }
       encodeAudioUntil(dur);
@@ -20387,5 +20396,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v291 --></body>
+<!-- v292 --></body>
 </html>
