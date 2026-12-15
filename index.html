@@ -4469,7 +4469,7 @@ var FONT_GROUPS=[
  ["Serif Italic",["Playfair Display","DM Serif Display","Cinzel","Cormorant Garamond"]],
  ["Script / Handwritten",["Caveat","Great Vibes","Allura","Pinyon Script","Alex Brush","Sacramento","Dancing Script","Parisienne","Pacifico","Permanent Marker","Kalam","Shadows Into Light"]],
  ["Condensed",["Oswald","Barlow Condensed"]],
- ["Arabic / Quran (tashkeel)",["Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Aref Ruqaa","Reem Kufi","El Messiri","Markazi Text","Lateef","Harmattan","Mirza","Rakkas","Lalezar","Katibeh","Cairo","Tajawal","Almarai"]],["Urdu",["Noto Nastaliq Urdu","Gulzar"]]
+ ["Arabic / Quran (tashkeel)",["Amiri Quran","Scheherazade New","Noto Naskh Arabic","Lateef","Harmattan","Amiri","Aref Ruqaa","Reem Kufi","El Messiri","Markazi Text","Mirza","Rakkas","Lalezar","Katibeh","Cairo","Tajawal","Almarai"]],["Urdu",["Noto Nastaliq Urdu","Gulzar"]]
 ];
 var FONTS=[];FONT_GROUPS.forEach(function(g){g[1].forEach(function(f){FONTS.push(f)})});
 var FONT_W={"Anton":400,"Archivo Black":400,"Bebas Neue":400,"Luckiest Guy":400,"Titan One":400,
@@ -5682,6 +5682,38 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
        block neeche nahi jata. Har Quran style ka size preset hai
        (qk/qkw/qs/qt/qb), user ko size set nahi karna padta. */
     var isArQ=words.some(function(w){return /[\u0600-\u06FF]/.test(w.text||"")});
+    /* v260 Arabic LINE-BY-LINE: ek line 4-5 lafz RTL, center stable,
+       bola jane wala lafz sunehra, baqi cream. Upar-neeche scene nahi. */
+    if(isArQ){
+      var actQ=0;
+      words.forEach(function(w,i){if(t>=w.start)actQ=i;});
+      var perQ=words.length>8?5:4;
+      var csQ=Math.floor(actQ/perQ)*perQ;
+      var lineQ=words.slice(csQ,csQ+perQ);
+      var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
+      var pxQ=W*.085*qSc,gapQ=W*.028*qSc;
+      function buildLineQ(pxv){
+        return lineQ.map(function(w,i){
+          var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
+          return makeItem(w,pxv,tpl.f||"Amiri Quran",false,tpl.w||700,
+            on?"#F4C96A":"#F2E9D8",{noKaraoke:true,glow:true,
+            glowColor:on?"rgba(244,201,106,.75)":"rgba(0,0,0,.5)"});
+        });
+      }
+      var itemsQ=buildLineQ(pxQ);
+      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.92){pxQ-=3;itemsQ=buildLineQ(pxQ);}
+      var cyL=state.posY*H+(yOff||0);
+      /* line-height 1.6 tashkeel ke liye jagah */
+      placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
+      var lsQ=lineQ.length?lineQ[0].start:0;
+      var lpQ=clamp((t-(lsQ-.35))/.35,0,1),leQ=1-Math.pow(1-lpQ,3);
+      itemsQ.forEach(function(it){
+        it.alpha=leQ;it.dy=(1-leQ)*.25;it.scale=1;
+        if(it.raw.start>t)it.alpha*=.55;
+        drawWord(it,t);
+      });
+      return;
+    }
     var connectors={jo:1,keh:1,ke:1,aur:1,albatta:1,par:1,mein:1,hai:1,hain:1,to:1,ka:1,
       ki:1,ne:1,se:1,bhi:1,hi:1,or:1,phir:1,jab:1,tab:1,agar:1,magar:1,lekin:1,
       ek:1,is:1,us:1,ye:1,wo:1,liye:1,allah:1};
@@ -19452,5 +19484,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v259 --></body>
+<!-- v260 --></body>
 </html>
