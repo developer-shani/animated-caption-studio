@@ -9631,6 +9631,10 @@ setInterval(function(){
   if(typeof acsUpdateStyleBadge==="function")acsUpdateStyleBadge();
 },1200);
 acsRenderHistory().then(function(){
+  /* v277 refresh restore: sab se recent project khud wapas (bari companies jaisa) */
+  if(acsHistoryCache.length&&!acsHasWork()&&!/quran/.test(location.hash)){
+    acsRestoreProject(acsHistoryCache[0].id);return;
+  }
   if(acsHistoryCache.length&&!acsHasWork()){
     acsSaveLine("<b>History mein "+acsHistoryCache.length+" recent project"+
       (acsHistoryCache.length>1?"s":"")+" hain</b> — upar <b>History</b> dabakar wapas kholo. Naya kaam bhi auto-save hoga.");
@@ -16218,6 +16222,58 @@ requestAnimationFrame(updateSsScroll);
   window.acsQuranTogglePlay=function(){
     try{var pb=$("qgenPlay");if(pb)pb.click();}catch(e){}
   };
+
+  /* v277 bari companies wala auto-save: har change debounce save,
+     refresh par wahi project, chhota Saved indicator, koi popup nahi */
+  (function(){
+    var ind=document.createElement("div");ind.id="acsSavedInd";
+    ind.style.cssText="position:fixed;right:12px;bottom:76px;z-index:9999;background:rgba(10,9,8,.82);color:#f2e9d8;border:1px solid rgba(226,166,61,.5);border-radius:999px;padding:5px 11px;font:600 11px Archivo,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none";
+    ind.textContent="Saved \u2713";document.body.appendChild(ind);
+    var indT=null;
+    function showSaved(){ind.style.opacity="1";clearTimeout(indT);indT=setTimeout(function(){ind.style.opacity="0"},1600);}
+    window.acsShowSaved=showSaved;
+    var lastFp="",timer=null,undoStack=[];
+    function snap(){
+      try{return{surah:Q.surah,from:Q.from,to:Q.to,reciter:Q.reciter,surahName:Q.surahName,
+        headerText:Q.headerText,words:Q.words||[],audioDur:Q.audioDur||0,
+        style:(typeof snapshotStyle==="function"&&state.template)?snapshotStyle(state.template.n):null,
+        size:state.scale,posY:state.posY,arColor:lsGet("lafzo_q_ar_color"),ts:Date.now()};}catch(e){return null}
+    }
+    function save(){
+      var d=snap();if(!d||!d.words.length)return;
+      try{lsSet("lafzo_q_draft",JSON.stringify(d));showSaved();}catch(e){}
+    }
+    setInterval(function(){
+      try{
+        var d=snap();if(!d)return;
+        var fp=JSON.stringify([d.surah,d.from,d.to,d.reciter,d.words.length,
+          d.words.length?d.words[d.words.length-1].end:0,d.style,d.size,d.posY]);
+        if(fp!==lastFp){if(lastFp&&d.words.length){undoStack.push(lastFp);if(undoStack.length>20)undoStack.shift();}
+          lastFp=fp;clearTimeout(timer);timer=setTimeout(save,700);}
+      }catch(e){}
+    },1200);
+    window.addEventListener("pagehide",save);
+    document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")save();});
+    /* refresh restore: draft ho aur abhi words na hon to wapas lao */
+    setTimeout(function(){
+      try{
+        if(Q.words&&Q.words.length)return;
+        var d=JSON.parse(lsGet("lafzo_q_draft")||"null");
+        if(!d||!d.words||!d.words.length)return;
+        Q.surah=d.surah;Q.from=d.from;Q.to=d.to;Q.reciter=d.reciter||Q.reciter;
+        Q.surahName=d.surahName;Q.headerText=d.headerText;Q.audioDur=d.audioDur||0;
+        var ss=$("qgenSurahSel")||$("surahSel");if(ss)ss.value=String(d.surah);
+        if($("qgenFrom"))$("qgenFrom").value=d.from;
+        if($("qgenTo"))$("qgenTo").value=d.to;
+        if($("qgenReciterSel"))$("qgenReciterSel").value=Q.reciter;
+        if(d.style&&typeof applyStyleSnapshot==="function")applyStyleSnapshot(d.style,false);
+        if(typeof paintQgenLangMode==="function")paintQgenLangMode();
+        window.acsQuranSetWords(JSON.parse(JSON.stringify(d.words)));
+        Q.analyzed=true;
+        showSaved();
+      }catch(e){}
+    },1800);
+  })();
   /* --- BG Music library: aik waqt par aik track, halki awaz (bed) ---
      Track #1 Halaal Beats (0–55s). Naye tracks aayenge to BG_TRACKS mein
      aik line aur — list/pattern wahi rahega, redesign nahi. */
@@ -19917,5 +19973,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v276 --></body>
+<!-- v277 --></body>
 </html>
