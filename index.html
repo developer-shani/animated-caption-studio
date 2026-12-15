@@ -14523,6 +14523,7 @@ requestAnimationFrame(updateSsScroll);
     });
   }
   window.paintQgenLangMode=paintQgenLangMode;
+  var _paintLang0=paintQgenLangMode;paintQgenLangMode=function(){_paintLang0();try{paintSfx();}catch(e){}try{paintBg();}catch(e){}Q.mixBuf=null;};window.paintQgenLangMode=paintQgenLangMode;
   $("qgenReciterSel").addEventListener("change",function(){var _w=qgenReciterLang()==="ar";Q.reciter=$("qgenReciterSel").value;if(_w!==(qgenReciterLang()==="ar")){Q.voice48=null;Q.audio16=null;Q.audioDur=0;Q.mixBuf=null;Q.analyzed=false;Q.words=[];Q.groups=[];paintAudioInfo();}sunoStop();paintQgenLangMode();});
   function qgenSetLang(ar){
     var _wasAr=qgenReciterLang()==="ar";
@@ -15498,7 +15499,10 @@ requestAnimationFrame(updateSsScroll);
     if(SFX_SHUTTER_B64&&SFX_SHUTTER_B64.indexOf("__")!==0)
       Q.sfxShutterBuf=await decodeBuf(b64ToBuf(SFX_SHUTTER_B64));
   }
+  function qgenArabicAudio(){try{return qgenReciterLang()==="ar"||(typeof qgenIsArabic==="function"&&qgenIsArabic());}catch(e){return false;}}
   function planSfxAuto(){
+    /* v280: Arabic Quran video mein SFX bilkul nahi */
+    if(qgenArabicAudio()){Q.sfx=[];Q.mixBuf=null;return;}
     /* DEFAULT fully automatic: start t=0, phir strong lafz + cuts par
        shutter — kul 4-5 shutter (spec), 0.35 volume, no click kabhi nahi.
        Keyword/script lafz pehle, phir energy, phir sab se pehla cut. */
@@ -15525,6 +15529,7 @@ requestAnimationFrame(updateSsScroll);
   }
   function paintSfx(){
     var box=$("qgenSfxList");if(!box)return;
+    if(qgenArabicAudio()){box.innerHTML="<span class=\"qgen-hint\">Arabic Tilawat mein SFX band hai — sirf tilawat ki awaz aayegi.</span>";return;}
     if(!Q.sfx.length){box.innerHTML="<span class=\"qgen-hint\">Analyze ke baad SFX khud lag jayenge — start, cuts aur strong lafzon par.</span>";return;}
     var html="<b>SFX — automatic (voice se):</b>";
     Q.sfx.forEach(function(s,i){
@@ -16340,6 +16345,7 @@ requestAnimationFrame(updateSsScroll);
   }
   function paintBg(){
     var el=$("qgenBgList");if(!el)return;
+    if(qgenArabicAudio()){el.innerHTML="<span class=\"qgen-hint\">Arabic Tilawat mein BG music bhi band hai — sirf tilawat ki awaz aayegi.</span>";return;}
     var t=BG_TRACKS[0],on=!!Q.bgId;
     el.innerHTML="<div class=\"qgen-row\"><b>"+esc(t.name)+"</b><span class=\"qgen-hint\">"+esc(t.note)+"</span></div>"+
       "<div class=\"qgen-row\"><button type=\"button\" class=\"btn\" id=\"qgenBgPlay\">▶ Suno</button>"+
@@ -16831,7 +16837,7 @@ requestAnimationFrame(updateSsScroll);
     s.connect(vg);vg.connect(off.destination);s.start(0);
     /* BG music: halki awaz, voice ke neeche — loop karke poori voice
        tak chalao (55s track chhota ho to repeat ho jata hai) */
-    if(Q.bgId){
+    if(Q.bgId&&!qgenArabicAudio()){
       try{
         var bbuf=await bgEnsureBuf();
         var bsrc=off.createBufferSource();bsrc.buffer=bbuf;bsrc.loop=true;
@@ -16839,7 +16845,7 @@ requestAnimationFrame(updateSsScroll);
         bsrc.connect(bgn);bgn.connect(off.destination);bsrc.start(0);bsrc.stop(Q.audioDur);
       }catch(e){}
     }
-    Q.sfx.forEach(function(fx){
+    (qgenArabicAudio()?[]:Q.sfx).forEach(function(fx){
       if(fx.type==="none")return;
       var buf=fx.type==="start"?Q.sfxStartBuf:Q.sfxShutterBuf;
       if(!buf)return;
@@ -20001,5 +20007,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v279 --></body>
+<!-- v280 --></body>
 </html>
