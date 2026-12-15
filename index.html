@@ -2764,6 +2764,15 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
 .clips-steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .clips-steps button{flex:1;min-width:56px;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font-size:13px;font-weight:700;cursor:pointer}
 
+/* v295: Roman Urdu multi-caption layers — Bara Roman + Chhota Roman
+   + Urdu lafz ek saath, 2-3 layers select/use (preview+export).
+   Arabic V2 waisa hi. */
+#qgenLayers{display:none;gap:8px;margin:10px 0 2px;align-items:stretch}
+body[data-route="quran"] #qgenLayers{display:flex}
+#qgenLayers .ql-lbl{align-self:center;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+#qgenLayers button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid rgba(244,201,106,.35);background:rgba(244,201,106,.06);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;padding:6px 4px;line-height:1.15}
+#qgenLayers button.on{background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;border-color:#f4c96a}
+#qgenLayers button .ql-urdu{font-family:"Noto Nastaliq Urdu",serif;font-size:17px;line-height:1.4}
 /* v294: style card preview — lafz kata/dohra nahi, poora centre mein.
    Quran/Arabic card uncha, script font ko saans ki jagah, har card
    ka text card ke andar fit. */
@@ -3064,6 +3073,12 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
         <label><span>Caption position &#8593;&#8595; <b id="qgenCapPosVal">45%</b></span><input type="range" id="qgenCapPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche"></label>
         <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
         <label><span>Words per line <b id="qgenWordsVal">5 lafz</b></span><input type="range" id="qgenWords" min="1" max="10" step="1" value="5" aria-label="Words per line kam zyada"></label>
+      </div>
+      <div id="qgenLayers" role="group" aria-label="Caption layers ek saath chuno">
+        <span class="ql-lbl">Layers</span>
+        <button type="button" data-ql="main" class="on" aria-pressed="true">Bara Roman</button>
+        <button type="button" data-ql="small" class="on" aria-pressed="true">Chhota Roman</button>
+        <button type="button" data-ql="urdu" class="on" aria-pressed="true"><span class="ql-urdu">اردو</span> lafz</button>
       </div>
       <div class="qgen-transport" id="qgenTransport">
         <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
@@ -4786,12 +4801,24 @@ var state={
   animSpeed:1, wordsPerLine:5, timingOffset:0, strokeWidth:1, popIntensity:1, contrast:false,
   /* Color Match: poori VIDEO ka grade (captions ke rang nahi badalte) */
   grade:{ref:null,palette:[],thumb:"",intensity:.65,brightness:0,src:null,srcFor:"",rev:0,sampling:false},
-  quranCycle:true,quranBlocks:1,
+  quranCycle:true,quranBlocks:1,qLayers:{main:true,small:true,urdu:true},
   /* v78: transcription loop-guard + language-detection metadata —
      loopInfo: guard ne loop pakda/kata (null = clean); langDetected:
      pehchani hui language code; langDetectFailed: detection nahi hui */
   loopInfo:null, langDetected:null, langDetectFailed:false,
 };
+/* v295 multi-caption layers: main Roman keyword + small Roman +
+   beech mein Urdu script lafz — teeno ek saath, ya 2 select karo.
+   Choice yaad rehti hai; Arabic V2 par ye layers nahi lagte. */
+try{var _ql0=JSON.parse(localStorage.getItem("lafzo_q_layers")||"null");
+  if(_ql0)state.qLayers={main:_ql0.main!==false,small:_ql0.small!==false,urdu:_ql0.urdu!==false};
+  if(!state.qLayers.main&&!state.qLayers.small&&!state.qLayers.urdu)state.qLayers={main:true,small:true,urdu:true};
+}catch(e){}
+function acsQLayers(){var l=state.qLayers||{};return{main:l.main!==false,small:l.small!==false,urdu:l.urdu!==false};}
+window.acsQLayers=acsQLayers;
+var ACS_URDU_WORDS={jo:"جو",keh:"کہ",ke:"کے",albatta:"البتہ",aur:"اور",or:"اور",lekin:"لیکن",magar:"مگر",phir:"پھر",jab:"جب",tab:"تب",agar:"اگر",kyun:"کیوں",kya:"کیا",nahi:"نہیں",bhi:"بھی",hi:"ہی",to:"تو",se:"سے",par:"پر",mein:"میں",ka:"کا",ki:"کی",ko:"کو",ne:"نے",hai:"ہے",hain:"ہیں",tha:"تھا",thi:"تھی",ek:"ایک",is:"اس",us:"اس",ye:"یہ",wo:"وہ",yeh:"یہ",woh:"وہ",liye:"لیے",allah:"اللہ",rab:"رب",dil:"دل",mohabbat:"محبت",sukoon:"سکون",yaqeen:"یقین",sabr:"صبر",shukr:"شکر",dua:"دعا",iman:"ایمان",noor:"نور",rehmat:"رحمت",maghfirat:"مغفرت",jannat:"جنت",duniya:"دنیا",aakhirat:"آخرت",zindagi:"زندگی",mout:"موت",haq:"حق",sach:"سچ",bharosa:"بھروسا",umeed:"امید",khauf:"خوف",taqwa:"تقویٰ",namaz:"نماز",quran:"قرآن",ayat:"آیت",surah:"سورہ",banda:"بندہ",insaan:"انسان",log:"لوگ",waqt:"وقت",din:"دن",raat:"رات",subah:"صبح",shaam:"شام",aaj:"آج",kal:"کل",hamesha:"ہمیشہ",kabhi:"کبھی",sab:"سب",har:"ہر",kuch:"کچھ",bohat:"بہت",zyada:"زیادہ",kam:"کم",acha:"اچھا",bura:"برا",bara:"بڑا",chota:"چھوٹا",naya:"نیا",purana:"پرانا",pehla:"پہلا",aakhri:"آخری",sath:"ساتھ",bina:"بنا",waja:"وجہ",tarah:"طرح",jaisa:"جیسا",aisa:"ایسا",waisa:"ویسا",mera:"میرا",tera:"تیرا",uska:"اس کا",hamara:"ہمارا",tumhara:"تمہارا",apna:"اپنا",khud:"خود",sirf:"صرف",bas:"بس",ab:"اب",zaroor:"ضرور",shayad:"شاید",bilkul:"بالکل"};
+function acsUrduWord(txt){var k=String(txt||"").toLowerCase().replace(/[^a-z]/g,"");return ACS_URDU_WORDS[k]||null;}
+window.acsUrduWord=acsUrduWord;
 function demoWords(){
   var txt="Stop scrolling this one caption style will make your videos impossible to ignore watch every single word pop";
   var arr=txt.split(" "),t=.15,out=[];
@@ -5588,7 +5615,7 @@ function drawWord(it,t){
 }
 function makeItem(raw,px,font,italic,weight,color,opts){
   opts=opts||{};
-  var text=opts.forceCase==="upper"?raw.text.toUpperCase()
+  var text=opts.text!=null?opts.text:opts.forceCase==="upper"?raw.text.toUpperCase()
     :opts.forceCase==="title"?raw.text.charAt(0).toUpperCase()+raw.text.slice(1).toLowerCase()
     :caseText(raw.text);
   var _ink=/^QCF2\d+$/.test(font||"")?measureInk(text,px,font,italic,weight):null;
@@ -5887,8 +5914,14 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       else if(state.qCapAnim==="pop"){it.scale=.88+.12*e;it.dy=0;}
       else{it.scale=1;it.dy=(1-e)*(rise||.38);}
     }
+    var layQ=acsQLayers();
     function buildPre(spx){
-      return preWords.map(function(w){
+      return preWords.filter(function(w){return layQ.small||(layQ.urdu&&w===scriptWord);}).map(function(w){
+        if(w===scriptWord&&layQ.urdu){
+          var uw=acsUrduWord(w.text);
+          if(uw)return makeItem(w,spx*1.0,"Noto Nastaliq Urdu",false,500,accentQ,{noKaraoke:true,text:uw,glow:true,glowColor:"rgba(244,201,106,.55)"});
+        }
+        if(w===scriptWord&&!layQ.urdu&&layQ.small)return qSmall(w,topPx);
         if(w===scriptWord)return makeItem(w,spx,tpl.f2||"Great Vibes",false,
           tpl.sw||null,isArQ?"#F4C96A":accentQ,{noKaraoke:true,
           forceCase:isArQ?null:"title",glow:isArQ,
@@ -5924,7 +5957,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       });
       return{lines:postWords.length?linesQ:[],gap:gapQ};
     }
-    var bpQ=buildPost(postPx);
+    var bpQ=layQ.small?buildPost(postPx):{lines:[],gap:postPx*.38};
     /* Reference jaisi 3-line layout: neeche wali line pehle 1 line mein
        samaane ki koshish (font halka chhota), 2 lines sirf tab jab
        bohat lamba phrase 1 line mein na aaye. */
@@ -5933,9 +5966,10 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
     /* v62: keyword center user ki marzi se — position slider poori
        azadi se upar-neeche le ja sakta hai (pehle .44-.485 par band tha) */
     var cyQ=state.posY*H+(yOff||0);
+    if(!layQ.main)cyQ=cyQ; /* layers: bara band ho to baaki centre ke aas paas */
     var keyCap=keyPxQ*(tpl.qcap||.72);
     if(preQ.length){
-      var topY=cyQ-keyCap/2-W*(isArQ?.105:.072)*qScale-topPx*.36;
+      var topY=layQ.main?cyQ-keyCap/2-W*(isArQ?.105:.072)*qScale-topPx*.36:cyQ-W*.055*qScale;
       placeLine(isArQ?preQ.slice().reverse():preQ,W/2,topY,
         isArQ?gapTop*1.7:gapTop,t,true,false);
       preQ.forEach(function(it){
@@ -5944,9 +5978,9 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         drawWord(it,t);
       });
     }
-    placeLine([keyQ],W/2,cyQ,0,t,true,false);
-    qAlpha(keyQ,.55,.18);keyQ.alpha*=.92;drawWord(keyQ,t);
-    var yPost=cyQ+keyCap/2+W*(isArQ?.070:.038)*qScale;
+    if(layQ.main){placeLine([keyQ],W/2,cyQ,0,t,true,false);
+    qAlpha(keyQ,.55,.18);keyQ.alpha*=.92;drawWord(keyQ,t);}
+    var yPost=layQ.main?cyQ+keyCap/2+W*(isArQ?.070:.038)*qScale:cyQ+W*.045*qScale;
     bpQ.lines.forEach(function(lineQ){
       placeLine(isArQ?lineQ.slice().reverse():lineQ,W/2,yPost,
         isArQ?bpQ.gap*1.7:bpQ.gap,t,true,false);
@@ -8242,7 +8276,7 @@ function acsServerJobPayload(green) {
       color: state.color, accent: state.accent,
       posY: state.posY, upper: tpl.arabic ? false : !!state.upper, low: !!state.low, italic: !!state.italic,
       stroke: !!state.stroke, shadow: state.shadow !== false, contrast: !!state.contrast,
-      wordsPerLine: state.wordsPerLine, mode: state.mode, g: tpl.g,
+      wordsPerLine: state.wordsPerLine, mode: state.mode, g: tpl.g, qLayers: acsQLayers(),
       dm: tpl.dm, sig: !!tpl.sig, clone: !!tpl.clone,
       l1s: tpl.l1s, l2s: tpl.l2s,
       qk: tpl.qk, qkw: tpl.qkw, qkx: tpl.qkx, qs: tpl.qs, qt: tpl.qt, qb: tpl.qb,
@@ -14681,6 +14715,7 @@ requestAnimationFrame(updateSsScroll);
       });
       if(ar&&(sel.value==="Noto Nastaliq Urdu"||sel.value==="Gulzar")){sel.value="UthmanicHafs";sel.dispatchEvent(new Event("change"));}
     });
+    var _qlEl=$("qgenLayers");if(_qlEl)_qlEl.style.display=ar?"none":"";
     /* v293: zuban badalte hi styles section usi zuban ke styles par aa jaye */
     try{if(typeof buildTemplates==="function")buildTemplates();}catch(e){}
   }
@@ -15610,6 +15645,30 @@ requestAnimationFrame(updateSsScroll);
       if(typeof syncCloneControls==="function")syncCloneControls();
       if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
     });
+    /* v295 caption layers: 2-3 ek saath select, kam se kam ek on */
+    function paintQLayers(){
+      var l=(typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:true});
+      document.querySelectorAll("#qgenLayers [data-ql]").forEach(function(b){
+        var on=!!l[b.getAttribute("data-ql")];
+        b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+      });
+    }
+    window.acsPaintQLayers=paintQLayers;
+    var qlBox=$("qgenLayers");
+    if(qlBox)qlBox.addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("[data-ql]"):null;if(!b)return;
+      var k=b.getAttribute("data-ql");
+      var l=(typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:true});
+      l[k]=!l[k];
+      if(!l.main&&!l.small&&!l.urdu){l[k]=true;return;}
+      if(typeof state!=="undefined")state.qLayers=l;
+      try{lsSet("lafzo_q_layers",JSON.stringify(l));}catch(err){}
+      paintQLayers();
+      qgenLineCache={};
+      if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+      try{loopLastKey="";}catch(err){}
+    });
+    paintQLayers();
     /* v286 words kam-zyada — Arabic line foran badle, cloud ko bhi jaye */
     var qw=$("qgenWords");
     if(qw)qw.addEventListener("input",function(){
@@ -15789,14 +15848,18 @@ requestAnimationFrame(updateSsScroll);
   var qgenLineCache={};
   var URDU_WORDS={jo:"جو",keh:"کہ",albatta:"البتہ",aur:"اور",lekin:"لیکن",magar:"مگر",phir:"پھر",jab:"جب",tab:"تب",agar:"اگر",kyun:"کیوں",kya:"کیا",nahi:"نہیں",bhi:"بھی",hi:"ہی",to:"تو",se:"سے",par:"پر",mein:"میں",ka:"کا",ki:"کی",ke:"کے",ko:"کو",ne:"نے",allah:"اللہ",rab:"رب",dil:"دل",mohabbat:"محبت",sukoon:"سکون",yaqeen:"یقین",sabr:"صبر",shukr:"شکر",dua:"دعا",iman:"ایمان",noor:"نور",rehmat:"رحمت",maghfirat:"مغفرت",jannat:"جنت",duniya:"دنیا",aakhirat:"آخرت",zindagi:"زندگی",mout:"موت",haq:"حق",sach:"سچ",bharosa:"بھروسا",umeed:"امید",khauf:"خوف",taqwa:"تقویٰ",namaz:"نماز",quran:"قرآن",ayat:"آیت",surah:"سورہ",banda:"بندہ",insaan:"انسان",log:"لوگ",waqt:"وقت",din:"دن",raat:"رات",subah:"صبح",shaam:"شام",aaj:"آج",kal:"کل",hamesha:"ہمیشہ",kabhi:"کبھی",sab:"سب",har:"ہر",kuch:"کچھ",bohat:"بہت",zyada:"زیادہ",kam:"کم",acha:"اچھا",bura:"برا",bara:"بڑا",chota:"چھوٹا",naya:"نیا",purana:"پرانا",pehla:"پہلا",aakhri:"آخری",sath:"ساتھ",bina:"بنا",liye:"لیے",waja:"وجہ",tarah:"طرح",jaisa:"جیسا",aisa:"ایسا",waisa:"ویسا",yeh:"یہ",woh:"وہ",ye:"یہ",wo:"وہ",is:"اس",us:"اس",in:"ان",un:"ان",mera:"میرا",tera:"تیرا",uska:"اس کا",hamara:"ہمارا",tumhara:"تمہارا",apna:"اپنا",khud:"خود",sirf:"صرف",bas:"بس",ab:"اب",phir:"پھر",zaroor:"ضرور",shayad:"شاید",bilkul:"بالکل"};
   function urduScriptText(txt,font){
-    if(!/Nastaliq|Gulzar|Amiri|Scheherazade|Naskh/.test(font||""))return null;
     var key=String(txt||"").toLowerCase().replace(/[^a-z]/g,"");
+    /* v295: Urdu layer on ho to har style mein Urdu lafz (Nastaliq),
+       sirf Urdu-font wale style par band nahi */
+    if(typeof acsQLayers==="function"&&acsQLayers().urdu&&(URDU_WORDS[key]||(typeof acsUrduWord==="function"&&acsUrduWord(txt))))
+      return URDU_WORDS[key]||acsUrduWord(txt);
+    if(!/Nastaliq|Gulzar|Amiri|Scheherazade|Naskh/.test(font||""))return null;
     return URDU_WORDS[key]||null;
   }
   function drawWordsLine(ctx2,words,y,maxW,fontPx,opts){
     var sFont=opts.scriptFont||"Great Vibes",sWt=opts.scriptWeight||400;
     var wFont=opts.wordFont||"Archivo",wWt=opts.wordWeight||800;
-    var lk=words.map(function(w){return w.text;}).join(" ")+"|"+fontPx+"|"+maxW+"|"+sFont+"|"+sWt+"|"+wFont+"|"+wWt+"|"+(opts.scriptWord&&opts.scriptWord.text||"")+"|"+((document.fonts&&document.fonts.status)||"");
+    var lk=words.map(function(w){return w.text;}).join(" ")+"|"+fontPx+"|"+maxW+"|"+sFont+"|"+sWt+"|"+wFont+"|"+wWt+"|"+(opts.scriptWord&&opts.scriptWord.text||"")+"|"+JSON.stringify(typeof acsQLayers==="function"?acsQLayers():{})+"|"+((document.fonts&&document.fonts.status)||"");
     var lay=qgenLineCache[lk];
     if(!lay){
       var items=words.map(function(w){
@@ -15807,7 +15870,8 @@ requestAnimationFrame(updateSsScroll);
       function measure(){
         var total=0;
         items.forEach(function(it){
-          var f=it.isScript?sWt+" "+Math.round(px*(urduScriptText(it.w.text,sFont)?2.5:1.9))+"px \""+sFont+"\", cursive":wWt+" "+px+"px \""+wFont+"\", sans-serif";
+          var _uw=it.isScript?urduScriptText(it.w.text,sFont):null;
+          var f=it.isScript?(_uw?"500 "+Math.round(px*2.4)+"px \"Noto Nastaliq Urdu\", serif":sWt+" "+Math.round(px*1.9)+"px \""+sFont+"\", cursive"):wWt+" "+px+"px \""+wFont+"\", sans-serif";
           ctx2.font=f;
           it.f=f;it.txt=(it.isScript?(urduScriptText(it.w.text,sFont)||toTitle(it.w.text)):it.w.text.toUpperCase()).replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");it.wd=ctx2.measureText(it.txt).width;
           total+=it.wd+gap;
@@ -16326,7 +16390,9 @@ requestAnimationFrame(updateSsScroll);
          keyword ke upar chipak jaati thi. Upar wali line keyword ke top
          se 28px gap + script lafz ki neeche wali lambai ke baad aati hai;
          neeche wali lines visual bottom se 40px neeche (v59 tight). */
-      var post=g.post||[];
+      var layQ2=(typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:true});
+      var preDraw=(g.pre||[]).filter(function(w){return layQ2.small||(layQ2.urdu&&w===g.script);});
+      var post=layQ2.small?(g.post||[]):[];
       var nLines=post.length?Math.ceil(post.length/5):0;
       var ky=cy;
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
@@ -16336,15 +16402,16 @@ requestAnimationFrame(updateSsScroll);
       var keyTopY=keyBaseY-(km.actualBoundingBoxAscent||kpx*0.7);
       var keyBotY=keyBaseY+(km.actualBoundingBoxDescent||0);
       var scriptDrop=16,scriptRise=30;
-      if(g.script){
-        ctx2.font=(qtpl.sw||400)+" "+Math.round(44*1.9)+"px \""+(qtpl.f2||"Great Vibes")+"\", cursive";
-        var sm=ctx2.measureText(toTitle(g.script.text));
+      if(g.script&&layQ2.urdu&&preDraw.indexOf(g.script)>=0){
+        var _uw2=(typeof acsUrduWord==="function"&&acsUrduWord(g.script.text))||null;
+        ctx2.font=_uw2?"500 "+Math.round(44*2.4)+"px \"Noto Nastaliq Urdu\", serif":(qtpl.sw||400)+" "+Math.round(44*1.9)+"px \""+(qtpl.f2||"Great Vibes")+"\", cursive";
+        var sm=ctx2.measureText(_uw2||toTitle(g.script.text));
         var sA=sm.fontBoundingBoxAscent||84*0.8,sD=sm.fontBoundingBoxDescent||84*0.4;
         scriptDrop=(sA-sD)/2+(sm.actualBoundingBoxDescent||20);
         scriptRise=(sA-sD)/2+(sm.actualBoundingBoxAscent||60);
       }
-      var topY=keyTopY-14-scriptDrop;
-      var postY=keyBotY+16;
+      var topY=layQ2.main?keyTopY-14-scriptDrop:cy-52;
+      var postY=layQ2.main?keyBotY+16:cy+58;
       var blockTop=topY-Math.max(30,scriptRise);
       var blockBottom=nLines?(postY+(nLines-1)*46+20):keyBotY;
       var shift=cy-(blockTop+blockBottom)/2;
@@ -16374,10 +16441,10 @@ requestAnimationFrame(updateSsScroll);
       if(kp>0&&kp<1){ctx2.shadowColor="rgba(244,201,106,"+(0.55*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=42*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;}
       else{ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;}
       ctx2.fillStyle=keyCol;
-      ctx2.fillText(keyTxt,W/2,ky);
+      if(layQ2.main)ctx2.fillText(keyTxt,W/2,ky);
       ctx2.restore();
       /* top line: small words + script (template font + script rang) */
-      drawWordsLine(ctx2,g.pre,topY,W*0.9/qcs,44,{t:t,scriptWord:g.script,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,rtl:true});
+      if(preDraw.length)drawWordsLine(ctx2,preDraw,topY,W*0.9/qcs,44,{t:t,scriptWord:layQ2.urdu?g.script:null,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,rtl:true});
       /* bottom lines: baaqi chhote lafz — har line max 5 lafz */
       if(post.length){
         for(var li=0;li<post.length;li+=5){
@@ -16651,7 +16718,7 @@ requestAnimationFrame(updateSsScroll);
         breaks:Q.breaks||[],sfx:Q.sfx||[],sceneMap:sc.groupMap,poolIds:sc.poolIds,sceneCount:sc.count,
         style:(typeof snapshotStyle==="function"&&state.template)?snapshotStyle(state.template.n):null,
         size:state.scale,posY:state.posY,capPos:Q.capPos,capSize:Q.capSize,
-        wordsPerLine:state.wordsPerLine,arColor:lsGet("lafzo_q_ar_color"),
+        wordsPerLine:state.wordsPerLine,qLayers:(typeof acsQLayers==="function"?acsQLayers():null),arColor:lsGet("lafzo_q_ar_color"),
         bgId:(typeof Q.bgId==="undefined"?"halaal":Q.bgId),bgVol:Q.bgVol,bgArabic:!!Q.bgArabic,
         wm:Q.wm||null,voiceVol:Q.voiceVol,silenceTrim:Q.silenceTrim,ts:Date.now()};}catch(e){return null}
     }
@@ -16738,6 +16805,7 @@ requestAnimationFrame(updateSsScroll);
           if(typeof d.wordsPerLine==="number"){state.wordsPerLine=d.wordsPerLine;
             var qw=$("qgenWords");if(qw){qw.value=Math.max(1,Math.min(10,d.wordsPerLine));
               var qwv=$("qgenWordsVal");if(qwv)qwv.textContent=qw.value+" lafz";}}
+          if(d.qLayers&&typeof state!=="undefined"){state.qLayers={main:d.qLayers.main!==false,small:d.qLayers.small!==false,urdu:d.qLayers.urdu!==false};try{lsSet("lafzo_q_layers",JSON.stringify(state.qLayers));}catch(e){}try{if(window.acsPaintQLayers)window.acsPaintQLayers();}catch(e){}}
           if(typeof window.acsSetCap==="function")window.acsSetCap(typeof d.capPos==="number"?d.capPos:(typeof d.posY==="number"?d.posY*100:null),typeof d.capSize==="number"?d.capSize:null);
           if(typeof paintQgenLangMode==="function")paintQgenLangMode();
           /* voice IndexedDB se — dobara fetch nahi */
@@ -17528,6 +17596,7 @@ requestAnimationFrame(updateSsScroll);
         qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
         qcyc:tpl.qcyc,qcap:tpl.qcap,
         wordsPerLine:Math.max(1,Math.min(10,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))), /* v289 words 1-10 cloud ko bhi */
+        qLayers:(typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:true}), /* v295 layers cloud ko bhi */
         arabic:!!tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic(),arColor:Q.arColor==="gold"?"gold":"white",
         quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
       settings:{aspect:"9:16",quality:"1080"}
@@ -20499,5 +20568,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v294 --></body>
+<!-- v295 --></body>
 </html>
