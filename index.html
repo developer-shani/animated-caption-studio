@@ -3040,6 +3040,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
       <div class="qgen-pos-size" id="qgenPosSize">
         <label><span>Caption position &#8593;&#8595; <b id="qgenCapPosVal">45%</b></span><input type="range" id="qgenCapPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche"></label>
         <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
+        <label><span>Words per line <b id="qgenWordsVal">5 lafz</b></span><input type="range" id="qgenWords" min="1" max="7" step="1" value="5" aria-label="Words per line kam zyada"></label>
       </div>
       <div class="qgen-transport" id="qgenTransport">
         <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
@@ -5738,8 +5739,9 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       words.forEach(function(w,i){_segQ.push(i);if(w.endMark){linesQ.push(_segQ);_segQ=[];}});
       if(_segQ.length)linesQ.push(_segQ);
       var chunksQ=[];
+      var perQ=Math.max(1,Math.min(7,Math.round(state.wordsPerLine||5))); /* v286 words kam-zyada option */
       linesQ.forEach(function(seg){
-        var nc=Math.ceil(seg.length/5),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
+        var nc=Math.ceil(seg.length/perQ),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
         for(var c=0;c<nc;c++){var sz=bs+(c<rm?1:0);chunksQ.push(seg.slice(at,at+sz));at+=sz;}
       });
       var chunkQ=chunksQ.filter(function(c){return c.indexOf(actQ)>=0;})[0]||chunksQ[0];
@@ -5761,8 +5763,9 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
           var goldQ=false;try{goldQ=localStorage.getItem("lafzo_q_ar_color")==="gold";}catch(e){}
           var gw={text:w.code,start:effQ[csQ+i],end:w.end};
-          return makeItem(gw,on&&!goldQ?pxv*1.06:pxv,"QCF2"+w.page,false,400,
-            goldQ?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF",{noKaraoke:true,glow:true,crisp:true,
+          /* v286 highlight sirf rang — lafz bara/upar jump nahi */
+          return makeItem(gw,pxv,"QCF2"+w.page,false,400,
+            goldQ?(on?"#FFD97A":"#FFFFFF"):(on?"#FFFFFF":"rgba(255,255,255,.75)"),{noKaraoke:true,glow:true,crisp:true,
             glowColor:"rgba(0,0,0,.72)"});
         });
       }
@@ -6230,7 +6233,7 @@ function applyTemplate(tpl,announce){
   state.upper=!!tpl.up;state.low=!!tpl.low;state.italic=!!tpl.italic;state.sizeMul=.78;
   state.posY=tpl.arabic?0.5:(tpl.pos||.78);state.stroke=true;state.shadow=tpl.shadow!==false;
   var _sp=lsGet("acs_shadow");if(_sp!=null)state.shadow=_sp==="1";
-  state.animSpeed=1;state.wordsPerLine=tpl.g||3;state.timingOffset=0;
+  state.animSpeed=1;state.wordsPerLine=tpl.arabic?5:(tpl.g||3);state.timingOffset=0; /* v286 Arabic line default 5 */
   state.strokeWidth=1;state.popIntensity=1;
   $("fontSel").value=tpl.f;$("font2Sel").value=state.font2;$("sizeRange").value=100;
   if(typeof paintFontPreview==="function")paintFontPreview();
@@ -8676,6 +8679,7 @@ function syncCloneControls(){
   $("clonePos").value=Math.round(state.posY*100);
   $("animSpeedRange").value=Math.round(state.animSpeed*100);
   $("wordsLineRange").value=state.wordsPerLine;
+  if($("qgenWords")){$("qgenWords").value=Math.max(1,Math.min(7,state.wordsPerLine||5));var _qw=$("qgenWordsVal");if(_qw)_qw.textContent=Math.max(1,Math.min(7,state.wordsPerLine||5))+" lafz";} /* v286 */
   $("timingRange").value=Math.round(state.timingOffset*1000);
   $("strokeRange").value=Math.round(state.strokeWidth*100);
   $("popRange").value=Math.round(state.popIntensity*100);
@@ -9795,6 +9799,7 @@ $("animSel").addEventListener("change",function(){
 $("editWordsRange").addEventListener("input",function(){
   state.wordsPerLine=Number($("editWordsRange").value);
   syncCloneControls();
+  if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon(); /* v286 Arabic preview foran */
 });
 $("editSpeedRange").addEventListener("input",function(){
   state.animSpeed=Number($("editSpeedRange").value)/100;
@@ -15444,6 +15449,14 @@ requestAnimationFrame(updateSsScroll);
       if(typeof syncCloneControls==="function")syncCloneControls();
       if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
     });
+    /* v286 words kam-zyada — Arabic line foran badle, cloud ko bhi jaye */
+    var qw=$("qgenWords");
+    if(qw)qw.addEventListener("input",function(){
+      if(typeof state!=="undefined")state.wordsPerLine=Number(qw.value);
+      var v=$("qgenWordsVal");if(v)v.textContent=qw.value+" lafz";
+      if(typeof syncCloneControls==="function")syncCloneControls();
+      if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+    });
   })();
   function addSceneFile(f,slot){
     var url=URL.createObjectURL(f);
@@ -15929,8 +15942,9 @@ requestAnimationFrame(updateSsScroll);
     words.forEach(function(w,i){_seg.push(i);if(w.endMark){_segs.push(_seg);_seg=[];}});
     if(_seg.length)_segs.push(_seg);
     var _chunks=[];
+    var perLine=Math.max(1,Math.min(7,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))); /* v286 words option */
     _segs.forEach(function(seg){
-      var nc=Math.ceil(seg.length/5),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
+      var nc=Math.ceil(seg.length/perLine),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
       for(var c=0;c<nc;c++){var sz=bs+(c<rm?1:0);_chunks.push(seg.slice(at,at+sz));at+=sz;}
     });
     var chunk=_chunks.filter(function(c){return c.indexOf(act)>=0;})[0]||_chunks[0];
@@ -15945,10 +15959,9 @@ requestAnimationFrame(updateSsScroll);
         var m=ctx2.measureText(txt);
         /* v272: V2 glyph ink advance se bahar nikalta hai — asal ink
            width reserve karo, warna line kinaron se kat ti hai. */
-        /* v285: slot font ki asal ADVANCE width par — ink-slot se
-           padosi lafz jur jata tha (ما يبدل ek lafz lagta tha).
-           Highlight (1.06x) समेत reserve, bara lafz bhi nahi charhta. */
-        return {w:w,txt:txt,fam:fam,adv:m.width,wd:m.width*1.06};
+        /* v286: slot asal ADVANCE width par, highlight par size wahi
+           — lafz bara/upar jump nahi, sirf rang badalta hai. */
+        return {w:w,txt:txt,fam:fam,adv:m.width,wd:m.width};
       });
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
@@ -15964,12 +15977,12 @@ requestAnimationFrame(updateSsScroll);
       ctx2.globalAlpha=1;
       ctx2.font='400 '+px+'px "'+it.fam+'"';
       var gold=Q.arColor==="gold";
-      var drawPx=on&&!gold?px*1.06:px; /* White: highlight bhi white, thoda bara */
+      var drawPx=px; /* v286 highlight sirf rang, size wahi */
       ctx2.font='400 '+drawPx+'px "'+it.fam+'"';
       /* v276: glow khatam — crisp white, sirf halka gehra shadow */
       ctx2.shadowColor="rgba(0,0,0,0.72)";
       ctx2.shadowBlur=5;ctx2.shadowOffsetY=2;
-      ctx2.fillStyle=gold?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF";
+      ctx2.fillStyle=gold?(on?"#FFD97A":"#FFFFFF"):(on?"#FFFFFF":"rgba(255,255,255,.75)"); /* v286 */
       var _advD=it.adv*drawPx/px;
       ctx2.fillText(it.txt,x+(it.wd-_advD)/2,cy);
       ctx2.restore();
@@ -17129,6 +17142,7 @@ requestAnimationFrame(updateSsScroll);
         posY:(Q.capPos==null?((tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic())?50:54):Q.capPos)/100,upper:!(tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic()),
         qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
         qcyc:tpl.qcyc,qcap:tpl.qcap,
+        wordsPerLine:Math.max(1,Math.min(7,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))), /* v286 */
         arabic:!!tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic(),arColor:Q.arColor==="gold"?"gold":"white",
         quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
       settings:{aspect:"9:16",quality:"1080"}
@@ -20093,5 +20107,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v285 --></body>
+<!-- v286 --></body>
 </html>
