@@ -587,7 +587,8 @@ body.cm-open .stage.a11{max-height:34dvh;width:min(100%,34dvh)}
 }
 .tpl{position:relative}
 .tpl-main{display:block;width:100%;border:0;background:transparent;padding:0;text-align:left;min-height:0}
-.tpl .meta .tpl-name{min-width:0;overflow-wrap:anywhere}
+.tpl .meta .tpl-name{min-width:0;flex:1 1 auto;overflow-wrap:break-word} /* v293 Arabic card naam na toote */
+.ss-grid .tpl .meta{flex-wrap:wrap!important} /* v293 naam + badge alag line, naam saaf */
 .select-btn{display:none;position:absolute;right:2px;top:62px;z-index:2;width:44px;height:44px;min-height:44px;
   border:0;background:transparent;padding:0;place-items:center}
 body.multi-on .select-btn{display:grid}
@@ -6298,6 +6299,50 @@ function applyTemplate(tpl,announce){
     }
   }
 }
+/* v293: Quran mode ke hisab se styles — Arabic Tilawat mein sirf
+   Arabic caption styles (arabic:1, jitne bhi hon), Roman Urdu tarjuma
+   mein sirf Urdu Quran styles (quran:1 baghair arabic). Studio (Quran
+   route se bahar) mein saare styles waisay hi. */
+window.acsQuranStyleMode=function(){
+  if(document.body.getAttribute("data-route")!=="quran")return null;
+  if(window.acsQgenLang)return window.acsQgenLang;
+  var ba=$("qgenLangAr");
+  return ba&&ba.classList.contains("on")?"ar":"ur";
+};
+window.acsStyleAllowed=function(tpl){
+  var m=window.acsQuranStyleMode();
+  if(!m)return true;
+  return m==="ar"?!!tpl.arabic:(!!tpl.quran&&!tpl.arabic);
+};
+window.acsPaintStyleFilters=function(){
+  try{
+    var m=window.acsQuranStyleMode();
+    var n=0;
+    if(m)TEMPLATES.forEach(function(t){if(window.acsStyleAllowed(t))n++;});
+    ["tplFilter","ssFilter"].forEach(function(gid){
+      var g=$(gid);if(!g)return;
+      var btns=g.querySelectorAll("button");
+      if(m){
+        if(g.dataset.v293prev==null){
+          var cur=g.querySelector(".on");
+          g.dataset.v293prev=cur?cur.dataset.f:"popular";
+        }
+        btns.forEach(function(b){
+          b.style.display=b.dataset.f==="quran"?"":"none";
+          if(b.dataset.f==="quran"){b.textContent=(m==="ar"?"Arabic Styles ":"Urdu Styles ")+n;b.classList.add("on");}
+          else b.classList.remove("on");
+        });
+      }else{
+        btns.forEach(function(b){
+          b.style.display="";
+          if(b.dataset.f==="quran")b.textContent="Quran Majeed";
+          if(g.dataset.v293prev!=null)b.classList.toggle("on",b.dataset.f===g.dataset.v293prev);
+        });
+        delete g.dataset.v293prev;
+      }
+    });
+  }catch(e){}
+};
 /* v81: "All 93" label — asal count dikhao (Quran ab sab logged-in users
    ke liye khula hai, is liye sab ko 93 styles milte hain). */
 window.acsPaintAllCount=function(){
@@ -6311,13 +6356,18 @@ function buildTemplates(){
   var grid=$("tplGrid");grid.innerHTML="";
   var filter=document.querySelector("#tplFilter .on").dataset.f;
   var q=$("tplSearch").value.trim().toLowerCase();
+  var qmode=window.acsQuranStyleMode?window.acsQuranStyleMode():null;
+  if(window.acsPaintStyleFilters)window.acsPaintStyleFilters();
   var tplIdx=0;
   sortedTemplates().forEach(function(tpl){
     if(tpl.quran&&!window.acsLoggedIn)return;
+    if(qmode){if(!window.acsStyleAllowed(tpl))return;}
+    else{
     if(filter==="quran"&&!tpl.quran)return;
     if(filter==="popular"&&!tpl.pop)return;
     if(filter==="casual"&&!tpl.casual)return;
     if(filter==="duo"&&!tpl.duo)return;
+    }
     if(q&&tpl.n.toLowerCase().indexOf(q)<0)return;
     var b=document.createElement("div");b.className="tpl"+(tpl.sig?" sig-card":tpl.quran?" quran-card":tpl.clone?" clone-card":tpl.casual?" casual-card":tpl.min?" min-card":"");b.dataset.name=tpl.n;b.dataset.anim=tpl.anim||"pop";
     b.style.setProperty("--d",(-(tplIdx++%9)*.27)+"s");
@@ -13851,14 +13901,19 @@ function ssCard(tpl){
 function buildStyleSheet(){
   var grid=$("ssGrid");if(!grid)return;
   var q=$("ssSearch").value.trim().toLowerCase();
+  var qmode=window.acsQuranStyleMode?window.acsQuranStyleMode():null;
+  if(window.acsPaintStyleFilters)window.acsPaintStyleFilters();
   grid.innerHTML="";
   var ssIdx=0;
   sortedTemplates().forEach(function(tpl){
     if(tpl.quran&&!window.acsLoggedIn)return;
+    if(qmode){if(!window.acsStyleAllowed(tpl))return;}
+    else{
     if(ssFilter==="quran"&&!tpl.quran)return;
     if(ssFilter==="popular"&&!tpl.pop)return;
     if(ssFilter==="casual"&&!tpl.casual)return;
     if(ssFilter==="duo"&&!tpl.duo)return;
+    }
     if(q&&tpl.n.toLowerCase().indexOf(q)<0)return;
     var card=ssCard(tpl);
     card.style.setProperty("--d",(-(ssIdx++%9)*.27)+"s");
@@ -14572,6 +14627,7 @@ requestAnimationFrame(updateSsScroll);
   });
   function paintQgenLangMode(){
     var ar=qgenReciterLang()==="ar";
+    window.acsQgenLang=ar?"ar":"ur"; /* v293 styles filter ke liye */
     var ba=$("qgenLangAr"),bu=$("qgenLangUr");
     if(ba)ba.classList.toggle("on",ar);
     if(bu)bu.classList.toggle("on",!ar);
@@ -14586,6 +14642,8 @@ requestAnimationFrame(updateSsScroll);
       });
       if(ar&&(sel.value==="Noto Nastaliq Urdu"||sel.value==="Gulzar")){sel.value="UthmanicHafs";sel.dispatchEvent(new Event("change"));}
     });
+    /* v293: zuban badalte hi styles section usi zuban ke styles par aa jaye */
+    try{if(typeof buildTemplates==="function")buildTemplates();}catch(e){}
   }
   window.paintQgenLangMode=paintQgenLangMode;
   var _paintLang0=paintQgenLangMode;paintQgenLangMode=function(){_paintLang0();try{paintSfx();}catch(e){}try{paintBg();}catch(e){}Q.mixBuf=null;};window.paintQgenLangMode=paintQgenLangMode;
@@ -18359,8 +18417,14 @@ requestAnimationFrame(updateSsScroll);
   var quranActive=false;
   function paint(page,routeName){
     var changed=document.body.getAttribute("data-page")!==page;
+    var _prevRoute=document.body.getAttribute("data-route");
     document.body.setAttribute("data-page",page);
     document.body.setAttribute("data-route",routeName||page);
+    /* v293: Quran <-> Studio route badle to styles grid usi hisab se
+       dobara bane (Arabic/Urdu filter sirf Quran route par). */
+    if(_prevRoute!==(routeName||page)&&window.buildTemplates){
+      setTimeout(function(){try{buildTemplates()}catch(e){}},0);
+    }
     document.title=titles[routeName||page];
     document.querySelectorAll("[data-route]").forEach(function(a){
       a.classList.toggle("on",a.getAttribute("data-route")===(routeName||page));});
@@ -20396,5 +20460,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v292 --></body>
+<!-- v293 --></body>
 </html>
