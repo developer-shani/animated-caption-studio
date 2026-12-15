@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Nastaliq+Urdu:wght@500&family=Anton&family=Bebas+Neue&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Poppins:wght@600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600;1,700;1,800&family=Permanent+Marker&family=Caveat:wght@600;700&family=Luckiest+Guy&family=Archivo+Black&family=Rubik:wght@600;700;800;900&family=Inter:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&family=Barlow+Condensed:wght@600;700&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Kalam:wght@700&family=Titan+One&family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@600;700&family=Shadows+Into+Light&family=Great+Vibes&family=Allura&family=Pinyon+Script&family=Alex+Brush&family=Sacramento&family=Dancing+Script:wght@600;700&family=Parisienne&family=Cinzel:wght@700;800&family=Gulzar&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Amiri+Quran&family=Reem+Kufi:wght@500;700&family=Cairo:wght@700;900&family=Tajawal:wght@700;900&family=Almarai:wght@700;800&family=Lateef:wght@500;700&family=Harmattan:wght@500;700&family=Markazi+Text:wght@600;700&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@600;700&family=Mirza:wght@600;700&family=Rakkas&family=Lalezar&family=Katibeh&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'UthmanicHafs';src:url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2'),url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.ttf') format('truetype');font-display:swap}</style>
 <style>
 :root{
   --bg:#0b0b10; --panel:#14141c; --panel2:#1b1b26; --line:#262633;
@@ -4469,10 +4470,10 @@ var FONT_GROUPS=[
  ["Serif Italic",["Playfair Display","DM Serif Display","Cinzel","Cormorant Garamond"]],
  ["Script / Handwritten",["Caveat","Great Vibes","Allura","Pinyon Script","Alex Brush","Sacramento","Dancing Script","Parisienne","Pacifico","Permanent Marker","Kalam","Shadows Into Light"]],
  ["Condensed",["Oswald","Barlow Condensed"]],
- ["Arabic / Quran (tashkeel)",["Amiri Quran","Scheherazade New","Noto Naskh Arabic","Lateef","Harmattan","Amiri","Aref Ruqaa","Reem Kufi","El Messiri","Markazi Text","Mirza","Rakkas","Lalezar","Katibeh","Cairo","Tajawal","Almarai"]],["Urdu",["Noto Nastaliq Urdu","Gulzar"]]
+ ["Arabic / Quran (tashkeel)",["UthmanicHafs","Amiri Quran","Scheherazade New","Noto Naskh Arabic","Lateef","Harmattan","Amiri","Aref Ruqaa","Reem Kufi","El Messiri","Markazi Text","Mirza","Rakkas","Lalezar","Katibeh","Cairo","Tajawal","Almarai"]],["Urdu",["Noto Nastaliq Urdu","Gulzar"]]
 ];
 var FONTS=[];FONT_GROUPS.forEach(function(g){g[1].forEach(function(f){FONTS.push(f)})});
-var FONT_W={"Anton":400,"Archivo Black":400,"Bebas Neue":400,"Luckiest Guy":400,"Titan One":400,
+var FONT_W={"UthmanicHafs":400,"Anton":400,"Archivo Black":400,"Bebas Neue":400,"Luckiest Guy":400,"Titan One":400,
  "Bricolage Grotesque":800,"Inter":800,"Montserrat":800,"Poppins":700,"Archivo":800,"Rubik":800,
  "Plus Jakarta Sans":800,"Space Grotesk":700,"Playfair Display":700,"DM Serif Display":400,
  "Caveat":700,"Great Vibes":400,"Pacifico":400,"Permanent Marker":400,"Kalam":700,"Shadows Into Light":400,
@@ -4481,7 +4482,7 @@ var FONT_W={"Anton":400,"Archivo Black":400,"Bebas Neue":400,"Luckiest Guy":400,
 function buildFontSelect(sel){
   FONT_GROUPS.forEach(function(g){
     var og=document.createElement("optgroup");og.label=g[0];
-    g[1].forEach(function(f){var o=document.createElement("option");o.value=f;o.textContent=f;
+    g[1].forEach(function(f){var o=document.createElement("option");o.value=f;o.textContent=(f==="UthmanicHafs"?"Quran.com — Madinah Mushaf":f);
       o.style.fontFamily="'"+f+"',sans-serif";og.appendChild(o)});
     sel.appendChild(og);
   });
@@ -4495,14 +4496,7 @@ var TEMPLATES=[
 {n:"Lafzo Scheherazade",f:"Anton",w:400,f2:"Scheherazade New",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#7DD3FC",qcyc:["#7DD3FC","#F4C96A","#F5A9C6"],qk:.262,qkw:.85,qs:.175,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["صبر","SABR"]},
 {n:"Lafzo Naskh",f:"Bebas Neue",w:400,f2:"Noto Naskh Arabic",f3:"Montserrat",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB923C",qcyc:["#FB923C","#F4C96A","#2EE6A8"],qk:.27,qkw:.85,qs:.16,qt:.044,qb:.035,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["شکر","SHUKR"]},
 {n:"Lafzo Dua",f:"Oswald",w:600,f2:"Gulzar",f3:"Poppins",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#C4B5FD",qcyc:["#C4B5FD","#F5A9C6","#F4C96A"],qk:.245,qkw:.85,qs:.185,qt:.043,qb:.034,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["دعا","DUA"]},
-{n:"Arabic Noor",f:"Amiri Quran",w:700,f2:"Amiri Quran",f3:"Scheherazade New",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["نُور","نُور"]},
-{n:"Arabic Ruqaa",f:"Aref Ruqaa",w:700,f2:"Aref Ruqaa",f3:"Amiri Quran",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["سَلَام","سَلَام"]},
-{n:"Arabic Kufi",f:"Reem Kufi",w:700,f2:"Reem Kufi",f3:"Scheherazade New",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["رَحْمَة","رَحْمَة"]},
-{n:"Arabic Messiri",f:"El Messiri",w:700,f2:"El Messiri",f3:"Amiri Quran",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["قَلْب","قَلْب"]},
-{n:"Arabic Markazi",f:"Markazi Text",w:700,f2:"Markazi Text",f3:"Scheherazade New",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["هُدَىٰ","هُدَىٰ"]},
-{n:"Arabic Lateef",f:"Lateef",w:700,f2:"Lateef",f3:"Amiri Quran",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["بَرَكَة","بَرَكَة"]},
-{n:"Arabic Rakkas",f:"Rakkas",w:700,f2:"Rakkas",f3:"Scheherazade New",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["جَنَّة","جَنَّة"]},
-{n:"Arabic Cairo",f:"Cairo",w:700,f2:"Cairo",f3:"Amiri Quran",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["إِيمَان","إِيمَان"]},
+{n:"Quran.com Madinah",f:"UthmanicHafs",w:400,f2:"UthmanicHafs",f3:"UthmanicHafs",w3:400,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["نُور","نُور"]},
 /* --- most popular creator styles (website previews se match) --- */
 /* --- Classic Gold: minimalist premium, beech mein --- */
 {n:"Quran Gulshaan",f:"Anton",w:400,f2:"Great Vibes",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB3238",qcyc:["#FB3238","#FF8604","#F5A9C6"],qk:.262,qkw:.85,qkx:1.08,qs:.175,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["Jo","BHAROSA"]},
@@ -5695,7 +5689,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       function buildLineQ(pxv){
         return lineQ.map(function(w,i){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
-          return makeItem(w,pxv,tpl.f||"Amiri Quran",false,tpl.w||700,
+          return makeItem(w,pxv,tpl.f||"UthmanicHafs",false,tpl.w||700,
             on?"#F4C96A":"#F2E9D8",{noKaraoke:true,glow:true,
             glowColor:on?"rgba(244,201,106,.75)":"rgba(0,0,0,.5)"});
         });
@@ -14433,7 +14427,7 @@ requestAnimationFrame(updateSsScroll);
       Array.prototype.forEach.call(sel.options,function(o){
         if(o.value==="Noto Nastaliq Urdu"||o.value==="Gulzar"){o.disabled=ar;o.hidden=ar;}
       });
-      if(ar&&(sel.value==="Noto Nastaliq Urdu"||sel.value==="Gulzar")){sel.value="Amiri Quran";sel.dispatchEvent(new Event("change"));}
+      if(ar&&(sel.value==="Noto Nastaliq Urdu"||sel.value==="Gulzar")){sel.value="UthmanicHafs";sel.dispatchEvent(new Event("change"));}
     });
   }
   window.paintQgenLangMode=paintQgenLangMode;
@@ -14445,7 +14439,7 @@ requestAnimationFrame(updateSsScroll);
     Q.reciter=ar?"sudais":"shamshad";
     $("qgenReciterSel").value=Q.reciter;
     sunoStop();paintQgenLangMode();
-    try{var tn=ar?"Arabic Noor":"Quran Gulshaan";if(typeof tplByName==="function"&&tplByName(tn))applyTemplate(tplByName(tn),false);}catch(e){}
+    try{var tn=ar?"Quran.com Madinah":"Quran Gulshaan";if(typeof tplByName==="function"&&tplByName(tn))applyTemplate(tplByName(tn),false);}catch(e){}
     setStatus(ar?"<b>Arabic Tilawat</b> — Sudais voice, Arabic style aur Arabic fonts lag gaye. Ab ayat chuno aur Voice lao dabao."
       :"<b>Roman Urdu Tarjuma</b> — Shamshad voice aur Roman Urdu style lag gaya. Ab ayat chuno aur Voice lao dabao.");
   }
@@ -15942,7 +15936,7 @@ requestAnimationFrame(updateSsScroll);
     surahSel.value=String(pk.surah);
     $("qgenFrom").value=pk.from;$("qgenTo").value=pk.to;
     $("qgenReciterSel").value=Q.reciter;paintQgenLangMode();
-    try{var _tn=qgenReciterLang()==="ar"?"Arabic Noor":null;if(_tn&&typeof tplByName==="function"&&tplByName(_tn))applyTemplate(tplByName(_tn),false);}catch(e){}
+    try{var _tn=qgenReciterLang()==="ar"?"Quran.com Madinah":null;if(_tn&&typeof tplByName==="function"&&tplByName(_tn))applyTemplate(tplByName(_tn),false);}catch(e){}
     Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
     setStatus("<b>"+esc(pk.topic)+" chun liya.</b> Voice la raha hoon…");
     /* v120: ek hi click — baaki sab khud: voice, captions, scenes, video */
@@ -19484,5 +19478,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v260 --></body>
+<!-- v261 --></body>
 </html>
