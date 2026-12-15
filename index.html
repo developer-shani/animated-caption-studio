@@ -2724,11 +2724,27 @@ body.cm-open .stage,body.cm-anim .stage,body.ss-open .stage,body.ss-anim .stage{
 
 @media(max-width:640px){body[data-page="studio"] .tpl .meta{flex-wrap:nowrap}body[data-page="studio"] .tpl .meta .hot{flex:none;font-size:8.5px;padding:2px 5px}}
 
-.qgen-lang-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.qgen-lang-btn{min-height:64px;border-radius:16px;border:2px solid rgba(244,201,106,.35);background:rgba(244,201,106,.06);color:var(--text);font-size:17px;font-weight:800;cursor:pointer;padding:10px}
-.qgen-lang-btn small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
+.qgen-lang-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0;width:100%;max-width:100%}
+.qgen-lang-btn{min-width:0;min-height:64px;border-radius:16px;border:2px solid rgba(244,201,106,.35);background:rgba(244,201,106,.06);color:var(--text);font-size:clamp(15px,4.4vw,17px);font-weight:800;cursor:pointer;padding:10px 8px;line-height:1.2;overflow-wrap:anywhere}
+.qgen-lang-btn small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.25}
 .qgen-lang-btn.on{background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;border-color:#f4c96a}
 .qgen-lang-btn.on small{color:#4a3a14}
+/* v271 phone responsive: Arabic rang buttons/labels panel ke andar fit,
+   Arabic preview line center mein, koi overlap/phailao nahi */
+.qgen-panel{max-width:100%;overflow:hidden}
+#qgenArColorBox{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#qgenArColorBox>b{display:block;font-size:14px;line-height:1.3;margin:2px 0 0}
+.qgen-arcolor-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;max-width:100%}
+.qgen-arcolor-row .btn{min-width:0;width:100%;min-height:52px;padding:10px 8px;font-size:15px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+body[data-route="quran"] .stage{max-width:100%}
+body[data-route="quran"] .stage canvas{max-width:100%}
+@media(max-width:430px){
+  .qgen-panel{padding:12px}
+  .qgen-lang-btns{gap:8px}
+  .qgen-lang-btn{min-height:60px;padding:9px 6px}
+  .qgen-arcolor-row{gap:8px}
+  .qgen-steps-bar span{flex:1 1 0;min-width:0;padding:9px 2px;font-size:12px;white-space:normal;line-height:1.2}
+}
 </style>
 <style>
 .clips-panel{display:none;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px}
@@ -3076,9 +3092,9 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
           </div>
           <div id="qgenArColorBox" style="display:none;gap:6px">
             <b>Arabic caption rang</b>
-            <div class="qgen-row" role="group" aria-label="Arabic caption rang chuno">
-              <button type="button" class="btn" data-arcolor="white" style="flex:1;min-height:52px">White</button>
-              <button type="button" class="btn" data-arcolor="gold" style="flex:1;min-height:52px">Sunehra</button>
+            <div class="qgen-arcolor-row" role="group" aria-label="Arabic caption rang chuno">
+              <button type="button" class="btn" data-arcolor="white">White</button>
+              <button type="button" class="btn" data-arcolor="gold">Sunehra</button>
             </div>
           </div>
           <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 Auto</span><span>2 Ayat select</span><span>3 Ek click</span><span>4 Video tayyar</span></div>
@@ -5692,7 +5708,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var csQ=Math.floor(actQ/perQ)*perQ;
       var lineQ=words.slice(csQ,csQ+perQ);
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.098,gapQ=W*.011; /* v269 phone 9:16 best size, line ~70-75% width, safe margins */
+      var pxQ=W*.092,gapQ=W*.008; /* v271 phone fit: line center, max ~72% width */
       function buildLineQ(pxv){
         return lineQ.map(function(w,i){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
@@ -5703,7 +5719,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         });
       }
       var itemsQ=buildLineQ(pxQ);
-      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.78){pxQ-=3;itemsQ=buildLineQ(pxQ);}
+      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.72){pxQ-=3;gapQ=Math.max(4,pxQ*.08);itemsQ=buildLineQ(pxQ);}
       var cyL=H*0.54; /* v262 fixed center */
       /* line-height 1.6 tashkeel ke liye jagah */
       placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
@@ -15687,7 +15703,7 @@ requestAnimationFrame(updateSsScroll);
     words.forEach(function(w,i){if(t>=w.start)act=i;});
     var per=5,cs=Math.floor(act/per)*per;
     var line=words.slice(cs,cs+per);
-    var px=152,gap=px*0.04 /* v269 phone 9:16 best Arabic size, line ~70-75% width */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
+    var px=142,gap=px*0.035 /* v271 phone fit: line center, max ~72% width */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
     function measure(){
       items=line.map(function(w){
         var useV2=!!(w.code&&w.page);
@@ -15702,7 +15718,7 @@ requestAnimationFrame(updateSsScroll);
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>64&&total>W*0.78) /* v269 safe margins, TikTok/Reels buttons se door */{px-=2;gap=px*0.04;total=measure();}
+    while(px>56&&total>W*0.72) /* v271 safe margins, line phaili hui nahi */{px-=2;gap=px*0.035;total=measure();}
     var cy=H*0.54;
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
@@ -19724,5 +19740,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v270 --></body>
+<!-- v271 --></body>
 </html>
