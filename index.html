@@ -15714,19 +15714,42 @@ requestAnimationFrame(updateSsScroll);
     }
     return null;
   }
-  /* v289 scene video hamesha apne slot ke shuru se: slot start par
-     video 0 se, phir jaisi chal rahi hai waisi; end wala hissa pehle
-     kabhi nahi. Crossfade ke doran pichla scene bhi chalta rehta hai. */
+  /* v290 fade/mix voice ke hisab se: scene transition voice/ayat ke
+     waqfe ke beech mein — pichli awaz khatam, agli shuru honay se
+     pehle mix mukammal. Waqfa chhota ho to boundary par centered mix. */
+  function qgenTrans(i){
+    if(i<=0||i>=Q.groups.length)return null;
+    var prev=Q.groups[i-1],next=Q.groups[i];
+    var pause=Math.max(0,next.start-prev.end);
+    var dur=pause>=0.35?Math.min(0.8,pause):0.5;
+    var center=pause>=0.35?(prev.end+next.start)/2:next.start;
+    return {prev:prev,next:next,i:i,start:center-dur/2,end:center+dur/2,dur:dur};
+  }
+  function qgenTransAt(t){
+    for(var i=1;i<Q.groups.length;i++){
+      var tr=qgenTrans(i);
+      if(tr&&t>=tr.start&&t<tr.end)return tr;
+    }
+    return null;
+  }
+  function qgenSceneStart(i){
+    if(i<=0)return 0;
+    var tr=qgenTrans(i);
+    return tr?tr.start:Q.groups[i].start;
+  }
+  /* scene video hamesha apne transition ke shuru se 0 se chalti hai,
+     phir jaisi chal rahi hai waisi; end wala hissa pehle kabhi nahi */
   function qgenSyncScenes(t,playing){
-    var hit=groupAt(t),active=[];
-    if(hit){active.push(hit.g);if(hit.i>0&&t-hit.g.start<0.6)active.push(Q.groups[hit.i-1]);}
+    var tr=qgenTransAt(t),hit=groupAt(t),active=[];
+    if(tr)active=[tr.prev,tr.next];
+    else if(hit)active=[hit.g];
     var activeEls=active.map(function(gg){return gg.scene&&gg.scene.el;});
-    Q.groups.forEach(function(gg){
+    Q.groups.forEach(function(gg,gi){
       if(!gg.scene||gg.scene.kind!=="video")return;
       var vv=gg.scene.el,on=active.indexOf(gg)>=0;
       if(on){
         if(vv.duration&&isFinite(vv.duration)){
-          var want=Math.max(0,t-gg.start)%vv.duration;
+          var want=Math.max(0,t-qgenSceneStart(gi))%vv.duration;
           var drift=Math.abs((vv.currentTime||0)-want);
           drift=Math.min(drift,Math.abs(drift-vv.duration));
           if(drift>0.35&&vv.readyState>=1){try{vv.currentTime=want;}catch(e){}}
@@ -16063,9 +16086,10 @@ requestAnimationFrame(updateSsScroll);
         img=gg.scene._v60c;iw=gg.scene._v60w;ih=gg.scene._v60h;
       }
       if(iw&&ih){
-        var sc=Math.max(W/iw,H/ih)*1.02,drift=1+0.05*Math.min(1,Math.max(0,t-gg.start)/Math.max(1,(gg.end-gg.start)));
+        var _ss=qgenSceneStart(Q.groups.indexOf(gg));
+        var sc=Math.max(W/iw,H/ih)*1.02,drift=1+0.05*Math.min(1,Math.max(0,t-_ss)/Math.max(1,(gg.end-gg.start)));
         var anim=(gg.scene&&gg.scene.anim)||"fade";
-        var ap=Math.max(0,Math.min(1,(t-gg.start)/0.4));
+        var ap=Math.max(0,Math.min(1,(t-_ss)/0.4));
         var zx=anim==="zoom"?(1+0.08*ap):1;
         var sx=anim==="slide"?((1-ap)*W):0;
         var dw=iw*sc*drift*zx,dh=ih*sc*drift*zx;
@@ -16081,9 +16105,9 @@ requestAnimationFrame(updateSsScroll);
         ctx2.fillText("Scene "+(Q.groups.indexOf(gg)+1)+" loading…",W/2,H/2);
       }
     }
-    var prevG=hit&&hit.i>0?Q.groups[hit.i-1]:null;
-    var sinceG=g?t-g.start:99;
-    if(prevG&&sinceG<0.6){drawBg(prevG,1);drawBg(g,sinceG/0.6);}
+    /* v290 mix waqfe ke beech mein, voice resume par naya scene full */
+    var trD=qgenTransAt(t);
+    if(trD){drawBg(trD.prev,1);drawBg(trD.next,(t-trD.start)/trD.dur);}
     else drawBg(g,1);
     /* soft dark gradient behind the whole caption block */
     if(!qgenDraw._grad){var _g=ctx2.createLinearGradient(0,H*0.28,0,H*0.62);_g.addColorStop(0,"rgba(0,0,0,0)");_g.addColorStop(0.5,"rgba(0,0,0,0.55)");_g.addColorStop(1,"rgba(0,0,0,0)");qgenDraw._grad=_g;}
@@ -16218,11 +16242,15 @@ requestAnimationFrame(updateSsScroll);
       ctx2.font="italic 600 "+Math.round(38*wm.size)+"px \"Cormorant Garamond\", Georgia, serif";
       ctx2.fillText(wm.text||"Lafzo Quran App",W/2,wy);
     }
-    /* v289 voice ke end par black fade out — aakhri 0.8s mein poora
-       frame (scene+captions) naram kaala ho jata hai */
-    var _durE=Q.audioDur||0,_fdE=Math.min(0.8,_durE*0.15);
-    if(_durE>0&&_fdE>0&&t>_durE-_fdE){
-      var _fp=Math.max(0,Math.min(1,(t-(_durE-_fdE))/_fdE));
+    /* v290 black fade voice end par: aakhri lafz khatam honay ke baad
+       shuru, voice ke aakhri saans (audioDur) par mukammal kaala */
+    var _durE=Q.audioDur||0;
+    var _lastEnd=Q.words&&Q.words.length?Q.words[Q.words.length-1].end:0;
+    var _fadeSt=Math.max(_lastEnd,_durE-1.0);
+    if(_durE>0&&_durE-_fadeSt<0.5)_fadeSt=Math.max(0,_durE-0.5);
+    var _fdE=Math.max(0.01,_durE-_fadeSt);
+    if(_durE>0&&t>_fadeSt){
+      var _fp=Math.max(0,Math.min(1,(t-_fadeSt)/_fdE));
       ctx2.save();ctx2.fillStyle="rgba(0,0,0,"+(_fp*_fp*(3-2*_fp)).toFixed(3)+")";
       ctx2.fillRect(0,0,W,H);ctx2.restore();
     }
@@ -17565,13 +17593,14 @@ requestAnimationFrame(updateSsScroll);
         /* v289 crossfade: pichla + maujooda dono scene exact frame se,
            har scene apne slot ke shuru (lt=0) se chalta hai */
         var hit=groupAt(target),_restores=[];
-        var _targets=[];
-        if(hit){if(hit.i>0&&target-hit.g.start<0.6)_targets.push(Q.groups[hit.i-1]);_targets.push(hit.g);}
+        var _targets=[],_trE=qgenTransAt(target);
+        if(_trE)_targets=[_trE.prev,_trE.next];
+        else if(hit)_targets=[hit.g];
         for(var _ti=0;_ti<_targets.length;_ti++){
           var _tg=_targets[_ti];
           if(!_tg.scene||_tg.scene.kind!=="video")continue;
           if(_restores.some(function(r){return r.scene===_tg.scene;}))continue;
-          var vv=_tg.scene.el,lt=Math.max(0,target-_tg.start)%(vv.duration||1);
+          var vv=_tg.scene.el,lt=Math.max(0,target-qgenSceneStart(Q.groups.indexOf(_tg)))%(vv.duration||1); /* v290 waqfa transition se shuru */
           var _exact=false;
           if(_tg.scene.file&&window.Mediabunny&&window.Mediabunny.VideoSampleSink){
             try{
@@ -20312,5 +20341,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v289 --></body>
+<!-- v290 --></body>
 </html>
