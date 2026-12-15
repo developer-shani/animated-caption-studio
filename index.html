@@ -3141,7 +3141,7 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
                   </div>
                 </div>
               </div>
-              <span class="qgen-hint">Voice: Shamshad Ali Khan (Urdu tarjuma) · Dr Farhat Hashmi (Urdu tarjuma, lafzi) · Mishary Alafasy / Abdul Basit (Arabic tilawat) — everyayah.com (per-ayah MP3). Internet chahiye. Voice aate hi neeche bareek patti se sun sakte ho — play dabao.</span>
+              <div class="qgen-hint" id="qgenLangMode" style="font-weight:800"></div><span class="qgen-hint">Voice: Shamshad Ali Khan (Urdu tarjuma) · Dr Farhat Hashmi (Urdu tarjuma, lafzi) · Mishary Alafasy / Abdul Basit (Arabic tilawat) — everyayah.com (per-ayah MP3). Internet chahiye. Voice aate hi neeche bareek patti se sun sakte ho — play dabao.</span>
             </div>
           </div>
           <div class="qgen-step">
@@ -4459,7 +4459,7 @@ var FONT_GROUPS=[
  ["Serif Italic",["Playfair Display","DM Serif Display","Cinzel","Cormorant Garamond"]],
  ["Script / Handwritten",["Caveat","Great Vibes","Allura","Pinyon Script","Alex Brush","Sacramento","Dancing Script","Parisienne","Pacifico","Permanent Marker","Kalam","Shadows Into Light"]],
  ["Condensed",["Oswald","Barlow Condensed"]],
- ["Arabic / Quran",["Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Noto Nastaliq Urdu","Gulzar","Aref Ruqaa","Reem Kufi","El Messiri","Markazi Text","Lateef","Harmattan","Mirza","Rakkas","Lalezar","Katibeh","Cairo","Tajawal","Almarai"]]
+ ["Arabic / Quran (tashkeel)",["Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Aref Ruqaa","Reem Kufi","El Messiri","Markazi Text","Lateef","Harmattan","Mirza","Rakkas","Lalezar","Katibeh","Cairo","Tajawal","Almarai"]],["Urdu",["Noto Nastaliq Urdu","Gulzar"]]
 ];
 var FONTS=[];FONT_GROUPS.forEach(function(g){g[1].forEach(function(f){FONTS.push(f)})});
 var FONT_W={"Anton":400,"Archivo Black":400,"Bebas Neue":400,"Luckiest Guy":400,"Titan One":400,
@@ -7426,7 +7426,7 @@ async function transcribeScribe(){
       if(tok.type&&tok.type!=="word")return;
       var text=String(tok.text||"").trim();
       if(!text)return;
-      if(effConf.roman)text=toRomanUrdu(text);
+      if(effConf.roman)if(!(Q.method!=="upload"&&qgenReciterLang()==="ar"))text=toRomanUrdu(text);
       var start=(Number(tok.start)||0)+offset;
       var end=(tok.end!=null?Number(tok.end):Number(tok.start)||0)+offset;
       if(end<=start)end=start+.3;
@@ -7474,7 +7474,7 @@ function whisperWordsFromChunks(chunks,effConf,offset){
   (chunks||[]).forEach(function(c){
     var text=String(c.text||"").trim();
     if(!text)return;
-    if(effConf.roman)text=toRomanUrdu(text);
+    if(effConf.roman)if(!(Q.method!=="upload"&&qgenReciterLang()==="ar"))text=toRomanUrdu(text);
     var start=(c.timestamp[0]||0)+offset;
     var end=(c.timestamp[1]!=null?c.timestamp[1]:(c.timestamp[0]||0)+.3)+offset;
     var parts=text.split(/\s+/).filter(Boolean);
@@ -14364,11 +14364,26 @@ requestAnimationFrame(updateSsScroll);
     if(parseInt(t.value,10)>s[2])t.value=s[2];
     Q.headerText=Q.surah+":"+Q.from+" · SURAH "+Q.surahName.toUpperCase();
   });
-  $("qgenReciterSel").addEventListener("change",function(){Q.reciter=$("qgenReciterSel").value;sunoStop();});
+  function paintQgenLangMode(){
+    var ar=qgenReciterLang()==="ar";
+    var el=$("qgenLangMode");
+    if(el)el.innerHTML=ar?"Mode: <b>Arabic tilawat</b> — captions Arabic script + tashkeel (zabar zer pesh) mein, sirf Arabic/Quran fonts. Urdu fonts band hain."
+      :"Mode: <b>Roman Urdu tarjuma</b> — captions Roman Urdu mein, Urdu fonts bhi available.";
+    ["fontSel","font2Sel"].forEach(function(id){
+      var sel=$(id);if(!sel)return;
+      Array.prototype.forEach.call(sel.options,function(o){
+        if(o.value==="Noto Nastaliq Urdu"||o.value==="Gulzar"){o.disabled=ar;o.hidden=ar;}
+      });
+      if(ar&&(sel.value==="Noto Nastaliq Urdu"||sel.value==="Gulzar")){sel.value="Amiri Quran";sel.dispatchEvent(new Event("change"));}
+    });
+  }
+  window.paintQgenLangMode=paintQgenLangMode;
+  $("qgenReciterSel").addEventListener("change",function(){Q.reciter=$("qgenReciterSel").value;sunoStop();paintQgenLangMode();});
   /* reciter ki zuban: Shamshad = Urdu tarjuma ("ur"), Mishary/Abdul
      Basit = Arabic tilawat ("ar") — isi se Whisper/Scribe ko sahi
      language milti hai, warna auto-detect ghalat lafz deta hai. */
   function qgenReciterLang(){return ((RECITERS[Q.reciter]||{}).lang)||"ur";}
+  setTimeout(paintQgenLangMode,0);
   function readRange(){
     var s=surahByN(parseInt(surahSel.value,10)||65);
     Q.surah=s[0];Q.surahName=s[1];
@@ -14661,7 +14676,7 @@ requestAnimationFrame(updateSsScroll);
     tokens.forEach(function(tok){
       if(tok.type&&tok.type!=="word")return;
       var text=String(tok.text||"").trim();if(!text)return;
-      text=toRomanUrdu(text);
+      if(!(Q.method!=="upload"&&qgenReciterLang()==="ar"))text=toRomanUrdu(text);
       var start=Number(tok.start)||0,end=(tok.end!=null?Number(tok.end):Number(tok.start)||0);
       if(end<=start)end=start+.3;
       var parts=text.split(/\s+/).filter(Boolean),totalLen=parts.join("").length||1,cur=start;
@@ -14822,7 +14837,22 @@ requestAnimationFrame(updateSsScroll);
      call karke stack overflow karta tha — Fast model ka Analyze is par
      gir jata tha. Ab asal post-processing yahin hai.) */
   function qgenAfterWords(words,secs){
-    words=cleanWords(words,{roman:true});
+    if(Q.method!=="upload"&&qgenReciterLang()==="ar"&&!Q._uthmaniDone){
+      Q._uthmaniDone=true;
+      var rg0=readRange(),reqs=[];
+      for(var a0=rg0.from;a0<=rg0.to;a0++)reqs.push(fetch("https://api.alquran.cloud/v1/ayah/"+rg0.s[0]+":"+a0+"/quran-uthmani").then(function(r){return r.json()}).catch(function(){return null}));
+      Promise.all(reqs).then(function(res){
+        var aw=[];
+        res.forEach(function(j){if(j&&j.data&&j.data.text)aw=aw.concat(j.data.text.split(/\s+/).filter(Boolean));});
+        if(aw.length&&words.length&&aw.length/words.length>0.55&&aw.length/words.length<1.8){
+          words.forEach(function(w,i){w.text=aw[Math.min(aw.length-1,Math.floor(i*aw.length/words.length))];});
+          Q._uthmaniDone=false;qgenAfterWords(words,secs);
+        }
+      });
+      return;
+    }
+    Q._uthmaniDone=false;
+    words=cleanWords(words,{roman:!(Q.method!=="upload"&&qgenReciterLang()==="ar")});
     if(!words.length)throw new Error("awaz samajh nahi aayi — saaf Urdu bolna zaroori hai");
     /* energy: har lafz ki RMS; median se 1.8x upar = strong/emphasized */
     var energies=words.map(function(w){w.energy=wordEnergy(w);return w.energy;}).sort(function(a,b){return a-b;});
@@ -14918,7 +14948,7 @@ requestAnimationFrame(updateSsScroll);
       var chunks=(out&&out.chunks)||[],words=[];
       chunks.forEach(function(c){
         var text=String(c.text||"").trim();if(!text)return;
-        text=toRomanUrdu(text);
+        if(!(Q.method!=="upload"&&qgenReciterLang()==="ar"))text=toRomanUrdu(text);
         var start=c.timestamp[0]||0,end=(c.timestamp[1]!=null?c.timestamp[1]:(c.timestamp[0]||0)+0.3);
         var parts=text.split(/\s+/).filter(Boolean),totalLen=parts.join("").length||1,cur=start;
         parts.forEach(function(part){
@@ -15837,7 +15867,8 @@ requestAnimationFrame(updateSsScroll);
     Q.from=pk.from;Q.to=pk.to;Q.reciter=pk.reciter||"shamshad";
     surahSel.value=String(pk.surah);
     $("qgenFrom").value=pk.from;$("qgenTo").value=pk.to;
-    $("qgenReciterSel").value=Q.reciter;
+    $("qgenReciterSel").value=Q.reciter;paintQgenLangMode();
+    try{var _tn=qgenReciterLang()==="ar"?"Arabic Noor":null;if(_tn&&typeof tplByName==="function"&&tplByName(_tn))applyTemplate(tplByName(_tn),false);}catch(e){}
     Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
     setStatus("<b>"+esc(pk.topic)+" chun liya.</b> Voice la raha hoon…");
     /* v120: ek hi click — baaki sab khud: voice, captions, scenes, video */
@@ -15861,12 +15892,16 @@ requestAnimationFrame(updateSsScroll);
     return Object.assign({},pk,{to:to,dur:secs});
   }
   function aiPickFor(q){
+    var wantAr=/arabic|arabi|tilawat|sudais|alafasy|basit|عربي/.test(q||"");
+    var wantUr=/roman urdu|urdu tarjuma|tarjuma|shamshad/.test(q||"");
     var dm=/(10|20|30|45|60)\s*(second|sec|s\b)/.exec(q||"");
     var secs=dm?Number(dm[1]):aiDur;
-    if(/random|koi achi|koi acchi|koi si|surprise|koi bhi|auto/.test(q))
-      return aiExtendPick(aiRandomPick(),secs);
-    for(var i=0;i<AI_TOPICS.length;i++){var t=AI_TOPICS[i];for(var k=0;k<t.keys.length;k++){if(q.indexOf(t.keys[k])>=0)return aiExtendPick(t,secs);}}
-    return null;
+    var pk=null;
+    if(/random|koi achi|koi acchi|koi si|surprise|koi bhi|auto/.test(q))pk=aiExtendPick(aiRandomPick(),secs);
+    else for(var i=0;i<AI_TOPICS.length;i++){var t=AI_TOPICS[i];for(var k=0;k<t.keys.length;k++){if(q.indexOf(t.keys[k])>=0){pk=aiExtendPick(t,secs);break;}}if(pk)break;}
+    if(pk&&wantAr)pk=Object.assign({},pk,{reciter:/sudais/.test(q)?"sudais":(/basit/.test(q)?"basit":"alafasy"),lang:"ar"});
+    if(pk&&wantUr)pk=Object.assign({},pk,{reciter:"shamshad",lang:"ur"});
+    return pk;
   }
   /* AI jawab se Surah:ayat pakro — button lazmi aaye */
   function aiParseReply(txt,q){
@@ -15889,7 +15924,7 @@ requestAnimationFrame(updateSsScroll);
     if(surah<1||surah>114||from<1)return null;
     var maxA=surahByN(surah)[2]||to;to=Math.min(maxA,Math.max(from,to));
     var dm=/(10|20|30|45|60)\s*(second|sec)/.exec(q||"");
-    return {topic:(q||"Quran").slice(0,40),hook:"Ye ayat suno, dil ko sukoon milega",surah:surah,from:from,to:to,reciter:"shamshad",dur:dm?Number(dm[1]):aiDur};
+    return {topic:(q||"Quran").slice(0,40),hook:"Ye ayat suno, dil ko sukoon milega",surah:surah,from:from,to:to,reciter:/arabic|arabi|tilawat|sudais|alafasy|basit/i.test(q||"")?(/sudais/i.test(q||"")?"sudais":"alafasy"):"shamshad",dur:dm?Number(dm[1]):aiDur};
   }
   function aiAnswerHtml(pk,q){
     var secs=pk.dur||Math.max(10,(pk.to-pk.from+1)*5);
@@ -19357,5 +19392,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v253 --></body>
+<!-- v254 --></body>
 </html>
