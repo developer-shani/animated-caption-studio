@@ -5726,14 +5726,14 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
     /* v270 Arabic LINE-BY-LINE: White (default, sab pure white + white
        glow) ya Sunehra (maujooda gold highlight). */
     if(isArQ){
-      /* v282: line ayat par tootti hai — agli ayat ka lafz/marker pehle
-         kabhi nahi; jo lafz bola nahi gaya wo chhupa rehta hai (jagah
-         reserve, line jump nahi karti). Marker sirf ayat khatam par. */
+      /* v283: line ayat par tootti hai — agli ayat pehle nahi, lekin
+         maujooda line ke saare lafz ek saath dikhte hain (koi waqfa/
+         khaali gap nahi), sirf bola jane wala highlight hota hai. */
       var effQ=words.map(function(w,i){
         return w.endMark&&i>0?Math.max(w.start,words[i-1].end):w.start;});
       var actQ=-1;
       words.forEach(function(w,i){if(t>=effQ[i])actQ=i;});
-      if(actQ<0)return;
+      /* v283 pehle lamhe par bhi poori pehli line */
       var linesQ=[],_segQ=[];
       words.forEach(function(w,i){_segQ.push(i);if(w.endMark){linesQ.push(_segQ);_segQ=[];}});
       if(_segQ.length)linesQ.push(_segQ);
@@ -5746,7 +5746,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var csQ=chunkQ[0];
       var lineQ=chunkQ.map(function(i){return words[i];});
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.075,gapQ=pxQ*.10; /* v282 gap bara, overlap khatam */
+      var pxQ=W*.075,gapQ=pxQ*.04; /* v283 natural gap, overlap nahi */
       /* v272: Studio Arabic bhi sirf King Fahad Complex V2 glyph —
          code/page na ho to fallback font NAHI, saaf error. */
       if(lineQ.some(function(w){return !w.code||!w.page;})){
@@ -5767,7 +5767,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         });
       }
       var itemsQ=buildLineQ(pxQ);
-      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.60){pxQ-=3;gapQ=pxQ*.10;itemsQ=buildLineQ(pxQ);}
+      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.60){pxQ-=3;gapQ=pxQ*.04;itemsQ=buildLineQ(pxQ);}
       var cyL=H*0.5; /* v273 full center: horizontal + vertical 50% */
       /* line-height 1.6 tashkeel ke liye jagah */
       placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
@@ -5775,8 +5775,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var lpQ=clamp((t-(lsQ-.35))/.35,0,1),leQ=1-Math.pow(1-lpQ,3);
       itemsQ.forEach(function(it){
         it.dy=0;it.scale=1;
-        /* v282: aane wala lafz/marker bilkul chhupa — pehle show nahi */
-        it.alpha=it.raw.start>t?0:1;
+        /* v283: saari line ek saath — koi lafz chhupa nahi */
+        it.alpha=1;
         drawWord(it,t);
       });
       return;
@@ -15918,13 +15918,13 @@ requestAnimationFrame(updateSsScroll);
       ctx2.fillStyle="#F2E9D8";ctx2.fillText("King Fahad Complex V2 font load ho raha hai…",W/2,H*0.5);ctx2.restore();
       return;
     }
-    /* v282: line ayat par tootti hai, agli ayat pehle nahi; aane wala
-       lafz/marker chhupa (jagah reserve), marker sirf ayat khatam par */
+    /* v283: line ayat par tootti hai, agli ayat pehle nahi; maujooda
+       line ke saare lafz ek saath, sirf highlight badalta hai */
     var eff=words.map(function(w,i){
       return w.endMark&&i>0?Math.max(w.start,words[i-1].end):w.start;});
     var act=-1;
     words.forEach(function(w,i){if(t>=eff[i])act=i;});
-    if(act<0)return;
+    /* v283 pehle lamhe par bhi poori pehli line */
     var _segs=[],_seg=[];
     words.forEach(function(w,i){_seg.push(i);if(w.endMark){_segs.push(_seg);_seg=[];}});
     if(_seg.length)_segs.push(_seg);
@@ -15936,7 +15936,7 @@ requestAnimationFrame(updateSsScroll);
     var chunk=_chunks.filter(function(c){return c.indexOf(act)>=0;})[0]||_chunks[0];
     var cs=chunk[0];
     var line=chunk.map(function(i){return words[i];});
-    var px=116,gap=px*0.10 /* v282 gap bara, overlap khatam */,items=[];
+    var px=116,gap=px*0.04 /* v283 natural gap, overlap nahi */,items=[];
     function measure(){
       items=line.map(function(w){
         var txt=w.code;
@@ -15947,18 +15947,17 @@ requestAnimationFrame(updateSsScroll);
            width reserve karo, warna line kinaron se kat ti hai. */
         var ink=(m.actualBoundingBoxLeft!=null&&m.actualBoundingBoxRight!=null)?(m.actualBoundingBoxLeft+m.actualBoundingBoxRight):m.width;
         /* slot highlight (1.06x) समेत reserve — bara lafz padosi par nahi charhta */
-        return {w:w,txt:txt,fam:fam,ink:ink,wd:Math.max(m.width,ink),off:(m.actualBoundingBoxLeft||0)};
+        return {w:w,txt:txt,fam:fam,ink:ink,wd:ink*1.06,off:(m.actualBoundingBoxLeft||0)}; /* v283 slot sirf asal ink, khaali waqfa nahi */
       });
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>48&&total>W*0.60){px-=2;gap=px*0.10;total=measure();}
+    while(px>48&&total>W*0.60){px-=2;gap=px*0.04;total=measure();}
     var cy=H*0.5; /* v273 full center */
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
     items.forEach(function(it,i){
       x-=it.wd;
-      if(eff[chunk[i]]>t){x-=gap;return;} /* v282 aane wala lafz chhupa */
       var on=chunk[i]===act;
       ctx2.save();
       ctx2.globalAlpha=1;
@@ -20060,5 +20059,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v282 --></body>
+<!-- v283 --></body>
 </html>
