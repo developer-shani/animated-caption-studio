@@ -5464,7 +5464,8 @@ function drawWord(it,t){
   if(state.shadow&&!onBox){
     if(it.glow){
       ctx.shadowColor=it.glowColor||"rgba(244,201,106,.55)";
-      ctx.shadowBlur=Math.min(px*.20,34);ctx.shadowOffsetY=px*.025;
+      /* v276 Arabic crisp: rang wala glow nahi, sirf halka gehra shadow */
+      ctx.shadowBlur=it.crisp?Math.min(px*.045,6):Math.min(px*.20,34);ctx.shadowOffsetY=it.crisp?px*.018:px*.025;
     }else if(tpl.quran&&!state.contrast){
       ctx.shadowColor="rgba(0,0,0,.38)";ctx.shadowBlur=Math.min(px*.045,12);
       ctx.shadowOffsetY=px*.018;
@@ -5537,7 +5538,7 @@ function makeItem(raw,px,font,italic,weight,color,opts){
     :opts.forceCase==="title"?raw.text.charAt(0).toUpperCase()+raw.text.slice(1).toLowerCase()
     :caseText(raw.text);
   return{raw:raw,text:text,px:px,font:font,italic:italic,weight:weight,color:color,
-    grad:opts.grad||null,glow:!!opts.glow,glowColor:opts.glowColor||null,box:!!opts.box,
+    grad:opts.grad||null,glow:!!opts.glow,crisp:!!opts.crisp,glowColor:opts.glowColor||null,box:!!opts.box,
     noKaraoke:!!opts.noKaraoke,
     w:measureWord(text,px,font,italic,weight),x:0,y:0,alpha:1,scale:1,dx:0,dy:0,rot:0,
     isActive:false,isPast:false,p:0};
@@ -5726,8 +5727,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
           var goldQ=false;try{goldQ=localStorage.getItem("lafzo_q_ar_color")==="gold";}catch(e){}
           var gw={text:w.code,start:w.start,end:w.end};
           return makeItem(gw,on&&!goldQ?pxv*1.06:pxv,"QCF2"+w.page,false,400,
-            goldQ?(on?"#F4C96A":"#F2E9D8"):"#FFFFFF",{noKaraoke:true,glow:true,
-            glowColor:on?(goldQ?"rgba(244,201,106,.75)":"rgba(255,255,255,.9)"):"rgba(0,0,0,.5)"});
+            goldQ?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF",{noKaraoke:true,glow:true,crisp:true,
+            glowColor:"rgba(0,0,0,.72)"});
         });
       }
       var itemsQ=buildLineQ(pxQ);
@@ -15905,11 +15906,11 @@ requestAnimationFrame(updateSsScroll);
       var gold=Q.arColor==="gold";
       var drawPx=on&&!gold?px*1.06:px; /* White: highlight bhi white, thoda bara */
       ctx2.font='400 '+drawPx+'px "'+it.fam+'"';
-      ctx2.shadowColor=on?(gold?"rgba(244,201,106,0.75)":"rgba(255,255,255,0.95)"):"rgba(0,0,0,0.55)";
-      ctx2.shadowBlur=on?(gold?12:18):6;ctx2.shadowOffsetY=on?0:2;
+      /* v276: glow khatam — crisp white, sirf halka gehra shadow */
+      ctx2.shadowColor="rgba(0,0,0,0.72)";
+      ctx2.shadowBlur=5;ctx2.shadowOffsetY=2;
       ctx2.fillStyle=gold?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF";
       ctx2.fillText(it.txt,x+it.off-(on&&!gold?it.wd*0.03:0),cy);
-      if(on&&!gold)ctx2.fillText(it.txt,x+it.off-it.wd*0.03,cy); /* white glow/bold feel */
       ctx2.restore();
       x-=gap;
     });
@@ -19916,5 +19917,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v275 --></body>
+<!-- v276 --></body>
 </html>
