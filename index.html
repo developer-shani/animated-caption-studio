@@ -15549,30 +15549,50 @@ requestAnimationFrame(updateSsScroll);
     if(qt.arabic)return true;
     return (Q.words||[]).some(function(w){return /[\u0600-\u06FF]/.test(w.text||"");});
   }
+  var _acsArFontOk=false,_acsArFontP=null;
+  function acsEnsureArabicFont(){
+    if(_acsArFontOk)return Promise.resolve(true);
+    if(_acsArFontP)return _acsArFontP;
+    _acsArFontP=(async function(){
+      try{
+        if(!document.fonts||!document.fonts.load)throw new Error("font load support nahi");
+        var faces=await Promise.race([
+          document.fonts.load('400 120px "UthmanicHafs"',"\u0648\u064e\u0645\u064e\u0646"),
+          new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},12000);})
+        ]);
+        if(!faces||!faces.length||!document.fonts.check('400 120px "UthmanicHafs"'))
+          throw new Error("Madinah Mushaf font load nahi hua");
+        _acsArFontOk=true;return true;
+      }catch(e){_acsArFontP=null;throw e;}
+    })();
+    return _acsArFontP;
+  }
+  window.acsEnsureArabicFont=acsEnsureArabicFont;
   function qgenDrawArabicLine(ctx2,t,W,H){
     var words=(Q.words||[]).filter(function(w){return w&&w.text;});
     if(!words.length)return;
-    if(document.fonts&&document.fonts.load&&!qgenDrawArabicLine._fl){
-      qgenDrawArabicLine._fl=1;
-      document.fonts.load('400 90px "UthmanicHafs"').then(function(){
-        try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}
-      }).catch(function(){});
+    if(!_acsArFontOk){
+      acsEnsureArabicFont().then(function(){try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}})
+        .catch(function(){try{setStatus("<b>Quran.com Madinah font load nahi hua</b> — net check karke page refresh karo. Fallback font nahi chalaya gaya.");}catch(e){}});
+      ctx2.save();ctx2.font='600 34px Archivo,sans-serif';ctx2.textAlign="center";ctx2.textBaseline="middle";
+      ctx2.fillStyle="#F2E9D8";ctx2.fillText("Quran.com Madinah font load ho raha hai…",W/2,H*0.54);ctx2.restore();
+      return;
     }
     var act=0;
     words.forEach(function(w,i){if(t>=w.start)act=i;});
     var per=5,cs=Math.floor(act/per)*per;
     var line=words.slice(cs,cs+per);
-    var px=96,gap=px*0.35,items=[];
+    var px=154,gap=px*0.16,items=[];
     function measure(){
       items=line.map(function(w){
         var txt=String(w.text).replace(/[.,!?;:"'\u060C\u06D4\u061F\u2026()[\]{}]/g,"");
-        ctx2.font='400 '+px+'px "UthmanicHafs","Amiri Quran","Scheherazade New",serif';
+        ctx2.font='400 '+px+'px "UthmanicHafs"';
         return {w:w,txt:txt,wd:ctx2.measureText(txt).width};
       });
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>40&&total>W*0.92){px-=2;gap=px*0.35;total=measure();}
+    while(px>56&&total>W*0.94){px-=2;gap=px*0.16;total=measure();}
     var cy=H*0.54;
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
@@ -15580,11 +15600,10 @@ requestAnimationFrame(updateSsScroll);
       x-=it.wd;
       var on=(cs+i)===act&&t>=it.w.start;
       ctx2.save();
-      ctx2.globalAlpha=it.w.start>t?0.75:1;
-      ctx2.font='400 '+px+'px "UthmanicHafs","Amiri Quran","Scheherazade New",serif';
-      ctx2.shadowColor=on?"rgba(244,201,106,0.85)":"rgba(0,0,0,0.85)";
-      ctx2.shadowBlur=on?26:10;ctx2.shadowOffsetY=on?0:3;
-      ctx2.fillStyle=on?"#F4C96A":"#F2E9D8";
+      ctx2.globalAlpha=1;
+      ctx2.font='400 '+px+'px "UthmanicHafs"';
+      ctx2.shadowColor="rgba(0,0,0,0.55)";ctx2.shadowBlur=6;ctx2.shadowOffsetY=2;
+      ctx2.fillStyle=on?"#FFD97A":"#FFFFFF";
       ctx2.fillText(it.txt,x,cy);
       ctx2.restore();
       x-=gap;
@@ -16684,6 +16703,10 @@ requestAnimationFrame(updateSsScroll);
     if(Q.generating)return;
     if(!Q.analyzed||!Q.groups.length){setStatus("<b>Pehle Analyze karo</b> — phir GENERATE dabao.");if(Q.autoFlow)qgenFlowFail("Captions tayyar nahi thay, is liye video nahi bani.");return;}
     if(qgenReciterLang()==="ar"&&Q.words.length&&!/[؀-ۿ]/.test(Q.words.map(function(w){return w.text;}).join(" "))){setStatus("<b>Arabic captions tayyar nahi</b> — purani Roman Urdu captions hain. <b>Voice lao</b> phir <b>Analyze karo</b> dabao, phir GENERATE.");return;}
+    if(qgenReciterLang()==="ar"){
+      try{setStatus("Quran.com Madinah font load ho raha hai…");await acsEnsureArabicFont();}
+      catch(e){setStatus("<b>Quran.com Madinah font load nahi hua</b> — net check karke dobara GENERATE dabao. Fallback font par video nahi banayi gayi.");return;}
+    }
     /* v121: bina scenes ke bhi export hoga — khali scene par kala
        background + captions aayenge, GENERATE rukega nahi. */
     var missing=[];
@@ -19575,5 +19598,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v263 --></body>
+<!-- v264 --></body>
 </html>
