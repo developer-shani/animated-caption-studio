@@ -15351,16 +15351,42 @@ requestAnimationFrame(updateSsScroll);
       return h;
     }catch(e){return "#FFD400";}
   }
-  $("qgenRandom").addEventListener("click",function(){
+  $("qgenRandom").addEventListener("click",async function(){
     if(!Q.groups.length)return;
-    var poster=document.querySelector('.reel-card[data-reel="0"] .reel-img');
-    Q.groups.forEach(function(g,i){
-      if(g.scene)return;
-      if(Q.pool.length){g.scene=Q.pool[Math.floor(Math.random()*Q.pool.length)];}
-      else if(poster&&poster.src){var im=new Image();im.src=poster.src;g.scene={kind:"img",el:im,url:poster.src,name:"Quran poster (sample)",color:"#FFD400"};}
+    var arabic=(typeof qgenReciterLang==="function"&&qgenReciterLang()==="ar");
+    var shared=null;
+    try{
+      if(arabic){
+        /* v267: Arabic mein saaf background — poster text wala scene NAHI.
+           Gradient canvas ko asal file bana kar lagao taake cloud bhi chale. */
+        var c=document.createElement("canvas");c.width=1080;c.height=1920;
+        var x=c.getContext("2d"),gr=x.createLinearGradient(0,0,0,1920);
+        gr.addColorStop(0,"#0b2e24");gr.addColorStop(0.55,"#071a14");gr.addColorStop(1,"#04100c");
+        x.fillStyle=gr;x.fillRect(0,0,1080,1920);
+        var rg=x.createRadialGradient(540,760,80,540,760,900);
+        rg.addColorStop(0,"rgba(244,201,106,0.16)");rg.addColorStop(1,"rgba(244,201,106,0)");
+        x.fillStyle=rg;x.fillRect(0,0,1080,1920);
+        var blob=await new Promise(function(r){c.toBlob(r,"image/jpeg",0.9);});
+        var f=new File([blob],"arabic-clean-bg.jpg",{type:"image/jpeg"});
+        var url=URL.createObjectURL(f),im=new Image();im.src=url;
+        shared={kind:"img",el:im,url:url,file:f,name:"Arabic saaf background",color:"#F4C96A"};
+      }else{
+        var poster=document.querySelector('.reel-card[data-reel="0"] .reel-img');
+        if(poster&&poster.src){
+          var resp=await fetch(poster.src),pb=await resp.blob();
+          var pf=new File([pb],"quran-poster.jpg",{type:pb.type||"image/jpeg"});
+          var purl=URL.createObjectURL(pf),pim=new Image();pim.src=purl;
+          shared={kind:"img",el:pim,url:purl,file:pf,name:"Quran poster (sample)",color:"#FFD400"};
+        }
+      }
+    }catch(e){shared=null;}
+    Q.groups.forEach(function(g){
+      if(g.scene&&!(arabic&&g.scene.name==="Quran poster (sample)"))return;
+      if(Q.pool.length&&!arabic){g.scene=Q.pool[Math.floor(Math.random()*Q.pool.length)];}
+      else if(shared){g.scene=shared;}
     });
     paintScenes();paintSceneNeed();
-    setStatus("<b>Scenes lag gaye.</b> Sample poster wale scenes ko apni gallery se badal sakte ho.");
+    setStatus(arabic?"<b>Scenes lag gaye.</b> Arabic ke liye saaf background hai, poster text nahi.":"<b>Scenes lag gaye.</b> Sample poster wale scenes ko apni gallery se badal sakte ho.");
   });
 
   /* --- STEP 5: SFX AUTO (voice se — user ko manually lagane nahi) --- */
@@ -16631,6 +16657,17 @@ requestAnimationFrame(updateSsScroll);
     var base=eps[0].url.replace(/\/$/,"");
     /* scenes unique list; purani scene bina file ke ho to saaf batao */
     var sceneFiles=[],sceneMeta=[],missingFile=[];
+    /* v267: bina file wali scene (sample poster / purani) url se file banao,
+       warna cloud yahin ruk jata tha aur desktop local par gir jata tha. */
+    for(var _si=0;_si<Q.groups.length;_si++){
+      var _sc=Q.groups[_si].scene;
+      if(_sc&&!_sc.file&&_sc.url){
+        try{
+          var _r=await fetch(_sc.url),_b=await _r.blob();
+          _sc.file=new File([_b],"scene-"+(_si+1)+".jpg",{type:_b.type||"image/jpeg"});
+        }catch(e){}
+      }
+    }
     var groupPayload=Q.groups.map(function(g,i){
       var idx=-1;
       if(g.scene){
@@ -16766,7 +16803,7 @@ requestAnimationFrame(updateSsScroll);
        fail ho to 2 retry, phir saaf error. Desktop par cloud fail ho
        to neeche local rasta chalega. */
     try{
-      var _attempts=qgenCloudIsMobile()?3:1,_cloudErr=null;
+      var _attempts=3,_cloudErr=null;
       for(var _ca=0;_ca<_attempts;_ca++){
         try{
           var _blob=await qgenCloudGenerate();
@@ -16800,7 +16837,7 @@ requestAnimationFrame(updateSsScroll);
         if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
         return;
       }
-      setStatus("<b>Cloud nahi chala, is device par bana rahe hain…</b> ("+esc(String(_cloudErr&&_cloudErr.message||"").slice(0,80))+")");
+      setStatus("<b>Cloud nahi chala, is device par bana rahe hain…</b> ("+esc(String(_cloudErr&&_cloudErr.message||"").slice(0,220))+")");
     }catch(_outer){
       if(qgenCloudIsMobile()){
         setProg(0,"");setStatus("<b>Cloud rendering nahi ho rahi.</b> Dobara GENERATE dabao.");
@@ -16825,7 +16862,7 @@ requestAnimationFrame(updateSsScroll);
       for(var bi3=0;bi3<qbrModes.length&&!vCfg;bi3++){
       for(var ci=0;ci<codecs.length&&!vCfg;ci++){
         for(var hi=0;hi<hwModes.length&&!vCfg;hi++){
-          var cand={codec:codecs[ci],width:W,height:H,bitrate:16000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3]};
+          var cand={codec:codecs[ci],width:W,height:H,bitrate:8000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3]};
           try{var sup=await VideoEncoder.isConfigSupported(cand);if(sup&&sup.supported)vCfg=sup.config||cand;}catch(e){}
         }
       }
@@ -19644,5 +19681,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v266 --></body>
+<!-- v267 --></body>
 </html>
