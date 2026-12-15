@@ -944,8 +944,15 @@ body[data-route="quran"] #studioControls{display:none}
 /* bara number badge — scene ka number aik nazar mein; touch par isi ko
    pakad kar kheenchna = drag (touch-action:none taake scroll na ho) */
 .qgen-num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#111;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.qgen-scene-thumb{width:54px;height:96px;flex:none;border-radius:8px;overflow:hidden;background:#171310;display:flex;align-items:center;justify-content:center}
-.qgen-scene-thumb img{width:100%;height:100%;object-fit:cover}
+.qgen-scene-thumb{width:68px;height:121px;flex:none;border-radius:8px;overflow:hidden;background:#171310;display:flex;align-items:center;justify-content:center;position:relative}
+/* v291: bg video card mein asal video dikhe — poster frame + play badge,
+   click par play/pause preview (upload/restore dono par) */
+.qgen-scene-thumb img,.qgen-scene-thumb video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.qgen-scene-thumb.has-video{cursor:pointer}
+.qgen-thumb-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .15s}
+.qgen-thumb-play span{width:28px;height:28px;border-radius:50%;background:rgba(10,9,8,.62);border:1.5px solid rgba(244,201,106,.95);color:#f4c96a;display:flex;align-items:center;justify-content:center;font-size:11px;padding-left:2px}
+.qgen-scene-thumb.playing .qgen-thumb-play{opacity:0}
+.qgen-thumb-dur{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.68);color:#fff;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:4px;pointer-events:none}
 .qgen-slot-empty{font-size:11px;color:var(--muted);text-align:center;padding:4px}
 .qgen-scene-meta{flex:1;display:grid;gap:5px;min-width:0}
 .qgen-scene-meta b{font-size:13.5px}
@@ -1202,7 +1209,7 @@ body[data-route="quran"] #studioControls{display:none}
   .qgen-step .btn,.qgen-step .qgen-filebtn{width:100%;justify-content:center}
   .qgen-stage{width:100%}
   .qgen-scene{flex-wrap:wrap}
-  .qgen-scene-thumb{width:44px;height:78px}
+  .qgen-scene-thumb{width:60px;height:107px}
   .qgen-row select,.qgen-row input[type=number]{flex:1;min-width:120px}
   #qgenReciterSel{min-width:0}
   .qgen-method{min-width:120px}
@@ -15256,6 +15263,13 @@ requestAnimationFrame(updateSsScroll);
   function sceneThumb(g,i){
     if(!g.scene)return "<span class=\"qgen-slot-empty\">Scene "+(i+1)+" khali — gallery se bhejo"+"</span>";
     if(g.scene.kind==="img")return "<img src=\""+esc(g.scene.url)+"\" alt=\"\">";
+    /* v291: video scene ka asal poster frame card mein dikhao, sirf naam
+       nahi — upload ke baad bhi, restore ke baad bhi (url/file dono se).
+       Alag <video> hai, scene.el preview render ke liye waisa hi rehta hai. */
+    var u=g.scene.url;
+    if(!u&&g.scene.file){try{u=g.scene.url=URL.createObjectURL(g.scene.file);}catch(e){}}
+    if(u)return "<video src=\""+esc(u)+"\" muted playsinline preload=\"metadata\" draggable=\"false\" title=\""+esc(g.scene.name||"video")+" — click karo, play hoga\"></video>"+
+      "<span class=\"qgen-thumb-play\"><span>▶</span></span><span class=\"qgen-thumb-dur\" hidden></span>";
     return "<span class=\"qgen-slot-empty\">🎬 "+esc(g.scene.name||"video")+"</span>";
   }
   function paintScenes(){
@@ -15304,6 +15318,38 @@ requestAnimationFrame(updateSsScroll);
          par kaam nahi karta). Mouse par purana drag + ◀ ▶ waise hi. */
       var num=d.querySelector(".qgen-num");
       if(num)num.addEventListener("pointerdown",function(e){if(e.pointerType==="touch")startQgenTouchDrag(e,d,i);});
+      /* v291: thumbnail video — poster frame (pehla frame kala ho to
+         0.1s wala), duration chip, click par play/pause. Ek waqt mein
+         sirf aik thumbnail chale, baaqi ruk jayen. */
+      var thumb=d.querySelector(".qgen-scene-thumb");
+      var tvid=thumb?thumb.querySelector("video"):null;
+      if(thumb&&tvid){
+        thumb.classList.add("has-video");
+        tvid.addEventListener("loadedmetadata",function(){
+          var dur=thumb.querySelector(".qgen-thumb-dur");
+          if(dur&&isFinite(tvid.duration)&&tvid.duration>0){
+            var ds=Math.round(tvid.duration);
+            dur.textContent=Math.floor(ds/60)+":"+("0"+(ds%60)).slice(-2);
+            dur.hidden=false;
+          }
+          if(tvid.paused&&tvid.currentTime===0&&tvid.duration>0.3){
+            try{tvid.currentTime=0.1;}catch(e){}
+          }
+        });
+        tvid.addEventListener("play",function(){thumb.classList.add("playing");});
+        tvid.addEventListener("pause",function(){thumb.classList.remove("playing");});
+        tvid.addEventListener("ended",function(){thumb.classList.remove("playing");});
+        thumb.addEventListener("dragstart",function(e){e.preventDefault();e.stopPropagation();});
+        thumb.addEventListener("click",function(e){
+          e.preventDefault();e.stopPropagation();
+          if(tvid.paused){
+            box.querySelectorAll(".qgen-scene-thumb video").forEach(function(v){if(v!==tvid&&!v.paused)v.pause();});
+            var pr=tvid.play();if(pr&&pr.catch)pr.catch(function(){});
+          }else{
+            tvid.pause();
+          }
+        });
+      }
       box.appendChild(d);
     });
     paintSceneStatus();
@@ -20341,5 +20387,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v290 --></body>
+<!-- v291 --></body>
 </html>
