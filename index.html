@@ -5708,7 +5708,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var csQ=Math.floor(actQ/perQ)*perQ;
       var lineQ=words.slice(csQ,csQ+perQ);
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.092,gapQ=W*.008; /* v271 phone fit: line center, max ~72% width */
+      var pxQ=W*.075,gapQ=W*.007; /* v274 scale kam, full center, max ~60% width */
       /* v272: Studio Arabic bhi sirf King Fahad Complex V2 glyph —
          code/page na ho to fallback font NAHI, saaf error. */
       if(lineQ.some(function(w){return !w.code||!w.page;})){
@@ -5728,7 +5728,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         });
       }
       var itemsQ=buildLineQ(pxQ);
-      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.72){pxQ-=3;gapQ=Math.max(4,pxQ*.08);itemsQ=buildLineQ(pxQ);}
+      while(pxQ>28&&lineWidth(itemsQ,gapQ)>W*.60){pxQ-=3;gapQ=Math.max(4,pxQ*.08);itemsQ=buildLineQ(pxQ);}
       var cyL=H*0.5; /* v273 full center: horizontal + vertical 50% */
       /* line-height 1.6 tashkeel ke liye jagah */
       placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
@@ -15738,7 +15738,7 @@ requestAnimationFrame(updateSsScroll);
     words.forEach(function(w,i){if(t>=w.start)act=i;});
     var per=5,cs=Math.floor(act/per)*per;
     var line=words.slice(cs,cs+per);
-    var px=142,gap=px*0.035 /* v271 phone fit: line center, max ~72% width */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
+    var px=116,gap=px*0.035 /* v274 scale kam, full center, max ~60% width */,items=[]; /* v266: tight natural spacing, center cluster, justify nahi */
     function measure(){
       items=line.map(function(w){
         var txt=w.code;
@@ -15753,7 +15753,7 @@ requestAnimationFrame(updateSsScroll);
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>56&&total>W*0.72) /* v271 safe margins, line phaili hui nahi */{px-=2;gap=px*0.035;total=measure();}
+    while(px>48&&total>W*0.60) /* v274 scale kam safe margins */{px-=2;gap=px*0.035;total=measure();}
     var cy=H*0.5; /* v273 full center */
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
@@ -19777,5 +19777,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v273 --></body>
+<!-- v274 --></body>
 </html>
