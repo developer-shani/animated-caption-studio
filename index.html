@@ -14403,6 +14403,8 @@ requestAnimationFrame(updateSsScroll);
     setStatus(ar?"<b>Arabic Tilawat</b> — Sudais voice, Arabic style aur Arabic fonts lag gaye. Ab ayat chuno aur Voice lao dabao."
       :"<b>Roman Urdu Tarjuma</b> — Shamshad voice aur Roman Urdu style lag gaya. Ab ayat chuno aur Voice lao dabao.");
   }
+  window.qgenSetLang=qgenSetLang;
+  window.qgenClearVoice=function(){Q.voice48=null;Q.audio16=null;Q.audioDur=0;Q.mixBuf=null;Q.analyzed=false;Q.words=[];Q.groups=[];Q.scenes=[];Q.sfx=[];Q.ayahStarts=null;Q.lastBufs=null;try{localStorage.removeItem("lafzo_q_draft");}catch(e){}paintAudioInfo();try{paintAnalysis();}catch(e){}try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}};
   if($("qgenLangAr"))$("qgenLangAr").addEventListener("click",function(){qgenSetLang(true);});
   if($("qgenLangUr"))$("qgenLangUr").addEventListener("click",function(){qgenSetLang(false);});
   /* reciter ki zuban: Shamshad = Urdu tarjuma ("ur"), Mishary/Abdul
@@ -15950,13 +15952,13 @@ requestAnimationFrame(updateSsScroll);
     if(surah<1||surah>114||from<1)return null;
     var maxA=surahByN(surah)[2]||to;to=Math.min(maxA,Math.max(from,to));
     var dm=/(10|20|30|45|60)\s*(second|sec)/.exec(q||"");
-    return {topic:(q||"Quran").slice(0,40),hook:"Ye ayat suno, dil ko sukoon milega",surah:surah,from:from,to:to,reciter:/arabic|arabi|tilawat|sudais|alafasy|basit/i.test(q||"")?(/sudais/i.test(q||"")?"sudais":"alafasy"):"shamshad",dur:dm?Number(dm[1]):aiDur};
+    return {topic:(q||"Quran").slice(0,40),hook:"Ye ayat suno, dil ko sukoon milega",surah:surah,from:from,to:to,reciter:(typeof aiChosenReciter!=="undefined"&&aiChosenReciter)?aiChosenReciter:(/arabic|arabi|tilawat|sudais|alafasy|basit/i.test(q||"")?(/sudais/i.test(q||"")?"sudais":"alafasy"):"shamshad"),dur:dm?Number(dm[1]):aiDur};
   }
   function aiAnswerHtml(pk,q){
     var secs=pk.dur||Math.max(10,(pk.to-pk.from+1)*5);
     var mins=/(\d+)\s*(min|minute)/.exec(q||"");
     var longNote=(mins&&parseInt(mins[1],10)>1)?(" Tum ne "+mins[1]+" minute ki reel mangi — ye pick "+secs+" second ki hai (1 minute se kam). Lambi chahiye to ayat ki range barha lo."):"";
-    return '<b>✓ Ayat select ho gayi hai</b> — topic: <b>'+esc(pk.topic)+'</b><br><b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br>Pasand hai to bas <b>ek click</b> — voice, captions, scenes aur video sab khud ban jayega. Pasand nahi to doosri ayat le lo.<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">Is par video banao — sab auto</button><button type="button" class="ai-again" data-q="'+esc(q||"auto random")+'">Doosri ayat</button>';
+    return '<b>✓ Ayat select ho gayi hai</b> — topic: <b>'+esc(pk.topic)+'</b><br><b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br>Pasand hai to bas <b>ek click</b> — voice, captions, scenes aur video sab khud ban jayega. Pasand nahi to doosri ayat le lo.<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">Is par video banao — sab auto</button><button type="button" class="ai-again" data-q="'+esc(q||"auto random")+'">Doosri ayat</button><button type="button" class="ai-again ai-badlo" data-q="'+esc(q||"auto random")+'">Zuban / Qari badlo</button>';
   }
   var CHAT_KEY="lafzo_ai_chat_hist";
   function chatLoad(){try{return JSON.parse(lsGet(CHAT_KEY)||"[]");}catch(e){return[];}}
@@ -15969,6 +15971,8 @@ requestAnimationFrame(updateSsScroll);
     if(!msgs.length){html+='<div class="ai-bubble ai">Lambai chuno, phir <b>Auto</b> dabao ya topic likho — ayat khud select ho jayegi.</div>';}
     msgs.forEach(function(m){
       if(m.role==="user"){html+='<div class="ai-bubble user">'+esc(m.text)+'</div>';}
+      else if(m.ask==="lang"){html+='<div class="ai-bubble ai"><b>Video kis zuban mein banaun?</b><br><button type="button" class="ai-apply ai-lang" data-lang="ar" data-q="'+esc(m.q||"")+'">Arabic Tilawat</button><button type="button" class="ai-apply ai-lang" data-lang="ur" data-q="'+esc(m.q||"")+'">Roman Urdu Tarjuma</button></div>';}
+      else if(m.ask==="qari"){var qs=m.lang==="ar"?[["sudais","Sudais"],["alafasy","Mishary Alafasy"],["basit","Abdul Basit"]]:[["shamshad","Shamshad Ali Khan"],["farhat","Dr Farhat Hashmi"]];html+='<div class="ai-bubble ai"><b>Qari chuno:</b>'+qs.map(function(x){return '<button type="button" class="ai-apply ai-qari" data-reciter="'+x[0]+'" data-lang="'+m.lang+'" data-q="'+esc(m.q||"")+'">'+x[1]+'</button>';}).join("")+'<button type="button" class="ai-again ai-badlo" data-q="'+esc(m.q||"")+'">Zuban badlo</button></div>';}
       else if(m.pick){html+='<div class="ai-bubble ai">'+(m.text?esc(m.text)+'<br><br>':"")+aiAnswerHtml(m.pick,m.q||"")+'</div>';}
       else{html+='<div class="ai-bubble ai">'+esc(m.text)+'</div>';}
     });
@@ -16026,11 +16030,19 @@ requestAnimationFrame(updateSsScroll);
     }
     tryModel();
   }
+  var aiChosenReciter=null,aiLastQ="";
+  function aiAskLang(q){var m=chatLoad();m.push({role:"ai",ask:"lang",q:q});chatSave(m);chatRender();}
   function chatSend(text){
+    var q0=(text||"").trim();if(!q0)return;
+    if(/badlo|change|ghalat/i.test(q0)){var mm=chatLoad();mm.push({role:"user",text:q0});chatSave(mm);aiAskLang(aiLastQ||"auto random");return;}
+    if(!aiChosenReciter){aiLastQ=q0;var m2=chatLoad();m2.push({role:"user",text:q0});chatSave(m2);aiAskLang(q0);return;}
+    chatSendInner(text);
+  }
+  function chatSendInner(text){
     var q=(text||"").trim();if(!q)return;
-    var msgs=chatLoad();msgs.push({role:"user",text:q});chatSave(msgs);chatRender();chatTyping(true);
+    chatRender();chatTyping(true);
     var inp=$("aiChatInput");if(inp)inp.value="";
-    var done=false,pk=aiPickFor(q.toLowerCase());
+    var done=false,pk=aiPickFor(q.toLowerCase());if(pk&&aiChosenReciter)pk=Object.assign({},pk,{reciter:aiChosenReciter});
     if(pk&&!/random|auto/.test(q.toLowerCase()))aiMarkUsed(pk);
     function finish(replyText,pick){
       if(done)return;done=true;
@@ -16039,7 +16051,7 @@ requestAnimationFrame(updateSsScroll);
       if(pick){var mm={role:"ai",q:q,pick:pick};if(replyText)mm.text=replyText;m2.push(mm);}
       else if(replyText){m2.push({role:"ai",text:replyText});}
       else{m2.push({role:"ai",text:"Is baare mein thora aur batao — kis cheez par reel banani hai? Jaise namaz, sabr, rizq, roza… ya neeche wali chips mein se koi dabao, main foran idea deta hoon."});}
-      chatSave(m2);chatRender();
+      chatSave(m2);chatRender();aiChosenReciter=null;
     }
     aiCancelFn=function(){aiCancelled=true;if(aiAbort){try{aiAbort.abort();}catch(e){}}finish(null,pk);};
     /* v63: hard cap — 12s mein koi jawab na aaye to fetch roko aur topics
@@ -16244,6 +16256,12 @@ requestAnimationFrame(updateSsScroll);
   if(msgsBox)msgsBox.addEventListener("click",function(e){
     var cb=e.target.closest?e.target.closest("#aiChatCancel"):null;
     if(cb){var f=aiCancelFn;aiCancelFn=null;if(f)f();return;}
+    var bd=e.target.closest?e.target.closest(".ai-badlo"):null;
+    if(bd){if(window.qgenClearVoice)window.qgenClearVoice();aiChosenReciter=null;aiAskLang(bd.getAttribute("data-q")||aiLastQ||"auto random");return;}
+    var lg=e.target.closest?e.target.closest(".ai-lang"):null;
+    if(lg){var lang=lg.getAttribute("data-lang");if(window.qgenSetLang)window.qgenSetLang(lang==="ar");var mm2=chatLoad();mm2.push({role:"user",text:lang==="ar"?"Arabic Tilawat":"Roman Urdu Tarjuma"});mm2.push({role:"ai",ask:"qari",lang:lang,q:lg.getAttribute("data-q")||""});chatSave(mm2);chatRender();return;}
+    var qr=e.target.closest?e.target.closest(".ai-qari"):null;
+    if(qr){var rec=qr.getAttribute("data-reciter");aiChosenReciter=rec;if(window.qgenClearVoice)window.qgenClearVoice();var sel=$("qgenReciterSel");if(sel){sel.value=rec;sel.dispatchEvent(new Event("change"));}var mm3=chatLoad();mm3.push({role:"user",text:qr.textContent.trim()});chatSave(mm3);chatRender();chatSendInner(qr.getAttribute("data-q")||"auto random");return;}
     var ag=e.target.closest?e.target.closest(".ai-again"):null;
     if(ag){chatSend(ag.getAttribute("data-q")||"auto random");return;}
     var b=e.target.closest?e.target.closest(".ai-apply"):null;
@@ -19419,5 +19437,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v257 --></body>
+<!-- v258 --></body>
 </html>
