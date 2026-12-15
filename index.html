@@ -3074,6 +3074,13 @@ body[data-route="clips"] #step1 .drop,body[data-route="clips"] #sampleBtn{displa
             <button type="button" class="qgen-lang-btn" id="qgenLangAr">Arabic Tilawat<small>Sudais · Arabic fonts</small></button>
             <button type="button" class="qgen-lang-btn on" id="qgenLangUr">Roman Urdu Tarjuma<small>Shamshad · Urdu fonts</small></button>
           </div>
+          <div id="qgenArColorBox" style="display:none;gap:6px">
+            <b>Arabic caption rang</b>
+            <div class="qgen-row" role="group" aria-label="Arabic caption rang chuno">
+              <button type="button" class="btn" data-arcolor="white" style="flex:1;min-height:52px">White</button>
+              <button type="button" class="btn" data-arcolor="gold" style="flex:1;min-height:52px">Sunehra</button>
+            </div>
+          </div>
           <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 Auto</span><span>2 Ayat select</span><span>3 Ek click</span><span>4 Video tayyar</span></div>
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
           <div id="aiChatPanel" role="region" aria-label="AI Chat">
@@ -4496,7 +4503,7 @@ var TEMPLATES=[
 {n:"Lafzo Scheherazade",f:"Anton",w:400,f2:"Scheherazade New",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#7DD3FC",qcyc:["#7DD3FC","#F4C96A","#F5A9C6"],qk:.262,qkw:.85,qs:.175,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["صبر","SABR"]},
 {n:"Lafzo Naskh",f:"Bebas Neue",w:400,f2:"Noto Naskh Arabic",f3:"Montserrat",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB923C",qcyc:["#FB923C","#F4C96A","#2EE6A8"],qk:.27,qkw:.85,qs:.16,qt:.044,qb:.035,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["شکر","SHUKR"]},
 {n:"Lafzo Dua",f:"Oswald",w:600,f2:"Gulzar",f3:"Poppins",w3:700,dm:"small",duo:1,c:"#ffffff",a:"#C4B5FD",qcyc:["#C4B5FD","#F5A9C6","#F4C96A"],qk:.245,qkw:.85,qs:.185,qt:.043,qb:.034,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["دعا","DUA"]},
-{n:"Quran.com V2",f:"UthmanicHafs",w:400,f2:"UthmanicHafs",f3:"UthmanicHafs",w3:400,dm:"small",duo:1,c:"#ffffff",a:"#F4C96A",qcyc:["#F4C96A","#E2A63D","#FFE9B8"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["نُور","نُور"]},
+{n:"Quran.com V2",f:"UthmanicHafs",w:400,f2:"UthmanicHafs",f3:"UthmanicHafs",w3:400,dm:"small",duo:1,c:"#ffffff",a:"#FFFFFF",qcyc:["#FFFFFF","#FFFFFF","#FFFFFF"],qk:.37,qkw:.90,qs:.25,qt:.062,qb:.056,qcap:1.28,anim:"pop",lay:"quran",g:18,s:1,pos:.54,up:0,pop:1,glow:1,quran:1,arabic:1,sample:["نُور","نُور"]},
 /* --- most popular creator styles (website previews se match) --- */
 /* --- Classic Gold: minimalist premium, beech mein --- */
 {n:"Quran Gulshaan",f:"Anton",w:400,f2:"Great Vibes",f3:"Archivo",w3:800,dm:"small",duo:1,c:"#ffffff",a:"#FB3238",qcyc:["#FB3238","#FF8604","#F5A9C6"],qk:.262,qkw:.85,qkx:1.08,qs:.175,qt:.045,qb:.036,anim:"fade",lay:"quran",g:18,s:1,pos:.465,up:1,pop:1,quran:1,sample:["Jo","BHAROSA"]},
@@ -5676,8 +5683,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
        block neeche nahi jata. Har Quran style ka size preset hai
        (qk/qkw/qs/qt/qb), user ko size set nahi karna padta. */
     var isArQ=words.some(function(w){return /[\u0600-\u06FF]/.test(w.text||"")});
-    /* v260 Arabic LINE-BY-LINE: ek line 4-5 lafz RTL, center stable,
-       bola jane wala lafz sunehra, baqi cream. Upar-neeche scene nahi. */
+    /* v270 Arabic LINE-BY-LINE: White (default, sab pure white + white
+       glow) ya Sunehra (maujooda gold highlight). */
     if(isArQ){
       var actQ=0;
       words.forEach(function(w,i){if(t>=w.start)actQ=i;});
@@ -5689,9 +5696,10 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       function buildLineQ(pxv){
         return lineQ.map(function(w,i){
           var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
-          return makeItem(w,pxv,"UthmanicHafs",false,400,
-            on?"#F4C96A":"#F2E9D8",{noKaraoke:true,glow:true,
-            glowColor:on?"rgba(244,201,106,.75)":"rgba(0,0,0,.5)"});
+          var goldQ=false;try{goldQ=localStorage.getItem("lafzo_q_ar_color")==="gold";}catch(e){}
+          return makeItem(w,on&&!goldQ?pxv*1.06:pxv,"UthmanicHafs",false,400,
+            goldQ?(on?"#F4C96A":"#F2E9D8"):"#FFFFFF",{noKaraoke:true,glow:true,
+            glowColor:on?(goldQ?"rgba(244,201,106,.75)":"rgba(255,255,255,.9)"):"rgba(0,0,0,.5)"});
         });
       }
       var itemsQ=buildLineQ(pxQ);
@@ -5703,7 +5711,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       var lpQ=clamp((t-(lsQ-.35))/.35,0,1),leQ=1-Math.pow(1-lpQ,3);
       itemsQ.forEach(function(it){
         it.alpha=1;it.dy=0;it.scale=1;
-        if(it.raw.start>t)it.alpha=.75;
+        var goldA=false;try{goldA=localStorage.getItem("lafzo_q_ar_color")==="gold";}catch(e){}
+        it.alpha=goldA&&it.raw.start>t?.75:1;
         drawWord(it,t);
       });
       return;
@@ -14288,6 +14297,34 @@ requestAnimationFrame(updateSsScroll);
   });
   var wr=$("qgenWmReset");if(wr)wr.addEventListener("click",function(){Q.wm=Object.assign({},WM_DEF);wmSave();wmPaint();wmApply();});
   wmPaint();
+  /* v270 Arabic caption rang: 2 choices, default White */
+  Q.arColor="white";
+  try{if(lsGet("lafzo_q_ar_color")==="gold")Q.arColor="gold";}catch(e){}
+  function paintArColor(){
+    var box=$("qgenArColorBox");
+    if(box){
+      var ar=false;try{ar=qgenReciterLang()==="ar";}catch(e){}
+      box.style.display=ar?"grid":"none";
+      box.querySelectorAll("[data-arcolor]").forEach(function(b){
+        var on=b.getAttribute("data-arcolor")===Q.arColor;
+        b.classList.toggle("on",on);
+        b.style.background=on?"linear-gradient(180deg,#f4c96a,#e2a63d)":"";
+        b.style.color=on?"#1a1409":"";
+        b.style.fontWeight=on?"800":"";
+        b.setAttribute("aria-pressed",on?"true":"false");
+      });
+    }
+  }
+  window.acsPaintArColor=paintArColor;
+  document.querySelectorAll("#qgenArColorBox [data-arcolor]").forEach(function(b){
+    b.addEventListener("click",function(){
+      Q.arColor=b.getAttribute("data-arcolor")==="gold"?"gold":"white";
+      try{lsSet("lafzo_q_ar_color",Q.arColor);}catch(e){}
+      paintArColor();
+      try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}
+      try{if(typeof drawFrame==="function")drawFrame();}catch(e){}
+    });
+  });
   /* voice awaz + khamoshi — device par save */
   Q.voiceVol=1;Q.silenceTrim=true;
   try{var av=JSON.parse(lsGet("lafzo_qgen_audio")||"null");if(av){if(av.vol)Q.voiceVol=av.vol;if(typeof av.trim==="boolean")Q.silenceTrim=av.trim;}}catch(e){}
@@ -14421,6 +14458,7 @@ requestAnimationFrame(updateSsScroll);
     var ba=$("qgenLangAr"),bu=$("qgenLangUr");
     if(ba)ba.classList.toggle("on",ar);
     if(bu)bu.classList.toggle("on",!ar);
+    try{if(window.acsPaintArColor)window.acsPaintArColor();}catch(e){}
     var el=$("qgenLangMode");
     if(el)el.innerHTML=ar?"Mode: <b>Arabic tilawat</b> — captions Arabic script + tashkeel (zabar zer pesh) mein, sirf Arabic/Quran fonts. Urdu fonts band hain."
       :"Mode: <b>Roman Urdu tarjuma</b> — captions Roman Urdu mein, Urdu fonts bhi available.";
@@ -15570,7 +15608,7 @@ requestAnimationFrame(updateSsScroll);
   }
 
   /* v262 Arabic LINE-BY-LINE (preview + local export): ek line 4-5 lafz,
-     barabar size, center fixed 54%, sunehra highlight, King Fahad Complex V2 font.
+     barabar size, center fixed 54%, pure white + white glow highlight, King Fahad Complex V2 font.
      Huge keyword / chhote supporting wala layout Arabic mein NAHI. */
   function qgenIsArabic(){
     try{
@@ -15674,9 +15712,14 @@ requestAnimationFrame(updateSsScroll);
       ctx2.save();
       ctx2.globalAlpha=1;
       ctx2.font='400 '+px+'px "'+it.fam+'"';
-      ctx2.shadowColor="rgba(0,0,0,0.55)";ctx2.shadowBlur=6;ctx2.shadowOffsetY=2;
-      ctx2.fillStyle=on?"#FFD97A":"#FFFFFF";
-      ctx2.fillText(it.txt,x-it.off,cy);
+      var gold=Q.arColor==="gold";
+      var drawPx=on&&!gold?px*1.06:px; /* White: highlight bhi white, thoda bara */
+      ctx2.font='400 '+drawPx+'px "'+it.fam+'"';
+      ctx2.shadowColor=on?(gold?"rgba(244,201,106,0.75)":"rgba(255,255,255,0.95)"):"rgba(0,0,0,0.55)";
+      ctx2.shadowBlur=on?(gold?12:18):6;ctx2.shadowOffsetY=on?0:2;
+      ctx2.fillStyle=gold?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF";
+      ctx2.fillText(it.txt,x-it.off-(on&&!gold?it.wd*0.03:0),cy);
+      if(on&&!gold)ctx2.fillText(it.txt,x-it.off-it.wd*0.03,cy); /* white glow/bold feel */
       ctx2.restore();
       x-=gap;
     });
@@ -16717,7 +16760,7 @@ requestAnimationFrame(updateSsScroll);
         posY:tpl.arabic?0.54:(Q.capPos==null?54:Q.capPos)/100,upper:!tpl.arabic,
         qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
         qcyc:tpl.qcyc,qcap:tpl.qcap,
-        arabic:!!tpl.arabic,
+        arabic:!!tpl.arabic,arColor:Q.arColor==="gold"?"gold":"white",
         quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
       settings:{aspect:"9:16",quality:"1080"}
     };
@@ -19681,5 +19724,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v269 --></body>
+<!-- v270 --></body>
 </html>
