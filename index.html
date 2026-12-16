@@ -15983,6 +15983,10 @@ requestAnimationFrame(updateSsScroll);
     var pause=Math.max(0,next.start-prev.end);
     var dur=pause>=0.35?Math.min(0.8,pause):0.5;
     var center=pause>=0.35?(prev.end+next.start)/2:next.start;
+    /* v297: transition kabhi pichli/agli transition ya chhote scene se
+       bahar na jaye — warna do mix takra kar ghalat frame dikhate thay */
+    var lo=i-1===0?0:prev.start, hi=i+1<Q.groups.length?Q.groups[i+1].start:Math.max(next.end,Q.audioDur||next.end);
+    dur=Math.max(0.1,Math.min(dur,2*Math.max(0.05,center-lo),2*Math.max(0.05,hi-center)));
     return {prev:prev,next:next,i:i,start:center-dur/2,end:center+dur/2,dur:dur};
   }
   function qgenTransAt(t){
@@ -16004,9 +16008,30 @@ requestAnimationFrame(updateSsScroll);
     if(tr)active=[tr.prev,tr.next];
     else if(hit)active=[hit.g];
     var activeEls=active.map(function(gg){return gg.scene&&gg.scene.el;});
+    /* v297: agli transition se pehle next scene ko 0 par seek karke
+       tayyar rakho, warna uska purana/end frame mix mein aa jata tha */
+    for(var _pi=1;_pi<Q.groups.length;_pi++){
+      var _ptr=qgenTrans(_pi);
+      if(_ptr&&t<_ptr.start&&_ptr.start-t<1.2){
+        var _pg=_ptr.next;
+        if(_pg.scene&&_pg.scene.kind==="video"&&activeEls.indexOf(_pg.scene.el)<0){
+          var _pv=_pg.scene.el;
+          if(_pv.duration&&isFinite(_pv.duration)&&Math.abs((_pv.currentTime||0)-0)>0.05&&_pv.readyState>=1&&!_pv.seeking){
+            try{_pv.pause();_pv.currentTime=0;}catch(e){}
+          }
+        }
+        break;
+      }
+    }
+    var _seenEls=[];
     Q.groups.forEach(function(gg,gi){
       if(!gg.scene||gg.scene.kind!=="video")return;
       var vv=gg.scene.el,on=active.indexOf(gg)>=0;
+      /* v297: ek hi scene object kai groups mein ho to el ko do
+         jagah seek karke na larao — transition mein next jeetega */
+      if(_seenEls.indexOf(vv)>=0)return;
+      if(tr&&gg===tr.prev&&tr.next.scene&&tr.next.scene.el===vv)return;
+      if(on)_seenEls.push(vv);
       if(on){
         if(vv.duration&&isFinite(vv.duration)){
           var want=Math.max(0,t-qgenSceneStart(gi))%vv.duration;
@@ -16317,7 +16342,7 @@ requestAnimationFrame(updateSsScroll);
       x-=gap;
     });
   }
-  function qgenDraw(t){
+  function qgenDraw(t,_overrides){
     var cvs=$("qgenCanvas"),ctx2=cvs.getContext("2d");
     var W=1080,H=1920;
     ctx2.clearRect(0,0,W,H);
@@ -16331,17 +16356,22 @@ requestAnimationFrame(updateSsScroll);
        pehla scene shuru se full, koi end-part pehle nahi */
     function drawBg(gg,alphaMul){
       if(!gg||!gg.scene||!gg.scene.el)return;
-      var img=gg.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
-      if(gg.scene.kind==="video"&&iw&&ih){
+      var _ov=_overrides&&_overrides.get? _overrides.get(gg):null;
+      var img=_ov||gg.scene.el,iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height;
+      /* v297 ASAL BUG: offline exact frame canvas ka currentTime nahi
+         hota (0), cache _v60t bhi 0 — purana cached frame har dafa
+         wapas aa jata tha, doosri video mein pehli ka frame. Cache
+         sirf asal video element par, canvas seedha draw hoga. */
+      if(!_ov&&img.videoWidth&&gg.scene.kind==="video"&&iw&&ih){
         var vt=img.currentTime||0;
-        if(!gg.scene._v60c||Math.abs((gg.scene._v60t||-1)-vt)>0.001){
+        if(!gg.scene._v60c||gg.scene._v60src!==img||Math.abs((gg.scene._v60t||-1)-vt)>0.001){
           var s2=Math.min(1,1440/Math.max(iw,ih));
           var cw=Math.max(2,Math.round(iw*s2)),ch=Math.max(2,Math.round(ih*s2));
           var oc=gg.scene._v60c;
           if(!oc){oc=document.createElement("canvas");gg.scene._v60c=oc;}
           if(oc.width!==cw||oc.height!==ch){oc.width=cw;oc.height=ch;}
           oc.getContext("2d").drawImage(img,0,0,cw,ch);
-          gg.scene._v60t=vt;gg.scene._v60w=cw;gg.scene._v60h=ch;
+          gg.scene._v60t=vt;gg.scene._v60w=cw;gg.scene._v60h=ch;gg.scene._v60src=img;
         }
         img=gg.scene._v60c;iw=gg.scene._v60w;ih=gg.scene._v60h;
       }
@@ -16350,8 +16380,9 @@ requestAnimationFrame(updateSsScroll);
         var sc=Math.max(W/iw,H/ih)*1.02,drift=1+0.05*Math.min(1,Math.max(0,t-_ss)/Math.max(1,(gg.end-gg.start)));
         var anim=(gg.scene&&gg.scene.anim)||"fade";
         var ap=Math.max(0,Math.min(1,(t-_ss)/0.4));
-        var zx=anim==="zoom"?(1+0.08*ap):1;
-        var sx=anim==="slide"?((1-ap)*W):0;
+        var _inTr=!!qgenTransAt(t);
+        var zx=!_inTr&&anim==="zoom"?(1+0.08*ap):1;
+        var sx=!_inTr&&anim==="slide"?((1-ap)*W):0;
         var dw=iw*sc*drift*zx,dh=ih*sc*drift*zx;
         ctx2.save();
         ctx2.globalAlpha=Math.max(0,Math.min(1,alphaMul));
@@ -16367,7 +16398,7 @@ requestAnimationFrame(updateSsScroll);
     }
     /* v290 mix waqfe ke beech mein, voice resume par naya scene full */
     var trD=qgenTransAt(t);
-    if(trD){drawBg(trD.prev,1);drawBg(trD.next,(t-trD.start)/trD.dur);}
+    if(trD){var _mp=Math.max(0,Math.min(1,(t-trD.start)/trD.dur));_mp=_mp*_mp*(3-2*_mp);drawBg(trD.prev,1);drawBg(trD.next,_mp);}
     else drawBg(g,1);
     /* soft dark gradient behind the whole caption block */
     if(!qgenDraw._grad){var _g=ctx2.createLinearGradient(0,H*0.28,0,H*0.62);_g.addColorStop(0,"rgba(0,0,0,0)");_g.addColorStop(0.5,"rgba(0,0,0,0.55)");_g.addColorStop(1,"rgba(0,0,0,0)");qgenDraw._grad=_g;}
@@ -17854,16 +17885,19 @@ requestAnimationFrame(updateSsScroll);
            tolerance; pehle se sahi jagah par ho to seek chhoro) */
         /* v289 crossfade: pichla + maujooda dono scene exact frame se,
            har scene apne slot ke shuru (lt=0) se chalta hai */
-        var hit=groupAt(target),_restores=[];
+        var hit=groupAt(target);
+        /* v297: har group ka frame alag canvas mein — ek hi scene
+           object prev+next dono mein ho tab bhi frame mix nahi hoga,
+           scene.el kabhi swap nahi hota (purana frame bleed yahin tha) */
+        var _overrides=new Map();
         var _targets=[],_trE=qgenTransAt(target);
         if(_trE)_targets=[_trE.prev,_trE.next];
         else if(hit)_targets=[hit.g];
         for(var _ti=0;_ti<_targets.length;_ti++){
           var _tg=_targets[_ti];
           if(!_tg.scene||_tg.scene.kind!=="video")continue;
-          if(_restores.some(function(r){return r.scene===_tg.scene;}))continue;
-          var vv=_tg.scene.el,lt=Math.max(0,target-qgenSceneStart(Q.groups.indexOf(_tg)))%(vv.duration||1); /* v290 waqfa transition se shuru */
-          var _exact=false;
+          var vv=_tg.scene.el,lt=Math.max(0,target-qgenSceneStart(Q.groups.indexOf(_tg)))%(vv.duration||1);
+          var _fc=document.createElement("canvas"),_exact=false;
           if(_tg.scene.file&&window.Mediabunny&&window.Mediabunny.VideoSampleSink){
             try{
               if(!_tg.scene._sink){
@@ -17874,22 +17908,21 @@ requestAnimationFrame(updateSsScroll);
               }
               var _sample=await _tg.scene._sink.getSample(lt);
               if(_sample){
-                if(!_tg.scene._fc)_tg.scene._fc=document.createElement("canvas");
-                var _fc=_tg.scene._fc;
                 _fc.width=_sample.displayWidth||720;_fc.height=_sample.displayHeight||1280;
                 _sample.draw(_fc.getContext("2d"),0,0,_fc.width,_fc.height);
                 if(_sample.close)_sample.close();
-                _restores.push({scene:_tg.scene,el:_tg.scene.el});
-                _tg.scene.el=_fc;_exact=true;
+                _exact=true;
               }
             }catch(e){_exact=false}
           }
-          if(!_exact&&Math.abs(vv.currentTime-lt)>0.001){
-            try{await qgenSeekVideo(vv,lt);}catch(e){}
+          if(!_exact){
+            if(Math.abs(vv.currentTime-lt)>0.001){try{await qgenSeekVideo(vv,lt);}catch(e){}}
+            _fc.width=vv.videoWidth||720;_fc.height=vv.videoHeight||1280;
+            try{_fc.getContext("2d").drawImage(vv,0,0,_fc.width,_fc.height);}catch(e){}
           }
+          _overrides.set(_tg,_fc);
         }
-        qgenDraw(target);
-        _restores.forEach(function(r){r.scene.el=r.el;});
+        qgenDraw(target,_overrides);
         var frame=new VideoFrame(cvs,{timestamp:Math.round(i*1000000/fps),duration:Math.round(1000000/fps)});
         vEnc.encode(frame,{keyFrame:framesDone%60===0});
         frame.close();framesDone++;
@@ -20609,5 +20642,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v296 --></body>
+<!-- v297 --></body>
 </html>
