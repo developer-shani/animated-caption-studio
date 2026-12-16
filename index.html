@@ -19450,6 +19450,13 @@ requestAnimationFrame(updateSsScroll);
          do, warna wo hamesha 0 credits par rehta. */
       needsProfile=false;profile=profile||{name:currentUser.displayName||""};paintAuthButtons();
     }).then(function(){
+      /* v301: pending Quran Team claim (acs_quran_claims/<email>) auto-apply.
+         Signup/login par email ka pending claim ho to quranCredits account
+         mein add, quranTeam true, claim claimed — transaction ki wajah se
+         ek email ko sirf ek dafa, dobara login par dobara nahi.
+         Normal credits ko haath nahi lagta. */
+      return applyQuranClaim();
+    }).then(function(){
       /* referral unlock check + apni earning collect karo */
       maybeUnlockReferral();
       collectRewards();
@@ -19458,6 +19465,41 @@ requestAnimationFrame(updateSsScroll);
       function(e){afterLoginPromise=null;throw e});
     return afterLoginPromise;
   }
+
+  /* v301 pending Quran claim auto-apply — dekho afterLogin chain. */
+  var quranClaimCheckedFor="";
+  function applyQuranClaim(){
+    if(!db||!currentUser||!currentUser.email)return Promise.resolve(false);
+    if(quranClaimCheckedFor===currentUser.uid)return Promise.resolve(false);
+    quranClaimCheckedFor=currentUser.uid;
+    var email=String(currentUser.email).trim().toLowerCase();
+    var claimRef=db.collection("acs_quran_claims").doc(email);
+    var uRef=userDocRef();
+    return db.runTransaction(function(tx){
+      return tx.get(claimRef).then(function(claimSnap){
+        if(!claimSnap.exists)return null;
+        var claim=claimSnap.data()||{};
+        if(claim.status!=="pending")return null;
+        if(String(claim.email||email).trim().toLowerCase()!==email)return null;
+        var amount=Math.max(0,Number(claim.quranCredits||0));
+        if(!amount)return null;
+        return tx.get(uRef).then(function(userSnap){
+          var user=userSnap.exists?(userSnap.data()||{}):{};
+          var total=Math.max(0,Number(user.quranCredits||0))+amount;
+          tx.update(uRef,{quranCredits:total,quranTeam:true});
+          tx.update(claimRef,{status:"claimed",claimedBy:currentUser.uid,claimedAt:Date.now()});
+          return {amount:amount,total:total};
+        });
+      });
+    }).then(function(res){
+      if(res&&window.acsApplyGrowth){
+        var local=Math.max(0,Number(growth().quranCredits||0));
+        window.acsApplyGrowth({quranCredits:Math.max(local,res.total),quranTeam:true});
+      }
+      return !!res;
+    }).catch(function(){return false});
+  }
+  window.acsApplyQuranClaim=applyQuranClaim;
 
   /* ---- referral / coupon / affiliate (Firestore) ---- */
   function codeOwnerUid(code){
@@ -20785,5 +20827,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v300 --></body>
+<!-- v301 --></body>
 </html>
