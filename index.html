@@ -15644,7 +15644,7 @@ requestAnimationFrame(updateSsScroll);
     var url=URL.createObjectURL(f);
     if(f.type.indexOf("video")===0){
       var v=document.createElement("video");
-      v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
+      v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
       v.addEventListener("loadeddata",function(){
         Q.pool.push({kind:"video",el:v,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade"});
         paintSceneNeed();
@@ -15770,7 +15770,7 @@ requestAnimationFrame(updateSsScroll);
     Q.groups[slot].loading=true;paintSceneStatus();
     if(f.type.indexOf("video")===0){
       var v=document.createElement("video");
-      v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
+      v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
       v.addEventListener("loadeddata",function(){
         var sc={kind:"video",el:v,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade"};
         Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
@@ -16033,7 +16033,12 @@ requestAnimationFrame(updateSsScroll);
        bahar na jaye — warna do mix takra kar ghalat frame dikhate thay */
     var lo=i-1===0?0:prev.start, hi=i+1<Q.groups.length?Q.groups[i+1].start:Math.max(next.end,Q.audioDur||next.end);
     dur=Math.max(0.1,Math.min(dur,2*Math.max(0.05,center-lo),2*Math.max(0.05,hi-center)));
-    return {prev:prev,next:next,i:i,start:center-dur/2,end:center+dur/2,dur:dur};
+    /* v299 gl-transitions technique: progress 0->1 frame grid (30fps)
+       par quantize — mid-frame start se ek frame jump/duplication
+       hota tha, nayi clip khadi/jhatka lagti thi */
+    dur=Math.max(3,Math.round(dur*30))/30;
+    var _st=Math.round((center-dur/2)*30)/30;
+    return {prev:prev,next:next,i:i,start:_st,end:_st+dur,dur:dur};
   }
   function qgenTransAt(t){
     for(var i=1;i<Q.groups.length;i++){
@@ -16062,6 +16067,7 @@ requestAnimationFrame(updateSsScroll);
         var _pg=_ptr.next;
         if(_pg.scene&&_pg.scene.kind==="video"&&activeEls.indexOf(_pg.scene.el)<0){
           var _pv=_pg.scene.el;
+          if(_pv.readyState<3){try{_pv.preload="auto";_pv.load();}catch(e){}}
           if(_pv.duration&&isFinite(_pv.duration)&&Math.abs((_pv.currentTime||0)-0)>0.05&&_pv.readyState>=1&&!_pv.seeking){
             try{_pv.pause();_pv.currentTime=0;}catch(e){}
           }
@@ -16083,7 +16089,8 @@ requestAnimationFrame(updateSsScroll);
           var want=Math.max(0,t-qgenSceneStart(gi))%vv.duration;
           var drift=Math.abs((vv.currentTime||0)-want);
           drift=Math.min(drift,Math.abs(drift-vv.duration));
-          if(drift>0.35&&vv.readyState>=1){try{vv.currentTime=want;}catch(e){}}
+          /* v299 transition ke beech seek = khada frame; sirf bara drift theek karo */
+          if(drift>(tr?0.8:0.35)&&vv.readyState>=1&&!vv.seeking){try{vv.currentTime=want;}catch(e){}}
         }
         if(playing&&vv.paused&&vv.readyState>=2){try{vv.play();}catch(e){}}
         if(!playing&&!vv.paused)vv.pause();
@@ -16425,10 +16432,15 @@ requestAnimationFrame(updateSsScroll);
         var _ss=qgenSceneStart(Q.groups.indexOf(gg));
         var sc=Math.max(W/iw,H/ih)*1.02,drift=1+0.05*Math.min(1,Math.max(0,t-_ss)/Math.max(1,(gg.end-gg.start)));
         var anim=(gg.scene&&gg.scene.anim)||"fade";
-        var ap=Math.max(0,Math.min(1,(t-_ss)/0.4));
-        var _inTr=!!qgenTransAt(t);
-        var zx=!_inTr&&anim==="zoom"?(1+0.08*ap):1;
-        var sx=!_inTr&&anim==="slide"?((1-ap)*W):0;
+        /* v299 slide/zoom transition progress (eased) ke saath chale —
+           pehle mix mein band thay aur mix khatam hote hi ap<1 par
+           achanak jump aa jata tha (nayi clip par jhatka) */
+        var _gi=Q.groups.indexOf(gg),_trG=_gi>0?qgenTrans(_gi):null;
+        var _apDur=_trG?_trG.dur:0.4;
+        var ap=Math.max(0,Math.min(1,(t-_ss)/_apDur));
+        ap=ap*ap*(3-2*ap);
+        var zx=anim==="zoom"?(1+0.08*ap):1;
+        var sx=anim==="slide"?((1-ap)*W*0.18):0;
         var dw=iw*sc*drift*zx,dh=ih*sc*drift*zx;
         ctx2.save();
         ctx2.globalAlpha=Math.max(0,Math.min(1,alphaMul));
@@ -16800,7 +16812,7 @@ requestAnimationFrame(updateSsScroll);
           if(made[m.id])return made[m.id];
           var file=all[m.id],url=URL.createObjectURL(file),el;
           if(m.kind==="img"){el=new Image();el.src=url;}
-          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.preload="metadata";}
+          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";}
           made[m.id]={kind:m.kind,el:el,url:url,file:file,name:m.name,color:m.color||"#FFD400",anim:m.anim||"fade",_saveId:m.id};
           return made[m.id];
         }
@@ -16817,7 +16829,7 @@ requestAnimationFrame(updateSsScroll);
         (Q.groups||[]).forEach(function(g,i){var rec=old[i];if(!rec||!rec.file)return;
           var url=URL.createObjectURL(rec.file),el;
           if(rec.kind==="img"){el=new Image();el.src=url;}
-          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;}
+          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";}
           g.scene={kind:rec.kind,el:el,url:url,file:rec.file,name:rec.name,color:"#FFD400",anim:rec.anim||"fade"};});
         Q.pool=(Q.groups||[]).filter(function(g){return g.scene;}).map(function(g){return g.scene;});
       }
@@ -20688,5 +20700,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v298 --></body>
+<!-- v299 --></body>
 </html>
