@@ -3302,6 +3302,7 @@ body:not([data-page="studio"]) .chip{border-radius:999px!important;background:rg
               <button type="button" data-cloud="cloud">Cloud — server par</button>
             </div>
             <div class="status" id="qgenExportStatus" style="margin:0 0 10px"></div>
+            <div class="status" id="qgenQuranCredits" hidden style="margin:0 0 10px;text-align:center"></div>
             <div class="qgen-row">
               <button type="button" class="btn primary" id="qgenPlay">Preview chalao</button>
               <button type="button" class="btn primary" id="qgenGenerate">GENERATE — video banao</button>
@@ -4191,6 +4192,7 @@ body:not([data-page="studio"]) .chip{border-radius:999px!important;background:rg
     <div class="sheet-body">
       <div class="g-status">
         <div class="g-stat"><b id="gCredits">0</b><span>Credits (1 video = 5 credits)</span></div>
+        <div class="g-stat" id="gQuranStat" hidden><b id="gQuranCredits">0</b><span>Quran Credits (sirf Quran videos)</span></div>
         <div class="g-stat"><b id="gVideos">0</b><span>Videos banayi</span></div>
         <div class="g-stat"><b id="gPlan">Free</b><span>Plan</span></div>
       </div>
@@ -17805,6 +17807,19 @@ requestAnimationFrame(updateSsScroll);
     var missing=[];
     Q.groups.forEach(function(g,i){if(!g.scene)missing.push(i+1);});
     if(missing.length)setStatus("<b>"+missing.length+" scene khali hain</b> — wahan background nahi aayega, gallery se videos bhejo…");
+    /* v300: credits yahin kato — team ka Quran balance, baqi ka normal.
+       Fail/cancel par refund usi balance mein. */
+    var _charge=(window.acsChargeQuranVideo?window.acsChargeQuranVideo():{ok:true,pool:"none",cost:0});
+    if(!_charge.ok){
+      if(_charge.pool==="quran")setStatus(_charge.msg);
+      else{if(window.acsShowCreditEmpty)window.acsShowCreditEmpty();
+        setStatus("<b>Credits khatam hain.</b> 1 video = 5 credits — doston ko invite karke free credits kamao ya plan lo.");}
+      if(Q.autoFlow)qgenFlowFail("Credits kam thay, is liye video nahi bani.");
+      return;
+    }
+    var _refunded=false;
+    function _refund(){if(!_refunded){_refunded=true;
+      if(window.acsRefundQuranVideo)window.acsRefundQuranVideo(_charge);}}
     Q.generating=true;
     var btn=$("qgenGenerate");btn.disabled=true;
     if(typeof acsExpOverlayShow==="function")acsExpOverlayShow();
@@ -17830,7 +17845,8 @@ requestAnimationFrame(updateSsScroll);
         }catch(_ce){
           _cloudErr=_ce;
           if(window.acsExportCancelled||/cancelled-by-user/.test(String(_ce&&_ce.message||""))){
-            setProg(0,"");setStatus("<b>Export cancel kar diya.</b> Dobara karna ho to GENERATE dabao.");
+            _refund();
+            setProg(0,"");setStatus("<b>Export cancel kar diya.</b> Credits wapas mil gaye hain. Dobara karna ho to GENERATE dabao.");
             Q.generating=false;btn.disabled=false;
             if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
             return;
@@ -17843,7 +17859,7 @@ requestAnimationFrame(updateSsScroll);
     }catch(_outer){
       setStatus("<b>Cloud nahi chala — Offline phone par bana rahe hain…</b>");
     }
-    if(!window.VideoEncoder||!window.VideoFrame){setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Chrome/Edge mein kholo.");Q.generating=false;btn.disabled=false;if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();return;}
+    if(!window.VideoEncoder||!window.VideoFrame){_refund();setStatus("<b>Is browser mein H.264 encoder nahi hai.</b> Credits wapas mil gaye hain. Chrome/Edge mein kholo.");Q.generating=false;btn.disabled=false;if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();return;}
     try{
       setProg(0.02,"Muxer tayyar ho raha hai…");
       await ensureMuxer();
@@ -18012,11 +18028,12 @@ requestAnimationFrame(updateSsScroll);
       setStatus("<b>Video ban gayi — "+esc(name)+".</b> 1080×1920 · 30fps · H.264 + AAC. <span class=\"qgen-hint\">Exact 60fps + CRF 16 + loudnorm −16 LUFS server version mein.</span>");
       if(Q.autoFlow){Q.autoFlow=false;qgenFlowStep(6);}
     }catch(e){
+      _refund();
       setProg(0,"");
       if(window.acsExportCancelled||/cancelled-by-user/.test(String(e&&e.message||"")))
-        setStatus("<b>Export cancel kar diya.</b> Dobara karna ho to GENERATE dabao.");
+        setStatus("<b>Export cancel kar diya.</b> Credits wapas mil gaye hain. Dobara karna ho to GENERATE dabao.");
       else
-        setStatus("<b>Generate nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,140))+"). Dobara try karo — ya server version ka intezar karo.");
+        setStatus("<b>Generate nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,140))+"). Credits wapas mil gaye hain — dobara try karo.");
       if(Q.autoFlow)qgenFlowFail("Video nahi bani — GENERATE button yahin hai, dobara dabao.");
     }finally{
       Q.generating=false;btn.disabled=false;
@@ -18071,7 +18088,7 @@ requestAnimationFrame(updateSsScroll);
   };
   function loadG(){
     try{var g=JSON.parse(lsGet(GKEY)||"null");if(g&&typeof g==="object")return g}catch(e){}
-    return {videos:0,exports:0,credits:0,planUntil:0,plan:"Free",planCredits:0,creditMonth:"",
+    return {videos:0,exports:0,credits:0,quranCredits:0,quranTeam:false,planUntil:0,plan:"Free",planCredits:0,creditMonth:"",
       code:"",usedCoupons:[],signedUp:false,name:"",wa:"",
       launchGrantV52:false,signupGrantV52:false,
       referredBy:"",affiliate:{refs:0,sales:0,pending:0,approved:0}};
@@ -18111,6 +18128,10 @@ requestAnimationFrame(updateSsScroll);
     return code;
   };
   if(!G.affiliate)G.affiliate={refs:0,sales:0,pending:0,approved:0};
+  /* v300 Quran Team Credits: alag balance, sirf Quran videos ke liye.
+     Roman Urdu Caption Studio isay kabhi touch nahi karta. */
+  G.quranCredits=Math.max(0,Number(G.quranCredits||0));
+  G.quranTeam=!!G.quranTeam;
   if(!Array.isArray(G.usedCoupons))G.usedCoupons=[];
   /* one-time launch grant: purane signed-up users ko 25 credits, sirf aik dafa */
   /* credits sirf email verify ke baad — load par auto grant nahi */
@@ -18119,9 +18140,10 @@ requestAnimationFrame(updateSsScroll);
   function saveG(){lsSet(GKEY,JSON.stringify(G));paintWallet();if(window.acsOnGrowthSave)try{window.acsOnGrowthSave(G)}catch(e){}}
   window.acsGrowthSnapshot=function(){return G};
   window.acsApplyGrowth=function(p){if(!p)return;
-    ["credits","videos","exports","planUntil","plan","planCredits","creditMonth","name","wa","code","referredBy"].forEach(function(k){
+    ["credits","quranCredits","videos","exports","planUntil","plan","planCredits","creditMonth","name","wa","code","referredBy"].forEach(function(k){
       if(p[k]!=null&&p[k]!=="")G[k]=p[k]});
     if(p.signedUp)G.signedUp=true;
+    if(p.quranTeam)G.quranTeam=true;
     if(p.launchGrantV52)G.launchGrantV52=true;
     if(p.signupGrantV52)G.signupGrantV52=true;
     if(p.affiliate)G.affiliate=p.affiliate;
@@ -18149,6 +18171,12 @@ requestAnimationFrame(updateSsScroll);
     if($("creditWord"))$("creditWord").textContent=owner?"":"credits";
     if($("topCredits"))$("topCredits").title=owner?"Owner — unlimited credits":"Credits aur earning";
     if($("gCredits"))$("gCredits").textContent=G.credits;
+    var _qc=Math.max(0,Number(G.quranCredits||0));
+    if($("gQuranCredits"))$("gQuranCredits").textContent=_qc;
+    if($("gQuranStat"))$("gQuranStat").hidden=!G.quranTeam;
+    var _qbox=$("qgenQuranCredits");
+    if(_qbox){_qbox.hidden=!G.quranTeam;
+      _qbox.innerHTML="<b>Quran Credits: "+_qc+"</b> · 1 Quran video = 5 credits · ye credits sirf Quran videos ke liye hain";}
     if($("launchGrantNote"))$("launchGrantNote").textContent=(G.launchGrantV52||G.signupGrantV52)
       ?"Launch grant: 25 credits claimed/granted — aik dafa har account par, dobara nahi milta."
       :"Launch grant: existing users ko 25 credits aik dafa milte hain.";
@@ -18455,6 +18483,41 @@ requestAnimationFrame(updateSsScroll);
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
     window.acsShowCreditEmpty();
   },true);
+
+  /* v300: Quran GENERATE ka credit gate.
+     Team member: 5 credits SIRF quranCredits se; kam hon to ruk jao,
+     normal credits khud se kabhi na kato.
+     Non-team: pehle jaisa normal credits se.
+     Fail/cancel par refund usi balance mein wapas. */
+  window.acsChargeQuranVideo=function(){
+    var cost=VIDEO_CREDITS;
+    if(window.acsIsOwner)return {ok:true,pool:"owner",cost:0};
+    if(!window.acsLoggedIn)return {ok:true,pool:"guest",cost:0};
+    monthlyRefill();
+    if(G.quranTeam){
+      if(Math.max(0,Number(G.quranCredits||0))>=cost){
+        G.quranCredits=Number(G.quranCredits||0)-cost;G.videos++;saveG();
+        if(window.acsOnFirstVideo)window.acsOnFirstVideo();
+        return {ok:true,pool:"quran",cost:cost};
+      }
+      return {ok:false,pool:"quran",cost:cost,
+        msg:"<b>Quran Credits khatam ho gaye hain</b> (sirf "+Math.max(0,Number(G.quranCredits||0))+" bache hain, 1 video = 5 credits). Admin se Quran Credits refill karwao — tumhare normal credits nahi kate."};
+    }
+    if(Number(G.credits||0)>=cost){
+      G.credits-=cost;G.videos++;saveG();
+      if(window.acsOnFirstVideo)window.acsOnFirstVideo();
+      return {ok:true,pool:"normal",cost:cost};
+    }
+    return {ok:false,pool:"normal",cost:cost,msg:""};
+  };
+  window.acsRefundQuranVideo=function(charge){
+    if(!charge||!charge.ok||!charge.cost)return;
+    if(charge.pool==="quran")G.quranCredits=Number(G.quranCredits||0)+charge.cost;
+    else if(charge.pool==="normal")G.credits=Number(G.credits||0)+charge.cost;
+    else return;
+    if(Number(G.videos||0)>0)G.videos--;
+    saveG();
+  };
 
   /* ---- sale countdown ---- */
   var saleEnd=Number(lsGet("acs_sale_end")||0);
@@ -19285,6 +19348,7 @@ requestAnimationFrame(updateSsScroll);
       launchGrantV52:!!g.launchGrantV52,signupGrantV52:!!g.signupGrantV52,
       verified:isVerifiedUser(),deviceId:window.acsDeviceId?window.acsDeviceId():"",
       lastLoginAt:Date.now()};
+    if(g.quranTeam){data.quranCredits=Math.max(0,Number(g.quranCredits||0));data.quranTeam=true}
     if(extra)Object.keys(extra).forEach(function(k){data[k]=extra[k]});
     if(data.code){
       db.collection("acs_codes").doc(data.code)
@@ -19316,6 +19380,8 @@ requestAnimationFrame(updateSsScroll);
     }
     var merged={
       credits:credits,
+      quranCredits:Math.max(Number(g.quranCredits||0),Number(profile.quranCredits||0)),
+      quranTeam:!!(profile.quranTeam||g.quranTeam),
       videos:Math.max(Number(g.videos||0),Number(profile.videos||0)),
       exports:Math.max(Number(g.exports||0),Number(profile.exports||0)),
       planCredits:Number(profile.planCredits||g.planCredits||0),
@@ -19357,7 +19423,7 @@ requestAnimationFrame(updateSsScroll);
         whatsapp:wa||g.wa||"",createdAt:Date.now(),
         /* signup grant: 25 credits free + referral code bonus 5.
            v92: shak score 3+ par grant roka, admin review flag. */
-        credits:0,
+        credits:0,quranCredits:0,quranTeam:false,
         videos:Number(g.videos||0),
         planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
         plan:g.plan||"Free",code:g.code||"",referredBy:refCode,
@@ -20029,7 +20095,7 @@ requestAnimationFrame(updateSsScroll);
             '<td data-label="Name">'+esc(u.name||"—")+badge+'</td>'+
             '<td data-label="Email">'+esc(u.email||"—")+'</td>'+
             '<td data-label="WhatsApp">'+(wa?esc(wa)+(digits?' <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">Chat</a>':""):"—")+'</td>'+
-            '<td data-label="Credits">'+(owner?"UNLIMITED":esc(u.credits||0)+'<br><button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="25" type="button" style="min-height:36px;margin-top:6px">+25</button> <button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="100" type="button" style="min-height:36px;margin-top:6px">+100</button><br><input class="adm-credit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact credits" style="width:110px;min-height:36px;margin-top:6px"> <button class="btn adm-credit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:36px;margin-top:6px">SET</button>')+'</td>'+
+            '<td data-label="Credits">'+(owner?"UNLIMITED":esc(u.credits||0)+'<br><button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="25" type="button" style="min-height:36px;margin-top:6px">+25</button> <button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="100" type="button" style="min-height:36px;margin-top:6px">+100</button><br><input class="adm-credit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact credits" style="width:110px;min-height:36px;margin-top:6px"> <button class="btn adm-credit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:36px;margin-top:6px">SET</button>'+'<br><span style="display:inline-block;margin-top:10px"><b>Quran Credits: '+esc(u.quranCredits||0)+'</b>'+(u.quranTeam?' (Quran Team)':'')+'</span><br><button class="btn adm-qcredit" data-uid="'+esc(u.uid||"")+'" data-add="500" type="button" style="min-height:36px;margin-top:6px">+500 Quran</button><br><input class="adm-qcredit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact Quran credits" style="width:110px;min-height:36px;margin-top:6px"> <button class="btn adm-qcredit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:36px;margin-top:6px">SET</button>')+'</td>'+
             '<td data-label="Plan">'+esc(planLabel(u))+'</td>'+
             '<td data-label="Referrals">'+esc(refByCode[u.code]||0)+'</td>'+
             '<td data-label="Sales">'+esc(salesByCode[u.code]||0)+'</td>'+
@@ -20053,6 +20119,25 @@ requestAnimationFrame(updateSsScroll);
           if(isNaN(val)||val<0){st.innerHTML="<b>Sahi credits likho.</b>";return}
           db.collection("acs_users").doc(b.dataset.uid).update({credits:val}).then(loadAdminUsers).catch(function(err){
             st.innerHTML="<b>Credits set nahi hue.</b> ("+esc((err&&err.code)||"error")+")";
+          });
+        })});
+      box.querySelectorAll(".adm-qcredit").forEach(function(b){
+        b.addEventListener("click",function(){
+          var add=parseInt(b.dataset.add,10)||0;
+          db.collection("acs_users").doc(b.dataset.uid).update({
+            quranCredits:firebase.firestore.FieldValue.increment(add),quranTeam:true
+          }).then(loadAdminUsers).catch(function(err){
+            st.innerHTML="<b>Quran Credits nahi barhe.</b> ("+esc((err&&err.code)||"error")+")";
+          });
+        })});
+      box.querySelectorAll(".adm-qcredit-set-btn").forEach(function(b){
+        b.addEventListener("click",function(){
+          var inp=box.querySelector('.adm-qcredit-set[data-uid="'+b.dataset.uid+'"]');
+          var val=parseInt(inp&&inp.value,10);
+          if(isNaN(val)||val<0){st.innerHTML="<b>Sahi Quran Credits likho.</b>";return}
+          db.collection("acs_users").doc(b.dataset.uid).update(
+            {quranCredits:val,quranTeam:val>0}).then(loadAdminUsers).catch(function(err){
+            st.innerHTML="<b>Quran Credits set nahi hue.</b> ("+esc((err&&err.code)||"error")+")";
           });
         })});
       box.querySelectorAll(".adm-ban,.adm-unban").forEach(function(b){
@@ -20700,5 +20785,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v299 --></body>
+<!-- v300 --></body>
 </html>
