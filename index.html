@@ -12780,25 +12780,30 @@ async function acsAnchorDownload(){
     "Download ho raha hai…");
   acsDlSetStatus("⏳ <b>Download ho raha hai</b> — progress oopar wali bar mein dekho, screen on rakho. File high quality mein hi jayegi.");
   try{
-    /* UI ko aik frame paint hone do taake bar nazar aaye, phir click */
-    await new Promise(function(r){requestAnimationFrame(function(){setTimeout(r,30)})});
-    if(token!==acsDlToken)return false;
+    /* v307 AUTO-DOWNLOAD: click FORAN, usi lamhe jab render khatam
+       hua — koi rAF/delay nahi. Pehle delay + limited/in-app par
+       auto try hi na karna wohi wajah thi ke file device mein
+       aati hi nahi thi aur bara button dabana parta tha. Ab har
+       halat mein pehle khud download shuru hota hai; ruk jaye to
+       bara button fallback ke tor par neeche maujood hai. */
     var a=document.createElement("a");
     a.href=last.url;a.download=last.name;
+    a.style.display="none";
     document.body.appendChild(a);a.click();
     setTimeout(function(){a.remove()},3000);
     if(last.limited||acsInAppBrowser()){
-      acsDlStopped("Download is app mein band hai",
-        fmtSize(last.blob.size)+" file mehfooz hai lekin ye app download device mein show nahi karti — oopar wala bara button dabao, ya page ka link copy karke Chrome mein kholo.",token);
-      acsDlSetStatus("❌ <b>Is app ke andar download file device mein show nahi hoti</b> — file theek hai. "+
-        "Oopar wala bara button dabao, ya page ka link copy karke <b>Chrome</b> mein kholo aur wahan export karo.");
-      return false;
+      acsDlDone("Download khud shuru kar diya ✓",
+        fmtSize(last.blob.size)+" file · Files app → Downloads mein <b>"+
+        escHtml(last.name)+"</b> dekho. Is app mein download na dikhe to neeche wala bara button dabao — file Export History mein bhi mehfooz hai.",token);
+      acsDlSetStatus("✓ <b>Download khud shuru kar diya hai</b> — Files app → Downloads mein <b>"+
+        escHtml(last.name)+"</b> dekho. Wahan na mile to neeche wala <b>bara button</b> dabao, file waisi ki waisi mehfooz hai.");
+      return true;
     }
     acsDlDone("Download shuru ho gaya ✓",
       fmtSize(last.blob.size)+" high quality file browser ko de di · asal save ki progress download notification mein dikhegi · Files app → Downloads mein <b>"+
       escHtml(last.name)+"</b> dekho.",token);
-    acsDlSetStatus("✓ <b>Download shuru ho gaya</b> — Files app → Downloads mein <b>"+
-      escHtml(last.name)+"</b> dekho. Gallery mein aane mein dair lag sakti hai, Files mein foran milti hai.");
+    acsDlSetStatus("✓ <b>Download khud shuru ho gaya hai</b> — Files app → Downloads mein <b>"+
+      escHtml(last.name)+"</b> dekho. Gallery mein aane mein dair lag sakti hai, Files mein foran milti hai. Na mile to neeche wala bara button dabao.");
     return true;
   }catch(e){
     acsDlStopped("Download ruk gaya","Dobara oopar wala bara button dabao.",token);
@@ -12832,15 +12837,12 @@ window.acsPresentExport=function(blob,name,label,opts){
     shareOk:shareOk,limited:limited};
   var bigHint=blob.size>80*1024*1024
     ?" File bari hai ("+fmtSize(blob.size)+") — high quality waisi hi rahegi, save mein thora waqt lagega, screen on rakho.":"";
-  var destination=acsFolderHandle?acsFolderPath(name)
-    :((shareOk||limited)
-      ?"Internal storage → "+ACS_FOLDER_NAME+" → "+name+" (Files mein ye folder chuno)"
-      :acsDownloadPath(name));
+  var destination=acsFolderHandle?acsFolderPath(name):acsDownloadPath(name);
   var text="<b>"+escHtml(name)+"</b> · "+fmtSize(blob.size)+
     (isMp4?" · CapCut-ready MP4 ✓":"")+
     "<br>Save ki jagah: <b>"+escHtml(destination)+"</b>";
   var note=(limited
-    ?"Is app ke andar direct download band hai — file theek hai aur Export History mein mehfooz hai."+bigHint
+    ?"Download khud shuru kar diya hai — is app mein file na dikhe to neeche wala bara button dabao, file Export History mein bhi mehfooz hai."+bigHint
     :(isWebm?"<b>Ye WebM hai — CapCut \"File not supported\" kahega.</b> Format MP4 karke dobara export karo.":""))+
     acsScreenNote;
   acsScreenNote="";
@@ -12858,10 +12860,8 @@ window.acsPresentExport=function(blob,name,label,opts){
     if(btn){btn.disabled=false;btn.textContent=saveLabel}
     var st=$(ids[1]);
     if(st)st.innerHTML=acsFolderHandle
-      ?"✓ <b>Video tayyar hai</b> — bara button dabao, file seedha <b>'"+ACS_FOLDER_NAME+"'</b> folder mein save ho jayegi."
-      :(shareOk
-        ?"✓ <b>Video tayyar hai</b> — bara button dabao, share sheet mein <b>Files</b> chuno aur <b>"+ACS_FOLDER_NAME+"</b> folder select karo."
-        :"✓ <b>Video tayyar hai</b> — bara button dabao, file download ho jayegi.");
+      ?"✓ <b>Video tayyar hai</b> — file seedha <b>'"+ACS_FOLDER_NAME+"'</b> folder mein khud save ho rahi hai, button dabane ki zaroorat nahi."
+      :"✓ <b>Video tayyar hai</b> — download khud shuru ho raha hai, Files app → Downloads mein milegi. Na aaye to neeche wala bara button dabao.";
     var more=$(ids[2]);if(more)more.hidden=true;
     var tog=$(ids[3]);if(tog)tog.textContent="Doosre tareeqe ▾";
   });
@@ -12929,11 +12929,21 @@ window.acsPresentExport=function(blob,name,label,opts){
     acsDlStopped("File khaali hai (0 KB)","Download nahi hoga — dobara export karo.");
     return;
   }
-  /* jahan download band hai wahan auto-download try hi nahi karte —
-     chup chaap fail hone se user samajhta hai file aa gayi */
-  if(opts.auto!==false&&url&&!inApp&&!acsFolderHandle){
-    /* auto-download bhi progress bar ke saath — chup chaap nahi */
-    acsAnchorDownload();
+  /* v307 AUTO-DOWNLOAD (user order: "foran download hojati save"):
+     render khatam hote hi video KHUD download/save ho, save button
+     dabana na pare — offline/cloud, Quran/Studio sab par, kyunke
+     sab isi function se guzarte hain. Folder set ho to seedha
+     folder mein; wahan permission ruk jaye to foran aam download.
+     Limited/in-app par bhi pehle khud try hota hai. Bara button
+     sirf fallback hai agar download phir bhi ruk jaye. */
+  if(opts.auto!==false&&url&&blob.size){
+    if(acsFolderHandle){
+      acsSaveToFolder($("expSaveStatus")).then(function(ok){
+        if(!ok)acsAnchorDownload();
+      }).catch(function(){acsAnchorDownload();});
+    }else{
+      acsAnchorDownload();
+    }
   }
 };
 async function acsShareLast(noteEl){
@@ -13914,7 +13924,7 @@ async function renderExportHistory(){
         }
         window.acsPresentExport(rec.blob,item.name,item.label,
           {auto:true,fromExportHistory:true});
-        $("exportHistoryNote").innerHTML="File oopar <b>✓ Video tayyar hai</b> panel mein hai — wahan wala bara button dabao.";
+        $("exportHistoryNote").innerHTML="Download khud shuru ho gaya hai — Files app → Downloads mein dekho. Na aaye to oopar wale panel ka bara button dabao.";
       }finally{
         dl.disabled=false;dl.textContent="⬇ Download";
       }
@@ -17914,8 +17924,8 @@ requestAnimationFrame(updateSsScroll);
           /* v306: chhupa anchor download Android rok deta tha — ab
              Studio wala save panel, bara button user ke tap se */
           if(window.acsPresentExport)window.acsPresentExport(_blob,_name,"Quran reel (cloud)",{recordExport:true});
-          setProg(1,"Ho gaya — "+_name+" ("+(_blob.size/1048576).toFixed(1)+" MB). Neeche wala bara button dabao, video device mein save ho jayegi.");
-          setStatus("<b>Video ban gayi — "+esc(_name)+".</b> Neeche <b>bara save button</b> dabao — share sheet mein Files chuno, video device mein save ho jayegi.");
+          setProg(1,"Ho gaya — "+_name+" ("+(_blob.size/1048576).toFixed(1)+" MB). Download khud shuru ho gaya hai.");
+          setStatus("<b>Video ban gayi — "+esc(_name)+".</b> Download <b>khud shuru ho gaya hai</b> — Files app → Downloads mein milegi. Na aaye to neeche wala bara button dabao.");
           if(Q.autoFlow){Q.autoFlow=false;qgenFlowStep(6);}
           Q.generating=false;btn.disabled=false;
           if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
@@ -18102,8 +18112,8 @@ requestAnimationFrame(updateSsScroll);
       /* v306: chhupa anchor download Android rok deta tha — ab
          Studio wala save panel, bara button user ke tap se */
       if(window.acsPresentExport)window.acsPresentExport(blob,name,"Quran reel (generator)",{recordExport:true});
-      setProg(1,"Ho gaya — "+name+" ("+(blob.size/1048576).toFixed(1)+" MB). Neeche wala bara button dabao, video device mein save ho jayegi.");
-      setStatus("<b>Video ban gayi — "+esc(name)+".</b> Neeche <b>bara save button</b> dabao — share sheet mein Files chuno, video device mein save ho jayegi.");
+      setProg(1,"Ho gaya — "+name+" ("+(blob.size/1048576).toFixed(1)+" MB). Download khud shuru ho gaya hai.");
+      setStatus("<b>Video ban gayi — "+esc(name)+".</b> Download <b>khud shuru ho gaya hai</b> — Files app → Downloads mein milegi. Na aaye to neeche wala bara button dabao.");
       if(Q.autoFlow){Q.autoFlow=false;qgenFlowStep(6);}
     }catch(e){
       _refund();
@@ -20911,5 +20921,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v306 save fix: Quran export save panel GENERATE ke neeche, bara save button + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
