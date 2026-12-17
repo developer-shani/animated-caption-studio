@@ -2790,11 +2790,16 @@ body[data-route="quran"] #qgenLayers{display:flex}
 
 /* v302 design revert (user screenshot 2026-12-17): v296 glass/aurora/bento
    layer hatayi, pehle wala Studio Dark look wapas. Features untouched. */
+/* v304 pehle wali splash screen wapas (user order 2026-12-18): splash
+   kam az kam itni der dikhe ke feature lafz slide hote nazar aayein,
+   phir naram fade se hate. Share line neeche hamesha. */
+#acsBootVeil{transition:opacity .38s ease}
+.boot-share{position:relative;margin-top:18px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#f4c96a;text-align:center;padding:0 20px}
 </style>
 </head>
 <body data-page="home" data-route="home">
-<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-giant">L</div><div class="boot-top"><span>Caption Studio</span><span>Est. 2026</span></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-feature" id="bootFeature"><small>01 / 04</small><b>Quran <em>Video</em> Maker</b><span>Surah aur ayat chuno, awaz aur captions khud ban jayenge</span></div><div class="boot-dots" id="bootDots"><i class="on"></i><i></i><i></i><i></i></div><div class="boot-bar"><i></i></div><div class="boot-marquee"><div>Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning — Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning —&nbsp;</div></div></div>
-<script>(function(){var f=[["Quran <em>Video</em> Maker","Surah aur ayat chuno, awaz aur captions khud ban jayenge"],["Roman Urdu <em>Captions</em>","Video daalo, lafz ba lafz animated captions tayyar"],["Har <em>Language</em> Captions","Urdu, English, Arabic — jis language mein bolo, captions usi mein"],["Share Karo, <em>30% Referral</em> Kamao","Doston ko Lafzo bhejo — un ke har plan par 30% referral tumhara"]],i=0,el=document.getElementById("bootFeature"),dots=document.querySelectorAll("#bootDots i");if(!el)return;setInterval(function(){var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none")return;i=(i+1)%4;setTimeout(function(){el.innerHTML="<small>0"+(i+1)+" / 04</small><b>"+f[i][0]+"</b><span>"+f[i][1]+"</span>";dots.forEach(function(d,j){d.className=j===i?"on":""})},60)},2000)})();</script>
+<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-giant">L</div><div class="boot-top"><span>Caption Studio</span><span>Est. 2026</span></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-feature" id="bootFeature"><small>01 / 04</small><b>Quran <em>Video</em> Maker</b><span>Surah aur ayat chuno, awaz aur captions khud ban jayenge</span></div><div class="boot-dots" id="bootDots"><i class="on"></i><i></i><i></i><i></i></div><div class="boot-share">Share Karo, 30% Referral Kamao</div><div class="boot-bar"><i></i></div><div class="boot-marquee"><div>Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning — Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning —&nbsp;</div></div></div>
+<script>(function(){window.acsBootT0=Date.now();var f=[["Quran <em>Video</em> Maker","Surah aur ayat chuno, awaz aur captions khud ban jayenge"],["Roman Urdu <em>Captions</em>","Video daalo, lafz ba lafz animated captions tayyar"],["Har <em>Language</em> Captions","Urdu, English, Arabic — jis language mein bolo, captions usi mein"],["Share Karo, <em>30% Referral</em> Kamao","Doston ko Lafzo bhejo — un ke har plan par 30% referral tumhara"]],i=0,el=document.getElementById("bootFeature"),dots=document.querySelectorAll("#bootDots i");if(!el)return;setInterval(function(){var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none")return;i=(i+1)%4;setTimeout(function(){el.innerHTML="<small>0"+(i+1)+" / 04</small><b>"+f[i][0]+"</b><span>"+f[i][1]+"</span>";dots.forEach(function(d,j){d.className=j===i?"on":""})},60)},2000)})();</script>
 
 <div class="toolbar">
   <a class="studio-brand" href="#/" aria-label="Menu kholo" title="Menu kholo"><span class="brand-burger" aria-hidden="true">☰</span><span class="logo-dot" aria-hidden="true">L</span><span class="brand-name">Lafzo</span><span class="brand-sub" aria-hidden="true">لفظو</span></a>
@@ -18870,7 +18875,13 @@ requestAnimationFrame(updateSsScroll);
   window.addEventListener("hashchange",route);route();
   /* v70 BUG 17: pehle paint par homepage + LOGIN flash na dikhe — auth +
      route settle hone tak neutral loading dikhao. */
-  window.acsHideBootVeil=function(){var v=document.getElementById("acsBootVeil");if(v)v.style.display="none"};
+  window.acsHideBootVeil=function(){
+    var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none"||v.dataset.hiding)return;
+    var wait=Math.max(0,4200-(Date.now()-(window.acsBootT0||Date.now())));
+    if(wait>0){if(!v.dataset.queued){v.dataset.queued="1";setTimeout(function(){delete v.dataset.queued;window.acsHideBootVeil()},wait)}return}
+    v.dataset.hiding="1";v.style.opacity="0";v.style.pointerEvents="none";
+    setTimeout(function(){v.style.display="none"},400);
+  };
   /* v71 BUG 8 (re-QA #2): 5s timeout veil ko tab bhi hata deta tha jab auth
      abhi settle nahi hua tha (profile read chal rahi) — homepage+LOGIN
      flash. Timeout sirf tab veil hataye jab auth known ho, warna 2s baad
@@ -20512,7 +20523,7 @@ requestAnimationFrame(updateSsScroll);
       else{
         var _heroHide=window.acsHideBootVeil;
         if(typeof _heroHide==="function"){
-          window.acsHideBootVeil=function(){try{_heroHide();}catch(e){}heroStart();};
+          window.acsHideBootVeil=function(){try{_heroHide();}catch(e){}if(heroVeilHidden())heroStart();};
         }
         var _heroPoll=setInterval(function(){if(heroVeilHidden()){clearInterval(_heroPoll);heroStart();}},100);
         setTimeout(function(){clearInterval(_heroPoll);heroStart();},16000);
@@ -20813,5 +20824,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v303 naye artistic Roman Urdu caption styles (Minar Gold, Madadgar Cream, Sukoon Script, Rehmat Rose, Noor Emerald, Fajar Amber) + v302 Studio Dark design revert --></body>
+<!-- v304 pehle wali splash screen wapas (min dikhai + share line + fade) + v303 naye artistic Roman Urdu caption styles + v302 Studio Dark design revert --></body>
 </html>
