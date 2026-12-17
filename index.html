@@ -958,6 +958,7 @@ body[data-route="quran"] #studioControls{display:none}
 .qgen-scene-meta{flex:1;display:grid;gap:5px;min-width:0}
 .qgen-scene-meta b{font-size:13.5px}
 .qgen-scene-meta span{color:var(--muted);font-size:12px}
+.qgen-scene-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .qgen-moves{display:flex;gap:6px}
 .qgen-moves button{width:34px;height:30px;border:1px solid var(--hair);background:var(--panel);color:var(--text);border-radius:6px;cursor:pointer}
 .qgen-anim{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -15484,17 +15485,63 @@ requestAnimationFrame(updateSsScroll);
       return "Scene "+(i+1)+" "+s;
     }).join(" · ");
   }
+  /* v305 HANG FIX: har card par alag <video> decoder tha aur har
+     paintScenes par saari cards dobara banti thin — 6 gallery videos
+     par 12+ decoder ek saath, phone hang, click band. Ab card par
+     sirf chhoti poster IMAGE hai (ek dafa banti hai, cache rehti hai),
+     video sirf click par usi aik card mein chalta hai. */
+  var posterQueue=[],posterBusy=false;
+  function queueScenePoster(sc){
+    if(!sc||sc.kind!=="video"||sc.poster||sc._posterQueued)return;
+    sc._posterQueued=true;posterQueue.push(sc);
+    setTimeout(pumpScenePoster,400);
+  }
+  function pumpScenePoster(){
+    if(posterBusy)return;
+    var sc=posterQueue.shift();if(!sc)return;
+    posterBusy=true;
+    var done=function(){posterBusy=false;setTimeout(pumpScenePoster,80);};
+    var url=sc.url;
+    if(!url&&sc.file){try{url=sc.url=URL.createObjectURL(sc.file);}catch(e){}}
+    if(!url){done();return;}
+    var v=document.createElement("video");
+    v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
+    var finished=false;
+    var finish=function(ok){
+      if(finished)return;finished=true;
+      try{
+        if(isFinite(v.duration)&&v.duration>0)sc.dur=v.duration;
+        if(ok&&v.videoWidth){
+          var c=document.createElement("canvas");c.width=180;c.height=320;
+          var x=c.getContext("2d");
+          var k=Math.max(180/v.videoWidth,320/v.videoHeight);
+          var w=v.videoWidth*k,h=v.videoHeight*k;
+          x.drawImage(v,(180-w)/2,(320-h)/2,w,h);
+          sc.poster=c.toDataURL("image/jpeg",0.72);
+        }
+      }catch(e){}
+      try{v.removeAttribute("src");v.load();}catch(e){}
+      if(sc.poster)paintScenes();
+      done();
+    };
+    v.addEventListener("loadedmetadata",function(){
+      if(isFinite(v.duration))sc.dur=v.duration;
+      try{v.currentTime=Math.min(0.1,Math.max(0,(v.duration||1)-0.05));}catch(e){finish(true);}
+    });
+    v.addEventListener("seeked",function(){finish(true);});
+    v.addEventListener("error",function(){finish(false);});
+    setTimeout(function(){finish(!!v.videoWidth);},6000);
+  }
   function sceneThumb(g,i){
     if(!g.scene)return "<span class=\"qgen-slot-empty\">Scene "+(i+1)+" khali — gallery se bhejo"+"</span>";
     if(g.scene.kind==="img")return "<img src=\""+esc(g.scene.url)+"\" alt=\"\">";
-    /* v291: video scene ka asal poster frame card mein dikhao, sirf naam
-       nahi — upload ke baad bhi, restore ke baad bhi (url/file dono se).
-       Alag <video> hai, scene.el preview render ke liye waisa hi rehta hai. */
-    var u=g.scene.url;
-    if(!u&&g.scene.file){try{u=g.scene.url=URL.createObjectURL(g.scene.file);}catch(e){}}
-    if(u)return "<video src=\""+esc(u)+"\" muted playsinline preload=\"metadata\" draggable=\"false\" title=\""+esc(g.scene.name||"video")+" — click karo, play hoga\"></video>"+
-      "<span class=\"qgen-thumb-play\"><span>▶</span></span><span class=\"qgen-thumb-dur\" hidden></span>";
-    return "<span class=\"qgen-slot-empty\">🎬 "+esc(g.scene.name||"video")+"</span>";
+    queueScenePoster(g.scene);
+    var dur="";
+    if(g.scene.dur){var ds=Math.round(g.scene.dur);dur="<span class=\"qgen-thumb-dur\">"+Math.floor(ds/60)+":"+("0"+(ds%60)).slice(-2)+"</span>";}
+    if(g.scene.poster)return "<img src=\""+g.scene.poster+"\" alt=\"\" draggable=\"false\" title=\""+esc(g.scene.name||"video")+" — click karo, play hoga\">"+
+      "<span class=\"qgen-thumb-play\"><span>▶</span></span>"+dur;
+    return "<span class=\"qgen-slot-empty\">"+esc(g.scene.name||"video")+"</span>"+
+      "<span class=\"qgen-thumb-play\"><span>▶</span></span>"+dur;
   }
   function paintScenes(){
     var box=$("qgenScenes");if(!box)return;
@@ -15504,6 +15551,7 @@ requestAnimationFrame(updateSsScroll);
       d.className="qgen-scene";d.draggable=true;d.dataset.i=i;
       d.innerHTML="<span class=\"qgen-num\" title=\"Pakad kar kheenchna — order badlo\">"+(i+1)+"</span><div class=\"qgen-scene-thumb\">"+sceneThumb(g,i)+"</div>"+
         "<div class=\"qgen-scene-meta\"><b>Scene "+(i+1)+"</b><span>"+fmtT(g.start)+" – "+fmtT(g.end)+" · "+esc(g.key?g.key.text:"")+"</span>"+
+        (g.scene&&g.scene.name?"<span class=\"qgen-scene-name\">"+esc(g.scene.name)+"</span>":"")+
         "<label class=\"qgen-filebtn\">Gallery se scene bhejo<input type=\"file\" accept=\"image/*,video/*\" hidden></label>"+
         "<span class=\"qgen-moves\"><button type=\"button\" data-mv=\"-1\" title=\"Pehle\">◀</button><button type=\"button\" data-mv=\"1\" title=\"Baad mein\">▶</button></span>"+
         "<div class=\"qgen-anim\"><span>Animation:</span>"+["none","fade","slide","zoom"].map(function(a){var lbl=a==="none"?"None":a==="fade"?"Fade In":a==="slide"?"Slide":"Zoom";var on=g.scene&&((g.scene.anim||"fade")===a);return "<button type=\"button\" data-anim=\""+a+"\" class=\""+(on?"on":"")+"\""+(g.scene?"":" disabled")+">"+lbl+"</button>";}).join("")+"</div></div>";
@@ -15525,7 +15573,7 @@ requestAnimationFrame(updateSsScroll);
         b.addEventListener("click",function(){
           if(!g.scene)return;
           g.scene.anim=b.dataset.anim;
-          paintScenes();
+          d.querySelectorAll(".qgen-anim [data-anim]").forEach(function(x){x.classList.toggle("on",x===b);});
         });
       });
       d.addEventListener("dragstart",function(e){e.dataTransfer.setData("text/plain",String(i));d.classList.add("drag");});
@@ -15546,32 +15594,34 @@ requestAnimationFrame(updateSsScroll);
          0.1s wala), duration chip, click par play/pause. Ek waqt mein
          sirf aik thumbnail chale, baaqi ruk jayen. */
       var thumb=d.querySelector(".qgen-scene-thumb");
-      var tvid=thumb?thumb.querySelector("video"):null;
-      if(thumb&&tvid){
+      if(thumb&&g.scene&&g.scene.kind==="video"){
         thumb.classList.add("has-video");
-        tvid.addEventListener("loadedmetadata",function(){
-          var dur=thumb.querySelector(".qgen-thumb-dur");
-          if(dur&&isFinite(tvid.duration)&&tvid.duration>0){
-            var ds=Math.round(tvid.duration);
-            dur.textContent=Math.floor(ds/60)+":"+("0"+(ds%60)).slice(-2);
-            dur.hidden=false;
-          }
-          if(tvid.paused&&tvid.currentTime===0&&tvid.duration>0.3){
-            try{tvid.currentTime=0.1;}catch(e){}
-          }
-        });
-        tvid.addEventListener("play",function(){thumb.classList.add("playing");});
-        tvid.addEventListener("pause",function(){thumb.classList.remove("playing");});
-        tvid.addEventListener("ended",function(){thumb.classList.remove("playing");});
         thumb.addEventListener("dragstart",function(e){e.preventDefault();e.stopPropagation();});
         thumb.addEventListener("click",function(e){
           e.preventDefault();e.stopPropagation();
-          if(tvid.paused){
-            box.querySelectorAll(".qgen-scene-thumb video").forEach(function(v){if(v!==tvid&&!v.paused)v.pause();});
-            var pr=tvid.play();if(pr&&pr.catch)pr.catch(function(){});
-          }else{
-            tvid.pause();
+          var tvid=thumb.querySelector("video");
+          if(tvid){
+            if(tvid.paused){var pr=tvid.play();if(pr&&pr.catch)pr.catch(function(){});}
+            else tvid.pause();
+            return;
           }
+          /* doosri card ka video band + hatao — ek waqt mein aik decoder */
+          box.querySelectorAll(".qgen-scene-thumb video").forEach(function(v){
+            try{v.pause();v.removeAttribute("src");v.load();}catch(x){}
+            var t2=v.closest(".qgen-scene-thumb");if(t2)t2.classList.remove("playing");
+            v.remove();
+          });
+          var u=g.scene.url;
+          if(!u&&g.scene.file){try{u=g.scene.url=URL.createObjectURL(g.scene.file);}catch(x){}}
+          if(!u)return;
+          tvid=document.createElement("video");
+          tvid.src=u;tvid.muted=true;tvid.playsInline=true;tvid.preload="auto";
+          tvid.setAttribute("draggable","false");
+          tvid.addEventListener("play",function(){thumb.classList.add("playing");});
+          tvid.addEventListener("pause",function(){thumb.classList.remove("playing");});
+          tvid.addEventListener("ended",function(){thumb.classList.remove("playing");});
+          thumb.insertBefore(tvid,thumb.firstChild);
+          var pr2=tvid.play();if(pr2&&pr2.catch)pr2.catch(function(){});
         });
       }
       box.appendChild(d);
@@ -15637,9 +15687,10 @@ requestAnimationFrame(updateSsScroll);
     var url=URL.createObjectURL(f);
     if(f.type.indexOf("video")===0){
       var v=document.createElement("video");
-      v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
-      v.addEventListener("loadeddata",function(){
-        Q.pool.push({kind:"video",el:v,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade"});
+      v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
+      v.addEventListener("loadedmetadata",function(){
+        var sc={kind:"video",el:v,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade",dur:isFinite(v.duration)?v.duration:0};
+        Q.pool.push(sc);queueScenePoster(sc);
         paintSceneNeed();
       });
     }else{
@@ -15678,8 +15729,17 @@ requestAnimationFrame(updateSsScroll);
     });
     /* v62: bulk mein pehli slot upload hote hi preview — baaki slots dobara preview na chalayen; 8s mein flag saaf */
     Q.autoPreviewSlot=plan.length?plan[0].slot:-2;
-    setTimeout(function(){Q.autoPreviewSlot=null;},8000);
-    plan.forEach(function(p){addSceneFile(p.file,p.slot);});
+    if(plan.length>1)Q._noAutoPlay=true;
+    setTimeout(function(){Q.autoPreviewSlot=null;Q._noAutoPlay=false;},8000);
+    /* v305: aik saath saari videos decode nahi — 2 aik waqt mein,
+       slot pehle se tay hai is liye order kabhi mix nahi hota */
+    var _bi=0,_active=0;
+    (function pumpBulk(){
+      while(_active<2&&_bi<plan.length){
+        var p=plan[_bi++];_active++;
+        addSceneFile(p.file,p.slot,function(){_active--;pumpBulk();});
+      }
+    })();
     /* zyada wali pool mein (slot wali pehle plan mein aa gayin) */
     var used=new Set(plan.map(function(p){return p.file;}));
     list.forEach(function(f){if(!used.has(f))addSceneToPool(f);});
@@ -15700,7 +15760,7 @@ requestAnimationFrame(updateSsScroll);
     Q.playFrom=g.start||0;
     try{Q.lastT=(g.start+g.end)/2;if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}catch(e){}
     try{var st=document.querySelector(".stage-wrap");if(st)st.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
-    try{var pb=$("qgenPlay");if(pb&&!Q.playing)pb.click();}catch(e){}
+    if(!Q._noAutoPlay)try{var pb=$("qgenPlay");if(pb&&!Q.playing)pb.click();}catch(e){}
   }
   /* v63: slider drag ke dauraan har oninput par poora 2MP redraw na karo —
      aik animation frame mein aik redraw (rAF coalescing), page kabhi lag nahi karta. */
@@ -15758,28 +15818,32 @@ requestAnimationFrame(updateSsScroll);
       if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
     });
   })();
-  function addSceneFile(f,slot){
+  function addSceneFile(f,slot,cb){
     var url=URL.createObjectURL(f);
     Q.groups[slot].loading=true;paintSceneStatus();
+    var done=false;
+    function finish(sc){
+      if(done)return;done=true;
+      Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
+      queueScenePoster(sc);
+      paintScenes();paintSceneNeed();
+      var ap=Q.autoPreviewSlot;
+      if(ap==null||ap===slot){qgenAutoPreview(slot);Q.autoPreviewSlot=-2;}
+      if(cb)cb();
+    }
     if(f.type.indexOf("video")===0){
       var v=document.createElement("video");
-      v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
-      v.addEventListener("loadeddata",function(){
-        var sc={kind:"video",el:v,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade"};
-        Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
-        paintScenes();paintSceneNeed();
-        var ap=Q.autoPreviewSlot;
-        if(ap==null||ap===slot){qgenAutoPreview(slot);Q.autoPreviewSlot=-2;}
-      });
+      /* v305: preload auto poori bari video buffer karta tha — metadata
+         kaafi hai, preview/export apna frame khud lete hain */
+      v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
+      var mk=function(){finish({kind:"video",el:v,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade",dur:isFinite(v.duration)?v.duration:0});};
+      v.addEventListener("loadedmetadata",mk);
+      v.addEventListener("error",mk);
+      setTimeout(mk,10000);
     }else{
       var im=new Image();
-      im.onload=function(){
-        var sc={kind:"img",el:im,url:url,file:f,name:f.name,color:sampleColor(im),anim:"fade"};
-        Q.groups[slot].scene=sc;Q.groups[slot].loading=false;Q.pool.push(sc);
-        paintScenes();paintSceneNeed();
-        var ap=Q.autoPreviewSlot;
-        if(ap==null||ap===slot){qgenAutoPreview(slot);Q.autoPreviewSlot=-2;}
-      };
+      im.onload=function(){finish({kind:"img",el:im,url:url,file:f,name:f.name,color:sampleColor(im),anim:"fade"});};
+      im.onerror=function(){finish({kind:"img",el:im,url:url,file:f,name:f.name,color:"#FFD400",anim:"fade"});};
       im.src=url;
     }
   }
@@ -16733,7 +16797,7 @@ requestAnimationFrame(updateSsScroll);
     function showSaved(){ind.style.opacity="1";clearTimeout(indT);indT=setTimeout(function(){ind.style.opacity="0"},1600);}
     window.acsShowSaved=showSaved;
     var lastFp="",timer=null,undoStack=[],saving=false,saveQueued=false,saveWarned=false;
-    var savedVoiceSig="",savedSceneSig="",restoring=false,qDbPromise=null;
+    var savedVoiceSig="",savedSceneSig="",savedSceneIds={},restoring=false,qDbPromise=null;
     function qIdb(){
       if(qDbPromise)return qDbPromise;
       qDbPromise=new Promise(function(res,rej){
@@ -16789,12 +16853,16 @@ requestAnimationFrame(updateSsScroll);
       var vs=voiceSig(),needVoice=vs!==savedVoiceSig,needScenes=sc.sig!==savedSceneSig;
       if(!needVoice&&!needScenes)return;
       var db=await qIdb(),tx=db.transaction(["scenes","voice"],"readwrite");
-      if(needScenes){var st=tx.objectStore("scenes");st.clear();
-        Object.keys(sc.files).forEach(function(id){st.put(sc.files[id],id);});}
+      if(needScenes){var st=tx.objectStore("scenes");
+        /* v305: har upload par saari bari videos dobara IDB mein nahi —
+           sirf nayi wali likho, hati hui delete karo */
+        Object.keys(sc.files).forEach(function(id){if(!savedSceneIds[id])st.put(sc.files[id],id);});
+        Object.keys(savedSceneIds).forEach(function(id){if(!sc.files[id])st.delete(id);});}
       if(needVoice){var vt=tx.objectStore("voice");
         if(Q.voice48)vt.put(voiceWavBlob(),"current");else vt.delete("current");}
       await txDone(tx);
       savedVoiceSig=vs;savedSceneSig=sc.sig;
+      if(needScenes){savedSceneIds={};Object.keys(sc.files).forEach(function(id){savedSceneIds[id]=1;});}
     }
     async function loadScenes(d){
       var made={};
@@ -16805,7 +16873,7 @@ requestAnimationFrame(updateSsScroll);
           if(made[m.id])return made[m.id];
           var file=all[m.id],url=URL.createObjectURL(file),el;
           if(m.kind==="img"){el=new Image();el.src=url;}
-          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";}
+          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.preload="metadata";}
           made[m.id]={kind:m.kind,el:el,url:url,file:file,name:m.name,color:m.color||"#FFD400",anim:m.anim||"fade",_saveId:m.id};
           return made[m.id];
         }
@@ -16815,14 +16883,15 @@ requestAnimationFrame(updateSsScroll);
           return make(m||{id:id,kind:(all[id]&&all[id].type&&all[id].type.indexOf("image")===0)?"img":"video",name:all[id]?all[id].name:id});
         }).filter(Boolean);
         if(!Q.pool.length)Q.pool=(Q.groups||[]).filter(function(g){return g.scene;}).map(function(g){return g.scene;});
-        savedSceneSig=collectScenes().sig;
+        var _cs=collectScenes();savedSceneSig=_cs.sig;
+        savedSceneIds={};Object.keys(_cs.files).forEach(function(id){savedSceneIds[id]=1;});
       }else{
         /* v284 purana draft: scene files group number se save thin */
         var old=await idbAll("scenes");
         (Q.groups||[]).forEach(function(g,i){var rec=old[i];if(!rec||!rec.file)return;
           var url=URL.createObjectURL(rec.file),el;
           if(rec.kind==="img"){el=new Image();el.src=url;}
-          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";}
+          else{el=document.createElement("video");el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.preload="metadata";}
           g.scene={kind:rec.kind,el:el,url:url,file:rec.file,name:rec.name,color:"#FFD400",anim:rec.anim||"fade"};});
         Q.pool=(Q.groups||[]).filter(function(g){return g.scene;}).map(function(g){return g.scene;});
       }
@@ -16866,7 +16935,7 @@ requestAnimationFrame(updateSsScroll);
         var d=snap();if(!hasWork(d))return;
         var fp=JSON.stringify(d,function(k,v){return k==="ts"?undefined:v;})+"|"+voiceSig();
         if(fp!==lastFp){if(lastFp&&d.words.length){undoStack.push(lastFp);if(undoStack.length>20)undoStack.shift();}
-          lastFp=fp;clearTimeout(timer);timer=setTimeout(save,700);}
+          lastFp=fp;clearTimeout(timer);timer=setTimeout(save,1500);}
       }catch(e){}
     },1200);
     window.addEventListener("pagehide",save);
@@ -20824,5 +20893,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v304 pehle wali splash screen wapas (min dikhai + share line + fade) + v303 naye artistic Roman Urdu caption styles + v302 Studio Dark design revert --></body>
+<!-- v305 upload hang fix: poster image cards, aik decoder, incremental auto-save, bulk order fixed + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
