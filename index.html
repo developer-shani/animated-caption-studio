@@ -3293,6 +3293,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
             </div>
             <div class="qgen-progress"><span id="qgenProgBar"></span></div>
             <div id="qgenProg"></div>
+            <div id="qgenSaveSlot"></div>
             <span class="qgen-hint">Offline: phone par 1080×1920 · 30fps · perfect quality, upload nahi. Cloud: server par render, phone free.</span>
           </div>
           <div class="qgen-status" id="qgenStatus"></div>
@@ -12898,6 +12899,23 @@ window.acsPresentExport=function(blob,name,label,opts){
       }
     }
   });
+  /* v306 SAVE FIX: Quran route par Studio wala step chhupa hota hai,
+     is liye save panel wahan dikhta hi nahi tha aur Quran GENERATE
+     chhupa hua anchor click karta tha — lambi render ke baad Android
+     us download ko rok deta tha, file device mein aati hi nahi thi.
+     Ab save panel Quran ke GENERATE ke neeche aa jata hai, bara
+     save/share button user ke apne tap se chalta hai. */
+  var _expBox=$("expResult");
+  if(_expBox&&!window._expHome)
+    window._expHome={parent:_expBox.parentNode,next:_expBox.nextSibling};
+  var _qSlot=$("qgenSaveSlot");
+  var _isQuranRoute=(document.body.getAttribute("data-route")==="quran");
+  if(_expBox&&_isQuranRoute&&_qSlot&&!showHist){
+    _qSlot.appendChild(_expBox);
+  }else if(_expBox&&window._expHome&&window._expHome.parent&&
+           _expBox.parentNode!==window._expHome.parent){
+    window._expHome.parent.insertBefore(_expBox,window._expHome.next);
+  }
   $("expResult").hidden=false;
   if(showHist){
     $("histResult").hidden=false;
@@ -17893,11 +17911,11 @@ requestAnimationFrame(updateSsScroll);
         try{
           var _blob=await qgenCloudGenerate();
           var _name="quran-reel-"+Q.surah+"-"+Q.from+(Q.to>Q.from?"-"+Q.to:"")+".mp4";
-          var _a=document.createElement("a");_a.href=URL.createObjectURL(_blob);_a.download=_name;_a.click();
-          setTimeout(function(){URL.revokeObjectURL(_a.href);},8000);
-          try{if(typeof acsRecordExport==="function")acsRecordExport(_blob,_name,"Quran reel (cloud)");}catch(e){}
-          setProg(1,"Ho gaya — "+_name+" ("+(_blob.size/1048576).toFixed(1)+" MB). Cloud par bani, download shuru ho gaya.");
-          setStatus("<b>Video ban gayi — "+esc(_name)+".</b> Cloud rendering: 1080×1920 · 30fps · H.264 + AAC. Phone par render nahi hua.");
+          /* v306: chhupa anchor download Android rok deta tha — ab
+             Studio wala save panel, bara button user ke tap se */
+          if(window.acsPresentExport)window.acsPresentExport(_blob,_name,"Quran reel (cloud)",{recordExport:true});
+          setProg(1,"Ho gaya — "+_name+" ("+(_blob.size/1048576).toFixed(1)+" MB). Neeche wala bara button dabao, video device mein save ho jayegi.");
+          setStatus("<b>Video ban gayi — "+esc(_name)+".</b> Neeche <b>bara save button</b> dabao — share sheet mein Files chuno, video device mein save ho jayegi.");
           if(Q.autoFlow){Q.autoFlow=false;qgenFlowStep(6);}
           Q.generating=false;btn.disabled=false;
           if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
@@ -18081,11 +18099,11 @@ requestAnimationFrame(updateSsScroll);
       var blob=new Blob([muxer.target.buffer],{type:"video/mp4"});
       if(blob.size<1024)throw new Error("MP4 khaali bana ("+blob.size+" bytes) — dobara try karo");
       var name="quran-reel-"+Q.surah+"-"+Q.from+(Q.to>Q.from?"-"+Q.to:"")+".mp4";
-      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
-      setTimeout(function(){URL.revokeObjectURL(a.href);},8000);
-      try{if(typeof acsRecordExport==="function")acsRecordExport(blob,name,"Quran reel (generator)");}catch(e){}
-      setProg(1,"Ho gaya — "+name+" ("+(blob.size/1048576).toFixed(1)+" MB). Download shuru ho gaya.");
-      setStatus("<b>Video ban gayi — "+esc(name)+".</b> 1080×1920 · 30fps · H.264 + AAC. <span class=\"qgen-hint\">Exact 60fps + CRF 16 + loudnorm −16 LUFS server version mein.</span>");
+      /* v306: chhupa anchor download Android rok deta tha — ab
+         Studio wala save panel, bara button user ke tap se */
+      if(window.acsPresentExport)window.acsPresentExport(blob,name,"Quran reel (generator)",{recordExport:true});
+      setProg(1,"Ho gaya — "+name+" ("+(blob.size/1048576).toFixed(1)+" MB). Neeche wala bara button dabao, video device mein save ho jayegi.");
+      setStatus("<b>Video ban gayi — "+esc(name)+".</b> Neeche <b>bara save button</b> dabao — share sheet mein Files chuno, video device mein save ho jayegi.");
       if(Q.autoFlow){Q.autoFlow=false;qgenFlowStep(6);}
     }catch(e){
       _refund();
@@ -20893,5 +20911,5 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v305 upload hang fix: poster image cards, aik decoder, incremental auto-save, bulk order fixed + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v306 save fix: Quran export save panel GENERATE ke neeche, bara save button + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
