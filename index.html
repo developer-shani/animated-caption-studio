@@ -1305,6 +1305,7 @@ body[data-route="quran"] #studioControls{display:none}
 .sale-bar .cd{margin-left:auto;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.28);border-radius:10px;padding:7px 12px}
 .plans{display:grid;gap:14px}
 @media(min-width:820px){.plans{grid-template-columns:repeat(3,1fr);align-items:stretch}}
+@media(max-width:819px){.plans .plan.pop{order:-1}}
 .plan{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column}
 .plan.pop{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .plan .tag{align-self:flex-start;background:var(--accent);color:#111;font-weight:900;font-size:12px;border-radius:999px;padding:5px 11px;margin-bottom:12px}
@@ -1477,6 +1478,7 @@ body[data-page="home"] .hero[data-page-sec="home"]{display:grid}
 .sheet input{color:var(--text)}
 /* Compare + Admin sirf owner email ke login par dikhte hain */
 body:not(.is-owner) [data-owner-only]{display:none!important}
+body:not(.is-owner):not(.is-lifetime) [data-lifetime-only]{display:none!important}
 .pub-login{background:#fff;color:#141812;font-weight:900;border:1px solid #d9ded2;padding:10px 16px;border-radius:999px;font-size:14px;min-height:44px}
 .rules-pre{background:#0d0d14;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre;color:#cfd2e0}
 @media(max-width:760px){.toolbar{flex-wrap:wrap}#topSample{display:none}}
@@ -1688,7 +1690,8 @@ body:not([data-page="studio"]) .plan .tag{background:linear-gradient(180deg,var(
   color:var(--on-amber);border-radius:2px;font-family:Oswald,sans-serif;font-weight:600;
   font-size:11px;letter-spacing:.2em;padding:7px 13px}
 .plan h3{font-family:Oswald,sans-serif;font-weight:500;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--text)}
-.plan .price{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:58px;line-height:1.05;color:var(--text)}
+.plan .price{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:58px;line-height:1.05;color:var(--text);white-space:nowrap}
+.plan .was{font-size:.42em}
 .plan.pop .price{color:var(--amber-hi)}
 body:not([data-page="studio"]) .plan .per{color:var(--muted)}
 body:not([data-page="studio"]) .plan ul{color:var(--muted);gap:12px}
@@ -2922,7 +2925,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/clips" data-owner-only data-route="clips"><span class="idx">10</span><span class="lbl2">Viral Clips</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/clips" data-lifetime-only data-route="clips"><span class="idx">10</span><span class="lbl2">Viral Clips</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
   <div class="sm-actions">
@@ -3012,7 +3015,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/clips" data-owner-only data-route="clips"><span class="idx">10</span><span class="lbl2">Viral Clips</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/clips" data-lifetime-only data-route="clips"><span class="idx">10</span><span class="lbl2">Viral Clips</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
   <div class="side-foot">
@@ -3393,7 +3396,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
           <div class="qgen-status" id="qgenStatus"></div>
         </div>
         <div class="clips-panel" id="clipsPanel">
-          <strong style="font-size:17px">Viral Clips — sirf admin</strong>
+          <strong style="font-size:17px">Viral Clips — Lifetime unlimited clipping</strong>
           <p class="note" style="margin:6px 0">YouTube link dalo, AI poori video — shuru, beech, aakhir — se 5 se 8 sab se viral hisse chune ga. Clip tap karo, oopar preview mein aa jayegi. Phir captions, style, size, position aur export — sab yahin.</p>
           <div class="clips-steps">
             <button type="button" data-clip-go="clipsPanel">1 Link</button>
@@ -3698,7 +3701,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
   <section class="land-sec" data-page-sec="earn" aria-label="Earn — 30% commission">
     <p class="chapter">Chapter 01 — Earn</p>
     <h2>Kam se kam 50,000–70,000 Rs per month kamao</h2>
-    <p class="lead">Lafzo ko apne doston aur audience ko share karo — jitna zyada promote karo, utna zyada kamao. Tumhare link ya code se jo bhi Basic, Pro ya Lifetime lega, us ki qeemat ka <b>30% commission</b> tumhara — aur har real referral par <b>+30 credits</b> bhi (1 video = 5 credits).</p>
+    <p class="lead">Lafzo ko apne doston aur audience ko share karo — jitna zyada promote karo, utna zyada kamao. Tumhare link ya code se jo bhi Creator ya Lifetime lega, us ki qeemat ka <b>30% commission</b> tumhara — aur har real referral par <b>+30 credits</b> bhi (1 video = 5 credits).</p>
     <div class="hero-cta" style="margin:0 0 26px"><a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:14px 26px;font-weight:900">Join karo — free video banao</a></div>
     <div class="earn-hero-num" aria-hidden="true">30%</div>
     <div class="how" style="margin-top:18px">
@@ -3735,9 +3738,8 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <table class="comm-table">
       <thead><tr><th>Plan</th><th>Qeemat</th><th>Tumhara 30%</th></tr></thead>
       <tbody>
-        <tr><td>Basic</td><td>Rs 499 / month</td><td><b>Rs 150</b></td></tr>
-        <tr><td>Pro</td><td>Rs 999 / 3 months — pehle 100 users ke liye offer (pehle Rs 1,499)</td><td><b>Rs 300</b></td></tr>
-        <tr><td>Lifetime</td><td>Rs 2,900 aik dafa — offer chal rahi hai (pehle Rs 4,999)</td><td><b>Rs 870</b></td></tr>
+        <tr><td>Creator</td><td>Rs 2,900 / 12 months</td><td><b>Rs 870</b></td></tr>
+        <tr><td>Lifetime</td><td>Rs 4,800 aik dafa — phir kabhi payment nahi</td><td><b>Rs 1,440</b></td></tr>
       </tbody>
     </table>
     <p class="note" style="margin-top:12px">Is ke ilawa: tumhare code se register karne wale dost ko <b>+5 bonus credits</b> milte hain, aur jab wo apni pehli video generate karta hai to tumhe <b>+30 credits</b> unlock hote hain. Tumhara coupon koi successfully use kare to coupon owner ko bhi <b>+5 credits</b> milte hain.</p>
@@ -3810,8 +3812,8 @@ body[data-route="quran"] #qgenLayers{display:flex}
   <section class="land-sec" data-page-sec="pricing" id="pricing" aria-label="Plans">
     <p class="chapter">Chapter 01 — Pricing</p>
     <h2>Pricing — seedhi si</h2>
-    <p class="lead"><b>1 video = 5 credits.</b> Signup par <b>25 credits free</b> — 5 free videos. Us ke baad doston ko refer karke credits kamao, ya plan le lo.</p>
-    <div class="plans plans4">
+    <p class="lead"><b>Sirf 3 plan, koi confusion nahi.</b> Free se shuru karo — signup par <b>25 credits free</b> (5 videos). Zyada videos chahiyein to Creator, aur credits ki tension hamesha ke liye khatam karni hai to Lifetime. <b>1 video = 5 credits.</b></p>
+    <div class="plans">
       <div class="plan">
         <h3>Free</h3>
         <div class="price">Rs 0</div>
@@ -3822,55 +3824,45 @@ body[data-route="quran"] #qgenLayers{display:flex}
           <li>Saare <b>99 caption styles</b>, koi watermark nahi</li>
           <li><b>Referral earning on</b> — dost laao, +30 credits kamao</li>
         </ul>
-        <p class="earn-line">Tumhare link se koi Basic, Pro ya Lifetime le to <b>30% commission</b> tumhara — Free plan par bhi.</p>
+        <p class="earn-line">Tumhare link se koi Creator ya Lifetime le to <b>30% commission</b> tumhara — Free plan par bhi.</p>
         <a class="btn" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Free shuru karo</a>
       </div>
-      <div class="plan">
-        <h3>Basic</h3>
-        <div class="price">Rs 499</div>
-        <div class="per">har month</div>
-        <div class="per-credit">100 credits = 20 videos</div>
-        <ul>
-          <li><b>100 credits</b> har month (= 20 videos)</li>
-          <li>Saare <b>99 caption styles</b></li>
-          <li>HD 1080p export, koi watermark nahi</li>
-        </ul>
-        <p class="earn-line">Share karo to har Basic sale par <b>Rs 150 commission</b> (30%).</p>
-        <button class="btn buy-plan" type="button" data-plan="Basic" data-amount="499" data-months="1" data-credits="100">Basic lo — Rs 499</button>
-      </div>
       <div class="plan pop">
-        <span class="tag">MOST POPULAR</span>
-        <h3>Pro</h3>
-        <div class="price">Rs 999 <span class="was">Rs 1,499</span></div>
-        <div class="per">3 months ke liye — pehle 100 users ke liye offer</div>
-        <div class="per-credit">500 credits = 100 videos</div>
+        <span class="tag best">BEST VALUE — SAB SE ZYADA FAIDA</span>
+        <h3>Lifetime</h3>
+        <div class="price">Rs 4,800 <span class="was">Rs 9,999</span></div>
+        <div class="per">aik dafa — Rs 5,199 ki bachat, phir kabhi payment nahi</div>
+        <div class="per-credit">Har month 500 credits khud bhar jayenge = 100 videos har month, hamesha</div>
         <ul>
-          <li><b>500 credits</b> (= 100 videos)</li>
-          <li>Saare <b>99 caption styles</b>, HD 1080p export</li>
+          <li><b>Credits ki tension khatam</b> — har month 500 credits (= 100 videos) khud refill, zindagi bhar</li>
+          <li><b>Clipping unlimited</b> — Viral Clips se jitne clips chaho nikalo, sirf Lifetime mein</li>
+          <li><b>Video export unlimited</b> — export par alag credits nahi, jitni videos banao sab export karo</li>
+          <li>Creator se sirf <b>Rs 1,900 zyada</b> mein plan kabhi khatam nahi hoga</li>
+          <li>Saare <b>99 caption styles</b>, HD 1080p export, koi watermark nahi</li>
           <li class="soon">Quran video automation <span class="soon-badge">Coming Soon</span></li>
           <li class="soon">Motivational video automation <span class="soon-badge">Coming Soon</span></li>
+          <li>Saari <b>aane wali features</b> bhi hamesha ke liye shaamil — sirf Lifetime mein</li>
         </ul>
-        <p class="earn-line">Share karo to har Pro sale par <b>Rs 300 commission</b> (30%).</p>
-        <button class="btn primary buy-plan" type="button" data-plan="Pro" data-amount="999" data-months="3" data-credits="500">Pro lo — Rs 999</button>
+        <p class="earn-line">Share karo to har Lifetime sale par <b>Rs 1,440 commission</b> (30%).</p>
+        <button class="btn primary buy-plan" type="button" data-plan="Lifetime" data-amount="4800" data-months="1200" data-credits="500">Lifetime lo — Rs 4,800</button>
       </div>
       <div class="plan">
-        <span class="tag best">BEST VALUE</span>
-        <h3>Lifetime</h3>
+        <h3>Creator</h3>
         <div class="price">Rs 2,900 <span class="was">Rs 4,999</span></div>
-        <div class="per">aik dafa — offer chal rahi hai, phir kabhi payment nahi</div>
-        <div class="per-credit">1000 credits = 200 videos</div>
+        <div class="per">12 months ke liye — aik dafa payment, Rs 2,099 ki bachat</div>
+        <div class="per-credit">Har month 100 credits = 20 videos · saal mein 240 videos</div>
         <ul>
-          <li><b>1000 credits</b> (= 200 videos)</li>
-          <li>Pro ki <b>saari cheezein</b>, hamesha ke liye</li>
+          <li>Har month <b>100 credits khud refill</b> (= 20 videos)</li>
+          <li>Saare <b>99 caption styles</b>, HD 1080p export, koi watermark nahi</li>
           <li class="soon">Quran video automation <span class="soon-badge">Coming Soon</span></li>
           <li class="soon">Motivational video automation <span class="soon-badge">Coming Soon</span></li>
-          <li>Saari <b>Coming Soon features</b> bhi hamesha ke liye shaamil</li>
+          <li>12 month baad plan khatam — phir dobara lena hoga</li>
         </ul>
-        <p class="earn-line">Share karo to har Lifetime sale par <b>Rs 870 commission</b> (30%).</p>
-        <button class="btn buy-plan" type="button" data-plan="Lifetime" data-amount="2900" data-months="1200" data-credits="1000">Lifetime lo — Rs 2,900</button>
+        <p class="earn-line">Share karo to har Creator sale par <b>Rs 870 commission</b> (30%).</p>
+        <button class="btn buy-plan" type="button" data-plan="Creator" data-amount="2900" data-months="12" data-credits="100">Creator lo — Rs 2,900</button>
       </div>
     </div>
-    <p class="note" style="margin-top:16px">Payment JazzCash, UBL ya Binance se karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin bhejo — admin approve karega aur plan on ho jayega. Basic ke 100 credits har month refill hote hain jab tak plan active hai; Pro ke 500 credits 3 months ke liye aur Lifetime ke 1000 credits aik dafa milte hain.</p>
+    <p class="note" style="margin-top:16px">Payment JazzCash, UBL ya Binance se karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin bhejo — admin approve karega aur plan on ho jayega. Creator mein har month 100 credits refill hote hain (12 months). Lifetime mein har month 500 credits khud bhar jate hain, hamesha ke liye — dobara payment kabhi nahi.</p>
   </section>
 
   <section class="land-sec" data-page-sec="pricing" aria-label="Free credits">
@@ -3880,7 +3872,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <div class="earn">
       <div class="how-card"><div class="n">25</div><h3>Free plan</h3><p>Signup par 25 credits free — 5 free videos. Purane (existing) users ko bhi launch grant mein 25 credits mile, aik dafa har account par.</p></div>
       <div class="how-card"><div class="n">+30</div><h3>Dost ko refer karo</h3><p>Tumhare link ya code se dost register kare aur pehli video generate kare to tumhe +30 credits unlock honge — aur dost ko code lagane par +5 bonus credits. Tumhara coupon koi use kare to tumhe +5 credits bhi.</p></div>
-      <div class="how-card"><div class="n">30%</div><h3>Commission kamao</h3><p>Tumhare link se jo bhi Basic (Rs 150), Pro (Rs 300) ya Lifetime (Rs 870) lega, us ki qeemat ka 30% tumhara. <a href="#/earn" style="color:#e2a63d;font-weight:700;text-decoration:none">Earn page kholo</a></p></div>
+      <div class="how-card"><div class="n">30%</div><h3>Commission kamao</h3><p>Tumhare link se jo bhi Creator (Rs 870) ya Lifetime (Rs 1,440) lega, us ki qeemat ka 30% tumhara. <a href="#/earn" style="color:#e2a63d;font-weight:700;text-decoration:none">Earn page kholo</a></p></div>
     </div>
     <div class="hero-cta"><button class="btn primary" id="earnOpen" type="button">Mere credits kholo</button></div>
   </section>
@@ -3889,12 +3881,12 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <p class="chapter">Chapter 01 — Sawal jawab</p>
     <h2>Aksar sawal</h2>
     <p class="lead">Free captions generator — signup par 25 credits free (1 video = 5 credits).</p>
-    <details><summary>Kya ye Roman Urdu captions generator waqai free hai?</summary><p>Haan. Signup par 25 credits free milte hain — 1 video = 5 credits, yani 5 free videos. Us ke baad doston ko refer karke credits kama sakte ho (har real referral par +30 credits, coupon owner ko +5), ya Basic, Pro ya Lifetime plan le sakte ho.</p></details>
-    <details><summary>Watermark aayega?</summary><p>Nahi. Export ki hui video par koi watermark nahi hota — free ho ya Pro.</p></details>
+    <details><summary>Kya ye Roman Urdu captions generator waqai free hai?</summary><p>Haan. Signup par 25 credits free milte hain — 1 video = 5 credits, yani 5 free videos. Us ke baad doston ko refer karke credits kama sakte ho (har real referral par +30 credits, coupon owner ko +5), ya Creator ya Lifetime plan le sakte ho.</p></details>
+    <details><summary>Watermark aayega?</summary><p>Nahi. Export ki hui video par koi watermark nahi hota — Free ho, Creator ho ya Lifetime.</p></details>
     <details><summary>Kaun kaun si languages supported hain?</summary><p>All languages supported. Default Auto-detect hai — jo language video mein boli hai, captions usi mein bante hain. Urdu/Hindi par captions Roman mein aate hain, aur Urdu script (Nastaliq), Roman Urdu, Hindi Roman aur English ke alag options bhi hain.</p></details>
     <details><summary>Account banana lazmi hai?</summary><p>Haan, captions banane aur export karne ke liye login lazmi hai. Signup par 25 credits free milte hain, aur credits, coupon aur earning tumhare account mein mehfooz rehte hain.</p></details>
-    <details><summary>Plan kaise milega?</summary><p>Plan chuno (Basic Rs 499/month, Pro Rs 999 / 3 months — pehle 100 users ke liye offer, Lifetime Rs 2,900 aik dafa — offer chal rahi hai), JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur plan ke credits tumhare account mein aa jayenge.</p></details>
-    <details><summary>Share karke paisay kaise kamaon?</summary><p>Har account ko apna referral link aur code milta hai. Tumhare link se jo bhi paid plan lega, us ki qeemat ka 30% commission tumhara hoga — Basic par Rs 150, Pro par Rs 300, Lifetime par Rs 870. Detail Earn page par hai.</p></details>
+    <details><summary>Plan kaise milega?</summary><p>Plan chuno (Creator Rs 2,900 / 12 months, har month 100 credits — ya Lifetime Rs 4,800 aik dafa, har month 500 credits hamesha ke liye), JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur plan tumhare account mein on ho jayega.</p></details>
+    <details><summary>Share karke paisay kaise kamaon?</summary><p>Har account ko apna referral link aur code milta hai. Tumhare link se jo bhi paid plan lega, us ki qeemat ka 30% commission tumhara hoga — Creator par Rs 870, Lifetime par Rs 1,440. Detail Earn page par hai.</p></details>
   </section>
 
   <section class="land-sec" data-page-sec="guides" aria-label="Guides">
@@ -3936,7 +3928,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Lambi video par captions atakna theek kiya</b><p>Ab lambi video hisso mein analyze hoti hai, progress asal dikhta hai aur screen 94% par atki nahi rehti.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Fake account protection</b><p>Ab ghalat WhatsApp number aur temporary email signup par hi ruk jata hai, aur shak wale accounts ko free credits nahi milte. Asal users ke liye sab waisa hi hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag new">NAYA</span><div><b>Ye Updates page + bug report</b><p>Ab har fix yahan date ke saath dikhega, aur tum apna masla yahin se report kar sakte ho.</p></div></div>
-    <div class="upd-item"><span class="upd-tag offer">OFFER</span><div><b>Pro Rs 999 (pehle 100 users) · Lifetime Rs 2,900</b><p>Offer chal rahi hai — Pricing page par detail hai.</p></div></div>
+    <div class="upd-item"><span class="upd-tag offer">OFFER</span><div><b>Creator Rs 2,900 / 12 months · Lifetime Rs 4,800 aik dafa</b><p>Sirf 3 plan: Free, Creator aur Lifetime. Pricing page par detail hai.</p></div></div>
     <div class="upd-item"><span class="upd-tag fix">FIX</span><div><b>Credits khatam hon to saaf rasta</b><p>Credits kam hon to ab doston ko invite karke free credits kamane ka option aur apna coupon copy karne ka button wahin mil jata hai.</p></div></div>
 
     <h3 class="upd-date">11 December 2026</h3>
@@ -3990,7 +3982,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
       <tr><td><b>VEED</b></td><td>Creator takreeban $12–12.25/month (yearly)*</td><td>Har searched kaam ke liye alag free tool page — organic search is ka #1 channel hai (50.5%).</td></tr>
       <tr><td><b>CapCut</b></td><td>Pro $19.99/month*</td><td>Scale: 700M monthly users ka dawa, template pages ki bharmar. Chhoti site is se muqabla nahi kar sakti.</td></tr>
       <tr><td><b>Captions</b></td><td>Max $29.99/month</td><td>Brand hi generic lafz hai — “captions” aur “ai caption generator” par #1, press links ke saath.</td></tr>
-      <tr><td><b>Lafzo (ye)</b></td><td>Basic Rs 499/month · Pro Rs 999 / 3 months (pehle 100 users offer) · Lifetime Rs 2,900 aik dafa (offer)</td><td>Roman Urdu + Urdu script, 99 styles, signup par 25 credits free, koi watermark nahi.</td></tr>
+      <tr><td><b>Lafzo (ye)</b></td><td>Free 25 credits · Creator Rs 2,900 / 12 months · Lifetime Rs 4,800 aik dafa</td><td>Roman Urdu + Urdu script, 99 styles, signup par 25 credits free, koi watermark nahi.</td></tr>
       </tbody></table>
       <p class="src">* VEED ki pricing page 10 Dec 2026 ko live render nahi hui, is liye ye figure third-party trackers se hai. CapCut khud kehta hai prices “for reference only” hain aur region/platform se badalte hain. Traffic/authority numbers bhi third-party estimates hain, Google data nahi.</p>
       <p class="src">Sources: <a href="https://zapcap.ai/pricing/" target="_blank" rel="noopener">zapcap.ai/pricing</a> · <a href="https://www.submagic.co/pricing" target="_blank" rel="noopener">submagic.co/pricing</a> · <a href="https://www.veed.io/pricing" target="_blank" rel="noopener">veed.io/pricing</a> · <a href="https://www.capcut.com/pricing" target="_blank" rel="noopener">capcut.com/pricing</a> · <a href="https://captions.ai/pricing" target="_blank" rel="noopener">captions.ai/pricing</a></p>
@@ -4137,7 +4129,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
 </div>
 
 <div class="share-prompt" id="sharePrompt" role="status" aria-live="polite" hidden>
-  <p><b>Share karo aur commission kamao</b> — tumhare link se jo Basic, Pro ya Lifetime lega, us ka 30% tumhara. Dost pehli video generate kare to +30 credits bhi.</p>
+  <p><b>Share karo aur commission kamao</b> — tumhare link se jo Creator ya Lifetime lega, us ka 30% tumhara. Dost pehli video generate kare to +30 credits bhi.</p>
   <div class="g-row">
     <button class="btn primary" id="sharePromptBtn" type="button">Apna link share karo</button>
     <a class="btn" href="#/earn" id="sharePromptEarn" style="text-decoration:none;display:inline-flex;align-items:center">Earn page dekho</a>
@@ -4145,7 +4137,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
   </div>
 </div>
 <div class="credit-empty" id="creditEmpty" role="alert" hidden>
-  <p><b>Credits khatam ho gaye hain — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account banayen aur aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo: Basic Rs 499, Pro Rs 999 (pehle 100 users ke liye), Lifetime Rs 2,900 offer.</p>
+  <p><b>Credits khatam ho gaye hain — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account banayen aur aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo: Creator Rs 2,900 (12 months) ya Lifetime Rs 4,800 aik dafa — phir kabhi payment nahi.</p>
   <div class="g-row">
     <a class="btn primary" href="#/pricing" id="creditEmptyPlans" style="text-decoration:none;display:inline-flex;align-items:center">Plans dekho</a>
     <a class="btn" href="#/earn" id="creditEmptyEarn" style="text-decoration:none;display:inline-flex;align-items:center">Refer karke kamao</a>
@@ -4154,7 +4146,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
   </div>
 </div>
 <div class="credit-empty" id="creditLow" role="status" aria-live="polite" hidden>
-  <p><b>Credits kam reh gaye hain (sirf <span id="creditLowN">10</span>) — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account bana kar aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo: Basic Rs 499, Pro Rs 999 (pehle 100 users ke liye), Lifetime Rs 2,900 offer.</p>
+  <p><b>Credits kam reh gaye hain (sirf <span id="creditLowN">10</span>) — ghabrane ki zaroorat nahi hai.</b> Doston ko invite karo: wo account bana kar aap ka coupon code lagayen to aap ko free credits mil jayen ge — har dost ki pehli video par +30 credits, coupon use par +5 credits. Abhi hamari offer bhi chal rahi hai, plans par bhi faida utha lo: Creator Rs 2,900 (12 months) ya Lifetime Rs 4,800 aik dafa — phir kabhi payment nahi.</p>
   <div class="g-row">
     <a class="btn primary" href="#/earn" id="creditLowEarn" style="text-decoration:none;display:inline-flex;align-items:center">Refer karke kamao</a>
     <button class="btn" id="creditLowCode" type="button">Mera code copy karo</button>
@@ -4265,7 +4257,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
 
       <div class="g-block">
         <h4>Dost ko refer karo — +30 credits, 30% commission</h4>
-        <p>Apna link ya code doston ko bhejo. Dost register karke pehli video generate kare to tumhe <b>+30 credits</b> unlock honge aur code lagane wale dost ko <b>+5 bonus credits</b>. Tumhare link se koi Basic, Pro ya Lifetime le to qeemat ka <b>30% commission</b> tumhara.</p>
+        <p>Apna link ya code doston ko bhejo. Dost register karke pehli video generate kare to tumhe <b>+30 credits</b> unlock honge aur code lagane wale dost ko <b>+5 bonus credits</b>. Tumhare link se koi Creator ya Lifetime le to qeemat ka <b>30% commission</b> tumhara.</p>
         <div class="link-row">
           <span class="link-box" id="myLink">—</span>
           <button class="btn primary" id="copyLink" type="button">Link copy karo</button>
@@ -4291,7 +4283,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
 
       <div class="g-block">
         <h4>Ya plan le lo</h4>
-        <p>Basic Rs 499/month (100 credits = 20 videos) · Pro Rs 999 / 3 months, pehle 100 users ke liye offer (500 credits = 100 videos) · Lifetime Rs 2,900 aik dafa, offer chal rahi hai (1000 credits = 200 videos).</p>
+        <p>Creator Rs 2,900 / 12 months (har month 100 credits = 20 videos) · Lifetime Rs 4,800 aik dafa (har month 500 credits = 100 videos, hamesha ke liye).</p>
         <div class="g-row">
           <button class="btn primary" id="growToPricing" type="button">Plans dekho</button>
           <button class="btn" id="growToEarn" type="button">Earn page — 30% commission</button>
@@ -4305,7 +4297,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
 <div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true" aria-label="Plan payment">
   <div class="sheet grow-sheet">
     <div class="sheet-head">
-      <div><h3 id="payTitle">Plan lo</h3><p>Payment karo, phir screenshot yahin bhejo. Admin approve karega aur plan ke credits tumhare account mein aa jayenge.</p></div>
+      <div><h3 id="payTitle">Plan lo</h3><p>Payment karo, phir screenshot yahin bhejo. Admin approve karega aur plan tumhare account mein on ho jayega.</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="payClose" aria-label="Band karo">✕</button>
     </div>
@@ -4468,7 +4460,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
         </div>
         <div class="status" id="adminDashStatus"></div>
         <div class="status"><b>Running cost (sirf admin):</b> Fast model takreeban <b>$0.20 / hour</b> hai (batch rate, Nov 2026) — yani 1 minute ki video takreeban $0.0033, 10 minute takreeban $0.033. Free model ki cost $0 hai, wo phone par chalta hai. Ye rate secondary sources se hai jo official pricing quote karte hain; official page research mein direct nahi khula, is liye bara budget rakhne se pehle confirm kar lena. App ke andar credits se chalana is se kahin mehnga parta hai.</div>
-        <div class="status"><b>Credit economy:</b> 1 video = 5 credits · Free signup 25 credits · launch grant 25 credits aik dafa har existing account ko · Basic Rs 499/month 100 credits · Pro Rs 999 / 3 months 500 credits (pehle 100 users offer, pehle Rs 1,499) · Lifetime Rs 2,900 aik dafa 1000 credits (offer, pehle Rs 4,999) · referral +30 credits (code wale dost ko +5, verified real user + pehli video generate) · coupon owner +5 har successful use par · affiliate commission 30% (Basic Rs 150 · Pro Rs 300 · Lifetime Rs 870). Owner account unlimited hai.</div>
+        <div class="status"><b>Credit economy:</b> 1 video = 5 credits · Free signup 25 credits · launch grant 25 credits aik dafa har existing account ko · Creator Rs 2,900 / 12 months, har month 100 credits refill · Lifetime Rs 4,800 aik dafa, har month 500 credits tak top-up hamesha ke liye (cost had: 100 videos/month) · referral +30 credits (code wale dost ko +5, verified real user + pehli video generate) · coupon owner +5 har successful use par · affiliate commission 30% (Creator Rs 870 · Lifetime Rs 1,440). Owner account unlimited hai.</div>
         <div class="admin-actions">
           <button class="btn" id="admOpenHistory">Projects / History kholo</button>
           <button class="btn" id="admBackup">Settings backup download karo (JSON)</button>
@@ -4640,7 +4632,7 @@ match /acs_bug_reports/{id} {
         <div class="status" id="admGrowthStatus"></div>
         <div class="admin-actions">
           <button class="btn" id="admAddCredits">+5 credits do (1 video)</button>
-          <button class="btn" id="admPro3">Pro 3 months + 500 credits on karo</button>
+          <button class="btn" id="admPro3">Creator 12 months + 100 credits on karo</button>
           <button class="btn" id="admProOff">Plan off karo</button>
           <div class="g-row"><input type="text" id="admChannelUrl" placeholder="Channel link (follow button ke liye)" aria-label="Channel link"><button class="btn" id="admChannel">Save</button></div>
           <div class="g-row"><input type="date" id="admSaleDate" aria-label="Sale ki aakhri tareekh" style="flex:1;min-width:170px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px"><button class="btn" id="admSale">Sale tareekh set karo</button></div>
@@ -18714,9 +18706,8 @@ requestAnimationFrame(updateSsScroll);
   var VIDEO_CREDITS=5,SIGNUP_CREDITS=25,LAUNCH_GRANT=25,REFERRAL_CREDITS=30,REF_BONUS=5,COUPON_CREDITS=5;
   window.ACS_ECONOMY={videoCredits:VIDEO_CREDITS,signup:SIGNUP_CREDITS,launchGrant:LAUNCH_GRANT,
     referral:REFERRAL_CREDITS,refBonus:REF_BONUS,coupon:COUPON_CREDITS,commissionPct:30,
-    plans:{Basic:{amount:499,months:1,credits:100,commission:150},
-      Pro:{amount:999,months:3,credits:500,commission:300},
-      Lifetime:{amount:2900,months:1200,credits:1000,commission:870}}};
+    plans:{Creator:{amount:2900,months:12,credits:100,monthlyCredits:100,commission:870},
+      Lifetime:{amount:4800,months:1200,credits:500,monthlyCredits:500,commission:1440}}};
   var GKEY="acs_growth_v1",OKEY="acs_orders_v1",NKEY="acs_numbers_v1",PKEY="acs_promos_v1";
   function deviceId(){
     var d=lsGet("acs_device_id");
@@ -18742,7 +18733,7 @@ requestAnimationFrame(updateSsScroll);
   };
   function loadG(){
     try{var g=JSON.parse(lsGet(GKEY)||"null");if(g&&typeof g==="object")return g}catch(e){}
-    return {videos:0,exports:0,credits:0,quranCredits:0,quranTeam:false,planUntil:0,plan:"Free",planCredits:0,creditMonth:"",
+    return {videos:0,exports:0,credits:0,quranCredits:0,quranTeam:false,planUntil:0,plan:"Free",planCredits:0,creditMonth:"",lifetimeMonth:"",
       code:"",usedCoupons:[],signedUp:false,name:"",wa:"",
       launchGrantV52:false,signupGrantV52:false,
       referredBy:"",affiliate:{refs:0,sales:0,pending:0,approved:0}};
@@ -18794,7 +18785,7 @@ requestAnimationFrame(updateSsScroll);
   function saveG(){lsSet(GKEY,JSON.stringify(G));paintWallet();if(window.acsOnGrowthSave)try{window.acsOnGrowthSave(G)}catch(e){}}
   window.acsGrowthSnapshot=function(){return G};
   window.acsApplyGrowth=function(p){if(!p)return;
-    ["credits","quranCredits","videos","exports","planUntil","plan","planCredits","creditMonth","name","wa","code","referredBy"].forEach(function(k){
+    ["credits","quranCredits","videos","exports","planUntil","plan","planCredits","creditMonth","lifetimeMonth","name","wa","code","referredBy"].forEach(function(k){
       if(p[k]!=null&&p[k]!=="")G[k]=p[k]});
     if(p.signedUp)G.signedUp=true;
     if(p.quranTeam)G.quranTeam=true;
@@ -18803,13 +18794,24 @@ requestAnimationFrame(updateSsScroll);
     if(p.affiliate)G.affiliate=p.affiliate;
     saveG()};
   function isPro(){return G.planUntil>Date.now()}
-  /* monthly refill sirf Basic par: 100 credits har month jab plan active ho.
-     Free signup 25, Pro 500 (3 months) aur Lifetime 1000 aik dafa milte hain. */
+  function isLifetime(){return isPro()&&G.plan==="Lifetime"}
+  window.acsIsLifetime=isLifetime;
+  /* v315 plan asool (cost hisaab se): Creator har month 100 credits refill
+     (12 months). Lifetime har month balance 500 credits tak top-up
+     (=100 videos/month, aam user se bohat zyada) hamesha ke liye — is se
+     zyada ho to balance waisa hi rehta hai, kam nahi hota. Purane paid
+     users ka monthly refill bhi chalta rahega, un ka haq nahi marega. */
   function monthlyRefill(){
     if(window.acsIsOwner)return;
     var now=new Date(),key=now.getFullYear()+"-"+(now.getMonth()+1);
+    if(isLifetime()&&G.lifetimeMonth!==key){
+      G.lifetimeMonth=key;
+      if(Number(G.credits||0)<500)G.credits=500;
+    }
     if(G.creditMonth===key)return;
-    var allowance=(isPro()&&G.plan==="Basic")?100:0;
+    var allowance=0;
+    if(isPro()&&G.plan==="Creator")allowance=100;
+    else if(isPro()&&Number(G.planCredits||0)>0)allowance=Number(G.planCredits);
     if(!G.creditMonth){G.creditMonth=key;return}
     G.creditMonth=key;
     if(allowance>0)G.credits=Number(G.credits||0)+allowance;
@@ -18818,6 +18820,7 @@ requestAnimationFrame(updateSsScroll);
   function planName(){return isPro()?(G.plan||"Pro"):"Free"}
   function paintWallet(){
     monthlyRefill();
+    document.body.classList.toggle("is-lifetime",isLifetime());
     var owner=!!window.acsIsOwner;
     var loggedIn=!!window.acsLoggedIn||owner;
     var cc=$("creditCount");
@@ -19190,7 +19193,9 @@ requestAnimationFrame(updateSsScroll);
   function openPay(plan,amount,months,credits){
     order={plan:plan,amount:amount,months:months,credits:credits||0};
     $("payTitle").textContent=plan+" — Rs "+Number(amount).toLocaleString()+
-      (credits?" · "+credits+" credits":"");
+      (plan==="Lifetime"?" · har month 500 credits, hamesha ke liye":
+       plan==="Creator"?" · har month 100 credits, 12 months":
+       credits?" · "+credits+" credits":"");
     $("payStatus").textContent="";
     if(G.name)$("payName").value=G.name;
     if(G.wa)$("payWa").value=G.wa;
@@ -19245,7 +19250,7 @@ requestAnimationFrame(updateSsScroll);
       if(!ok){$("payStatus").textContent="Screenshot save nahi ho saka — chhoti image try karo.";return}
       collectNumber(name,wa,"Payment: "+order.plan);
       if(!G.name)G.name=name; if(!G.wa)G.wa=wa; saveG();
-      $("payStatus").innerHTML="<b>Screenshot mil gaya.</b> Admin payment check karke approve karega, phir "+esc(order.plan)+" plan ke "+order.credits+" credits tumhare account mein aa jayenge. Shukriya, "+esc(name.split(" ")[0])+"!";
+      $("payStatus").innerHTML="<b>Screenshot mil gaya.</b> Admin payment check karke approve karega, phir "+esc(order.plan)+" plan tumhare account mein on ho jayega"+(order.plan==="Lifetime"?" — har month 500 credits khud bhar jayenge, dobara payment kabhi nahi.":order.plan==="Creator"?" — har month 100 credits refill honge, 12 months tak.":".")+" Shukriya, "+esc(name.split(" ")[0])+"!";
       $("payForm").reset();
     });
   });
@@ -19300,9 +19305,11 @@ requestAnimationFrame(updateSsScroll);
           var base=Math.max(Date.now(),G.planUntil);
           G.planUntil=base+(o.months||1)*30*24*3600*1000;
           G.plan=o.plan||"Pro";
-          G.planCredits=(G.plan==="Basic")?100:0;
+          G.planCredits=(G.plan==="Creator"||G.plan==="Basic")?100:0;
           G.creditMonth=new Date().getFullYear()+"-"+(new Date().getMonth()+1);
-          G.credits=Number(G.credits||0)+Number(o.credits||0);
+          if(G.plan==="Lifetime"){G.lifetimeMonth=G.creditMonth;
+            if(Number(G.credits||0)<500)G.credits=500;}
+          else G.credits=Number(G.credits||0)+Number(o.credits||0);
           saveG();
         }
       }
@@ -19318,7 +19325,7 @@ requestAnimationFrame(updateSsScroll);
   });
   if($("admAddCredits"))$("admAddCredits").addEventListener("click",function(){G.credits+=5;saveG();paintAdminGrowth()});
   if($("admPro3"))$("admPro3").addEventListener("click",function(){
-    G.planUntil=Math.max(Date.now(),G.planUntil)+90*24*3600*1000;G.plan="Pro";G.planCredits=0;G.credits+=500;
+    G.planUntil=Math.max(Date.now(),G.planUntil)+365*24*3600*1000;G.plan="Creator";G.planCredits=100;G.credits+=100;
     saveG();paintAdminGrowth();paintWallet();
   });
   if($("admProOff"))$("admProOff").addEventListener("click",function(){G.planUntil=0;G.plan="Free";saveG();paintAdminGrowth();paintWallet()});
@@ -19442,7 +19449,7 @@ requestAnimationFrame(updateSsScroll);
       paint("compare");return;
     }
     if(h==="clips"){
-      if(!window.acsIsOwner){
+      if(!window.acsIsOwner&&!(window.acsIsLifetime&&window.acsIsLifetime())){
         if(!window.acsAuthKnown){window.acsPendingOwnerRoute="#/clips";if(location.hash!=="#/")location.hash="#/";paint("home");return}
         if(location.hash!=="#/")location.hash="#/";paint("home");return;
       }
@@ -19499,7 +19506,7 @@ requestAnimationFrame(updateSsScroll);
     if(window.acsHideBootVeil)window.acsHideBootVeil();
     /* v69 BUG 8 / v81: login mukammal ho to pending deep-link wapas kholo —
        owner ke liye koi bhi route, baaki logged-in users ke liye sirf #/quran. */
-    if(loggedIn&&window.acsPendingOwnerRoute&&(window.acsIsOwner||window.acsPendingOwnerRoute==="#/quran")){
+    if(loggedIn&&window.acsPendingOwnerRoute&&(window.acsIsOwner||window.acsPendingOwnerRoute==="#/quran"||(window.acsPendingOwnerRoute==="#/clips"&&window.acsIsLifetime&&window.acsIsLifetime()))){
       var pr2=window.acsPendingOwnerRoute;window.acsPendingOwnerRoute=null;
       if(!location.hash||location.hash==="#/"||location.hash==="#"){location.hash=pr2}
     }
@@ -20005,7 +20012,7 @@ requestAnimationFrame(updateSsScroll);
     var g=growth();
     var data={uid:currentUser.uid,email:currentUser.email||"",
       credits:window.acsBanned?0:Number(g.credits||0),videos:Number(g.videos||0),exports:Number(g.exports||0),
-      planCredits:Number(g.planCredits||0),creditMonth:g.creditMonth||"",
+      planCredits:Number(g.planCredits||0),creditMonth:g.creditMonth||"",lifetimeMonth:g.lifetimeMonth||"",
       planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
       plan:g.plan||"Free",code:g.code||"",referredBy:g.referredBy||"",
       affiliate:g.affiliate||{refs:0,sales:0,pending:0,approved:0},
@@ -20049,7 +20056,7 @@ requestAnimationFrame(updateSsScroll);
       videos:Math.max(Number(g.videos||0),Number(profile.videos||0)),
       exports:Math.max(Number(g.exports||0),Number(profile.exports||0)),
       planCredits:Number(profile.planCredits||g.planCredits||0),
-      creditMonth:profile.creditMonth||g.creditMonth||"",
+      creditMonth:profile.creditMonth||g.creditMonth||"",lifetimeMonth:profile.lifetimeMonth||g.lifetimeMonth||"",
       planUntil:Math.max(Number(g.planUntil||0),Number(profile.planUntil||0)),
       plan:profile.plan||g.plan||"Free",
       name:profile.name||g.name||"",wa:profile.whatsapp||g.wa||"",
@@ -20646,7 +20653,7 @@ requestAnimationFrame(updateSsScroll);
   function planLabel(u){
     if(String(u.email||"").toLowerCase()===OWNER_EMAIL)return "Owner · UNLIMITED";
     var pro=u.pro||Number(u.planUntil||0)>Date.now();
-    return pro?(u.plan||"Pro"):"Free";
+    return pro?(u.plan||"Paid"):"Free";
   }
   /* users summary dashboard — wohi loaded acs_users data, koi extra read nahi.
      Owner total mein ginna hai (jaisa admTotalUsers), baqi stats sirf users ke. */
@@ -20666,8 +20673,8 @@ requestAnimationFrame(updateSsScroll);
       if(t&&pktDay(t)===today)naye++;
       if(u.pro||Number(u.planUntil||0)>Date.now()){
         paid++;
-        var pl=String(u.plan||"Pro");
-        if(pl==="Basic")basic++;else if(pl==="Lifetime")life++;else pro++;
+        var pl=String(u.plan||"");
+        if(pl==="Creator")basic++;else if(pl==="Lifetime")life++;else pro++;
       }else free++;
       credits+=Number(u.credits||0);
       videos+=Number(u.videos||0);
@@ -20677,7 +20684,7 @@ requestAnimationFrame(updateSsScroll);
       card(users.length,"Total users")+
       card(naye,"Aaj ke naye users")+
       card(free,"Free users")+
-      card(paid,"Paid users · Basic "+basic+", Pro "+pro+", Lifetime "+life)+
+      card(paid,"Paid users · Creator "+basic+", Lifetime "+life+(pro?", purane paid "+pro:""))+
       card(credits.toLocaleString(),"Users ke credits")+
       card(videos.toLocaleString(),"Videos bani (users)");
     box.hidden=false;
@@ -21310,7 +21317,7 @@ requestAnimationFrame(updateSsScroll);
     if($("clipTrEnglish"))$("clipTrEnglish").addEventListener("click",function(){trLang="english";window.__showClipTranscript(trClip)});
     if($("clipTrOriginal"))$("clipTrOriginal").addEventListener("click",function(){trLang="original";window.__showClipTranscript(trClip)});
   })();
-  setInterval(function(){var on=!!window.acsIsOwner;$("ytRow").hidden=!on;$("ytStatus").hidden=!on;$("ytClips").style.display=on?"grid":"none"},1000);
+  setInterval(function(){var on=!!window.acsIsOwner||!!(window.acsIsLifetime&&window.acsIsLifetime());$("ytRow").hidden=!on;$("ytStatus").hidden=!on;$("ytClips").style.display=on?"grid":"none"},1000);
   function base(){var eps=(window.ACS_SERVER_EXPORT&&window.ACS_SERVER_EXPORT.endpoints)||[];return eps.length?eps[0].url.replace(/\/$/,""):"https://lafzo-server-export-production.up.railway.app"}
   async function tok(){var u=window.acsAuthUser?window.acsAuthUser():null;if(!u)throw new Error("pehle login karo");return await u.getIdToken()}
   function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -21755,5 +21762,5 @@ window.acsFeedbackLoadAdmin=loadFeedback;
 })();
 </script>
 <!-- v313: Deep Chat bundle (387KB) ab chat khulne par load hota hai, pehli screen par nahi -->
-<!-- v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
