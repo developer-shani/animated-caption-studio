@@ -2797,6 +2797,20 @@ body[data-route="quran"] #qgenLayers{display:flex}
 #acsBootVeil{transition:opacity .38s ease}
 .boot-share{position:relative;margin-top:18px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#f4c96a;text-align:center;padding:0 20px}
 </style>
+
+<style>
+/* v308: Quran AI chat — Deep Chat open-source web component
+   (github.com/OvidijusParsiunas/deep-chat, 3,764 stars, MIT License,
+   Copyright (c) Ovidijus Parsiunas — loaded from jsDelivr CDN).
+   Studio Dark theme applied through its official style properties. */
+#lafzoDeepChat{display:none;width:100%}
+#aiChatPanel.dc-on #lafzoDeepChat{display:block}
+#aiChatPanel.dc-on #aiChatMsgs,#aiChatPanel.dc-on .ai-chat-foot{display:none}
+.ai-chat-head .ai-chat-sub{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.ai-pref-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 0;font-size:13px;color:var(--muted)}
+.ai-pref-line b{color:var(--amber-hi,#f4c96a)}
+.ai-pref-line button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(244,201,106,.45);background:transparent;color:var(--amber-hi,#f4c96a);font-weight:800;font-size:13px;cursor:pointer}
+</style>
 </head>
 <body data-page="home" data-route="home">
 <div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-giant">L</div><div class="boot-top"><span>Caption Studio</span><span>Est. 2026</span></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-feature" id="bootFeature"><small>01 / 04</small><b>Quran <em>Video</em> Maker</b><span>Surah aur ayat chuno, awaz aur captions khud ban jayenge</span></div><div class="boot-dots" id="bootDots"><i class="on"></i><i></i><i></i><i></i></div><div class="boot-share">Share Karo, 30% Referral Kamao</div><div class="boot-bar"><i></i></div><div class="boot-marquee"><div>Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning — Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning —&nbsp;</div></div></div>
@@ -3155,6 +3169,10 @@ body[data-route="quran"] #qgenLayers{display:flex}
               <button type="button" class="ai-clear" id="aiChatClear">Clear chat</button>
             </div>
             <div class="ai-key-hint" id="aiKeyHint" hidden>AI key lagao — free hai <button type="button" id="aiKeyHintBtn">API Settings kholo</button></div>
+            <div class="ai-pref-line" id="aiPrefLine"></div>
+            <!-- Deep Chat (MIT) web component — asal chat UI yahi hai;
+                 neeche wala purana box sirf CDN fail hone par fallback hai -->
+            <deep-chat id="lafzoDeepChat" aria-label="Ayat AI chat"></deep-chat>
             <div id="aiChatMsgs"></div>
             <div class="ai-chat-foot">
               <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: sabr, rizq, roza)" aria-label="Apna topic likho">
@@ -14922,6 +14940,7 @@ requestAnimationFrame(updateSsScroll);
     }).join("<br>");
     if(n>QGEN_FLOW.length)html="<b>Ho gaya — video ban gayi, download shuru ho gaya hai.</b><br>Doosri video ke liye Auto dabao ya topic likho.";
     b.innerHTML=html;box.scrollTop=box.scrollHeight;
+    window.__aiFlowHtml=html;if(typeof window.__dcSync==="function")window.__dcSync();
     if(msg)setStatus(msg);
   }
   function qgenScenePopup(){
@@ -14963,6 +14982,8 @@ requestAnimationFrame(updateSsScroll);
   function qgenFlowFail(msg){
     Q.autoFlow=false;
     var b=document.getElementById("aiFlowProg");
+    window.__aiFlowHtml="<b>Yahan ruk gaya:</b> "+esc(msg)+"<br>Neeche wale buttons se khud aage barh sakte ho — Voice lao, Analyze karo, phir GENERATE. Koi button gayab nahi hua.";
+    if(typeof window.__dcSync==="function")window.__dcSync();
     if(b)b.innerHTML="<b>Yahan ruk gaya:</b> "+esc(msg)+"<br>Neeche wale buttons se khud aage barh sakte ho — Voice lao, Analyze karo, phir GENERATE. Koi button gayab nahi hua.";
     setStatus("<b>"+esc(msg)+"</b>");
   }
@@ -17278,6 +17299,32 @@ requestAnimationFrame(updateSsScroll);
     return '<b>✓ Ayat select ho gayi hai</b> — topic: <b>'+esc(pk.topic)+'</b><br><b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br>Pasand hai to bas <b>ek click</b> — voice, captions, scenes aur video sab khud ban jayega. Pasand nahi to doosri ayat le lo.<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">Is par video banao — sab auto</button><button type="button" class="ai-again" data-q="'+esc(q||"auto random")+'">Doosri ayat</button><button type="button" class="ai-again ai-badlo" data-q="'+esc(q||"auto random")+'">Zuban / Qari badlo</button>';
   }
   var CHAT_KEY="lafzo_ai_chat_hist";
+  /* v308: zuban/qari EK dafa chuno, phir yaad rahe — har video par
+     dobara sawal nahi. Pehle se page par chuni hui zuban/qari hi
+     default hai (Roman Urdu · Shamshad), is liye pehli dafa bhi
+     seedha ayat aati hai, sawal nahi. */
+  function aiPrefLoad(){
+    var rec=null,lang=null;
+    try{rec=lsGet("lafzo_ai_reciter");lang=lsGet("lafzo_ai_lang");}catch(e){}
+    if(!rec||!RECITERS[rec])rec=(typeof Q!=="undefined"&&Q.reciter&&RECITERS[Q.reciter])?Q.reciter:"shamshad";
+    if(lang!=="ar"&&lang!=="ur")lang=RECITERS[rec].lang||"ur";
+    return {reciter:rec,lang:lang};
+  }
+  function aiPrefSave(rec,lang){
+    try{lsSet("lafzo_ai_reciter",rec);lsSet("lafzo_ai_lang",lang);}catch(e){}
+    aiChosenReciter=rec;aiChosenLang=lang;aiPaintPref();
+  }
+  function aiPrefLabel(){
+    var pr=aiPrefLoad();
+    return (pr.lang==="ar"?"Arabic Tilawat":"Roman Urdu Tarjuma")+" · "+((RECITERS[pr.reciter]||{}).name||pr.reciter);
+  }
+  function aiPaintPref(){
+    var el=document.getElementById("aiPrefLine");if(!el)return;
+    el.innerHTML="<span>Zuban / Qari: <b>"+esc(aiPrefLabel())+"</b> — yaad rahega, dobara nahi poochhunga.</span>"
+      +'<button type="button" id="aiPrefBadlo">Badlo</button>';
+    var b=document.getElementById("aiPrefBadlo");
+    if(b)b.addEventListener("click",function(){aiAskLang(aiLastQ||"auto random");});
+  }
   function chatLoad(){try{return JSON.parse(lsGet(CHAT_KEY)||"[]");}catch(e){return[];}}
   function chatSave(m){try{lsSet(CHAT_KEY,JSON.stringify(m.slice(-30)));}catch(e){}}
   function chatRender(){
@@ -17285,7 +17332,7 @@ requestAnimationFrame(updateSsScroll);
     var hint=document.getElementById("aiKeyHint");
     if(hint){try{hint.hidden=!!(typeof geminiKey==="function"&&geminiKey());}catch(e){hint.hidden=true;}}
     var msgs=chatLoad(),html="";
-    if(!msgs.length){html+='<div class="ai-bubble ai">Lambai chuno, phir <b>Auto</b> dabao ya topic likho — ayat khud select ho jayegi.</div>';}
+    if(!msgs.length){html+='<div class="ai-bubble ai">Topic likho ya <b>Auto</b> dabao — ayat khud select ho jayegi. Zuban/Qari <b>'+esc(aiPrefLabel())+'</b> yaad hai, dobara nahi poochhunga.</div>';}
     msgs.forEach(function(m){
       if(m.role==="user"){html+='<div class="ai-bubble user">'+esc(m.text)+'</div>';}
       else if(m.ask==="lang"){html+='<div class="ai-bubble ai"><b>Video kis zuban mein banaun?</b><br><button type="button" class="ai-apply ai-lang" data-lang="ar" data-q="'+esc(m.q||"")+'">Arabic Tilawat</button><button type="button" class="ai-apply ai-lang" data-lang="ur" data-q="'+esc(m.q||"")+'">Roman Urdu Tarjuma</button></div>';}
@@ -17294,8 +17341,12 @@ requestAnimationFrame(updateSsScroll);
       else{html+='<div class="ai-bubble ai">'+esc(m.text)+'</div>';}
     });
     box.innerHTML=html;box.scrollTop=box.scrollHeight;
+    aiPaintPref();
+    if(typeof window.__dcSync==="function")window.__dcSync();
   }
   function chatTyping(on){
+    window.__aiTyping=!!on;
+    if(typeof window.__dcSync==="function")window.__dcSync();
     var box=$("aiChatMsgs");if(!box)return;
     var t=document.getElementById("aiChatTyping");
     if(on&&!t){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai ai-typing" id="aiChatTyping"><span>Ayat dhoond raha hoon…</span><i></i><i></i><i></i><button type="button" class="ai-cancel" id="aiChatCancel">✕ Roko</button></div>');}
@@ -17347,12 +17398,23 @@ requestAnimationFrame(updateSsScroll);
     }
     tryModel();
   }
-  var aiChosenReciter=null,aiLastQ="";
+  var aiChosenReciter=aiPrefLoad().reciter,aiChosenLang=aiPrefLoad().lang,aiLastQ="";
   function aiAskLang(q){var m=chatLoad();m.push({role:"ai",ask:"lang",q:q});chatSave(m);chatRender();}
   function chatSend(text){
     var q0=(text||"").trim();if(!q0)return;
-    if(/badlo|change|ghalat/i.test(q0)){var mm=chatLoad();mm.push({role:"user",text:q0});chatSave(mm);aiAskLang(aiLastQ||"auto random");return;}
-    if(!aiChosenReciter){aiLastQ=q0;var m2=chatLoad();m2.push({role:"user",text:q0});chatSave(m2);aiAskLang(q0);return;}
+    if(/^(zuban|qari)?\s*(badlo|change karo|change)$/i.test(q0)){var mm=chatLoad();mm.push({role:"user",text:q0});chatSave(mm);aiAskLang(aiLastQ||"auto random");return;}
+    /* topic mein zuban/qari ka naam ho to wahi yaad kar lo, sawal nahi */
+    var ql=q0.toLowerCase();
+    if(/sudais/.test(ql))aiPrefSave("sudais","ar");
+    else if(/masood|mossad|mosad/.test(ql))aiPrefSave("masood","ar");
+    else if(/abdul basit|basit/.test(ql))aiPrefSave("basit","ar");
+    else if(/alafasy|mishary/.test(ql))aiPrefSave("alafasy","ar");
+    else if(/farhat/.test(ql))aiPrefSave("farhat","ur");
+    else if(/shamshad/.test(ql))aiPrefSave("shamshad","ur");
+    else if(/arabic|arabi|tilawat/.test(ql)&&aiChosenLang!=="ar")aiPrefSave("alafasy","ar");
+    else if(/roman urdu|urdu tarjuma/.test(ql)&&aiChosenLang!=="ur")aiPrefSave("shamshad","ur");
+    aiLastQ=q0;
+    var m2=chatLoad();m2.push({role:"user",text:q0});chatSave(m2);chatRender();
     chatSendInner(text);
   }
   function chatSendInner(text){
@@ -17368,7 +17430,7 @@ requestAnimationFrame(updateSsScroll);
       if(pick){var mm={role:"ai",q:q,pick:pick};if(replyText)mm.text=replyText;m2.push(mm);}
       else if(replyText){m2.push({role:"ai",text:replyText});}
       else{m2.push({role:"ai",text:"Is baare mein thora aur batao — kis cheez par reel banani hai? Jaise namaz, sabr, rizq, roza… ya neeche wali chips mein se koi dabao, main foran idea deta hoon."});}
-      chatSave(m2);chatRender();aiChosenReciter=null;
+      chatSave(m2);chatRender(); /* v308: qari yaad rahega — reset nahi */
     }
     aiCancelFn=function(){aiCancelled=true;if(aiAbort){try{aiAbort.abort();}catch(e){}}finish(null,pk);};
     /* v63: hard cap — 12s mein koi jawab na aaye to fetch roko aur topics
@@ -17566,7 +17628,7 @@ requestAnimationFrame(updateSsScroll);
   var aiSend=$("aiChatSend");if(aiSend)aiSend.addEventListener("click",function(){var i=$("aiChatInput");chatSend(i?i.value:"");});
   var aiIn2=$("aiChatInput");if(aiIn2)aiIn2.addEventListener("keydown",function(e){if(e.key==="Enter")chatSend(aiIn2.value);});
   var aiOpen=$("qgenAiOpen");if(aiOpen)aiOpen.addEventListener("click",openAiChat);
-  var aiClr=$("aiChatClear");if(aiClr)aiClr.addEventListener("click",function(){try{lsSet(CHAT_KEY,"[]");}catch(e){}chatRender();});
+  var aiClr=$("aiChatClear");if(aiClr)aiClr.addEventListener("click",function(){try{lsSet(CHAT_KEY,"[]");}catch(e){}window.__aiFlowHtml="";chatRender();});
   var aiKeyBtn=$("aiKeyHintBtn");if(aiKeyBtn)aiKeyBtn.addEventListener("click",function(){if(typeof openApiSettings==="function")openApiSettings();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAiChat();});
   var msgsBox=$("aiChatMsgs");
@@ -17574,11 +17636,11 @@ requestAnimationFrame(updateSsScroll);
     var cb=e.target.closest?e.target.closest("#aiChatCancel"):null;
     if(cb){var f=aiCancelFn;aiCancelFn=null;if(f)f();return;}
     var bd=e.target.closest?e.target.closest(".ai-badlo"):null;
-    if(bd){if(window.qgenClearVoice)window.qgenClearVoice();aiChosenReciter=null;aiAskLang(bd.getAttribute("data-q")||aiLastQ||"auto random");return;}
+    if(bd){aiAskLang(bd.getAttribute("data-q")||aiLastQ||"auto random");return;}
     var lg=e.target.closest?e.target.closest(".ai-lang"):null;
-    if(lg){var lang=lg.getAttribute("data-lang");if(window.qgenSetLang)window.qgenSetLang(lang==="ar");var mm2=chatLoad();mm2.push({role:"user",text:lang==="ar"?"Arabic Tilawat":"Roman Urdu Tarjuma"});mm2.push({role:"ai",ask:"qari",lang:lang,q:lg.getAttribute("data-q")||""});chatSave(mm2);chatRender();return;}
+    if(lg){var lang=lg.getAttribute("data-lang");try{lsSet("lafzo_ai_lang",lang);}catch(e){}aiChosenLang=lang;if(window.qgenSetLang)window.qgenSetLang(lang==="ar");var mm2=chatLoad();mm2.push({role:"user",text:lang==="ar"?"Arabic Tilawat":"Roman Urdu Tarjuma"});mm2.push({role:"ai",ask:"qari",lang:lang,q:lg.getAttribute("data-q")||""});chatSave(mm2);chatRender();return;}
     var qr=e.target.closest?e.target.closest(".ai-qari"):null;
-    if(qr){var rec=qr.getAttribute("data-reciter");aiChosenReciter=rec;if(window.qgenClearVoice)window.qgenClearVoice();var sel=$("qgenReciterSel");if(sel){sel.value=rec;sel.dispatchEvent(new Event("change"));}var mm3=chatLoad();mm3.push({role:"user",text:qr.textContent.trim()});chatSave(mm3);chatRender();chatSendInner(qr.getAttribute("data-q")||"auto random");return;}
+    if(qr){var rec=qr.getAttribute("data-reciter");aiPrefSave(rec,qr.getAttribute("data-lang")||RECITERS[rec].lang||"ur");if(window.qgenClearVoice)window.qgenClearVoice();var sel=$("qgenReciterSel");if(sel){sel.value=rec;sel.dispatchEvent(new Event("change"));}var mm3=chatLoad();mm3.push({role:"user",text:qr.textContent.trim()});chatSave(mm3);chatRender();chatSendInner(qr.getAttribute("data-q")||"auto random");return;}
     var ag=e.target.closest?e.target.closest(".ai-again"):null;
     if(ag){chatSend(ag.getAttribute("data-q")||"auto random");return;}
     var b=e.target.closest?e.target.closest(".ai-apply"):null;
@@ -17590,6 +17652,110 @@ requestAnimationFrame(updateSsScroll);
     if(!pk)return;
     closeAiChat();aiApplyPick(pk);
   });
+
+
+  /* ============================================================
+     v308: Deep Chat — open-source AI chat web component
+     github.com/OvidijusParsiunas/deep-chat (3,764 stars, MIT License,
+     Copyright (c) Ovidijus Parsiunas), jsDelivr CDN se load hota hai.
+     Asal chat UI (thread, bubbles, composer, loading) yahi hai;
+     Lafzo ka ayat flow is ke handler se chalta hai. CDN fail ho to
+     purana box fallback ke tor par khud nazar aa jata hai.
+     ============================================================ */
+  (function(){
+    var panel=$("aiChatPanel"),el=document.getElementById("lafzoDeepChat");
+    if(!panel||!el)return;
+    var ready=false;
+    function btnHtml(m){
+      if(m.ask==="lang")return '<div><b>Video kis zuban mein banaun?</b>'
+        +'<button type="button" class="ai-apply ai-lang" data-lang="ar" data-q="'+esc(m.q||"")+'">Arabic Tilawat</button>'
+        +'<button type="button" class="ai-apply ai-lang" data-lang="ur" data-q="'+esc(m.q||"")+'">Roman Urdu Tarjuma</button></div>';
+      if(m.ask==="qari"){var qs=m.lang==="ar"?[["sudais","Sudais"],["alafasy","Mishary Alafasy"],["basit","Abdul Basit"],["masood","Abdul Rahman Masood"]]:[["shamshad","Shamshad Ali Khan"],["farhat","Dr Farhat Hashmi"]];
+        return '<div><b>Qari chuno — phir yaad rahega:</b>'+qs.map(function(x){return '<button type="button" class="ai-apply ai-qari" data-reciter="'+x[0]+'" data-lang="'+m.lang+'" data-q="'+esc(m.q||"")+'">'+x[1]+'</button>';}).join("")
+        +'<button type="button" class="ai-again ai-badlo" data-q="'+esc(m.q||"")+'">Zuban badlo</button></div>';}
+      return null;
+    }
+    function dcHistory(){
+      var msgs=chatLoad(),out=[];
+      if(!msgs.length)out.push({role:"ai",html:'<div>Topic likho ya <b>Auto</b> dabao — ayat khud select ho jayegi. Zuban/Qari <b>'+esc(aiPrefLabel())+'</b> yaad hai, dobara nahi poochhunga.</div>'});
+      msgs.forEach(function(m){
+        if(m.role==="user")out.push({role:"user",text:m.text||""});
+        else if(m.ask)out.push({role:"ai",html:btnHtml(m)});
+        else if(m.pick)out.push({role:"ai",html:'<div>'+(m.text?esc(m.text)+'<br><br>':"")+aiAnswerHtml(m.pick,m.q||"")+'</div>'});
+        else out.push({role:"ai",text:m.text||""});
+      });
+      if(window.__aiTyping)out.push({role:"ai",html:'<div>Ayat dhoond raha hoon… <button type="button" class="ai-again" id="aiChatCancel">Roko</button></div>'});
+      if(window.__aiFlowHtml)out.push({role:"ai",html:'<div>'+window.__aiFlowHtml+'</div>'});
+      return out;
+    }
+    window.__dcSync=function(){
+      if(!ready)return;
+      try{el.history=dcHistory();}catch(e){}
+      try{el.scrollToBottom();}catch(e){}
+    };
+    function act(e){
+      var t=e.target;if(!t||!t.closest)return;
+      var cb=t.closest("#aiChatCancel");
+      if(cb){var f=aiCancelFn;aiCancelFn=null;if(f)f();return;}
+      var bd=t.closest(".ai-badlo");
+      if(bd){aiAskLang(bd.getAttribute("data-q")||aiLastQ||"auto random");return;}
+      var lg=t.closest(".ai-lang");
+      if(lg){var lang=lg.getAttribute("data-lang");try{lsSet("lafzo_ai_lang",lang);}catch(err){}aiChosenLang=lang;
+        if(window.qgenSetLang)window.qgenSetLang(lang==="ar");
+        var mm2=chatLoad();mm2.push({role:"user",text:lang==="ar"?"Arabic Tilawat":"Roman Urdu Tarjuma"});
+        mm2.push({role:"ai",ask:"qari",lang:lang,q:lg.getAttribute("data-q")||""});chatSave(mm2);chatRender();return;}
+      var qr=t.closest(".ai-qari");
+      if(qr){var rec=qr.getAttribute("data-reciter");
+        aiPrefSave(rec,qr.getAttribute("data-lang")||RECITERS[rec].lang||"ur");
+        if(window.qgenClearVoice)window.qgenClearVoice();
+        var sel=$("qgenReciterSel");if(sel){sel.value=rec;sel.dispatchEvent(new Event("change"));}
+        var mm3=chatLoad();mm3.push({role:"user",text:qr.textContent.trim()});chatSave(mm3);chatRender();
+        chatSendInner(qr.getAttribute("data-q")||"auto random");return;}
+      var ag=t.closest(".ai-again");
+      if(ag){chatSend(ag.getAttribute("data-q")||"auto random");return;}
+      var b=t.closest(".ai-apply");
+      if(!b)return;
+      var tp=b.getAttribute("data-topic"),pk=null,hist=chatLoad();
+      for(var h=hist.length-1;h>=0;h--){if(hist[h].pick&&hist[h].pick.topic===tp){pk=hist[h].pick;break;}}
+      if(!pk)for(var i=0;i<AI_TOPICS.length;i++){if(AI_TOPICS[i].topic===tp){pk=aiExtendPick(AI_TOPICS[i],aiDur);break;}}
+      if(!pk)return;
+      pk=Object.assign({},pk,{reciter:aiPrefLoad().reciter});
+      aiApplyPick(pk);
+    }
+    var goldBtn={default:{display:"block",width:"100%",minHeight:"52px",marginTop:"10px",border:"0",borderRadius:"12px",background:"linear-gradient(180deg,#f4c96a,#e2a63d)",color:"#1a1409",fontWeight:"800",fontSize:"15px",cursor:"pointer",padding:"12px"},hover:{filter:"brightness(1.06)"}};
+    var ghostBtn={default:{display:"block",width:"100%",minHeight:"48px",marginTop:"8px",border:"1px solid #c9b98f",borderRadius:"12px",background:"transparent",color:"#5c4d2a",fontWeight:"800",fontSize:"14px",cursor:"pointer",padding:"10px"},hover:{background:"rgba(226,166,61,.12)"}};
+    function setup(){
+      if(ready)return;ready=true;
+      el.chatStyle={width:"100%",height:"430px",border:"none",backgroundColor:"transparent",fontFamily:"inherit"};
+      el.messageStyles={default:{shared:{bubble:{maxWidth:"88%",borderRadius:"16px",padding:"12px 14px",fontSize:"15px",lineHeight:"1.55"}},
+        ai:{bubble:{backgroundColor:"#f2e9d8",color:"#241f18",borderBottomLeftRadius:"4px"}},
+        user:{bubble:{backgroundColor:"#e2a63d",color:"#1a1409",borderBottomRightRadius:"4px",fontWeight:"600"}}}};
+      el.names={ai:{text:"Lafzo AI"},user:{text:"Tum"}};
+      el.textInput={placeholder:{text:"Apna topic likho… (jaise: sabr, rizq, roza)"},
+        styles:{container:{backgroundColor:"#0a0908",borderTop:"1px solid rgba(244,201,106,.25)",padding:"10px"},
+          text:{color:"#f2e9d8",fontSize:"15px"}}};
+      el.submitButtonStyles={submit:{container:{default:{backgroundColor:"#e2a63d",borderRadius:"12px",padding:"10px 14px"}}}};
+      el.htmlClassUtilities={
+        "ai-apply":{events:{click:act},styles:goldBtn},
+        "ai-lang":{events:{click:act},styles:goldBtn},
+        "ai-qari":{events:{click:act},styles:goldBtn},
+        "ai-again":{events:{click:act},styles:ghostBtn},
+        "ai-badlo":{events:{click:act},styles:ghostBtn}
+      };
+      el.connect={handler:function(body,signals){
+        var ms=(body&&body.messages)||[],last=ms[ms.length-1],txt=(last&&last.text)||"";
+        signals.onResponse({html:'<span class="deep-chat-temporary-message">Ayat dhoond raha hoon…</span>'});
+        if(txt)chatSend(txt);
+      }};
+      panel.classList.add("dc-on");
+      window.__dcSync();
+    }
+    if(window.customElements&&customElements.whenDefined){
+      customElements.whenDefined("deep-chat").then(function(){setTimeout(setup,60);});
+      /* CDN 8 second mein na aaye to purana box hi chale — chat kabhi band nahi */
+      setTimeout(function(){if(!ready)panel.classList.remove("dc-on");},8000);
+    }
+  })();
 
   /* --- STEP 6: preview (play voice + SFX + captions, right here) --- */
   async function qgenMix(){
@@ -20921,5 +21087,6 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<!-- v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<script type="module" src="https://cdn.jsdelivr.net/npm/deep-chat@2.5.1/dist/deepChat.bundle.js" onerror="var s=document.createElement('script');s.type='module';s.src='https://unpkg.com/deep-chat@2.5.1/dist/deepChat.bundle.js';document.body.appendChild(s)"></script>
+<!-- v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
