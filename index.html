@@ -3175,7 +3175,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
             <deep-chat id="lafzoDeepChat" aria-label="Ayat AI chat"></deep-chat>
             <div id="aiChatMsgs"></div>
             <div class="ai-chat-foot">
-              <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: sabr, rizq, roza)" aria-label="Apna topic likho">
+              <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: Jumma, sabr, rizq)" aria-label="Apna topic likho">
               <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
             </div>
 
@@ -3192,9 +3192,9 @@ body[data-route="quran"] #qgenLayers{display:flex}
             <label style="display:grid;gap:4px;font-weight:700">Caption fade <b id="qgenAiFadeVal">100%</b><input type="range" id="qgenAiFade" min="0" max="150" step="10" value="100" aria-label="Caption fade" style="width:100%;min-height:44px"></label>
             <div style="display:grid;gap:6px"><b>Caption animation</b>
               <div class="qgen-row" id="qgenAiAnim" role="group" aria-label="Caption animation">
-                <button type="button" class="btn" data-qanim="slide" style="flex:1;min-height:48px">Slide-up</button>
+                <button type="button" class="btn" data-qanim="slide" style="flex:1;min-height:48px">Sukoon</button>
                 <button type="button" class="btn" data-qanim="fade" style="flex:1;min-height:48px">Sirf fade</button>
-                <button type="button" class="btn" data-qanim="pop" style="flex:1;min-height:48px">Pop</button>
+                <button type="button" class="btn" data-qanim="pop" style="flex:1;min-height:48px">Halka Pop</button>
               </div>
             </div>
             <span class="qgen-hint">Style, size, jagah, fade aur animation — sab yahin se badlo, preview mein foran nazar aayega. Fade 0% = lafz foran aayega, zyada % = aur naram/dheere fade.</span>
@@ -3471,12 +3471,13 @@ body[data-route="quran"] #qgenLayers{display:flex}
           </div></div>
         <div class="ctrl"><label for="animSel">Animation</label>
           <select id="animSel">
-            <option value="pop">Pop — lafz uchhal kar aaye</option>
-            <option value="bounce">Bounce — spring jaisa</option>
+            <option value="sukoon">Sukoon — naram fade, halki slide</option>
+            <option value="pop">Halka Pop — naram ubhre</option>
+            <option value="bounce">Sukoon Rise — dheere uth kar aaye</option>
             <option value="fade">Fade — naram appear</option>
-            <option value="slide">Slide — side se aaye</option>
+            <option value="slide">Naram Slide — halka side se aaye</option>
             <option value="rise">Rise — neeche se uth kar aaye</option>
-            <option value="wave">Wave — leher jaisi harkat</option>
+            <option value="wave">Halki Leher — bohat naram harkat</option>
             <option value="glow">Glow — chamakta active lafz</option>
             <option value="box">Box — active lafz par rang wala box</option>
             <option value="karaoke">Karaoke — rang lafz ke saath bhare</option>
@@ -5538,36 +5539,41 @@ function lineWidth(items,gap){
   var w=0;items.forEach(function(it){w+=it.w});
   return w+gap*Math.max(0,items.length-1);
 }
+var captionAlphaMul=1;
+function sukoonEase(p){p=clamp(p,0,1);return p*p*p*(p*(p*6-15)+10);}
 function animState(raw,t,appear){
-  var spd=state.animSpeed||1,popI=state.popIntensity||1,tpl=state.template;
+  var spd=Math.max(.5,Math.min(1.6,state.animSpeed||1)),popI=state.popIntensity||1,tpl=state.template;
   var dur=Math.max(.05,raw.end-raw.start);
   var isActive=t>=raw.start&&t<=raw.end+.05,isPast=t>raw.end;
-  var scale=1,alpha=1,dy=0,dx=0,rot=0;
-  /* v67: word-sync — animation bole gaye waqt par KHATAM ho (0.16s
-     pehle shuru), taake lafz apne bolne ke waqt par poora parhne layak
-     ho; pehle animation start ke BAAD chalti thi, lafz ~0.1s late
-     nazar aata tha. */
-  var _win=.16/spd,since=(t-(raw.start-_win))/_win;
-  if(since<0){alpha=appear?0:.34;scale=appear?.7:1}
+  var scale=1,alpha=1,dy=0,dx=0,rot=0,blur=0;
+  /* v310 SUKOON: reference videos jaisa naram reveal — lafz bolne se
+     halka pehle (0.18s) bohat halka nazar aana shuru, smootherstep
+     fade + halki upar slide + halka blur saaf hota hua, takreeban
+     aadha second mein poora. Koi overshoot, jhatka ya uchhal nahi. */
+  var _win=(tpl.quran?.62:.52)/spd,_pre=.18/spd;
+  var since=(t-(raw.start-_pre))/_win;
+  if(since<0){alpha=appear?0:.20;scale=appear?.985:1;blur=appear?1:0;}
   else if(since<1){
-    var e=easeOutBack(clamp(since,0,1));
-    alpha=clamp(since*1.6,0,1);
-    if(tpl.anim==="bounce"){scale=.62+.4*e;dy=-(1-e)*.18}
-    else if(tpl.anim==="slide"){dx=(1-clamp(since,0,1))*.22;scale=1}
-    else if(tpl.anim==="rise"){dy=(1-e)*.32;scale=.96+.04*e}
-    else if(tpl.anim==="fade"){scale=1}
-    else scale=1+((.72+.3*e)-1)*popI;
+    var e=sukoonEase(since);
+    alpha=appear?e:.20+.80*e;blur=1-e;
+    if(tpl.anim==="bounce"||tpl.anim==="rise"){dy=(1-e)*.14;scale=.985+.015*e;}
+    else if(tpl.anim==="slide"){dx=(1-e)*.07;dy=(1-e)*.05;scale=.995+.005*e;}
+    else if(tpl.anim==="fade"){dy=(1-e)*.045;scale=.995+.005*e;blur=(1-e)*.6;}
+    else if(tpl.anim==="wave"){dy=(1-e)*.08;scale=.99+.01*e;}
+    else if(tpl.anim==="pop"){scale=1-(.035*Math.min(1.4,popI))*(1-e);dy=(1-e)*.06;}
+    else{dy=(1-e)*.09;scale=.985+.015*e;}
   }
-  if(isActive&&(tpl.anim==="glow"||tpl.anim==="stacked"))scale=1+.05*popI;
-  if(isActive&&tpl.anim==="wave"){scale=1+.08*popI}
-  return{alpha:alpha,scale:scale,dy:dy,dx:dx,rot:rot,isActive:isActive,isPast:isPast,
+  if(isActive&&(tpl.anim==="glow"||tpl.anim==="stacked"))scale*=1+.012*popI;
+  if(isActive&&tpl.anim==="wave")scale*=1+.015*popI;
+  return{alpha:alpha,scale:scale,dy:dy,dx:dx,rot:rot,blur:blur,isActive:isActive,isPast:isPast,
     p:clamp((t-raw.start)/dur,0,1)};
 }
 function drawWord(it,t){
   if(it.alpha<=0.01)return;
   var tpl=state.template,px=it.px;
   ctx.save();
-  ctx.globalAlpha=clamp(it.alpha,0,1);
+  ctx.globalAlpha=clamp(it.alpha*(captionAlphaMul==null?1:captionAlphaMul),0,1);
+  if(it.blur>0.03){try{ctx.filter="blur("+Math.min(3,it.blur*Math.max(1.2,px*.028)).toFixed(2)+"px)";}catch(e){}}
   ctx.translate(it.x-(it.inkShift||0)+it.dx*px,it.y+it.dy*px);
   if(it.rot)ctx.rotate(it.rot);
   ctx.scale(it.scale*(it.scaleX||1),it.scale);
@@ -5669,7 +5675,7 @@ function makeItem(raw,px,font,italic,weight,color,opts){
   return{raw:raw,text:text,px:px,font:font,italic:italic,weight:weight,color:color,
     grad:opts.grad||null,glow:!!opts.glow,crisp:!!opts.crisp,perfectShadow:!!opts.perfectShadow,glowColor:opts.glowColor||null,box:!!opts.box,
     noKaraoke:!!opts.noKaraoke,inkShift:_ink?_ink.shift:0,
-    w:_ink?_ink.w:measureWord(text,px,font,italic,weight),x:0,y:0,alpha:1,scale:1,dx:0,dy:0,rot:0,
+    w:_ink?_ink.w:measureWord(text,px,font,italic,weight),x:0,y:0,alpha:1,scale:1,dx:0,dy:0,rot:0,blur:0,
     isActive:false,isPast:false,p:0};
 }
 function placeLine(items,cx,y,gap,t,appear,wave){
@@ -5696,11 +5702,11 @@ function placeLine(items,cx,y,gap,t,appear,wave){
     var room=items.length>1?(it.w+gap*.85)/it.w:(cv.width*.94)/it.w;
     it.scale=Math.min(st.scale,Math.max(1,room));
     it.dx=clamp(st.dx,-(gap*.4)/Math.max(1,it.px),(gap*.4)/Math.max(1,it.px));
-    it.dy=st.dy;
+    it.dy=st.dy;it.blur=st.blur||0;
     it.isActive=st.isActive;it.isPast=st.isPast;it.p=st.p;
     if(wave&&st.alpha>0){
-      it.dy+=Math.sin(t*6*(state.animSpeed||1)+i*1.15)*.055;
-      it.rot=Math.sin(i*1.7)*.045;
+      it.dy+=Math.sin(t*2.2*(state.animSpeed||1)+i*1.15)*.012;
+      it.rot=0;
     }
     x+=it.w+gap;
   });
@@ -5716,7 +5722,8 @@ function keyIndex(words){
   return best;
 }
 var QURAN_ACCENTS=["#FB3238","#FF8604","#F5A9C6"]; /* measured: Jo laal, Keh narangi, Albatta gulabi */
-function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
+function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
+  captionAlphaMul=(alphaMul==null?1:alphaMul);
   var t=tRaw-(state.timingOffset||0);
   var W=cv.width,H=cv.height,gs=groups(),grp=null,gi=0;
   for(var i=0;i<gs.length;i++){
@@ -5727,6 +5734,16 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
   var tpl=state.template;
   if(forceGrp){grp=forceGrp.grp;gi=forceGrp.gi;}
   if(!grp)return;
+  /* v310: purani line ek dum gayab nahi — nayi line ke saath halki
+     fade-out + halka upar drift (sirf jab waqfa chhota ho) */
+  if(!forceGrp&&gi>0){
+    var _prevGrp=gs[gi-1],_ageGrp=t-grp.start;
+    if(_ageGrp>=-.04&&_ageGrp<.5&&(grp.start-_prevGrp.end)<.9){
+      var _pGrp=sukoonEase((_ageGrp+.04)/.54);
+      drawCaptions(tRaw,{grp:_prevGrp,gi:gi-1},(yOff||0)-14*_pGrp,scaleMul,1-_pGrp);
+      captionAlphaMul=1;
+    }
+  }
   var words=grp.words;
   var base=W*.082*tpl.s*state.sizeMul*(state.mode==="important"?1.18:1);
   if(state.aspect==="16:9")base*=.74;
@@ -5770,7 +5787,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
     if(tpl.ul&&keyIt.alpha>.05){
       /* minimalist accent: keyword ke neeche halki si patli line */
       var uy=keyIt.y+keyPx*.58,uw=Math.min(keyIt.w*.62,W*.3);
-      ctx.save();ctx.globalAlpha=keyIt.alpha*.9;
+      ctx.save();ctx.globalAlpha=keyIt.alpha*.9*(captionAlphaMul==null?1:captionAlphaMul);
       ctx.strokeStyle=tpl.ul;ctx.lineWidth=Math.max(2,keyPx*.028);ctx.lineCap="round";
       ctx.beginPath();ctx.moveTo(keyIt.x-uw/2,uy);ctx.lineTo(keyIt.x+uw/2,uy);
       ctx.stroke();ctx.restore();
@@ -5853,6 +5870,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         for(var c=0;c<nc;c++){var sz=bs+(c<rm?1:0);chunksQ.push(seg.slice(at,at+sz));at+=sz;}
       });
       var chunkQ=chunksQ.filter(function(c){return c.indexOf(actQ)>=0;})[0]||chunksQ[0];
+      var chunkIdxQ=chunksQ.indexOf(chunkQ);
       var csQ=chunkQ[0];
       var lineQ=chunkQ.map(function(i){return words[i];});
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
@@ -5866,30 +5884,51 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
         ctx.fillText("Arabic glyph load ho raha hai…",W/2,H*0.5);
         ctx.restore();return;
       }
-      function buildLineQ(pxv){
-        return lineQ.map(function(w,i){
-          var on=(csQ+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
+      function buildLineQ(pxv,chunkArg){
+        var lineA=chunkArg?chunkArg.map(function(i){return words[i];}):lineQ;
+        var csA=chunkArg?chunkArg[0]:csQ;
+        return lineA.map(function(w,i){
+          var on=(csA+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
           var goldQ=false;try{goldQ=localStorage.getItem("lafzo_q_ar_color")==="gold";}catch(e){}
-          var gw={text:w.code,start:effQ[csQ+i],end:w.end};
-          /* v286 highlight sirf rang — lafz bara/upar jump nahi */
+          var gw={text:w.code,start:effQ[csA+i],end:w.end};
+          /* v310: Sunehra rang bhi naram ghule — safed se sunehra
+             0.35s mein, peechla lafz waisa hi wapas safed. Size wahi. */
+          var colQ="#FFFFFF";
+          if(goldQ){
+            var mixQ=0;
+            if(on)mixQ=sukoonEase((t-effQ[csA+i])/.35);
+            else if((csA+i)===actQ-1&&actQ>=0)mixQ=1-sukoonEase((t-effQ[actQ])/.35);
+            colQ="rgb(255,"+Math.round(255-38*mixQ)+","+Math.round(255-133*mixQ)+")";
+          }
           return makeItem(gw,pxv,"QCF2"+w.page,false,400,
-            goldQ?(on?"#FFD97A":"#FFFFFF"):"#FFFFFF",{noKaraoke:true,glow:true,crisp:true,perfectShadow:!goldQ,
+            colQ,{noKaraoke:true,glow:true,crisp:true,perfectShadow:!goldQ,
             glowColor:"rgba(0,0,0,.72)"}); /* v288 White full white, highlight bhi white */
         });
       }
-      var itemsQ=buildLineQ(pxQ);
-      while(pxQ>22&&lineWidth(itemsQ,gapQ)>W*.86){pxQ-=3;gapQ=pxQ*.16;itemsQ=buildLineQ(pxQ);}
       var cyL=H*(state.posY==null?0.5:state.posY); /* v285 position slider upar-neeche */
-      /* line-height 1.6 tashkeel ke liye jagah */
-      placeLine(itemsQ.slice().reverse(),W/2,cyL,gapQ,t,true,false);
-      var lsQ=lineQ.length?lineQ[0].start:0;
-      var lpQ=clamp((t-(lsQ-.35))/.35,0,1),leQ=1-Math.pow(1-lpQ,3);
-      itemsQ.forEach(function(it){
-        it.dy=0;it.scale=1;
-        /* v283: saari line ek saath — koi lafz chhupa nahi */
-        it.alpha=1;
-        drawWord(it,t);
-      });
+      function drawChunkQ(chunkArg,alphaQ,driftQ){
+        var pxA=pxQ,gapA=gapQ,itemsA=buildLineQ(pxA,chunkArg);
+        while(pxA>22&&lineWidth(itemsA,gapA)>W*.86){pxA-=3;gapA=pxA*.16;itemsA=buildLineQ(pxA,chunkArg);}
+        placeLine(itemsA.slice().reverse(),W/2,cyL+(driftQ||0),gapA,t,true,false);
+        itemsA.forEach(function(it){
+          it.dy=0;it.scale=1;it.blur=0;
+          /* v283: saari line ek saath — koi lafz chhupa nahi */
+          it.alpha=alphaQ;
+          drawWord(it,t);
+        });
+      }
+      var lsQ=lineQ.length?effQ[csQ]:0;
+      /* v310: purani Arabic line halki fade-out, nayi naram fade-in */
+      if(chunkIdxQ>0){
+        var _ageQ=t-lsQ,_prevChunkQ=chunksQ[chunkIdxQ-1];
+        var _prevEndQ=words[_prevChunkQ[_prevChunkQ.length-1]].end;
+        if(_ageQ>=0&&_ageQ<.5&&(lsQ-_prevEndQ)<.9){
+          var _pQ=sukoonEase(_ageQ/.5);
+          drawChunkQ(_prevChunkQ,1-_pQ,-10*_pQ);
+        }
+      }
+      var leQ=sukoonEase((t-(lsQ-.35))/.65);
+      drawChunkQ(null,leQ,0);
       return;
     }
     var connectors={jo:1,keh:1,ke:1,aur:1,albatta:1,par:1,mein:1,hai:1,hain:1,to:1,ka:1,
@@ -5947,19 +5986,18 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
        shuru), taake lafz start par poora parhne layak ho; pehle fade
        start ke baad 0.30–0.38s chalti thi, lafz late nazar aata tha. */
     function qAlpha(it,dur,rise){
-      /* v119 (Bhai reference video 46:13-14): har lafz smooth
-         slide-up + fade, ease-out cubic — pehla bara keyword bhi
-         neeche se uth kar aata hai. Reveal bolne ke waqt par
-         KHATAM hota hai (word-sync waisa hi). */
+      /* v310 SUKOON (reference videos): lafz bolne se 0.18s pehle
+         halka sa ubharna shuru, smootherstep fade + bohat halki
+         upar slide + halka blur saaf hota hua. Keyword saans ki
+         tarah soft scale (.985 se 1), zor se koodta nahi. */
       dur=dur*(state.qFadeMul==null?1:state.qFadeMul);
-      var p=dur<0.02?(t>=it.raw.start?1:0):clamp((t-(it.raw.start-dur))/dur,0,1);
-      var e=1-Math.pow(1-p,3);
-      it.alpha=e;it.dx=0;
-      if(isArQ){var eb=1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2);
-        it.scale=.90+.10*clamp(eb,0,1.06);it.dy=(1-e)*.10;}
-      else if(state.qCapAnim==="fade"){it.scale=1;it.dy=0;}
-      else if(state.qCapAnim==="pop"){it.scale=.88+.12*e;it.dy=0;}
-      else{it.scale=1;it.dy=(1-e)*(rise||.38);}
+      var p=dur<0.02?(t>=it.raw.start?1:0):clamp((t-(it.raw.start-.18))/dur,0,1);
+      var e=sukoonEase(p);
+      it.alpha=e;it.dx=0;it.blur=1-e;
+      if(isArQ){it.scale=1;it.dy=0;it.blur=0;}
+      else if(state.qCapAnim==="fade"){it.scale=1;it.dy=0;it.blur=(1-e)*.6;}
+      else if(state.qCapAnim==="pop"){it.scale=.965+.035*e;it.dy=(1-e)*.05;}
+      else{it.scale=.985+.015*e;it.dy=(1-e)*(rise||.38)*.32;}
     }
     var layQ=acsQLayers();
     function buildPre(spx){
@@ -6021,7 +6059,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       placeLine(isArQ?preQ.slice().reverse():preQ,isArQ?W/2:cxQ,topY,
         isArQ?gapTop*1.7:gapTop,t,true,false);
       preQ.forEach(function(it){
-        qAlpha(it,it.raw===scriptWord?.45:.42,it.raw===scriptWord?.22:.42);
+        qAlpha(it,it.raw===scriptWord?.65:.55,it.raw===scriptWord?.22:.42);
         if(it.raw===scriptWord)it.y-=scriptPxQ*.20;
         drawWord(it,t);
       });
@@ -6030,16 +6068,16 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul){
       if(tpl.art&&layQ.urdu&&scriptWord){
         var _uw=acsUrduWord(scriptWord.text);
         if(_uw){var _ui=makeItem(scriptWord,scriptPxQ*.55,"Noto Nastaliq Urdu",false,500,accentQ,{noKaraoke:true,text:_uw,glow:true,glowColor:"rgba(244,201,106,.55)"});
-          _ui.x=cxQ;_ui.y=topY-scriptPxQ*.62;qAlpha(_ui,.45,.22);drawWord(_ui,t);}
+          _ui.x=cxQ;_ui.y=topY-scriptPxQ*.62;qAlpha(_ui,.65,.22);drawWord(_ui,t);}
       }
     }
     if(layQ.main){placeLine([keyQ],cxQ,cyQ,0,t,true,false);
-    qAlpha(keyQ,.55,.18);keyQ.alpha*=.92;drawWord(keyQ,t);}
+    qAlpha(keyQ,.8,.18);keyQ.alpha*=.92;drawWord(keyQ,t);}
     var yPost=layQ.main?cyQ+keyCap/2+W*(isArQ?.070:.038)*qScale:cyQ+W*.045*qScale;
     bpQ.lines.forEach(function(lineQ){
       placeLine(isArQ?lineQ.slice().reverse():lineQ,isArQ?W/2:cxQ,yPost,
         isArQ?bpQ.gap*1.7:bpQ.gap,t,true,false);
-      lineQ.forEach(function(it){qAlpha(it,.42,.42);drawWord(it,t)});
+      lineQ.forEach(function(it){qAlpha(it,.55,.42);drawWord(it,t)});
       yPost+=postPx*(isArQ?1.95:1.36);
     });
     return;
@@ -8332,6 +8370,7 @@ function acsServerJobPayload(green) {
       posY: state.posY, upper: tpl.arabic ? false : !!state.upper, low: !!state.low, italic: !!state.italic,
       stroke: !!state.stroke, shadow: state.shadow !== false, contrast: !!state.contrast,
       wordsPerLine: state.wordsPerLine, mode: state.mode, g: tpl.g, qLayers: acsQLayers(),
+      anim: tpl.anim, capAnim: state.qCapAnim || "slide", fadeMul: state.qFadeMul == null ? 1 : state.qFadeMul,
       dm: tpl.dm, sig: !!tpl.sig, clone: !!tpl.clone,
       l1s: tpl.l1s, l2s: tpl.l2s,
       qk: tpl.qk, qkw: tpl.qkw, qkx: tpl.qkx, qs: tpl.qs, qt: tpl.qt, qb: tpl.qb,
@@ -14605,7 +14644,7 @@ requestAnimationFrame(updateSsScroll);
   /* --- state (generator apni state rakhta hai — Studio state ko haath nahi) --- */
   var Q={method:"upload",voice48:null,audio16:null,audioDur:0,words:[],breaks:[],groups:[],
     scenes:[],pool:[],sfx:[],sfxStartBuf:null,sfxShutterBuf:null,mixBuf:null,
-    surah:65,from:3,to:3,reciter:"shamshad",surahName:"At-Talaq",
+    surah:65,from:3,to:3,reciter:"shamshad",surahName:"At-Talaq",segments:null,
     playing:false,playCtx:null,playSrc:null,playT0:0,raf:null,analyzed:false,
     headerText:"65:3 · SURAH AT-TALAQ",generating:false};
   /* watermark/ayah-number settings — device par save, Reset se default */
@@ -14792,6 +14831,7 @@ requestAnimationFrame(updateSsScroll);
   $("qgenMethodReciter").addEventListener("click",function(){Q.method="reciter";paintMethod();});
   paintMethod();
   $("qgenSurah").addEventListener("change",function(){
+    Q.segments=null; /* v309: manual surah badla to multi-ayat list khatam */
     var s=surahByN(parseInt(surahSel.value,10)||65);
     Q.surah=s[0];Q.surahName=s[1];
     var f=$("qgenFrom"),t=$("qgenTo");
@@ -14851,7 +14891,7 @@ requestAnimationFrame(updateSsScroll);
     Q.from=Math.max(1,Math.min(max,parseInt($("qgenFrom").value,10)||1));
     Q.to=Math.max(Q.from,Math.min(max,parseInt($("qgenTo").value,10)||Q.from));
     $("qgenFrom").value=Q.from;$("qgenTo").value=Q.to;
-    Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
+    if(!Q.segments)Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
     return {s:s,from:Q.from,to:Q.to};
   }
   /* --- STEP 1a: upload own video/MP3 --- */
@@ -14993,27 +15033,41 @@ requestAnimationFrame(updateSsScroll);
     voiceFetching=true;voiceCancelled=false;
     voiceLabel("Voice aa rahi hai…");voiceSub("Rokne ke liye dabao");
     var r=RECITERS[Q.reciter];
-    setStatus("<b>Voice la rahe hain…</b> "+esc(r.name)+" — Surah "+rg.s[1]+" ayat "+rg.from+"–"+rg.to+". Internet chahiye (har ayat ~100–300 KB).");
+    /* v309: multi-ayat topic video — alag suraton ki ayat ek ke baad ek */
+    var segList=(Q.segments&&Q.segments.length)?Q.segments:[{surah:rg.s[0],from:rg.from,to:rg.to}];
+    var segRefs=segList.map(function(x){return x.surah+":"+x.from+(x.to>x.from?"–"+x.to:"");}).join(" + ");
+    var totalAyahs=segList.reduce(function(n,x){return n+(x.to-x.from+1);},0);
+    setStatus("<b>Voice la rahe hain…</b> "+esc(r.name)+" — "+esc(segRefs)+". Internet chahiye (har ayat ~100–300 KB).");
     try{
       var bufs=[],got=0;
       if(r.surahAudio){
-        voiceSub("Poori Surah "+rg.s[1]+" aa rahi hai — "+esc(r.name));
-        var sd=await fetchSurahAudio(rg);
-        if(voiceCancelled){voiceLabel("Voice lao");voiceSub("Rok diya — dobara Voice lao dabao.");setStatus("<b>Voice lana rok diya.</b>");if(Q.autoFlow)qgenFlowFail("Voice lana rok diya gaya.");return;}
-        bufs=[sd];got=rg.to;
-      }else for(var a=rg.from;a<=rg.to;a++){
-        if(voiceCancelled)break;
-        voiceSub("Ayat "+a+"/"+rg.to+" aa rahi hai — "+esc(r.name));
-        setStatus("<b>Voice la rahe hain…</b> ayat "+a+"/"+rg.to+" ("+esc(r.name)+")");
-        var d=await fetchAyahAudio(rg.s[0],a);
-        if(voiceCancelled)break;
-        if(!d){voiceSub("Ayat "+a+" download nahi hui — net check karo.");setStatus("<b>Ayat "+a+" download nahi hui.</b> "+(got?("Pehli "+got+" ayat mil gayi — un se video ban sakta hai, ya net check karke dobara try karo."):"Net check karke dobara try karo, ya apni MP3 upload karo."));break;}
-        bufs.push(d);got++;
+        for(var si=0;si<segList.length;si++){
+          var sg=segList[si],ss=surahByN(sg.surah);
+          voiceSub("Poori Surah "+ss[1]+" aa rahi hai — "+esc(r.name));
+          var sd=await fetchSurahAudio({s:ss,from:sg.from,to:sg.to});
+          if(voiceCancelled){voiceLabel("Voice lao");voiceSub("Rok diya — dobara Voice lao dabao.");setStatus("<b>Voice lana rok diya.</b>");if(Q.autoFlow)qgenFlowFail("Voice lana rok diya gaya.");return;}
+          bufs.push(sd);got+=(sg.to-sg.from+1);
+        }
+      }else for(var sj=0;sj<segList.length;sj++){
+        var seg=segList[sj];
+        for(var a=seg.from;a<=seg.to;a++){
+          if(voiceCancelled)break;
+          voiceSub("Surah "+surahByN(seg.surah)[1]+" ayat "+a+" aa rahi hai ("+(got+1)+"/"+totalAyahs+") — "+esc(r.name));
+          setStatus("<b>Voice la rahe hain…</b> "+seg.surah+":"+a+" ("+(got+1)+"/"+totalAyahs+", "+esc(r.name)+")");
+          var d=await fetchAyahAudio(seg.surah,a);
+          if(voiceCancelled)break;
+          if(!d){
+            if(Q.segments&&Q.segments.length)throw new Error("Surah "+surahByN(seg.surah)[1]+" ayat "+a+" download nahi hui — net check karke dobara try karo, aadhi video nahi banayi gayi.");
+            voiceSub("Ayat "+a+" download nahi hui — net check karo.");setStatus("<b>Ayat "+a+" download nahi hui.</b> "+(got?("Pehli "+got+" ayat mil gayi — un se video ban sakta hai, ya net check karke dobara try karo."):"Net check karke dobara try karo, ya apni MP3 upload karo."));break;
+          }
+          bufs.push(d);got++;
+        }
+        if(voiceCancelled||got<totalAyahs&&bufs.length<totalAyahs&&segList.length===1)break;
       }
       if(voiceCancelled){voiceLabel("Voice lao");voiceSub("Rok diya — dobara Voice lao dabao.");setStatus("<b>Voice lana rok diya.</b> Dobara <b>Voice lao</b> dabao ya apni MP3 upload karo.");if(Q.autoFlow)qgenFlowFail("Voice lana rok diya gaya.");return;}
       if(!bufs.length)throw new Error("koi ayat download nahi hui");
       await setVoiceFromBuffers(bufs);
-      Q.voiceKey=Q.reciter+"|"+rg.s[0]+":"+rg.from+"-"+rg.to;
+      Q.voiceKey=Q.reciter+"|"+segRefs;
       Q.ayahStarts=[];var t0=0;
       (Q.lastBufs||bufs).forEach(function(b,i){Q.ayahStarts.push(t0);t0+=b.duration;});
       voiceLabel("Voice aa gayi");voiceSub(got+" ayat · "+fmtT(Q.audioDur)+" — dobara lane ke liye dabao");
@@ -15105,7 +15159,7 @@ requestAnimationFrame(updateSsScroll);
     }else{sunoOff=pos;sunoPaint();}
   });
   ["qgenSurah","qgenFrom","qgenTo"].forEach(function(id){
-    var el=$(id);if(el)el.addEventListener("change",function(){sunoStop(true);});
+    var el=$(id);if(el)el.addEventListener("change",function(){sunoStop(true);if(id!=="qgenSurah")Q.segments=null;});
   });
 
   /* --- Fast / Free model (Studio wala Fast — ElevenLabs Scribe) ---
@@ -15326,13 +15380,17 @@ requestAnimationFrame(updateSsScroll);
     if(Q.method!=="upload"&&qgenReciterLang()==="ar"&&!Q._uthmaniDone){
       Q._uthmaniDone=true;
       var rg0=readRange(),reqs=[];
-      for(var a0=rg0.from;a0<=rg0.to;a0++)(function(aa){
-        var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
-        var to=ctl?setTimeout(function(){ctl.abort()},15000):null;
-        reqs.push(fetch("https://api.quran.com/api/v4/verses/by_key/"+rg0.s[0]+":"+aa+"?words=true&word_fields=code_v2,page_number,text_uthmani",ctl?{signal:ctl.signal}:undefined)
-          .then(function(r){return r.json()}).catch(function(){return null})
-          .then(function(j){if(to)clearTimeout(to);return j;}));
-      })(a0);
+      /* v309: multi-ayat — har segment ki ayat ke V2 glyph usi tartib mein */
+      var _segs=(Q.segments&&Q.segments.length)?Q.segments:[{surah:rg0.s[0],from:rg0.from,to:rg0.to}];
+      _segs.forEach(function(_sg){
+        for(var a0=_sg.from;a0<=_sg.to;a0++)(function(su,aa){
+          var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+          var to=ctl?setTimeout(function(){ctl.abort()},15000):null;
+          reqs.push(fetch("https://api.quran.com/api/v4/verses/by_key/"+su+":"+aa+"?words=true&word_fields=code_v2,page_number,text_uthmani",ctl?{signal:ctl.signal}:undefined)
+            .then(function(r){return r.json()}).catch(function(){return null})
+            .then(function(j){if(to)clearTimeout(to);return j;}));
+        })(_sg.surah,a0);
+      });
       Promise.all(reqs).then(function(res){
         var aw=[];
         /* v265: Quran.com King Fahad Complex V2 — har lafz ka code_v2
@@ -16049,6 +16107,7 @@ requestAnimationFrame(updateSsScroll);
     if(!/Nastaliq|Gulzar|Amiri|Scheherazade|Naskh/.test(font||""))return null;
     return URDU_WORDS[key]||null;
   }
+  function sukoonEaseQ(p){p=Math.max(0,Math.min(1,p));return p*p*p*(p*(p*6-15)+10);}
   function drawWordsLine(ctx2,words,y,maxW,fontPx,opts){
     var sFont=opts.scriptFont||"Great Vibes",sWt=opts.scriptWeight||400;
     var wFont=opts.wordFont||"Archivo",wWt=opts.wordWeight||800;
@@ -16087,16 +16146,21 @@ requestAnimationFrame(updateSsScroll);
       ctx2.save();
       /* v62f: reveal variety — sirf tab jab revealP diya gaya ho (Quran);
          Studio calls revealP nahi dete, wahan sab kuch pehle jaisa. */
-      var p=(opts.revealP?opts.revealP(it.w):null);
-      ctx2.globalAlpha=p!=null?p:Math.max(0,Math.min(1,opts.alpha(it.w)));
+      var p=(opts.revealP?opts.revealP(it.w,it.isScript?"script":"small"):null);
+      ctx2.globalAlpha=(p!=null?p:Math.max(0,Math.min(1,opts.alpha(it.w))))*(opts.alphaMul==null?1:opts.alphaMul);
       if(p!=null&&p<1){
-        /* v119/v122: caption animation user ki marzi — slide-up
-           (default, reference video jaisa), sirf fade, ya pop. */
-        var wIdx=lay.items.indexOf(it);
-        var wAnim=(Q.capAnim&&Q.capAnim!=="slide")?Q.capAnim:["slide","pop","left","slide"][wIdx%4];
-        if(wAnim==="pop"){var sc3=.88+.12*p;ctx2.translate(x+it.wd/2,y);ctx2.scale(sc3,sc3);ctx2.translate(-(x+it.wd/2),-y);}
-        else if(wAnim==="left")ctx2.translate(-(1-p)*34,0);
-        else if(wAnim!=="fade")ctx2.translate(0,(1-p)*(it.isScript?24:18));
+        /* v310 SUKOON: har lafz ek hi naram andaaz — fade + halki
+           upar slide + halka blur saaf hota hua. Pehle har lafz ki
+           alag animation cycle thi (pop/left/slide), aankh thakti thi. */
+        var wAnim=Q.capAnim||"slide";
+        if(wAnim==="pop"){
+          var sc3=.965+.035*p;
+          ctx2.translate(x+it.wd/2,y+(1-p)*6);ctx2.scale(sc3,sc3);ctx2.translate(-(x+it.wd/2),-y);
+        }else if(wAnim!=="fade"){
+          var sc4=.99+.01*p;
+          ctx2.translate(x+it.wd/2,y+(1-p)*(it.isScript?10:7));ctx2.scale(sc4,sc4);ctx2.translate(-(x+it.wd/2),-y);
+        }
+        try{ctx2.filter="blur("+((1-p)*(it.isScript?2:1.2)).toFixed(2)+"px)";}catch(e){}
       }
       ctx2.font=it.f;
       /* v168: Urdu lafz ka rang wahi jo style box mein hai */
@@ -16314,7 +16378,16 @@ requestAnimationFrame(updateSsScroll);
       try{var hm=String(Q.headerText||"").match(/(\d{1,3}):(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?/);if(hm)addC(hm[1],hm[2],hm[3]||hm[2]);}catch(e){}
       try{var rg=readRange();addC(rg.s[0],rg.from,rg.to);}catch(e){}
       var best=null;
-      for(var ci=0;ci<cands.length;ci++){
+      if(Q.segments&&Q.segments.length){
+        var _awAll=[];
+        for(var _si=0;_si<Q.segments.length;_si++){
+          var _part=await acsFetchGlyphs(Q.segments[_si].surah,Q.segments[_si].from,Q.segments[_si].to);
+          _awAll=_awAll.concat(_part);
+        }
+        if(_awAll.length&&!_awAll.some(function(t){return !t.code||!t.page;}))
+          best={c:{surah:Q.surah,from:Q.from,to:Q.to},aw:_awAll,score:acsGlyphScore(_awAll,words)};
+      }
+      for(var ci=0;!best&&ci<cands.length;ci++){
         var aw=await acsFetchGlyphs(cands[ci].surah,cands[ci].from,cands[ci].to);
         if(!aw.length||aw.some(function(t){return !t.code||!t.page;}))continue;
         var score=acsGlyphScore(aw,words);
@@ -16354,11 +16427,13 @@ requestAnimationFrame(updateSsScroll);
         if(rebuilt[m].start<rebuilt[m-1].start)rebuilt[m].start=rebuilt[m-1].start;
         if(rebuilt[m].end<=rebuilt[m].start)rebuilt[m].end=rebuilt[m].start+0.25;
       }
-      Q.surah=best.c.surah;Q.from=best.c.from;Q.to=best.c.to;
-      try{var sn=surahByN(Q.surah);Q.surahName=sn[1];
-        Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
-        surahSel.value=String(Q.surah);$("qgenFrom").value=Q.from;$("qgenTo").value=Q.to;
-      }catch(e){}
+      if(!(Q.segments&&Q.segments.length)){
+        Q.surah=best.c.surah;Q.from=best.c.from;Q.to=best.c.to;
+        try{var sn=surahByN(Q.surah);Q.surahName=sn[1];
+          Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
+          surahSel.value=String(Q.surah);$("qgenFrom").value=Q.from;$("qgenTo").value=Q.to;
+        }catch(e){}
+      }
       Q.capPos=50;Q.capSize=78;
       if(typeof window.acsQuranSetWords==="function")window.acsQuranSetWords(rebuilt);
       else{Q.words=rebuilt;Q.groups=qgenGroups(rebuilt);Q.analyzed=true;paintAnalysis();}
@@ -16405,7 +16480,7 @@ requestAnimationFrame(updateSsScroll);
     return _acsArFontP;
   }
   window.acsEnsureArabicFont=acsEnsureArabicFont;
-  function qgenDrawArabicLine(ctx2,t,W,H){
+  function qgenDrawArabicLine(ctx2,t,W,H,alphaMul,driftY,forceChunkIdx){
     var words=(Q.words||[]).filter(function(w){return w&&w.text;});
     if(!words.length)return;
     /* v272: proof9 wala bug — bina code ke lafz UthmanicHafs unicode
@@ -16446,7 +16521,20 @@ requestAnimationFrame(updateSsScroll);
       var nc=Math.ceil(seg.length/perLine),bs=Math.floor(seg.length/nc),rm=seg.length%nc,at=0;
       for(var c=0;c<nc;c++){var sz=bs+(c<rm?1:0);_chunks.push(seg.slice(at,at+sz));at+=sz;}
     });
-    var chunk=_chunks.filter(function(c){return c.indexOf(act)>=0;})[0]||_chunks[0];
+    var chunkIdx=(forceChunkIdx!=null?forceChunkIdx:_chunks.findIndex(function(c){return c.indexOf(act)>=0;}));
+    if(chunkIdx<0)chunkIdx=0;
+    var chunk=_chunks[chunkIdx];
+    /* v310: purani Arabic line halki fade-out + halka upar drift */
+    if(forceChunkIdx==null&&chunkIdx>0){
+      var _lsAr=eff[chunk[0]],_ageAr=t-_lsAr;
+      var _prevAr=_chunks[chunkIdx-1],_prevEndAr=words[_prevAr[_prevAr.length-1]].end;
+      if(_ageAr>=0&&_ageAr<.5&&(_lsAr-_prevEndAr)<.9){
+        var _pAr=sukoonEaseQ(_ageAr/.5);
+        qgenDrawArabicLine(ctx2,t,W,H,1-_pAr,-10*_pAr,chunkIdx-1);
+      }
+    }
+    var lineAlphaAr=(forceChunkIdx!=null?(alphaMul==null?1:alphaMul)
+      :sukoonEaseQ((t-(eff[chunk[0]]-.35))/.65)*(alphaMul==null?1:alphaMul));
     var cs=chunk[0];
     var line=chunk.map(function(i){return words[i];});
     var px=92*((Q.capSize==null?78:Q.capSize)/78),gap=px*0.16 /* v285 default scale kam + size slider */,items=[];
@@ -16466,14 +16554,14 @@ requestAnimationFrame(updateSsScroll);
     }
     var total=measure();
     while(px>24&&total>W*0.86){px-=2;gap=px*0.16;total=measure();} /* v289 10 lafz fit */
-    var cy=H*((Q.capPos==null?50:Q.capPos)/100); /* v285 position slider */
+    var cy=H*((Q.capPos==null?50:Q.capPos)/100)+(driftY||0); /* v285 position slider */
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
     items.forEach(function(it,i){
       x-=it.wd;
       var on=chunk[i]===act;
       ctx2.save();
-      ctx2.globalAlpha=1;
+      ctx2.globalAlpha=lineAlphaAr;
       ctx2.font='400 '+px+'px "'+it.fam+'"';
       var gold=Q.arColor==="gold";
       var drawPx=px; /* v286 highlight sirf rang, size wahi */
@@ -16483,7 +16571,11 @@ requestAnimationFrame(updateSsScroll);
         /* Sunehra waisa hi: halka gehra shadow */
         ctx2.shadowColor="rgba(0,0,0,0.72)";
         ctx2.shadowBlur=5;ctx2.shadowOffsetY=2;
-        ctx2.fillStyle=on?"#FFD97A":"#FFFFFF";
+        /* v310: sunehra rang naram ghule, size wahi */
+        var _mixAr=0;
+        if(on)_mixAr=sukoonEaseQ((t-eff[chunk[i]])/.35);
+        else if(chunk[i]===act-1&&act>=0)_mixAr=1-sukoonEaseQ((t-eff[act])/.35);
+        ctx2.fillStyle="rgb(255,"+Math.round(255-38*_mixAr)+","+Math.round(255-133*_mixAr)+")";
         ctx2.fillText(it.txt,x+(it.wd-_advD)/2,cy);
       }else{
         /* v288 White: saare lafz pure white (highlight bhi white,
@@ -16593,8 +16685,10 @@ requestAnimationFrame(updateSsScroll);
     if(g&&qgenIsArabic()){
       qgenDrawArabicLine(ctx2,t,W,H);
     }else if(g){
+      var drawQCapBlock=function(gg,gi2,alphaMul,driftY){
+      var g=gg;
       var qcs=(Q.capSize==null?78:Q.capSize)/100;
-      var cy=H*((Q.capPos==null?54:Q.capPos)/100);
+      var cy=H*((Q.capPos==null?54:Q.capPos)/100)+(driftY||0);
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs,qcs);ctx2.translate(-W/2,-cy);
       /* v67: word-sync — fade bole gaye waqt par KHATAM ho (0.2s pehle
          shuru), taake lafz apne bolne ke waqt par poora parhne layak
@@ -16605,7 +16699,11 @@ requestAnimationFrame(updateSsScroll);
          na pehle, na baad mein. Animation usi lamhe se shuru hoti hai
          aur 0.16s mein poori, chahe animation koi bhi ho. Pehle fade
          0.45s pehle shuru ho jati thi, lafz awaz se pehle dikh jata tha. */
-      var revP=function(w){var rs=(w._rev!=null?w._rev:w.start);if(t<rs)return 0;var dur=Math.max(0.16,Math.min(0.38,0.2+(w._gap||0.3)*0.4))*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return 1;var p=Math.max(0,Math.min(1,(t-rs)/dur));return 0.6+0.4*(1-Math.pow(1-p,3));};
+      /* v310 SUKOON: alpha 0 se smootherstep — pehle lafz bolte hi
+         0.6 alpha par jhatke se aata tha. Ab bolne se 0.18s pehle
+         halka ubharta hai, chhota .55s / script .65s / keyword .8s
+         mein poora, aankh ko sukoon. */
+      var revP=function(w,kind){var rs=(w._rev!=null?w._rev:w.start);var dur=(kind==="key"?.8:kind==="script"?.65:.55)*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;return sukoonEaseQ((t-(rs-.18))/dur);};
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase().replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");
@@ -16619,7 +16717,7 @@ requestAnimationFrame(updateSsScroll);
       var kwm=ctx2.measureText(keyTxt).width*qcs;
       if(kwm>W*0.85){kpx=Math.max(14,Math.floor(kpx*(W*0.85)/kwm));}
       var qcyc=qtpl.qcyc&&qtpl.qcyc.length?qtpl.qcyc:null;
-      var scriptCol=qcyc?((typeof state!=="undefined"&&state.quranCycle===false)?(state.accent||qtpl.a||g.color||"#FFD400"):qcyc[(hit?hit.i:0)%qcyc.length]):(qtpl.a||g.color||"#FFD400");
+      var scriptCol=qcyc?((typeof state!=="undefined"&&state.quranCycle===false)?(state.accent||qtpl.a||g.color||"#FFD400"):qcyc[gi2%qcyc.length]):(qtpl.a||g.color||"#FFD400");
       /* v62a: keyword ka ASLI visual top/bottom measure karo (middle
          baseline + font metrics) — pehle keyHalf=0.36*kpx se top neeche
          aata tha, is liye upar wali line (khaas taur par script lafz)
@@ -16655,38 +16753,48 @@ requestAnimationFrame(updateSsScroll);
       topY=keyTopY-14-scriptDrop;
       postY=keyBotY+16;
       ctx2.save();
-      var kp=revP(g.key);
-      ctx2.globalAlpha=0.7*kp;
+      var kp=revP(g.key,"key");
+      ctx2.globalAlpha=0.92*kp*(alphaMul==null?1:alphaMul);
       /* v119: keyword bhi smooth slide-up + fade (reference video
          ka pehla bara lafz aise hi uth kar aata hai) */
       if(kp<1){
-        /* v141: har caption ki animation alag — group number se cycle:
-           slide-up, pop, soft-zoom, slide-left, rise-scale */
-        var gAnim=(Q.capAnim&&Q.capAnim!=="slide")?Q.capAnim:["slide","pop","zoom","left","rise"][(hit?hit.i:0)%5];
-        if(gAnim==="pop"||gAnim==="zoom"||gAnim==="rise"){
-          var ks2=(gAnim==="pop"?.86+.14*kp:gAnim==="zoom"?1.12-.12*kp:.94+.06*kp);
-          ctx2.translate(W/2,ky);ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);
-          if(gAnim==="rise")ctx2.translate(0,(1-kp)*26);
+        /* v310: keyword saans ki tarah soft scale + halki slide +
+           halka blur saaf — pehle har group alag animation cycle
+           (zoom/left/pop) se koodta tha. */
+        var gAnim=Q.capAnim||"slide";
+        if(gAnim!=="fade"){
+          var ks2=(gAnim==="pop"?.965+.035*kp:.985+.015*kp);
+          ctx2.translate(W/2,ky+(1-kp)*(gAnim==="pop"?8:14));ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);
         }
-        else if(gAnim==="left")ctx2.translate(-(1-kp)*70,(1-kp)*10);
-        else if(gAnim!=="fade")ctx2.translate(0,(1-kp)*36);
+        try{ctx2.filter="blur("+((1-kp)*3).toFixed(2)+"px)";}catch(e){}
       }
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       /* v146: keyword aate hi halki golden glow pulse — proper feel */
-      if(kp>0&&kp<1){ctx2.shadowColor="rgba(244,201,106,"+(0.55*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=42*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;}
+      if(kp>0&&kp<1){ctx2.shadowColor="rgba(244,201,106,"+(0.25*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=24*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;}
       else{ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;}
       ctx2.fillStyle=keyCol;
       if(layQ2.main)ctx2.fillText(keyTxt,W/2,ky);
       ctx2.restore();
       /* top line: small words + script (template font + script rang) */
-      if(preDraw.length)drawWordsLine(ctx2,preDraw,topY,W*0.9/qcs,44,{t:t,scriptWord:layQ2.urdu?g.script:null,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,rtl:true});
+      if(preDraw.length)drawWordsLine(ctx2,preDraw,topY,W*0.9/qcs,44,{t:t,scriptWord:layQ2.urdu?g.script:null,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true});
       /* bottom lines: baaqi chhote lafz — har line max 5 lafz */
       if(post.length){
         for(var li=0;li<post.length;li+=5){
-          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,rtl:true});
+          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true});
         }
       }
+      ctx2.restore();
+      };
+      /* v310: purani line halki fade-out, nayi ke saath ghulti hui */
+      if(hit&&hit.i>0){
+        var _prevG=Q.groups[hit.i-1],_ageG=t-g.start;
+        if(_ageG>=-.04&&_ageG<.5&&(g.start-_prevG.end)<.9){
+          var _pG=sukoonEaseQ((_ageG+.04)/.54);
+          drawQCapBlock(_prevG,hit.i-1,1-_pG,-14*_pG);
+        }
+      }
+      drawQCapBlock(g,hit?hit.i:0,1,0);
       ctx2.restore();
     }
     /* watermark: text/position/size/opacity settings se (upar ho aur
@@ -16953,7 +17061,7 @@ requestAnimationFrame(updateSsScroll);
     window.acsLoadQScenes=loadScenes;
     function snap(){
       try{var sc=collectScenes();
-        return{v:2,method:Q.method,surah:Q.surah,from:Q.from,to:Q.to,reciter:Q.reciter,surahName:Q.surahName,
+        return{v:2,method:Q.method,surah:Q.surah,from:Q.from,to:Q.to,segments:Q.segments||null,reciter:Q.reciter,surahName:Q.surahName,
         headerText:Q.headerText,words:Q.words||[],audioDur:Q.audioDur||0,analyzed:!!Q.analyzed,
         voiceKey:Q.voiceKey||"",hasVoice:!!Q.voice48,ayahStarts:Q.ayahStarts||null,
         breaks:Q.breaks||[],sfx:Q.sfx||[],sceneMap:sc.groupMap,poolIds:sc.poolIds,sceneCount:sc.count,
@@ -17027,7 +17135,7 @@ requestAnimationFrame(updateSsScroll);
           restoring=true;setTimeout(function(){restoring=false;},20000);
           try{if(window.acsLoggedIn&&(location.hash||"").indexOf("#/quran")!==0)location.hash="#/quran";}catch(e){}
           try{setStatus("<b>Purana project khul raha hai…</b> captions, voice aur BG videos wapas lag rahe hain.");}catch(e){}
-          Q.method=d.method||Q.method;Q.surah=d.surah;Q.from=d.from;Q.to=d.to;Q.reciter=d.reciter||Q.reciter;
+          Q.method=d.method||Q.method;Q.surah=d.surah;Q.from=d.from;Q.to=d.to;Q.segments=(d.segments&&d.segments.length)?d.segments:null;Q.reciter=d.reciter||Q.reciter;
           Q.surahName=d.surahName;Q.headerText=d.headerText;Q.audioDur=d.audioDur||0;
           Q.voiceKey=d.voiceKey||"";Q.ayahStarts=d.ayahStarts||null;
           if(typeof d.voiceVol==="number")Q.voiceVol=d.voiceVol;
@@ -17228,14 +17336,25 @@ requestAnimationFrame(updateSsScroll);
     return pk;
   }
   function aiApplyPick(pk){
+    /* v309: Masood sirf poori surah — multi-ayat list us par nahi chalegi,
+       doosri awaz substitute kabhi nahi. */
+    if(pk.segments&&pk.segments.length&&(pk.reciter||"")==="masood"){
+      var _whole=pk.segments.every(function(x){return x.from===1&&x.to===(surahByN(x.surah)[2]||0);});
+      if(!_whole){
+        setStatus("<b>Abdul Rahman Masood ki awaz sirf 10 mukammal suraton mein hai</b> — ye multi-ayat list un par nahi chalegi. Chat mein <b>Zuban / Qari badlo</b> se Sudais ya Alafasy chuno, ya ek poori surah select karo.");
+        if(typeof qgenFlowFail==="function")qgenFlowFail("Masood ki awaz is multi-ayat list par available nahi — qari badal kar dobara try karo.");
+        return;
+      }
+    }
     Q.method="reciter";paintMethod();
+    Q.segments=(pk.segments&&pk.segments.length)?pk.segments:null;
     Q.surah=pk.surah;Q.surahName=surahByN(pk.surah)[1];
     Q.from=pk.from;Q.to=pk.to;Q.reciter=pk.reciter||"shamshad";
     surahSel.value=String(pk.surah);
     $("qgenFrom").value=pk.from;$("qgenTo").value=pk.to;
     $("qgenReciterSel").value=Q.reciter;paintQgenLangMode();
     try{var _tn=qgenReciterLang()==="ar"?"Quran.com V2":null;if(_tn&&typeof tplByName==="function"&&tplByName(_tn))applyTemplate(tplByName(_tn),false);}catch(e){}
-    Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
+    Q.headerText=Q.segments?(pk.topic.toUpperCase()+" · "+Q.segments.map(function(x){return x.surah+":"+x.from+(x.to>x.from?"–"+x.to:"");}).join(" + ")):(Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase());
     setStatus("<b>"+esc(pk.topic)+" chun liya.</b> Voice la raha hoon…");
     /* v120: ek hi click — baaki sab khud: voice, captions, scenes, video */
     Q.autoFlow=true;
@@ -17249,7 +17368,7 @@ requestAnimationFrame(updateSsScroll);
   /* v101: reel ki lambai — 10/20/30 second ke options, Auto random
      sab se pehle. Ayat range lambai ke hisab se barhti hai taake reel
      4-5 second par na ruk jaye. */
-  var aiDur=20;try{aiDur=Number(lsGet("lafzo_ai_dur")||20)||20;}catch(e){}
+  var aiDur=45;try{aiDur=Number(lsGet("lafzo_ai_dur")||45)||45;}catch(e){} if([30,45,60,90].indexOf(aiDur)<0)aiDur=45;
   function aiExtendPick(pk,secs){
     if(!pk)return pk;
     var want=Math.max(1,Math.ceil(secs/12));
@@ -17257,10 +17376,95 @@ requestAnimationFrame(updateSsScroll);
     var to=Math.min(maxAyah,Math.max(pk.to,pk.from+want-1));
     return Object.assign({},pk,{to:to,dur:secs});
   }
+
+  /* ============================================================
+     v309: MULTI-AYAT TOPIC VIDEO (Bhai order 2026-12-18)
+     Topic ki ayat Quran mein bikhri hoti hain — kuch ek surah
+     mein, kuch doosri mein. Chat pehle reel ki lambai poochhti
+     hai (30/45/60/90 second), phir alag alag suraton se ayat
+     jod kar kul voice ka andaza usi lambai ke qareeb rakhti hai.
+     Har segment ke saath Roman Urdu tarjuma ka andaza seconds
+     (est) hai; Arabic tilawat aam tor par tez hoti hai, is liye
+     andaza us hisaab se kam lagta hai. Tartib baat banane wali
+     hai — pehle wala point pehle.
+     ============================================================ */
+  var AI_POOLS=[
+    {keys:["jumma","jummah","juma","friday","جمعہ"],topic:"Jumma",hook:"Jumma ka din — pehle ye suno, phir masjid ki taraf chalo.",pool:[[62,9,9,34],[62,10,10,25],[33,56,56,17],[87,14,15,10],[2,238,238,15],[4,103,103,22],[18,110,110,30]]},
+    {keys:["sabr","sabar","patience"],topic:"Sabr",hook:"Sabr aur namaz se madad mango — mushkil mein yehi rasta hai.",pool:[[2,153,153,30],[2,155,157,42],[94,5,6,12],[39,10,10,25],[16,127,127,18],[3,200,200,22]]},
+    {keys:["namaz","namaaz","salah","prayer"],topic:"Namaz",hook:"Namaz burai se rokti hai — yehi baat pehle 3 second mein.",pool:[[29,45,45,30],[2,238,238,15],[4,103,103,22],[20,14,14,16],[2,45,45,14],[23,1,2,14]]},
+    {keys:["shukr","shukar","grateful","shukrana"],topic:"Shukr",hook:"Shukr karo ge to aur milega — Allah ka waada.",pool:[[14,7,7,20],[2,152,152,16],[31,12,12,26],[16,78,78,24],[55,13,13,6]]},
+    {keys:["rizq","rizk","rozi","money","paisa"],topic:"Rizq",hook:"Rizq wahan se aayega jahan se guman bhi na ho.",pool:[[65,2,3,38],[11,6,6,22],[51,58,58,14],[29,60,60,24],[2,172,172,22]]},
+    {keys:["maa","baap","parents","walidain","maan"],topic:"Maa Baap",hook:"Maa baap ke saath husn-e-sulook — yehi pehla farz hai.",pool:[[17,23,24,44],[31,14,14,30],[46,15,15,40],[29,8,8,28]]},
+    {keys:["dua","pray"],topic:"Dua",hook:"Main dua karne wale ki dua qubool karta hoon.",pool:[[2,186,186,30],[40,60,60,26],[7,55,55,20],[14,40,40,14],[25,77,77,16]]},
+    {keys:["roza","rozay","rozaa","fast","roze"],topic:"Roza",hook:"Roza sirf bhook nahi — ye taqwa ki training hai.",pool:[[2,183,183,26],[2,185,185,44],[2,184,184,34],[97,1,3,16]]},
+    {keys:["mushkil","pareshani","takleef","mushkilat"],topic:"Mushkil",hook:"Har mushkil ke saath aasani hai — ye Allah ka waada hai.",pool:[[94,5,6,12],[65,7,7,28],[13,28,28,20],[2,286,286,44],[3,139,139,16]]},
+    {keys:["umeed","hope","na-umeed","naumeed"],topic:"Umeed",hook:"Allah ki rehmat se na-umeed na ho — darwaza khula hai.",pool:[[39,53,53,32],[12,87,87,28],[65,3,3,22],[94,5,6,12]]},
+    {keys:["tauba","gunah","maafi"],topic:"Tauba",hook:"Sacche dil se tauba karo — Allah maaf karne wala hai.",pool:[[66,8,8,36],[39,53,53,32],[11,90,90,24],[2,222,222,28],[25,70,70,22]]},
+    {keys:["mehnat","koshish"],topic:"Mehnat",hook:"Insan ko wahi milta hai jis ki wo koshish karta hai.",pool:[[53,39,41,20],[94,7,8,10],[29,69,69,22],[3,195,195,40]]},
+    {keys:["gussa","ghussa","gussah"],topic:"Gussa",hook:"Gussa peene wala Allah ko sab se pyara hai.",pool:[[3,134,134,30],[42,37,37,24],[41,34,34,28],[7,199,199,16]]},
+    {keys:["taqwa","parhezgari","taqwaa"],topic:"Taqwa",hook:"Allah ke nazdeek sab se izzat wala wahi hai jo sab se zyada parhezgar hai.",pool:[[49,13,13,34],[2,197,197,36],[3,102,102,20],[65,2,3,38]]},
+    {keys:["shifa","bimari","bimaari","sehat"],topic:"Shifa",hook:"Quran shifa hai — dilon aur jismon ke liye.",pool:[[17,82,82,24],[26,80,80,10],[10,57,57,30],[41,44,44,36]]},
+    {keys:["zakat","zakaat","sadaqah","sadqa","khairat"],topic:"Zakat",hook:"Namaz qaim karo, zakat do — yehi asli kamyabi ka rasta hai.",pool:[[2,43,43,14],[9,103,103,30],[51,19,19,10],[2,261,261,30],[57,7,7,28]]},
+    {keys:["ilm","knowledge","parho","seekh"],topic:"Ilm",hook:"Parho — apne Rab ke naam se. Pehli wahi, pehla hukm.",pool:[[96,1,5,26],[20,114,114,26],[58,11,11,34],[39,9,9,36]]},
+    {keys:["waqt","time","zamanah"],topic:"Waqt",hook:"Waqt ki qasam — insan ghaate mein hai, siwa un ke jo iman laye.",pool:[[103,1,3,18],[93,1,3,12],[91,1,4,16],[18,46,46,22]]},
+    {keys:["dosti","bhai","dost"],topic:"Dosti",hook:"Momin aapas mein bhai bhai hain — dil jodne wali baat.",pool:[[49,10,10,18],[9,71,71,34],[5,2,2,40],[49,13,13,34]]},
+    {keys:["tawakkul","bharosa","trust"],topic:"Tawakkul",hook:"Jo Allah par bharosa kare, Allah us ke liye kaafi hai.",pool:[[65,3,3,22],[3,159,159,40],[14,12,12,26],[8,49,49,24]]}
+  ];
+  function aiPoolFor(q){
+    q=String(q||"").toLowerCase();
+    for(var i=0;i<AI_POOLS.length;i++)
+      for(var k=0;k<AI_POOLS[i].keys.length;k++)
+        if(q.indexOf(AI_POOLS[i].keys[k])>=0)return AI_POOLS[i];
+    return null;
+  }
+  function aiSegEst(seg,lang){
+    /* est Arabic tilawat ke qareeb hai; Shamshad Urdu tarjuma asal
+       files mein us se takreeban aadha waqt leta hai (62:9 Urdu 11s,
+       Arabic 25s — naap kar check kiya). */
+    var e=seg.est||12;
+    return lang==="ar"?Math.max(5,Math.round(e*0.85)):Math.max(4,Math.round(e*0.42));
+  }
+  function aiMultiPick(poolObj,q,dur,variant){
+    var lang=(typeof aiChosenLang!=="undefined"&&aiChosenLang)?aiChosenLang:"ur";
+    var pool=poolObj.pool.map(function(x){return{surah:x[0],from:x[1],to:x[2],est:x[3]};});
+    var combos=[];
+    var n=pool.length;
+    for(var mask=1;mask<(1<<n);mask++){
+      var idx=[];for(var i=0;i<n;i++)if(mask&(1<<i))idx.push(i);
+      if(pool.length>=2&&idx.length<2)continue;
+      var total=idx.reduce(function(t,i){return t+aiSegEst(pool[i],lang);},0);
+      var surahs={};idx.forEach(function(i){surahs[pool[i].surah]=1;});
+      var skipped=0;for(var j=0;j<idx[idx.length-1];j++)if(idx.indexOf(j)<0)skipped++;
+      var score=Math.abs(total-dur)+skipped*2+(Object.keys(surahs).length<2?8:0);
+      combos.push({idx:idx,total:total,score:score});
+    }
+    combos.sort(function(a,b){return a.score-b.score||a.idx.length-b.idx.length;});
+    var pickN=Math.min(4,combos.length);
+    var chosen=combos[(variant||0)%pickN]||combos[0];
+    var segs=chosen.idx.map(function(i){return pool[i];});
+    return {topic:poolObj.topic,hook:poolObj.hook,
+      surah:segs[0].surah,from:segs[0].from,to:segs[0].to,
+      segments:segs,est:chosen.total,dur:dur,variant:variant||0,
+      short:chosen.total<dur*0.7,
+      reciter:(typeof aiChosenReciter!=="undefined"&&aiChosenReciter)?aiChosenReciter:"shamshad"};
+  }
+  function aiDurFromQ(q){
+    var m=/(30|45|60|90|10|20)\s*(second|sec|s\b)/.exec(String(q||"").toLowerCase());
+    return m?Number(m[1]):0;
+  }
+  function aiTopicIntent(q){
+    q=String(q||"").toLowerCase();
+    if(/random|koi achi|koi acchi|koi si|surprise|koi bhi|^auto$/.test(q.trim()))return false;
+    if(aiPoolFor(q))return true;
+    for(var i=0;i<AI_TOPICS.length;i++)
+      for(var k=0;k<AI_TOPICS[i].keys.length;k++)
+        if(q.indexOf(AI_TOPICS[i].keys[k])>=0)return true;
+    return /(video|reel|ayat|topic)/.test(q)&&/(banao|banani|banana|chahiye|related|par|ke)/.test(q);
+  }
   function aiPickFor(q){
     var wantAr=/arabic|arabi|tilawat|sudais|alafasy|basit|masood|mossad|mosad|عربي/.test(q||"");
     var wantUr=/roman urdu|urdu tarjuma|tarjuma|shamshad/.test(q||"");
-    var dm=/(10|20|30|45|60)\s*(second|sec|s\b)/.exec(q||"");
+    var dm=/(10|20|30|45|60|90)\s*(second|sec|s\b)/.exec(q||"");
     var secs=dm?Number(dm[1]):aiDur;
     var pk=null;
     if(/random|koi achi|koi acchi|koi si|surprise|koi bhi|auto/.test(q))pk=aiExtendPick(aiRandomPick(),secs);
@@ -17286,13 +17490,49 @@ requestAnimationFrame(updateSsScroll);
       }
     }
     if(!m)return null;
+    /* v309: AI jawab mein kai refs hon to multi-ayat list banao */
+    var _refs=[],_seen={},_rm,_re=/(\d{1,3})\s*[:：]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?/g;
+    while((_rm=_re.exec(txt))!==null){
+      var _su=Number(_rm[1]),_fr=Number(_rm[2]),_to=_rm[3]?Number(_rm[3]):_fr;
+      if(_su<1||_su>114||_fr<1)continue;
+      var _mx=surahByN(_su)[2]||_to;_to=Math.min(_mx,Math.max(_fr,_to));
+      var _key=_su+":"+_fr+"-"+_to;if(_seen[_key])continue;_seen[_key]=1;
+      _refs.push({surah:_su,from:_fr,to:_to,est:Math.max(8,(_to-_fr+1)*12)});
+      if(_refs.length>=6)break;
+    }
+    if(_refs.length>1){
+      var _dm2=/(30|45|60|90)\s*(second|sec)/.exec(q||"");
+      var _dur=_dm2?Number(_dm2[1]):aiDur;
+      var _est=_refs.reduce(function(t,x){return t+x.est;},0);
+      return {topic:(q||"Quran").replace(/\d+\s*(second|sec).*/i,"").trim().slice(0,40)||"Quran",
+        hook:"Ye ayat suno, dil ko sukoon milega",
+        surah:_refs[0].surah,from:_refs[0].from,to:_refs[0].to,
+        segments:_refs,est:_est,dur:_dur,variant:0,short:_est<_dur*0.7,
+        reciter:(typeof aiChosenReciter!=="undefined"&&aiChosenReciter)?aiChosenReciter:"shamshad"};
+    }
     var surah=Number(m[1]),from=Number(m[2]),to=m[3]?Number(m[3]):from;
     if(surah<1||surah>114||from<1)return null;
     var maxA=surahByN(surah)[2]||to;to=Math.min(maxA,Math.max(from,to));
-    var dm=/(10|20|30|45|60)\s*(second|sec)/.exec(q||"");
+    var dm=/(10|20|30|45|60|90)\s*(second|sec)/.exec(q||"");
     return {topic:(q||"Quran").slice(0,40),hook:"Ye ayat suno, dil ko sukoon milega",surah:surah,from:from,to:to,reciter:(typeof aiChosenReciter!=="undefined"&&aiChosenReciter)?aiChosenReciter:(/masood|mossad|mosad/i.test(q||"")?"masood":(/arabic|arabi|tilawat|sudais|alafasy|basit/i.test(q||"")?(/sudais/i.test(q||"")?"sudais":"alafasy"):"shamshad")),dur:dm?Number(dm[1]):aiDur};
   }
   function aiAnswerHtml(pk,q){
+    if(pk.segments&&pk.segments.length){
+      var _lang=(RECITERS[pk.reciter]||{}).lang||"ur";
+      var _list=pk.segments.map(function(x,i){
+        return (i+1)+". <b>Surah "+esc(surahByN(x.surah)[1])+"</b> "+x.surah+":"+x.from+(x.to>x.from?"–"+x.to:"")+" — takreeban "+aiSegEst(x,_lang)+" second";
+      }).join("<br>");
+      var _surahCount={};pk.segments.forEach(function(x){_surahCount[x.surah]=1;});
+      var _note=pk.short?("<br><b>Saaf baat:</b> is topic par itni ayat nahi mili ke "+pk.dur+" second poora ho — ye qareeb tareen option hai, takreeban "+pk.est+" second. Lambi chahiye to lambai badal kar dekho ya topic aur wazeh likho."):"";
+      var _qDur=esc(q||pk.topic);
+      return '<b>✓ '+esc(pk.topic)+' ki ayat jod di hain</b> — '+pk.segments.length+' ayat, '+Object.keys(_surahCount).length+' suraton se, kul takreeban <b>'+pk.est+' second</b> (tum ne '+pk.dur+' second ki reel chuni thi).<br>'
+        +_list+'<br><b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||"")+' · <b>Hook:</b> '+esc(pk.hook)+_note
+        +'<br>Pasand hai to bas <b>ek click</b> — saari ayat ki voice ek ke baad ek lagegi, captions har ayat ke saath aayenge, video khud ban jayegi.'
+        +'<button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">Is par video banao — sab auto</button>'
+        +'<button type="button" class="ai-multi-again" data-q="'+_qDur+'" data-dur="'+pk.dur+'" data-variant="'+((pk.variant||0)+1)+'">Ayat badlo</button>'
+        +'<button type="button" class="ai-dur-again" data-q="'+_qDur+'">Lambai badlo</button>'
+        +'<button type="button" class="ai-again ai-badlo" data-q="'+esc((q||pk.topic)+" "+pk.dur+" second")+'">Zuban / Qari badlo</button>';
+    }
     var secs=pk.dur||Math.max(10,(pk.to-pk.from+1)*5);
     var mins=/(\d+)\s*(min|minute)/.exec(q||"");
     var longNote=(mins&&parseInt(mins[1],10)>1)?(" Tum ne "+mins[1]+" minute ki reel mangi — ye pick "+secs+" second ki hai (1 minute se kam). Lambi chahiye to ayat ki range barha lo."):"";
@@ -17336,6 +17576,7 @@ requestAnimationFrame(updateSsScroll);
     msgs.forEach(function(m){
       if(m.role==="user"){html+='<div class="ai-bubble user">'+esc(m.text)+'</div>';}
       else if(m.ask==="lang"){html+='<div class="ai-bubble ai"><b>Video kis zuban mein banaun?</b><br><button type="button" class="ai-apply ai-lang" data-lang="ar" data-q="'+esc(m.q||"")+'">Arabic Tilawat</button><button type="button" class="ai-apply ai-lang" data-lang="ur" data-q="'+esc(m.q||"")+'">Roman Urdu Tarjuma</button></div>';}
+      else if(m.ask==="dur"){html+='<div class="ai-bubble ai"><b>Kitne second ki reel banani hai?</b><br>Isi hisaab se alag alag suraton se ayat jod kar voice ka andaza utna hi rakhunga.'+[30,45,60,90].map(function(d){return '<button type="button" class="ai-apply ai-durpick" data-dur="'+d+'" data-q="'+esc(m.q||"")+'">'+d+' second</button>';}).join("")+'</div>';}
       else if(m.ask==="qari"){var qs=m.lang==="ar"?[["sudais","Sudais"],["alafasy","Mishary Alafasy"],["basit","Abdul Basit"],["masood","Abdul Rahman Masood"]]:[["shamshad","Shamshad Ali Khan"],["farhat","Dr Farhat Hashmi"]];html+='<div class="ai-bubble ai"><b>Qari chuno:</b>'+qs.map(function(x){return '<button type="button" class="ai-apply ai-qari" data-reciter="'+x[0]+'" data-lang="'+m.lang+'" data-q="'+esc(m.q||"")+'">'+x[1]+'</button>';}).join("")+'<button type="button" class="ai-again ai-badlo" data-q="'+esc(m.q||"")+'">Zuban badlo</button></div>';}
       else if(m.pick){html+='<div class="ai-bubble ai">'+(m.text?esc(m.text)+'<br><br>':"")+aiAnswerHtml(m.pick,m.q||"")+'</div>';}
       else{html+='<div class="ai-bubble ai">'+esc(m.text)+'</div>';}
@@ -17357,7 +17598,7 @@ requestAnimationFrame(updateSsScroll);
      on-device topics. Jawab hamesha aata hai — kabhi khaali nahi. */
   var AI_MODELS=["gemini-2.5-flash","gemini-2.5-flash-lite"];
   var aiAbort=null,aiCancelled=false,aiCancelFn=null;
-  function aiGeminiReply(q,cb){
+  function aiGeminiReply(q,cb){var durWanted=window.__aiDurWanted||0;
     var key="";try{key=(typeof geminiKey==="function"?geminiKey():"");}catch(e){}
     aiCancelled=false;
     var sys="Tum Lafzo ke AI assistant ho. Lafzo ek caption studio hai jahan user video upload karke animated captions lagata hai, aur Quran tab mein Quran reel banata hai: topic ya Surah+ayat chuno, reciter ki awaz aati hai, captions word-by-word voice ke saath sync hote hain, user apni background video lagata hai, preview dekhta hai, phir GENERATE dabata hai to video export hoti hai. "+
@@ -17368,7 +17609,8 @@ requestAnimationFrame(updateSsScroll);
     "User pareshan ho (rizq, mushkil, gussa, sabr) to pehle hamdardi, phir usi mood ki ayat. "+
     "Lafzo ke sawal par steps batao: Quran tab, topic chuno ya Surah+ayat likho, reciter chuno, Analyze dabao, apni background video lagao, preview dekho, GENERATE dabao. Captions ke liye video upload, Analyze, style chuno, Export. "+
     "Credits: 1 video 5 credits, signup par 25 free. Plans ka poochhe to Earn/Plans page dekhne ko kaho, qeemat khud mat banao. "+
-    "Kabhi mat kaho ke tum AI model ho ya key/model ka naam mat lo. Kabhi jhooti baat mat banao. Jawab 6-8 line se zyada nahi.";
+    "Kabhi mat kaho ke tum AI model ho ya key/model ka naam mat lo. Kabhi jhooti baat mat banao. Jawab 6-8 line se zyada nahi."+
+    (durWanted?(" User ne "+durWanted+" second ki reel mangi hai. Topic ki ayat Quran mein bikhri hoti hain — alag alag suraton se 2-5 ayat chuno jin ki kul voice takreeban "+durWanted+" second bane, tartib baat banane wali ho. Har ayat is format mein lazmi likho: SurahNumber:AyatNumber (jaise 62:9, 33:56, 87:14-15). Sirf wahi ayat do jin ke number pakke hain."):"");
     var hist=chatLoad().slice(-10),contents=[];
     hist.forEach(function(m){
       if(m.role==="user")contents.push({role:"user",parts:[{text:m.text||""}]});
@@ -17414,14 +17656,26 @@ requestAnimationFrame(updateSsScroll);
     else if(/arabic|arabi|tilawat/.test(ql)&&aiChosenLang!=="ar")aiPrefSave("alafasy","ar");
     else if(/roman urdu|urdu tarjuma/.test(ql)&&aiChosenLang!=="ur")aiPrefSave("shamshad","ur");
     aiLastQ=q0;
-    var m2=chatLoad();m2.push({role:"user",text:q0});chatSave(m2);chatRender();
-    chatSendInner(text);
+    var m2=chatLoad();m2.push({role:"user",text:q0});chatSave(m2);
+    var _durQ=aiDurFromQ(q0);
+    /* v309: topic aaya, lambai nahi batayi — pehle lambai poochho,
+       ek click se chun sake, likhna na pare. */
+    if(!_durQ&&aiTopicIntent(q0)){
+      m2.push({role:"ai",ask:"dur",q:q0});chatSave(m2);chatRender();return;
+    }
+    chatSave(m2);chatRender();
+    chatSendInner(text,_durQ||0,0);
   }
-  function chatSendInner(text){
+  function chatSendInner(text,durOverride,variant){
     var q=(text||"").trim();if(!q)return;
     chatRender();chatTyping(true);
     var inp=$("aiChatInput");if(inp)inp.value="";
-    var done=false,pk=aiPickFor(q.toLowerCase());if(pk&&aiChosenReciter)pk=Object.assign({},pk,{reciter:aiChosenReciter});
+    var _pool=aiPoolFor(q.toLowerCase());
+    var _dur=durOverride||aiDurFromQ(q)||(_pool?aiDur:0);
+    var done=false,pk=null;
+    if(_pool&&_dur)pk=aiMultiPick(_pool,q,_dur,variant||0);
+    else pk=aiPickFor(q.toLowerCase());
+    if(pk&&aiChosenReciter)pk=Object.assign({},pk,{reciter:aiChosenReciter});
     if(pk&&!/random|auto/.test(q.toLowerCase()))aiMarkUsed(pk);
     function finish(replyText,pick){
       if(done)return;done=true;
@@ -17438,6 +17692,8 @@ requestAnimationFrame(updateSsScroll);
        kabhi stuck nahi hota (main thread busy ho to bhi). */
     var chatCap=setTimeout(function(){if(!done){aiCancelled=true;if(aiAbort){try{aiAbort.abort();}catch(e){}}finish(null,pk);}},12000);
     var _fin=finish;finish=function(a,b){clearTimeout(chatCap);_fin(a,b);};
+    if(pk&&pk.segments&&_pool){finish(null,pk);return;}
+    window.__aiDurWanted=_dur||0;
     try{
       aiGeminiReply(q,function(txt){
         var triedKey=false;try{triedKey=!!geminiKey();}catch(e){}
@@ -17478,10 +17734,10 @@ requestAnimationFrame(updateSsScroll);
   }
   function closeAiChat(){/* inline box — band karne ki zaroorat nahi */}
   window.lafzoOpenAiChat=openAiChat;
-  var AI_CHIPS=[["Auto — random ayat bana do","auto random"],["Namaz","namaz"],["Sabr","sabr"],["Shukr","shukr"],["Rizq","rizq"],["Maa Baap","maa baap"],["Dua","dua"],["Roza","roza"],["Mushkil","mushkil"],["Khushi","khushi"],["Gussa","gussa"],["Mehnat","mehnat"],["Dosti","dosti"],["Taqwa","taqwa"],["Shifa","shifa"],["Waqt","waqt"]];
+  var AI_CHIPS=[["Auto — random ayat bana do","auto random"],["Jumma","jumma"],["Namaz","namaz"],["Sabr","sabr"],["Shukr","shukr"],["Rizq","rizq"],["Maa Baap","maa baap"],["Dua","dua"],["Roza","roza"],["Mushkil","mushkil"],["Khushi","khushi"],["Gussa","gussa"],["Mehnat","mehnat"],["Dosti","dosti"],["Taqwa","taqwa"],["Shifa","shifa"],["Waqt","waqt"]];
   function buildDurChips(){
     var row=$("aiDurChips");if(!row)return;
-    row.innerHTML=[10,20,30].map(function(d){
+    row.innerHTML=[30,45,60,90].map(function(d){
       return '<button type="button" class="ai-chip ai-dur'+(aiDur===d?" on":"")+'" data-dur="'+d+'">'+d+' second ki reel</button>';
     }).join("");
   }
@@ -17489,7 +17745,7 @@ requestAnimationFrame(updateSsScroll);
   var durRow=$("aiDurChips");
   if(durRow)durRow.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest(".ai-dur"):null;if(!b)return;
-    aiDur=Number(b.getAttribute("data-dur"))||20;
+    aiDur=Number(b.getAttribute("data-dur"))||45;
     try{lsSet("lafzo_ai_dur",String(aiDur));}catch(err){}
     buildDurChips();
   });
@@ -17635,6 +17891,15 @@ requestAnimationFrame(updateSsScroll);
   if(msgsBox)msgsBox.addEventListener("click",function(e){
     var cb=e.target.closest?e.target.closest("#aiChatCancel"):null;
     if(cb){var f=aiCancelFn;aiCancelFn=null;if(f)f();return;}
+    var dp=e.target.closest?e.target.closest(".ai-durpick"):null;
+    if(dp){var _d=Number(dp.getAttribute("data-dur"))||45;aiDur=_d;try{lsSet("lafzo_ai_dur",String(_d));}catch(err){}buildDurChips();
+      var _mm=chatLoad();_mm.push({role:"user",text:_d+" second ki reel"});chatSave(_mm);chatRender();
+      chatSendInner(dp.getAttribute("data-q")||aiLastQ,_d,0);return;}
+    var ma=e.target.closest?e.target.closest(".ai-multi-again"):null;
+    if(ma){var _mm2=chatLoad();_mm2.push({role:"user",text:"Ayat badlo"});chatSave(_mm2);chatRender();
+      chatSendInner(ma.getAttribute("data-q")||aiLastQ,Number(ma.getAttribute("data-dur"))||aiDur,Number(ma.getAttribute("data-variant"))||1);return;}
+    var da=e.target.closest?e.target.closest(".ai-dur-again"):null;
+    if(da){var _mm3=chatLoad();_mm3.push({role:"user",text:"Lambai badlo"});_mm3.push({role:"ai",ask:"dur",q:da.getAttribute("data-q")||aiLastQ});chatSave(_mm3);chatRender();return;}
     var bd=e.target.closest?e.target.closest(".ai-badlo"):null;
     if(bd){aiAskLang(bd.getAttribute("data-q")||aiLastQ||"auto random");return;}
     var lg=e.target.closest?e.target.closest(".ai-lang"):null;
@@ -17667,6 +17932,8 @@ requestAnimationFrame(updateSsScroll);
     if(!panel||!el)return;
     var ready=false;
     function btnHtml(m){
+      if(m.ask==="dur")return '<div><b>Kitne second ki reel banani hai?</b><br>Isi hisaab se alag alag suraton se ayat jod kar voice ka andaza utna hi rakhunga.'
+        +[30,45,60,90].map(function(d){return '<button type="button" class="ai-apply ai-durpick" data-dur="'+d+'" data-q="'+esc(m.q||"")+'">'+d+' second</button>';}).join("")+'</div>';
       if(m.ask==="lang")return '<div><b>Video kis zuban mein banaun?</b>'
         +'<button type="button" class="ai-apply ai-lang" data-lang="ar" data-q="'+esc(m.q||"")+'">Arabic Tilawat</button>'
         +'<button type="button" class="ai-apply ai-lang" data-lang="ur" data-q="'+esc(m.q||"")+'">Roman Urdu Tarjuma</button></div>';
@@ -17697,6 +17964,15 @@ requestAnimationFrame(updateSsScroll);
       var t=e.target;if(!t||!t.closest)return;
       var cb=t.closest("#aiChatCancel");
       if(cb){var f=aiCancelFn;aiCancelFn=null;if(f)f();return;}
+      var dp=t.closest(".ai-durpick");
+      if(dp){var _d=Number(dp.getAttribute("data-dur"))||45;aiDur=_d;try{lsSet("lafzo_ai_dur",String(_d));}catch(err){}buildDurChips();
+        var _mm=chatLoad();_mm.push({role:"user",text:_d+" second ki reel"});chatSave(_mm);chatRender();
+        chatSendInner(dp.getAttribute("data-q")||aiLastQ,_d,0);return;}
+      var ma=t.closest(".ai-multi-again");
+      if(ma){var _mm2=chatLoad();_mm2.push({role:"user",text:"Ayat badlo"});chatSave(_mm2);chatRender();
+        chatSendInner(ma.getAttribute("data-q")||aiLastQ,Number(ma.getAttribute("data-dur"))||aiDur,Number(ma.getAttribute("data-variant"))||1);return;}
+      var da=t.closest(".ai-dur-again");
+      if(da){var _mm3=chatLoad();_mm3.push({role:"user",text:"Lambai badlo"});_mm3.push({role:"ai",ask:"dur",q:da.getAttribute("data-q")||aiLastQ});chatSave(_mm3);chatRender();return;}
       var bd=t.closest(".ai-badlo");
       if(bd){aiAskLang(bd.getAttribute("data-q")||aiLastQ||"auto random");return;}
       var lg=t.closest(".ai-lang");
@@ -17731,7 +18007,7 @@ requestAnimationFrame(updateSsScroll);
         ai:{bubble:{backgroundColor:"#f2e9d8",color:"#241f18",borderBottomLeftRadius:"4px"}},
         user:{bubble:{backgroundColor:"#e2a63d",color:"#1a1409",borderBottomRightRadius:"4px",fontWeight:"600"}}}};
       el.names={ai:{text:"Lafzo AI"},user:{text:"Tum"}};
-      el.textInput={placeholder:{text:"Apna topic likho… (jaise: sabr, rizq, roza)"},
+      el.textInput={placeholder:{text:"Apna topic likho… (jaise: Jumma, sabr, rizq)"},
         styles:{container:{backgroundColor:"#0a0908",borderTop:"1px solid rgba(244,201,106,.25)",padding:"10px"},
           text:{color:"#f2e9d8",fontSize:"15px"}}};
       el.submitButtonStyles={submit:{container:{default:{backgroundColor:"#e2a63d",borderRadius:"12px",padding:"10px 14px"}}}};
@@ -17740,7 +18016,10 @@ requestAnimationFrame(updateSsScroll);
         "ai-lang":{events:{click:act},styles:goldBtn},
         "ai-qari":{events:{click:act},styles:goldBtn},
         "ai-again":{events:{click:act},styles:ghostBtn},
-        "ai-badlo":{events:{click:act},styles:ghostBtn}
+        "ai-badlo":{events:{click:act},styles:ghostBtn},
+        "ai-durpick":{events:{click:act},styles:goldBtn},
+        "ai-multi-again":{events:{click:act},styles:ghostBtn},
+        "ai-dur-again":{events:{click:act},styles:ghostBtn}
       };
       el.connect={handler:function(body,signals){
         var ms=(body&&body.messages)||[],last=ms[ms.length-1],txt=(last&&last.text)||"";
@@ -17982,7 +18261,7 @@ requestAnimationFrame(updateSsScroll);
         qk:tpl.qk,qkw:(tpl.qkw||0.85)*qcs,qkx:tpl.qkx,qs:tpl.qs,qt:tpl.qt,qb:tpl.qb,
         qcyc:tpl.qcyc,qcap:tpl.qcap,
         wordsPerLine:Math.max(1,Math.min(10,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))), /* v289 words 1-10 cloud ko bhi */
-        qLayers:(typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:true}), /* v295 layers cloud ko bhi */
+        qLayers:(typeof acsQLayers==="function"?acsQLayers():{main:true,capAnim:Q.capAnim||"slide",fadeMul:Q.fadeMul==null?1:Q.fadeMul,anim:tpl.anim,small:true,urdu:true}), /* v295 layers cloud ko bhi */
         arabic:!!tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic(),arColor:Q.arColor==="gold"?"gold":"white",
         quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
       settings:{aspect:"9:16",quality:"1080"}
@@ -21088,5 +21367,5 @@ document.addEventListener("DOMContentLoaded",function(){
 })();
 </script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/deep-chat@2.5.1/dist/deepChat.bundle.js" onerror="var s=document.createElement('script');s.type='module';s.src='https://unpkg.com/deep-chat@2.5.1/dist/deepChat.bundle.js';document.body.appendChild(s)"></script>
-<!-- v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
