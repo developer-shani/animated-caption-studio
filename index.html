@@ -1547,6 +1547,42 @@ body:not([data-page="studio"]) .chip{background:transparent;border:1px solid var
   text-transform:uppercase;color:var(--muted)}
 body:not([data-page="studio"]) .chip b{color:var(--amber-hi);font-weight:600}
 
+
+/* v312 easy pehli screen + signup: ek bara button, Google ek tap, kam khane */
+.hero-easy-steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:22px auto 0;max-width:560px}
+.hero-easy-steps span{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.02)}
+.hero-easy-steps b{color:var(--amber-hi);margin-right:6px}
+.hero-demo{margin:26px auto 0;max-width:340px;border:1px solid var(--line);border-radius:18px;padding:20px 16px 16px;
+  background:linear-gradient(180deg,#241c11,#14100b);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.hero-demo small{display:block;font-family:Oswald,sans-serif;letter-spacing:.22em;text-transform:uppercase;font-size:10px;color:var(--muted);margin-bottom:12px}
+.hero-demo .hd-small{font-size:15px;color:var(--text);font-weight:600}
+.hero-demo .hd-big{display:block;font-size:40px;line-height:1.05;font-weight:900;letter-spacing:.01em;color:var(--amber-hi);margin:4px 0}
+.hero-demo .hd-line{font-size:13.5px;color:var(--muted)}
+.hero-cta .btn.primary.hero-main{min-height:64px;padding:18px 40px;font-size:16px;width:min(100%,380px);justify-content:center}
+.hero-alt{display:block;margin-top:14px;font-size:14.5px;color:var(--muted)}
+.hero-alt a{color:var(--amber-hi);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(226,166,61,.45);padding-bottom:1px}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;border-radius:10px;
+  border:1px solid #dadce0;background:#fff;color:#1f1f1f;font-size:16.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.google-btn:active{transform:scale(.99)}
+.google-btn .g{font-size:21px;font-weight:900;background:linear-gradient(90deg,#4285f4 0 25%,#ea4335 25% 50%,#fbbc05 50% 75%,#34a853 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-or{display:flex;align-items:center;gap:12px;margin:16px 0 4px;color:var(--muted);font-size:13px}
+.auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-optional{margin:4px 0 14px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.auth-optional summary{cursor:pointer;color:var(--amber-hi);font-size:14.5px;font-weight:600;padding:4px 0}
+.auth-optional .f-field{margin-top:12px}
+.verify-actions{display:grid;gap:10px;margin-top:14px}
+.verify-actions .btn{min-height:56px;font-weight:900;width:100%}
+@media(max-width:760px){
+  .hero{padding-top:34px;gap:20px}
+  .hero-eyebrow{margin-bottom:16px}
+  body:not([data-page="studio"]) .hero h1{font-size:clamp(38px,11vw,52px)}
+  .hero-sub{margin-top:14px;font-size:16px;line-height:1.55}
+  .hero-cta{margin-top:22px}
+  .hero-demo{margin-top:20px;padding:16px 14px 13px}
+  .hero-demo .hd-big{font-size:34px}
+  .hero-chips{display:none}
+}
+
 /* --- filmstrip marquee --- */
 .marquee{margin:44px -20px 0;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
   background:
@@ -2951,14 +2987,21 @@ body[data-route="quran"] #qgenLayers{display:flex}
 <div class="land">
   <section class="hero" data-page-sec="home" aria-label="Free Roman Urdu Videos Caption Generator — all languages supported">
     <div>
-      <p class="hero-eyebrow"><span>Har tarah ki video</span><i aria-hidden="true"></i><span>99 caption styles</span></p>
+      <p class="hero-eyebrow"><span>Quran video</span><i aria-hidden="true"></i><span>Roman Urdu captions</span></p>
       <h1>Free Roman Urdu <span class="hl">Videos Caption</span> Generator</h1>
-      <p class="hero-tagline">All languages supported</p>
-      <p class="hero-sub">Video daalo, captions khud ban jayenge — <b>jis language mein video hai, captions usi language mein</b>. Reels, Shorts aur TikTok ke liye, <b>koi watermark nahi</b>.</p>
+      <p class="hero-sub">Video daalo, <b>captions khud ban jayenge</b>. Quran ki ayat chuno ya apni video lagao — <b>koi watermark nahi</b>.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center">Free video banao</a>
-        <a class="btn" href="#/pricing" style="text-decoration:none;display:inline-flex;align-items:center">Pricing dekho</a>
-        <a class="btn" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp channel</a>
+        <a class="btn primary hero-main" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center">FREE VIDEO BANAO</a>
+      </div>
+      <span class="hero-alt">Quran ki video banani hai? <a href="#/quran">Yahan se shuru karo</a></span>
+      <div class="hero-easy-steps" aria-label="Teen asaan qadam">
+        <span><b>1</b>Video ya ayat chuno</span><span><b>2</b>Captions khud banein ge</span><span><b>3</b>Video download karo</span>
+      </div>
+      <div class="hero-demo" aria-label="Caption ki misaal">
+        <small>Misaal — aisi caption bane gi</small>
+        <span class="hd-small">Allah par</span>
+        <span class="hd-big">BHAROSA</span>
+        <span class="hd-line">rakho, wohi kaafi hai</span>
       </div>
       <div class="hero-chips">
         <span class="chip"><b>99</b> caption styles</span>
@@ -4258,12 +4301,14 @@ body[data-route="quran"] #qgenLayers{display:flex}
 <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-label="Login ya signup">
   <div class="sheet grow-sheet">
     <div class="sheet-head">
-      <div><h3 id="authTitle">Login karo</h3><p id="authSub">Captions banane aur export karne ke liye login lazmi hai. Email verify karne par 25 credits free (5 videos).</p></div>
+      <div><h3 id="authTitle">Account banao</h3><p id="authSub">Ek tap mein shuru karo. Email confirm karne par <b>25 credits free</b> — 5 videos.</p></div>
       <div class="spacer"></div>
       <button class="sheet-close" id="authClose" aria-label="Band karo">✕</button>
     </div>
     <div class="sheet-body">
       <div id="authForms">
+        <button class="google-btn" type="button" id="googleLoginBtn"><span class="g" aria-hidden="true">G</span> Google se ek tap mein shuru karo</button>
+        <div class="auth-or" id="authOr"><span>ya email se</span></div>
         <div class="auth-tabs" role="tablist" aria-label="Login ya signup">
           <button type="button" id="authTabLogin" class="on">Login</button>
           <button type="button" id="authTabSignup">Signup</button>
@@ -4275,12 +4320,15 @@ body[data-route="quran"] #qgenLayers{display:flex}
           <button class="auth-link" type="button" id="forgotPass">Password bhool gaye?</button>
         </form>
         <form id="authSignupForm" novalidate hidden>
-          <div class="f-field"><label for="asName">Pura naam (lazmi)</label><input type="text" id="asName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
-          <div class="f-field"><label for="asEmail">Email (lazmi)</label><input type="email" id="asEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
-          <div class="f-field"><label for="asWa">WhatsApp number (lazmi)</label><div class="wa-row"><select id="asWaCc" aria-label="Country code"><option value="+92" data-country="PK" selected>Pakistan +92</option><option value="+91" data-country="IN">India +91</option><option value="+880" data-country="BD">Bangladesh +880</option><option value="+971" data-country="AE">UAE +971</option><option value="+966" data-country="SA">Saudi Arabia +966</option><option value="+44" data-country="GB">United Kingdom +44</option><option value="+1" data-country="US">United States +1</option><option value="+1" data-country="CA">Canada +1</option><option value="+974" data-country="QA">Qatar +974</option><option value="+965" data-country="KW">Kuwait +965</option><option value="+968" data-country="OM">Oman +968</option><option value="+973" data-country="BH">Bahrain +973</option><option value="+61" data-country="AU">Australia +61</option><option value="+49" data-country="DE">Germany +49</option><option value="+33" data-country="FR">France +33</option><option value="+39" data-country="IT">Italy +39</option><option value="+34" data-country="ES">Spain +34</option><option value="+90" data-country="TR">Turkey +90</option><option value="+62" data-country="ID">Indonesia +62</option><option value="+60" data-country="MY">Malaysia +60</option><option value="+63" data-country="PH">Philippines +63</option><option value="+94" data-country="LK">Sri Lanka +94</option><option value="+977" data-country="NP">Nepal +977</option><option value="+93" data-country="AF">Afghanistan +93</option><option value="+98" data-country="IR">Iran +98</option></select><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="300 4567812"></div></div>
-          <div class="f-field"><label for="asPass">Password (lazmi, kam se kam 6 harf)</label><input type="password" id="asPass" autocomplete="new-password" placeholder="Naya password"></div>
-          <div class="f-field"><label for="asRef">Referral / coupon code (agar kisi dost ne diya hai)</label><input type="text" id="asRef" placeholder="ACS-XXXXXX" autocapitalize="characters"></div>
-          <button class="btn primary" type="submit" id="signupSubmit" style="width:100%;min-height:56px;font-weight:900">Account banao</button>
+          <div class="f-field"><label for="asEmail">Email</label><input type="email" id="asEmail" autocomplete="email" inputmode="email" placeholder="tumhara@email.com"></div>
+          <div class="f-field"><label for="asPass">Password (kam se kam 6 harf)</label><input type="password" id="asPass" autocomplete="new-password" placeholder="Naya password"></div>
+          <details class="auth-optional">
+            <summary>Naam / WhatsApp — abhi lazmi nahi, baad mein bhi de sakte ho</summary>
+            <div class="f-field"><label for="asName">Naam (agar chaho)</label><input type="text" id="asName" autocomplete="name" placeholder="Maslan: Ali Raza"></div>
+            <div class="f-field"><label for="asWa">WhatsApp number (agar chaho)</label><div class="wa-row"><select id="asWaCc" aria-label="Country code"><option value="+92" data-country="PK" selected>Pakistan +92</option><option value="+91" data-country="IN">India +91</option><option value="+880" data-country="BD">Bangladesh +880</option><option value="+971" data-country="AE">UAE +971</option><option value="+966" data-country="SA">Saudi Arabia +966</option><option value="+44" data-country="GB">United Kingdom +44</option><option value="+1" data-country="US">United States +1</option><option value="+1" data-country="CA">Canada +1</option><option value="+974" data-country="QA">Qatar +974</option><option value="+965" data-country="KW">Kuwait +965</option><option value="+968" data-country="OM">Oman +968</option><option value="+973" data-country="BH">Bahrain +973</option><option value="+61" data-country="AU">Australia +61</option><option value="+49" data-country="DE">Germany +49</option><option value="+33" data-country="FR">France +33</option><option value="+39" data-country="IT">Italy +39</option><option value="+34" data-country="ES">Spain +34</option><option value="+90" data-country="TR">Turkey +90</option><option value="+62" data-country="ID">Indonesia +62</option><option value="+60" data-country="MY">Malaysia +60</option><option value="+63" data-country="PH">Philippines +63</option><option value="+94" data-country="LK">Sri Lanka +94</option><option value="+977" data-country="NP">Nepal +977</option><option value="+93" data-country="AF">Afghanistan +93</option><option value="+98" data-country="IR">Iran +98</option></select><input type="tel" id="asWa" autocomplete="tel" inputmode="tel" placeholder="300 4567812"></div></div>
+            <div class="f-field"><label for="asRef">Referral / coupon code (agar kisi dost ne diya hai)</label><input type="text" id="asRef" placeholder="ACS-XXXXXX" autocapitalize="characters"></div>
+          </details>
+          <button class="btn primary" type="submit" id="signupSubmit" style="width:100%;min-height:60px;font-weight:900;font-size:16px">Account banao — video shuru karo</button>
         </form>
         <form id="profileForm" novalidate hidden>
           <p class="status" style="margin-top:0"><b>Bas aik step baqi hai.</b> Apna naam aur WhatsApp number do — is ke baghair captions nahi baneinge.</p>
@@ -4289,9 +4337,13 @@ body[data-route="quran"] #qgenLayers{display:flex}
           <button class="btn primary" type="submit" id="profileSubmit" style="width:100%;min-height:56px;font-weight:900">Save karo aur shuru karo</button>
         </form>
         <div id="emailVerifyBox" hidden>
-          <p class="status" style="margin-top:0"><b>Account ban gaya — ab email confirm karo.</b><br><span id="verifyEmailText"></span> par verification email bheja hai. Inbox kholo, link par tap karo, phir yahan wapas aakar neeche wala button dabao. Email confirm hote hi 25 credits mil jayenge aur studio khul jayega.</p>
-          <button class="btn primary" type="button" id="verifyCheckBtn" style="width:100%;min-height:56px;font-weight:900">Email confirm kar liya — check karo</button>
-          <button class="auth-link" type="button" id="verifyResendBtn">Verification email dobara bhejo</button>
+          <p class="status" style="margin-top:0"><b>Account ban gaya.</b> <span id="verifyEmailText"></span> par ek email bheja hai — us mein link par tap karo, <b>25 credits free</b> mil jayenge aur video download khul jayega. Tab tak andar ja kar preview dekh sakte ho.</p>
+          <div class="verify-actions">
+            <button class="btn primary" type="button" id="verifyPreviewBtn">Pehle andar dekho — preview karo</button>
+            <button class="btn" type="button" id="verifyCheckBtn">Email confirm kar liya — check karo</button>
+            <a class="btn" href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Gmail kholo</a>
+            <button class="auth-link" type="button" id="verifyResendBtn">Email nahi aaya? Dobara bhejo</button>
+          </div>
         </div>
       </div>
       <div id="authAccount" hidden>
@@ -5931,6 +5983,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
         }
       }
       var leQ=sukoonEase((t-(lsQ-.35))/.65);
+      /* v312 easy pehli screen + Google ek tap + kam khane signup */
       /* v311 Slide Up Arabic: poori line neeche se naram upar, V2 waisa hi */
       drawChunkQ(null,leQ,state.qCapAnim==="slideup"?(1-leQ)*46:0);
       return;
@@ -19319,7 +19372,7 @@ requestAnimationFrame(updateSsScroll);
         paint("home");
         /* v76: gate — logged-out tap par login modal khole (Studio gate jaisa),
            sirf Home par redirect nahi. */
-        if(window.acsOpenAuth)window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
+        if(window.acsOpenAuth)window.acsOpenAuth("signup","<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir Quran video wali screen khule gi.");
         return;
       }
       if(h==="admin"){
@@ -19349,7 +19402,7 @@ requestAnimationFrame(updateSsScroll);
         /* v76: Quran gate — logged-out tap par login modal khole (Studio gate jaisa),
            sirf Home par redirect nahi. Auth abhi settle nahi hui to modal
            acsSetAuth khole ga (v76 check). */
-        if(window.acsAuthKnown&&window.acsOpenAuth)window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
+        if(window.acsAuthKnown&&window.acsOpenAuth)window.acsOpenAuth("signup","<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir Quran video wali screen khule gi.");
         return;
       }
       paint("studio","quran");
@@ -19396,7 +19449,7 @@ requestAnimationFrame(updateSsScroll);
     /* v76: seedha #/quran link kholne par bhi (logged-out) login modal khole. */
     if(loggedIn&&window.acsAuthAutoOpen&&window.acsCloseAuth)window.acsCloseAuth();
     if(!loggedIn&&window.acsStudioAuthKnown&&window.acsPendingOwnerRoute==="#/quran"&&window.acsOpenAuth)
-      window.acsOpenAuth("login","<b>Quran ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Quran khul jayega.");
+      window.acsOpenAuth("signup","<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir Quran video wali screen khule gi.");
   };
   window.acsSetOwner=function(isOwner){
     window.acsIsOwner=!!isOwner;
@@ -19430,7 +19483,7 @@ requestAnimationFrame(updateSsScroll);
      route settle hone tak neutral loading dikhao. */
   window.acsHideBootVeil=function(){
     var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none"||v.dataset.hiding)return;
-    var wait=Math.max(0,4200-(Date.now()-(window.acsBootT0||Date.now())));
+    var wait=Math.max(0,1400-(Date.now()-(window.acsBootT0||Date.now()))); /* v312: splash waisa hi, pehli screen jaldi */
     if(wait>0){if(!v.dataset.queued){v.dataset.queued="1";setTimeout(function(){delete v.dataset.queued;window.acsHideBootVeil()},wait)}return}
     v.dataset.hiding="1";v.style.opacity="0";v.style.pointerEvents="none";
     setTimeout(function(){v.style.display="none"},400);
@@ -19744,6 +19797,8 @@ requestAnimationFrame(updateSsScroll);
     $("authTabLogin").classList.toggle("on",login);
     $("authTabSignup").classList.toggle("on",!login);
     var nv=needsVerify()&&!needsProfile;
+    if($("googleLoginBtn"))$("googleLoginBtn").hidden=!!currentUser||needsProfile||nv;
+    if($("authOr"))$("authOr").hidden=!!currentUser||needsProfile||nv;
     $("loginForm").hidden=!login||needsProfile||nv;
     $("authSignupForm").hidden=login||needsProfile||nv;
     $("profileForm").hidden=!needsProfile;
@@ -19759,19 +19814,19 @@ requestAnimationFrame(updateSsScroll);
       if(pf){var st=pf.querySelector(".status");
         if(st)st.innerHTML="<b>Bas aik step baqi hai.</b> "+(knownName?esc(knownName)+", ":"")+"sirf jo khaali hai wo bhar do — jo pehle diya tha wo dobara nahi mangenge.";}
     }
-    $("authTitle").textContent=needsProfile?"WhatsApp number do":(nv?"Email confirm karo":(login?"Login karo":"Account banao"));
+    $("authTitle").textContent=needsProfile?"WhatsApp number do":(nv?"Bas email confirm karo":(login?"Wapas aao — login karo":"Account banao"));
   }
   function openAuth(tab,reason){
     /* v142: login pehle se hai to gate wala modal KABHI mat kholo —
        app khulte hi account beech mein aa raha tha. Account sirf
        user ke apne tap par khulega (reason ke baghair). */
-    if(currentUser&&!needsProfile&&!needsVerify()&&reason)return;
+    if(currentUser&&reason&&!needsVerify())return; /* v312: login hai to andar jane do, verify sirf download par */
     /* v76: login modal hamesha page ke top par khule — neeche scrolled
        page ke peeche modal na khule (audit: page ~426-599px neeche rehta tha).
        Instant jump — html par scroll-behavior:smooth hai, warna scrollTop
        animate hota aur modal ke peeche page hilta rehta. */
     try{window.scrollTo({top:0,left:0,behavior:"instant"})}catch(e){document.documentElement.scrollTop=0;document.body.scrollTop=0;}
-    if(currentUser&&!needsProfile&&!needsVerify()){
+    if(currentUser&&!needsVerify()){
       $("authForms").hidden=true;$("authAccount").hidden=false;
       $("authTitle").textContent="Tumhara account";
       var g=growth(),pro=g.planUntil>Date.now(),owner=isOwnerUser(currentUser);
@@ -19807,26 +19862,26 @@ requestAnimationFrame(updateSsScroll);
       window.acsPendingStudio=false;
   }
   function syncStudioAuth(){
-    if(window.acsSetAuth)window.acsSetAuth(!!currentUser&&!needsProfile&&!needsVerify());
+    if(window.acsSetAuth)window.acsSetAuth(!!currentUser); /* v312: preview sab logged-in ko, credits/download verify par */
     if(window.acsPaintWallet)window.acsPaintWallet();
     if(currentUser&&$("earnLoginNote"))
       $("earnLoginNote").textContent="Link copy karke doston ko bhejo. Jo is link se register karega, wo tumhara referral ban jayega.";
   }
+  function goStudioAfterAuth(){
+    syncStudioAuth();closeAuth();
+    var dest=window.acsPendingOwnerRoute==="#/quran"?"#/quran":"#/studio";
+    window.acsPendingStudio=false;window.acsPendingOwnerRoute=null;
+    if(location.hash!==dest)location.hash=dest;
+    return true;
+  }
   function maybeStudioAfterAuth(){
-    if(window.acsPendingStudio&&currentUser&&!needsProfile&&!needsVerify()){
-      window.acsPendingStudio=false;
-      syncStudioAuth();
-      closeAuth();
-      if(location.hash!=="#/studio")location.hash="#/studio";
-      return true;
-    }
+    if(currentUser&&(window.acsPendingStudio||window.acsPendingOwnerRoute==="#/quran"))return goStudioAfterAuth();
     return false;
   }
   /* Studio kholne ki koshish login ke baghair — pehle login/signup screen */
   window.acsOnStudioBlocked=function(){
-    openAuth(currentUser?"signup":"login",
-      currentUser?"<b>Bas WhatsApp number de do</b> — phir Studio khul jayega."
-        :"<b>Studio ke liye pehle login karo.</b> Account nahi hai to Signup karo — account banate hi Studio khul jayega.");
+    openAuth("signup",
+      "<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir seedha video banane wali screen khule gi.");
   };
   $("authClose").addEventListener("click",closeAuth);
   $("authModal").addEventListener("click",function(e){if(e.target===$("authModal"))closeAuth()});
@@ -19848,16 +19903,15 @@ requestAnimationFrame(updateSsScroll);
       openAuth("login","<b>Ye account band hai.</b> Team ko shak hua ke ye asal account nahi hai — sahi details ke saath WhatsApp par rabta karo, review ke baad khul sakta hai.");
       return;
     }
-    if(currentUser&&!needsProfile&&!needsVerify())return;
+    if(currentUser&&!needsVerify())return;
     e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
-    /* v76: gated export button par Export panel mein bhi wajah dikhao. */
     var _gx=e.target.closest("#expBurn,#expGreen,#expSrt,#expVtt");
     if(_gx&&$("expStatus"))$("expStatus").innerHTML=currentUser
-      ?"<b>Bas WhatsApp number de do.</b> Export ke liye profile mukammal karo."
-      :"<b>Pehle login karo.</b> Export ke liye login zaroori hai — login karte hi export khul jayega.";
-    openAuth(currentUser?"signup":"login",
-      currentUser?"<b>Bas WhatsApp number de do</b> — phir captions aur export dono khul jayenge."
-        :"<b>Pehle login karo.</b> Account nahi hai to Signup karo — signup par 25 credits free (5 videos).");
+      ?"<b>Bas email confirm karo.</b> Preview chal raha hai — download ke liye email wala link tap karo, 25 credits bhi mil jayenge."
+      :"<b>Bas ek qadam.</b> Google se ek tap ya email se account banao.";
+    openAuth("signup",
+      currentUser?"<b>Bas email confirm karo.</b> Inbox mein link tap karo — 25 credits free milenge aur download khul jayega. Preview abhi bhi chalega."
+        :"<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — 25 credits free (5 videos).");
   },true);
 
   function errText(err){
@@ -19873,7 +19927,10 @@ requestAnimationFrame(updateSsScroll);
     if(c==="auth/expired-action-code")return "Ye reset link expire ho gaya hai — naya reset link mangwao.";
     if(c==="auth/invalid-action-code")return "Ye reset link sahi nahi hai, ya pehle istemal ho chuka hai — naya reset link mangwao.";
     if(c==="auth/user-disabled")return "Ye account band hai — admin ko batao.";
-    return "Kuch masla ho gaya — dobara try karo. ("+esc(c||"unknown")+")";
+    if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return "Google wali screen band ho gayi — dobara button dabao, ya email se account banao.";
+    if(c==="auth/popup-blocked")return "Phone ne Google wali screen rok di — dobara dabao, ya email se account banao.";
+    if(c==="auth/account-exists-with-different-credential")return "Ye email pehle se hai — email aur password se login karo.";
+    return "Kuch masla ho gaya — dobara try karo, ya email se account banao.";
   }
   function busy(id,on,text){var b=$(id);if(b){b.disabled=on;if(text)b.textContent=text}}
 
@@ -19949,7 +20006,7 @@ requestAnimationFrame(updateSsScroll);
       if(!profile.name)profile.name=pendingSignup.name;
       if(!validWa(profile.whatsapp))profile.whatsapp=pendingSignup.wa;
     }
-    needsProfile=!validWa(profile.whatsapp)&&!validWa(merged.wa);
+    needsProfile=false; /* v312: WhatsApp baad mein, pehli video pehle */
     paintAuthButtons();
     if(needsProfile&&$("authModal").classList.contains("open"))showTab("signup");
     return syncProfile({name:merged.name,whatsapp:merged.wa,signupGrantV52:merged.signupGrantV52,credits:merged.credits});
@@ -19991,7 +20048,7 @@ requestAnimationFrame(updateSsScroll);
         if(refCode)recordReferral(refCode,doc);
         return applyProfile(doc);
       }).catch(function(err){
-        profile=doc;needsProfile=!validWa(doc.whatsapp);paintAuthButtons();
+        profile=doc;needsProfile=false;paintAuthButtons();
         setStatus("<b>Login ho gaya.</b> Lekin profile save nahi hui — admin ko batao ke Firestore rules mein acs_users ki permission lagaye. ("+esc((err&&err.code)||"")+")");
       });
     }).catch(function(){
@@ -20218,15 +20275,13 @@ requestAnimationFrame(updateSsScroll);
       if(user){
         afterLogin(false).then(function(){
           paintAuthButtons();syncStudioAuth();
-          if(needsProfile||needsVerify()){
-            openAuth("signup",needsVerify()&&!needsProfile?"<b>Email confirm karo</b> — confirm karte hi 25 credits aur studio khul jayega.":"<b>Bas WhatsApp number de do</b> — phir Studio khul jayega.");
-          }else if(window.acsAuthAutoOpen&&$("authModal").classList.contains("open")){
+          if(window.acsAuthAutoOpen&&$("authModal").classList.contains("open")){
             /* v137: app khulte hi gate modal beech mein aaya tha aur
                login pehle se tha — foran band, koi rukawat nahi */
             closeAuth();
           }else if(!maybeStudioAfterAuth()&&$("authModal").classList.contains("open")){
-            setStatus("<b>Login ho gaya.</b> Ab video banao — 1 video = 5 credits.");
-            setTimeout(closeAuth,900);
+            setStatus(needsVerify()?"<b>Login ho gaya.</b> Preview ke liye andar ja rahe ho — download ke liye email confirm kar lena.":"<b>Login ho gaya.</b> Ab video banao — 1 video = 5 credits.");
+            setTimeout(goStudioAfterAuth,700);
           }
         },function(){syncStudioAuth()});
       }else{
@@ -20242,12 +20297,13 @@ requestAnimationFrame(updateSsScroll);
     e.preventDefault();
     var name=$("asName").value.trim(),email=$("asEmail").value.trim(),
         wa=combineWa("asWaCc","asWa"),pass=$("asPass").value;
-    if(!name){setStatus("Pura naam likho.");return}
-    if(!validEmail(email)){setStatus("Sahi email likho.");return}
+    if(!validEmail(email)){setStatus("Sahi email likho — maslan tumhara@gmail.com");$("asEmail").focus();return}
     if(disposableEmail(email)){
       setStatus("Ye temporary email lag raha hai — apna asal email use karo, earning sirf real users ko milti hai.");return}
-    if(!validWaStrict(wa)){setStatus("<b>WhatsApp number ghalat hai</b> — sahi durust WhatsApp number likho country code ke saath (maslan +92 300 4567812).");return}
-    if(pass.length<6){setStatus("Password kam se kam 6 harf ka rakho.");return}
+    if($("asWa").value.trim()&&!validWaStrict(wa)){setStatus("<b>WhatsApp number ghalat lag raha hai</b> — sahi likho ya khaali chhor do, baad mein de sakte ho.");return}
+    if(!$("asWa").value.trim())wa="";
+    if(!name)name=email.split("@")[0];
+    if(pass.length<6){setStatus("Password kam se kam 6 harf ka rakho.");$("asPass").focus();return}
     if(!auth){setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");return}
     var refCode=(($("asRef")&&$("asRef").value.trim())||
       (window.acsStoredRefCode?window.acsStoredRefCode():"")).toUpperCase();
@@ -20277,14 +20333,14 @@ requestAnimationFrame(updateSsScroll);
       return cred.user.updateProfile({displayName:name}).catch(function(){})
         .then(function(){return afterLogin(true,name,wa)});
     }).then(function(){
-      busy("signupSubmit",false,"Account banao");
+      busy("signupSubmit",false,"Account banao — video shuru karo");
       syncStudioAuth();
-      if(needsVerify()&&!needsProfile){showTab("signup");setStatus("<b>Account ban gaya.</b> Ab email confirm karo — inbox check karo.");}
+      if(needsVerify()&&!needsProfile){showTab("signup");setStatus("<b>Account ban gaya.</b> Email confirm karo to 25 credits milenge — ya pehle andar preview dekho.");}
       else if(!needsProfile&&!maybeStudioAfterAuth()){
         setStatus(window.acsRiskHeld
           ?"<b>Account ban gaya.</b> Kuch details check ho rahi hain — email verify kar lo, credits team review ke baad mil jayenge."
           :"<b>Account ban gaya.</b> Ab apna email verify karo — inbox mein verification email gaya hai. Verify karte hi 25 credits free mil jayenge (5 videos).");
-        setTimeout(closeAuth,1400);
+        setTimeout(goStudioAfterAuth,900);
       }
     }).catch(function(err){
       pendingSignup=null;
@@ -20306,10 +20362,10 @@ requestAnimationFrame(updateSsScroll);
     }).then(function(){
       busy("loginSubmit",false,"Login karo");
       syncStudioAuth();
-      if(needsVerify()&&!needsProfile){showTab("signup");setStatus("<b>Login ho gaya.</b> Ab email confirm karo — phir studio khulega.");}
-      else if(!needsProfile&&!maybeStudioAfterAuth()){
+      if(needsVerify()){showTab("signup");setStatus("<b>Login ho gaya.</b> Email confirm karo to download khule ga — ya pehle andar preview dekho.");}
+      else if(!maybeStudioAfterAuth()){
         setStatus("<b>Login ho gaya.</b> Ab video banao.");
-        setTimeout(closeAuth,800);
+        setTimeout(goStudioAfterAuth,600);
       }
     }).catch(function(err){
       busy("loginSubmit",false,"Login karo");
@@ -20334,7 +20390,7 @@ requestAnimationFrame(updateSsScroll);
         afterLogin(false).then(function(){
           paintAuthButtons();syncStudioAuth();
           setStatus("<b>Email confirm ho gaya — 25 credits mil gaye.</b> Ab video banao.");
-          if(!maybeStudioAfterAuth())setTimeout(closeAuth,1200);
+          setTimeout(goStudioAfterAuth,700);
         });
       }else{
         setStatus("<b>Abhi confirm nahi hua.</b> Inbox mein verification link par tap karo, phir dobara ye button dabao. Email na aaya ho to neeche se dobara bhejo.");
@@ -20342,6 +20398,30 @@ requestAnimationFrame(updateSsScroll);
     }).catch(function(err){busy("verifyCheckBtn",false,"Email confirm kar liya — check karo");setStatus(errText(err))});
   });
 
+  if($("verifyPreviewBtn"))$("verifyPreviewBtn").addEventListener("click",function(){goStudioAfterAuth()});
+  /* v312 Google ek-tap login — password bhi nahi, email confirm bhi nahi */
+  if($("googleLoginBtn"))$("googleLoginBtn").addEventListener("click",function(){
+    if(!auth||!window.firebase){setStatus("<b>Login system load nahi hua.</b> Internet check karke page refresh karo.");return}
+    busy("googleLoginBtn",true,"Google khul raha hai…");
+    var provider=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).then(function(cred){
+      currentUser=cred.user;
+      return afterLogin(false);
+    }).then(function(){
+      busy("googleLoginBtn",false,"Google se ek tap mein shuru karo");
+      syncStudioAuth();paintAuthButtons();
+      setStatus("<b>Ho gaya.</b> Ab video banao — 25 credits free mil gaye hain.");
+      setTimeout(goStudioAfterAuth,600);
+    }).catch(function(err){
+      busy("googleLoginBtn",false,"Google se ek tap mein shuru karo");
+      var c=(err&&err.code)||"";
+      if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"){
+        auth.signInWithRedirect(provider).catch(function(e2){setStatus(errText(e2))});
+        return;
+      }
+      setStatus(errText(err));
+    });
+  });
   $("profileForm").addEventListener("submit",function(e){
     e.preventDefault();
     var name=$("pfName").value.trim(),wa=combineWa("pfWaCc","pfWa");
