@@ -3192,9 +3192,10 @@ body[data-route="quran"] #qgenLayers{display:flex}
             <label style="display:grid;gap:4px;font-weight:700">Caption fade <b id="qgenAiFadeVal">100%</b><input type="range" id="qgenAiFade" min="0" max="150" step="10" value="100" aria-label="Caption fade" style="width:100%;min-height:44px"></label>
             <div style="display:grid;gap:6px"><b>Caption animation</b>
               <div class="qgen-row" id="qgenAiAnim" role="group" aria-label="Caption animation">
-                <button type="button" class="btn" data-qanim="slide" style="flex:1;min-height:48px">Sukoon</button>
-                <button type="button" class="btn" data-qanim="fade" style="flex:1;min-height:48px">Sirf fade</button>
-                <button type="button" class="btn" data-qanim="pop" style="flex:1;min-height:48px">Halka Pop</button>
+                <button type="button" class="btn" data-qanim="slide" style="flex:1;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Sukoon</button>
+                <button type="button" class="btn" data-qanim="slideup" style="flex:1;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Slide Up</button>
+                <button type="button" class="btn" data-qanim="fade" style="flex:1;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Sirf fade</button>
+                <button type="button" class="btn" data-qanim="pop" style="flex:1;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Halka Pop</button>
               </div>
             </div>
             <span class="qgen-hint">Style, size, jagah, fade aur animation — sab yahin se badlo, preview mein foran nazar aayega. Fade 0% = lafz foran aayega, zyada % = aur naram/dheere fade.</span>
@@ -3472,6 +3473,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
         <div class="ctrl"><label for="animSel">Animation</label>
           <select id="animSel">
             <option value="sukoon">Sukoon — naram fade, halki slide</option>
+            <option value="slideup">Slide Up — neeche se naram upar aaye</option>
             <option value="pop">Halka Pop — naram ubhre</option>
             <option value="bounce">Sukoon Rise — dheere uth kar aaye</option>
             <option value="fade">Fade — naram appear</option>
@@ -5557,6 +5559,7 @@ function animState(raw,t,appear){
     var e=sukoonEase(since);
     alpha=appear?e:.20+.80*e;blur=1-e;
     if(tpl.anim==="bounce"||tpl.anim==="rise"){dy=(1-e)*.14;scale=.985+.015*e;}
+    else if(tpl.anim==="slideup"){dy=(1-e)*.42;scale=.985+.015*e;}
     else if(tpl.anim==="slide"){dx=(1-e)*.07;dy=(1-e)*.05;scale=.995+.005*e;}
     else if(tpl.anim==="fade"){dy=(1-e)*.045;scale=.995+.005*e;blur=(1-e)*.6;}
     else if(tpl.anim==="wave"){dy=(1-e)*.08;scale=.99+.01*e;}
@@ -5740,7 +5743,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     var _prevGrp=gs[gi-1],_ageGrp=t-grp.start;
     if(_ageGrp>=-.04&&_ageGrp<.5&&(grp.start-_prevGrp.end)<.9){
       var _pGrp=sukoonEase((_ageGrp+.04)/.54);
-      drawCaptions(tRaw,{grp:_prevGrp,gi:gi-1},(yOff||0)-14*_pGrp,scaleMul,1-_pGrp);
+      drawCaptions(tRaw,{grp:_prevGrp,gi:gi-1},(yOff||0)-((state.qCapAnim==="slideup"||tpl.anim==="slideup")?22:14)*_pGrp,scaleMul,1-_pGrp);
       captionAlphaMul=1;
     }
   }
@@ -5924,11 +5927,12 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
         var _prevEndQ=words[_prevChunkQ[_prevChunkQ.length-1]].end;
         if(_ageQ>=0&&_ageQ<.5&&(lsQ-_prevEndQ)<.9){
           var _pQ=sukoonEase(_ageQ/.5);
-          drawChunkQ(_prevChunkQ,1-_pQ,-10*_pQ);
+          drawChunkQ(_prevChunkQ,1-_pQ,-(state.qCapAnim==="slideup"?20:10)*_pQ);
         }
       }
       var leQ=sukoonEase((t-(lsQ-.35))/.65);
-      drawChunkQ(null,leQ,0);
+      /* v311 Slide Up Arabic: poori line neeche se naram upar, V2 waisa hi */
+      drawChunkQ(null,leQ,state.qCapAnim==="slideup"?(1-leQ)*46:0);
       return;
     }
     var connectors={jo:1,keh:1,ke:1,aur:1,albatta:1,par:1,mein:1,hai:1,hain:1,to:1,ka:1,
@@ -5997,6 +6001,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
       if(isArQ){it.scale=1;it.dy=0;it.blur=0;}
       else if(state.qCapAnim==="fade"){it.scale=1;it.dy=0;it.blur=(1-e)*.6;}
       else if(state.qCapAnim==="pop"){it.scale=.965+.035*e;it.dy=(1-e)*.05;}
+      else if(state.qCapAnim==="slideup"){it.scale=.985+.015*e;it.dy=(1-e)*Math.max(.26,Math.min(.85,40/Math.max(1,it.px)));}
       else{it.scale=.985+.015*e;it.dy=(1-e)*(rise||.38)*.32;}
     }
     var layQ=acsQLayers();
@@ -16156,6 +16161,10 @@ requestAnimationFrame(updateSsScroll);
         if(wAnim==="pop"){
           var sc3=.965+.035*p;
           ctx2.translate(x+it.wd/2,y+(1-p)*6);ctx2.scale(sc3,sc3);ctx2.translate(-(x+it.wd/2),-y);
+        }else if(wAnim==="slideup"){
+          /* v311 Slide Up: lafz neeche se naram upar apni jagah */
+          var sc5=.99+.01*p;
+          ctx2.translate(x+it.wd/2,y+(1-p)*(it.isScript?52:38));ctx2.scale(sc5,sc5);ctx2.translate(-(x+it.wd/2),-y);
         }else if(wAnim!=="fade"){
           var sc4=.99+.01*p;
           ctx2.translate(x+it.wd/2,y+(1-p)*(it.isScript?10:7));ctx2.scale(sc4,sc4);ctx2.translate(-(x+it.wd/2),-y);
@@ -16530,7 +16539,7 @@ requestAnimationFrame(updateSsScroll);
       var _prevAr=_chunks[chunkIdx-1],_prevEndAr=words[_prevAr[_prevAr.length-1]].end;
       if(_ageAr>=0&&_ageAr<.5&&(_lsAr-_prevEndAr)<.9){
         var _pAr=sukoonEaseQ(_ageAr/.5);
-        qgenDrawArabicLine(ctx2,t,W,H,1-_pAr,-10*_pAr,chunkIdx-1);
+        qgenDrawArabicLine(ctx2,t,W,H,1-_pAr,-(Q.capAnim==="slideup"?20:10)*_pAr,chunkIdx-1);
       }
     }
     var lineAlphaAr=(forceChunkIdx!=null?(alphaMul==null?1:alphaMul)
@@ -16555,6 +16564,8 @@ requestAnimationFrame(updateSsScroll);
     var total=measure();
     while(px>24&&total>W*0.86){px-=2;gap=px*0.16;total=measure();} /* v289 10 lafz fit */
     var cy=H*((Q.capPos==null?50:Q.capPos)/100)+(driftY||0); /* v285 position slider */
+    /* v311 Slide Up Arabic: line neeche se naram upar (V2, rang/size waisa) */
+    if(forceChunkIdx==null&&Q.capAnim==="slideup")cy+=(1-sukoonEaseQ((t-(eff[chunk[0]]-.35))/.65))*46;
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
     ctx2.textAlign="left";ctx2.textBaseline="middle";
     items.forEach(function(it,i){
@@ -16764,7 +16775,7 @@ requestAnimationFrame(updateSsScroll);
         var gAnim=Q.capAnim||"slide";
         if(gAnim!=="fade"){
           var ks2=(gAnim==="pop"?.965+.035*kp:.985+.015*kp);
-          ctx2.translate(W/2,ky+(1-kp)*(gAnim==="pop"?8:14));ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);
+          ctx2.translate(W/2,ky+(1-kp)*(gAnim==="slideup"?72:gAnim==="pop"?8:14));ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);
         }
         try{ctx2.filter="blur("+((1-kp)*3).toFixed(2)+"px)";}catch(e){}
       }
@@ -16791,7 +16802,7 @@ requestAnimationFrame(updateSsScroll);
         var _prevG=Q.groups[hit.i-1],_ageG=t-g.start;
         if(_ageG>=-.04&&_ageG<.5&&(g.start-_prevG.end)<.9){
           var _pG=sukoonEaseQ((_ageG+.04)/.54);
-          drawQCapBlock(_prevG,hit.i-1,1-_pG,-14*_pG);
+          drawQCapBlock(_prevG,hit.i-1,1-_pG,-(Q.capAnim==="slideup"?22:14)*_pG);
         }
       }
       drawQCapBlock(g,hit?hit.i:0,1,0);
@@ -21367,5 +21378,5 @@ document.addEventListener("DOMContentLoaded",function(){
 })();
 </script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/deep-chat@2.5.1/dist/deepChat.bundle.js" onerror="var s=document.createElement('script');s.type='module';s.src='https://unpkg.com/deep-chat@2.5.1/dist/deepChat.bundle.js';document.body.appendChild(s)"></script>
-<!-- v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
