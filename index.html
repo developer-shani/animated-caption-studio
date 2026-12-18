@@ -1699,6 +1699,13 @@ body:not([data-page="studio"]) .plan ul{color:var(--muted);gap:12px}
 .plan ul li::before{content:"—";position:absolute;left:0;color:var(--accent)}
 body:not([data-page="studio"]) .plan ul b{color:var(--text)}
 .plan .btn{border-radius:2px;font-size:13px;min-height:56px}
+.bill-toggle{display:flex;gap:0;justify-content:center;margin:22px auto 6px;max-width:420px;border:1px solid var(--line);border-radius:999px;padding:4px;background:rgba(20,18,16,.72)}
+.bill-toggle button{flex:1;border:0;background:transparent;color:var(--muted);font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px;padding:12px 8px;border-radius:999px;cursor:pointer}
+.bill-toggle button.on{background:linear-gradient(180deg,var(--amber-hi),var(--accent));color:var(--on-amber)}
+.bill-toggle .save{display:inline-block;margin-left:6px;font-size:10px;letter-spacing:.08em;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.22)}
+.bill-note{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
+.trust-line{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;color:var(--muted);font-size:13px;margin-top:18px;text-align:center}
+.trust-line b{color:var(--text)}
 
 /* --- faq / guides / compare --- */
 body:not([data-page="studio"]) .faq details,
@@ -3813,6 +3820,11 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <p class="chapter">Chapter 01 — Lafzo Premium</p>
     <h2>Lafzo <em style="color:#e2a63d;font-style:italic">Premium</em> Pricing</h2>
     <p class="lead"><b>Sirf 3 plan, koi confusion nahi.</b> Free se shuru karo — signup par <b>25 credits free</b> (5 videos). Zyada videos chahiyein to Creator, aur credits ki tension hamesha ke liye khatam karni hai to Lifetime. <b>1 video = 5 credits.</b></p>
+    <div class="bill-toggle" role="tablist" aria-label="Monthly ya Yearly">
+      <button type="button" id="billMonthly" role="tab" aria-selected="false">Monthly</button>
+      <button type="button" id="billYearly" role="tab" aria-selected="true" class="on">Yearly<span class="save">52% bachat</span></button>
+    </div>
+    <p class="bill-note" id="billNote">Yearly par Creator sirf <b>Rs 242 / month</b> parhta hai — saal ke Rs 3,088 bach jate hain.</p>
     <div class="plans">
       <div class="plan">
         <h3>Free</h3>
@@ -3832,7 +3844,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
         <h3>Lifetime</h3>
         <div class="price">Rs 4,800 <span class="was">Rs 9,999</span></div>
         <div class="per">aik dafa — Rs 5,199 ki bachat, phir kabhi payment nahi</div>
-        <div class="per-credit">Har month 500 credits khud bhar jayenge = 100 videos har month, hamesha</div>
+        <div class="per-credit">Har month 500 credits = 100 videos · pehle saal mein hi sirf Rs 400 / month, us ke baad muft</div>
         <ul>
           <li><b>Credits ki tension khatam</b> — har month 500 credits (= 100 videos) khud refill, zindagi bhar</li>
           <li><b>Clipping unlimited</b> — Viral Clips se jitne clips chaho nikalo, sirf Lifetime mein</li>
@@ -3848,21 +3860,22 @@ body[data-route="quran"] #qgenLayers{display:flex}
       </div>
       <div class="plan">
         <h3>Creator</h3>
-        <div class="price">Rs 2,900 <span class="was">Rs 4,999</span></div>
-        <div class="per">12 months ke liye — aik dafa payment, Rs 2,099 ki bachat</div>
-        <div class="per-credit">Har month 100 credits = 20 videos · saal mein 240 videos</div>
+        <div class="price" id="creatorPrice">Rs 242<span style="font-size:.38em;color:var(--muted)"> / month</span></div>
+        <div class="per" id="creatorPer">Yearly payment Rs 2,900 — monthly ke muqable <b>Rs 3,088 bachat (52%)</b></div>
+        <div class="per-credit" id="creatorPerCredit">Har month 100 credits = 20 videos · sirf Rs 12 per video</div>
         <ul>
           <li>Har month <b>100 credits khud refill</b> (= 20 videos)</li>
           <li>Saare <b>99 caption styles</b>, HD 1080p export, koi watermark nahi</li>
           <li class="soon">Quran video automation <span class="soon-badge">Coming Soon</span></li>
           <li class="soon">Motivational video automation <span class="soon-badge">Coming Soon</span></li>
-          <li>12 month baad plan khatam — phir dobara lena hoga</li>
+          <li id="creatorTerm">12 month baad plan khatam — phir dobara lena hoga</li>
         </ul>
-        <p class="earn-line">Share karo to har Creator sale par <b>Rs 870 commission</b> (30%).</p>
-        <button class="btn buy-plan" type="button" data-plan="Creator" data-amount="2900" data-months="12" data-credits="100">Creator lo — Rs 2,900</button>
+        <p class="earn-line" id="creatorEarn">Share karo to har Creator Yearly sale par <b>Rs 870 commission</b> (30%).</p>
+        <button class="btn buy-plan" id="creatorBtn" type="button" data-plan="Creator" data-amount="2900" data-months="12" data-credits="100">Creator Yearly lo — Rs 2,900</button>
       </div>
     </div>
     <p class="note" style="margin-top:16px">Payment JazzCash, UBL ya Binance se karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin bhejo — admin approve karega aur plan on ho jayega. Creator mein har month 100 credits refill hote hain (12 months). Lifetime mein har month 500 credits khud bhar jate hain, hamesha ke liye — dobara payment kabhi nahi.</p>
+    <div class="trust-line"><span><b>Pehle Free try karo</b> — 5 videos muft, card nahi chahiye</span><span><b>Auto payment cut nahi</b> hota — har dafa tumhari marzi</span><span>Payment <b>JazzCash · UBL · Binance</b></span><span>Masla ho to <b>WhatsApp par baat</b> kar lo</span></div>
   </section>
 
   <section class="land-sec" data-page-sec="pricing" aria-label="Free credits">
@@ -3885,7 +3898,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <details><summary>Watermark aayega?</summary><p>Nahi. Export ki hui video par koi watermark nahi hota — Free ho, Creator ho ya Lifetime.</p></details>
     <details><summary>Kaun kaun si languages supported hain?</summary><p>All languages supported. Default Auto-detect hai — jo language video mein boli hai, captions usi mein bante hain. Urdu/Hindi par captions Roman mein aate hain, aur Urdu script (Nastaliq), Roman Urdu, Hindi Roman aur English ke alag options bhi hain.</p></details>
     <details><summary>Account banana lazmi hai?</summary><p>Haan, captions banane aur export karne ke liye login lazmi hai. Signup par 25 credits free milte hain, aur credits, coupon aur earning tumhare account mein mehfooz rehte hain.</p></details>
-    <details><summary>Plan kaise milega?</summary><p>Plan chuno (Creator Rs 2,900 / 12 months, har month 100 credits — ya Lifetime Rs 4,800 aik dafa, har month 500 credits hamesha ke liye), JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur plan tumhare account mein on ho jayega.</p></details>
+    <details><summary>Plan kaise milega?</summary><p>Plan chuno (Creator Monthly Rs 499 / month ya Yearly Rs 2,900 / saal, har month 100 credits — ya Lifetime Rs 4,800 aik dafa, har month 500 credits hamesha ke liye), JazzCash, UBL ya Binance se payment karo, phir payment screenshot, pura naam, sheher aur WhatsApp number yahin site par bhejo. Admin approve karega aur plan tumhare account mein on ho jayega.</p></details>
     <details><summary>Share karke paisay kaise kamaon?</summary><p>Har account ko apna referral link aur code milta hai. Tumhare link se jo bhi paid plan lega, us ki qeemat ka 30% commission tumhara hoga — Creator par Rs 870, Lifetime par Rs 1,440. Detail Earn page par hai.</p></details>
   </section>
 
@@ -19194,7 +19207,7 @@ requestAnimationFrame(updateSsScroll);
     order={plan:plan,amount:amount,months:months,credits:credits||0};
     $("payTitle").textContent=plan+" — Rs "+Number(amount).toLocaleString()+
       (plan==="Lifetime"?" · har month 500 credits, hamesha ke liye":
-       plan==="Creator"?" · har month 100 credits, 12 months":
+       plan==="Creator"?" · har month 100 credits, "+(months===1?"1 month":"12 months"):
        credits?" · "+credits+" credits":"");
     $("payStatus").textContent="";
     if(G.name)$("payName").value=G.name;
@@ -19202,6 +19215,31 @@ requestAnimationFrame(updateSsScroll);
     $("payModal").classList.add("open");
   }
   function closePay(){$("payModal").classList.remove("open")}
+  /* v317 Monthly/Yearly tab (Canva/CapCut/Grammarly andaaz): yearly default, per-month hisaab, bachat saaf */
+  function setBilling(yearly){
+    var bm=$("billMonthly"),by=$("billYearly"); if(!bm||!by)return;
+    bm.classList.toggle("on",!yearly); by.classList.toggle("on",yearly);
+    bm.setAttribute("aria-selected",String(!yearly)); by.setAttribute("aria-selected",String(yearly));
+    if(yearly){
+      $("creatorPrice").innerHTML='Rs 242<span style="font-size:.38em;color:var(--muted)"> / month</span>';
+      $("creatorPer").innerHTML='Yearly payment Rs 2,900 — monthly ke muqable <b>Rs 3,088 bachat (52%)</b>';
+      $("creatorPerCredit").textContent='Har month 100 credits = 20 videos · sirf Rs 12 per video';
+      $("creatorTerm").textContent='12 month baad plan khatam — phir dobara lena hoga';
+      $("creatorEarn").innerHTML='Share karo to har Creator Yearly sale par <b>Rs 870 commission</b> (30%).';
+      var cb=$("creatorBtn"); cb.dataset.amount="2900"; cb.dataset.months="12"; cb.textContent='Creator Yearly lo — Rs 2,900';
+      $("billNote").innerHTML='Yearly par Creator sirf <b>Rs 242 / month</b> parhta hai — saal ke Rs 3,088 bach jate hain.';
+    }else{
+      $("creatorPrice").innerHTML='Rs 499<span style="font-size:.38em;color:var(--muted)"> / month</span>';
+      $("creatorPer").innerHTML='Har month payment — <b>kabhi bhi ruk sakte ho</b>, auto cut nahi hota';
+      $("creatorPerCredit").textContent='100 credits = 20 videos · sirf Rs 25 per video';
+      $("creatorTerm").textContent='1 month ka plan — agle month chahiye to dobara le lo';
+      $("creatorEarn").innerHTML='Share karo to har Creator Monthly sale par <b>Rs 150 commission</b> (30%).';
+      var cb2=$("creatorBtn"); cb2.dataset.amount="499"; cb2.dataset.months="1"; cb2.textContent='Creator Monthly lo — Rs 499';
+      $("billNote").innerHTML='Monthly asaan shuruaat hai — lekin <b>Yearly par 52% bachat</b> hai, aur Lifetime mein dobara payment hi nahi.';
+    }
+  }
+  if($("billMonthly"))$("billMonthly").addEventListener("click",function(){setBilling(false)});
+  if($("billYearly"))$("billYearly").addEventListener("click",function(){setBilling(true)});
   Array.prototype.forEach.call(document.querySelectorAll(".buy-plan"),function(b){
     b.addEventListener("click",function(){openPay(b.dataset.plan,Number(b.dataset.amount),Number(b.dataset.months),Number(b.dataset.credits||0))});
   });
@@ -19250,7 +19288,7 @@ requestAnimationFrame(updateSsScroll);
       if(!ok){$("payStatus").textContent="Screenshot save nahi ho saka — chhoti image try karo.";return}
       collectNumber(name,wa,"Payment: "+order.plan);
       if(!G.name)G.name=name; if(!G.wa)G.wa=wa; saveG();
-      $("payStatus").innerHTML="<b>Screenshot mil gaya.</b> Admin payment check karke approve karega, phir "+esc(order.plan)+" plan tumhare account mein on ho jayega"+(order.plan==="Lifetime"?" — har month 500 credits khud bhar jayenge, dobara payment kabhi nahi.":order.plan==="Creator"?" — har month 100 credits refill honge, 12 months tak.":".")+" Shukriya, "+esc(name.split(" ")[0])+"!";
+      $("payStatus").innerHTML="<b>Screenshot mil gaya.</b> Admin payment check karke approve karega, phir "+esc(order.plan)+" plan tumhare account mein on ho jayega"+(order.plan==="Lifetime"?" — har month 500 credits khud bhar jayenge, dobara payment kabhi nahi.":order.plan==="Creator"?" — har month 100 credits refill honge, "+(order.months===1?"1 month tak.":"12 months tak."):".")+" Shukriya, "+esc(name.split(" ")[0])+"!";
       $("payForm").reset();
     });
   });
@@ -21762,5 +21800,5 @@ window.acsFeedbackLoadAdmin=loadFeedback;
 })();
 </script>
 <!-- v313: Deep Chat bundle (387KB) ab chat khulne par load hota hai, pehli screen par nahi -->
-<!-- v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
