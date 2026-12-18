@@ -4443,6 +4443,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
           <button type="button" data-adm-tab="orders">Orders</button>
           <button type="button" data-adm-tab="withdraw">Withdrawals</button>
           <button type="button" data-adm-tab="bugs">Bug reports</button>
+          <button type="button" data-adm-tab="feedback">Feedback</button>
           <button type="button" data-adm-tab="numbers">WhatsApp numbers</button>
           <button type="button" data-adm-tab="settings">Settings</button>
           <p class="side-eyebrow">Website</p>
@@ -4616,6 +4617,16 @@ match /acs_bug_reports/{id} {
           <button class="btn primary" id="admRefreshBugs" type="button">Bug reports refresh karo</button>
         </div>
         <p class="note">Reports Updates page se aati hain (acs_bug_reports). Fix ho jaye to "Fix ho gaya" dabao — phir Updates page par date ke saath fix likhna hai.</p>
+            </section>
+            <section class="admin-panel" data-adm-panel="feedback">
+        <h4 class="adm-h">Feedback — users kya keh rahe hain</h4>
+        <div class="status" id="admFeedbackStatus" style="margin-top:0">Feedback load ho raha hai…</div>
+        <div class="admin-stats" id="admFeedbackSummary" hidden></div>
+        <div id="admFeedbackList"><p class="note">Abhi load nahi hua.</p></div>
+        <div class="admin-actions">
+          <button class="btn primary" id="admRefreshFeedback" type="button">Feedback refresh karo</button>
+        </div>
+        <p class="note">Video rating, masla aur jaane walon ke jawab yahan taaza pehle dikhte hain. Ye sirf owner ko dikhta hai.</p>
             </section>
             <section class="admin-panel" data-adm-panel="numbers">
         <h4 class="adm-h">Users ke WhatsApp numbers</h4>
@@ -20994,7 +21005,7 @@ requestAnimationFrame(updateSsScroll);
     if(!db){st.innerHTML="<b>Firestore connect nahi hua.</b>";return}
     st.innerHTML="Bug reports load ho rahi hain…";
     db.collection("acs_bug_reports").orderBy("ts","desc").limit(200).get().then(function(snap){
-      var rows=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;rows.push(r)});
+      var rows=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;if(String(r.type||"").indexOf("Feedback:")!==0)rows.push(r)});
       var open=rows.filter(function(r){return r.status!=="fixed"}).length;
       st.innerHTML="<b>"+rows.length+" bug reports</b> — "+open+" fix baqi, "+(rows.length-open)+" fix ho gaye.";
       if(!rows.length){box.innerHTML='<p class="note">Abhi koi bug report nahi aayi.</p>';return}
@@ -21503,6 +21514,246 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
+
+<style id="acsFeedbackCss">
+.acs-fb{position:fixed;left:14px;right:14px;bottom:14px;z-index:99990;max-width:430px;margin:0 auto;background:linear-gradient(160deg,#241a10,#17110b);color:#f7ead2;border:1px solid rgba(232,184,92,.45);border-radius:20px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.55);font-family:Archivo,system-ui,sans-serif;animation:acsFbIn .35s ease both}
+@keyframes acsFbIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.acs-fb h3{margin:0 34px 6px 0;font-size:19px;line-height:1.25}.acs-fb p{margin:0 0 13px;color:#d8c6a4;font-size:14px;line-height:1.45}
+.acs-fb-close{position:absolute;right:10px;top:8px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#f7ead2;font-size:20px;cursor:pointer}
+.acs-fb-opts{display:grid;gap:9px}.acs-fb-opts button,.acs-fb-main{width:100%;min-height:50px;border-radius:13px;border:1px solid rgba(232,184,92,.4);background:rgba(255,255,255,.06);color:#fff7e8;font:700 15px Archivo,system-ui,sans-serif;cursor:pointer;padding:11px 14px;text-align:left}
+.acs-fb-opts button:active,.acs-fb-main:active{transform:scale(.99)}.acs-fb-main{background:linear-gradient(135deg,#f0c66d,#d99a2b);color:#211407;text-align:center;border:0}
+.acs-fb textarea{width:100%;box-sizing:border-box;min-height:74px;border-radius:13px;border:1px solid rgba(232,184,92,.35);background:rgba(0,0,0,.28);color:#fff7e8;padding:12px;font:400 15px Archivo,system-ui,sans-serif;margin:0 0 10px;resize:vertical}
+.acs-fb-wa{display:block;text-align:center;margin-top:10px;color:#f0c66d;font-weight:800;text-decoration:none;padding:8px}
+.acs-fb-masla{display:inline-block;margin:10px 0 2px;min-height:44px;border-radius:12px;border:1px solid rgba(232,184,92,.55);background:rgba(232,184,92,.13);color:inherit;font:800 14px Archivo,system-ui,sans-serif;padding:10px 16px;cursor:pointer}
+</style>
+<script>
+/* v314 feedback: ek tap rating, jaane wale se sawal, masla button.
+   Save maujooda acs_bug_reports mein hota hai — usi collection ki
+   rules pehle se hain: create sab ke liye validated, parhna sirf owner.
+   Feedback type "Feedback:" se shuru hota hai, Admin Feedback tab
+   alag gin kar dikhata hai, Bug reports mein ye nahi aata. */
+(function(){
+"use strict";
+var DAY=86400000,box=null,shownKind="";
+function $(id){return document.getElementById(id)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pktDay(t){try{return new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Karachi"})}catch(e){return new Date(t).toISOString().slice(0,10)}}
+function authUser(){try{return window.acsAuthUser?window.acsAuthUser():null}catch(e){return null}}
+function db(){try{if(window.firebase&&firebase.apps&&firebase.apps.length)return firebase.firestore()}catch(e){}return null}
+function queue(){try{return JSON.parse(ls("acs_feedback_queue")||"[]")}catch(e){return[]}}
+function saveQueue(q){ls("acs_feedback_queue",JSON.stringify(q.slice(-30)))}
+function sendDoc(doc){
+  var d=db();if(!d)return Promise.reject(new Error("no-db"));
+  return d.collection("acs_bug_reports").add(doc);
+}
+function flushQueue(){
+  var q=queue();if(!q.length||!db())return;
+  var first=q[0];
+  sendDoc(first).then(function(){var n=queue();n.shift();saveQueue(n);flushQueue()}).catch(function(){});
+}
+function saveFeedback(type,detail){
+  var u=authUser(),now=Date.now();
+  var doc={type:String(type).slice(0,60),detail:String(detail).slice(0,2000),
+    name:"",contact:"",uid:u&&u.uid?u.uid:"",
+    email:u&&u.email?String(u.email).slice(0,120):"",
+    ts:now,date:pktDay(now),status:"new",
+    page:String(location.hash||"#/").slice(0,200),
+    ua:String(navigator.userAgent||"").slice(0,300)};
+  if(doc.detail.length<5)doc.detail=doc.detail+" — feedback";
+  return sendDoc(doc).catch(function(){
+    var q=queue();q.push(doc);saveQueue(q);
+    setTimeout(flushQueue,4000);
+    return false;
+  });
+}
+function closeBox(snoozeDays){
+  if(box){box.remove();box=null}
+  if(snoozeDays&&shownKind)ls("acs_fb_snooze_"+shownKind,String(Date.now()+snoozeDays*DAY));
+  shownKind="";
+}
+function openBox(kind,html){
+  closeBox(0);shownKind=kind;
+  box=document.createElement("div");box.className="acs-fb";box.setAttribute("role","dialog");
+  box.innerHTML='<button type="button" class="acs-fb-close" aria-label="Band karo">×</button>'+html;
+  document.body.appendChild(box);
+  box.querySelector(".acs-fb-close").addEventListener("click",function(){closeBox(kind==="exit"?30:7)});
+  return box;
+}
+function thanks(msg){
+  if(!box)return;
+  box.innerHTML='<button type="button" class="acs-fb-close" aria-label="Band karo">×</button><h3>Shukriya</h3><p>'+esc(msg)+'</p>';
+  box.querySelector(".acs-fb-close").addEventListener("click",function(){closeBox(0)});
+  setTimeout(function(){closeBox(0)},2600);
+}
+function referralLink(){
+  var code="";
+  try{var g=window.acsGrowthSnapshot?window.acsGrowthSnapshot():{};code=g&&g.code?String(g.code):""}catch(e){}
+  return "https://lafzo.vercel.app/"+(code?"?ref="+encodeURIComponent(code):"");
+}
+function showShare(){
+  var b=openBox("rating",'<h3>Dost ko bhi bhejo</h3><p>Lafzo doston ko bhejo — un ke har plan par <b>30% referral</b> tumhara hoga.</p><button type="button" class="acs-fb-main" id="acsFbShare">Dost ko bhejo</button>');
+  $("acsFbShare").addEventListener("click",function(){
+    var link=referralLink(),text="Lafzo se Quran aur Roman Urdu caption videos asaan banti hain: "+link;
+    function done(){thanks("Link tayyar hai. Dost ko bhej do, referral tumhara hoga.")}
+    if(navigator.share){navigator.share({title:"Lafzo",text:text,url:link}).then(done).catch(function(){})}
+    else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(done)}
+    else{window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");done()}
+  });
+}
+function showProblem(context){
+  var opts=["Video nahi bani","Caption ghalat","Awaz ka masla","Slow tha","Kuch aur"];
+  var b=openBox("problem",'<h3>Kya masla tha?</h3><p>Ek tap mein bata do. Chaho to neeche likh bhi sakte ho, lazmi nahi.</p><div class="acs-fb-opts">'+
+    opts.map(function(o){return '<button type="button" data-fb-problem="'+esc(o)+'">'+esc(o)+'</button>'}).join("")+
+    '</div><div style="height:10px"></div><textarea id="acsFbText" maxlength="900" placeholder="Apni baat likhna chaho to yahan likho (optional)"></textarea>'+
+    '<a class="acs-fb-wa" target="_blank" rel="noopener" href="https://wa.me/447446270523?text='+encodeURIComponent("Assalamualaikum, Lafzo mein masla aa raha hai: ")+'">WhatsApp par bhi bata sakte ho</a>');
+  b.querySelectorAll("[data-fb-problem]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var txt=($("acsFbText")||{}).value||"";
+      saveFeedback("Feedback: Masla","Masla: "+btn.getAttribute("data-fb-problem")+(context?" | Jagah: "+context:"")+(txt.trim()?" | Likha: "+txt.trim():""));
+      ls("acs_fb_last_rating",String(Date.now()));
+      thanks("Masla mil gaya hai. Team isay dekh kar theek karegi.");
+    });
+  });
+}
+function showRating(force){
+  var last=Number(ls("acs_fb_last_rating")||0),snooze=Number(ls("acs_fb_snooze_rating")||0);
+  if(!force&&(Date.now()-last<14*DAY||Date.now()<snooze))return false;
+  var b=openBox("rating",'<h3>Video kaisi bani?</h3><p>Ek tap mein bata do, taake Lafzo aur behtar ho.</p><div class="acs-fb-opts">'+
+    '<button type="button" data-fb-rating="Bohot achi">Bohot achi</button>'+
+    '<button type="button" data-fb-rating="Theek hai">Theek hai</button>'+
+    '<button type="button" data-fb-rating="Masla aaya">Masla aaya</button></div>');
+  b.querySelectorAll("[data-fb-rating]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var r=btn.getAttribute("data-fb-rating");
+      saveFeedback("Feedback: Video rating","Rating: "+r);
+      ls("acs_fb_last_rating",String(Date.now()));
+      if(r==="Bohot achi")showShare();
+      else if(r==="Masla aaya")showProblem("Video banne ke baad");
+      else thanks("Jawab mil gaya hai. Lafzo ko aur behtar karte rahenge.");
+    });
+  });
+  return true;
+}
+function showExit(force){
+  if(!force){
+    if(authUser()||window.acsLoggedIn)return false;
+    var route=document.body.getAttribute("data-route")||"";
+    if(route&&route!=="home")return false;
+    if(Number(ls("acs_fb_exit_done")||0))return false;
+    if(Date.now()<Number(ls("acs_fb_snooze_exit")||0))return false;
+  }
+  var opts=["Samajh nahi aaya","Mehenga laga","Video banana tha lekin ruk gaya","Bas dekh raha tha"];
+  var b=openBox("exit",'<h3>Kya cheez samajh nahi aayi?</h3><p>Jaane se pehle ek tap mein bata do, taake pehli screen aur asaan kar dein.</p><div class="acs-fb-opts">'+
+    opts.map(function(o){return '<button type="button" data-fb-exit="'+esc(o)+'">'+esc(o)+'</button>'}).join("")+'</div>');
+  b.querySelectorAll("[data-fb-exit]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      saveFeedback("Feedback: Jaane wala","Jaane ki wajah: "+btn.getAttribute("data-fb-exit"));
+      ls("acs_fb_exit_done",String(Date.now()));
+      thanks("Jawab mil gaya hai. Pehli screen aur asaan kar dein ge.");
+    });
+  });
+  return true;
+}
+/* export ho jaye to rating — Studio/Quran, offline/cloud sab isi
+   function se guzarte hain. History se download par nahi poochhte,
+   SRT/VTT par nahi, sirf nayi video par. */
+function hookExport(){
+  if(!window.acsPresentExport||window.acsPresentExport._fbHooked)return;
+  var orig=window.acsPresentExport;
+  var wrapped=function(blob,name,label,opts){
+    var out=orig.apply(this,arguments);
+    try{
+      opts=opts||{};
+      var type=String((blob&&blob.type)||"");
+      if(blob&&blob.size&&type.indexOf("video/")===0&&!opts.fromHistory&&!opts.fromExportHistory){
+        setTimeout(function(){showRating(false)},2500);
+      }
+    }catch(e){}
+    return out;
+  };
+  wrapped._fbHooked=true;
+  window.acsPresentExport=wrapped;
+}
+/* error wali status ke saath wahi "Masla batao" button */
+var errRe=/(nahi hua|nahi bani|fail|ruk gaya|error|masla aa|download ruk|export cancel)/i;
+function scanErrors(root){
+  var els=(root&&root.querySelectorAll)?root.querySelectorAll(".status"):document.querySelectorAll(".status");
+  els.forEach(function(el){
+    if(el.querySelector(".acs-fb-masla"))return;
+    var t=String(el.textContent||"");
+    if(t.length<12||!errRe.test(t))return;
+    if(/masla mil gaya|jawab mil gaya/i.test(t))return;
+    var btn=document.createElement("button");
+    btn.type="button";btn.className="acs-fb-masla";btn.textContent="Masla batao";
+    btn.addEventListener("click",function(){showProblem(t.slice(0,140))});
+    el.appendChild(document.createElement("br"));el.appendChild(btn);
+  });
+}
+try{
+  var mo=new MutationObserver(function(muts){
+    muts.forEach(function(m){scanErrors(m.target&&m.target.nodeType===1?m.target:document)});
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+}catch(e){}
+/* jaane wale se sawal: upar mouse le jaye (desktop) ya pehli screen
+   par dair rukay aur signup na kare (mobile). Ek dafa, band asaan. */
+var bootT=Date.now();
+document.addEventListener("mouseleave",function(e){
+  if(e.clientY<=8&&Date.now()-bootT>12000)showExit(false);
+});
+setTimeout(function(){showExit(false)},45000);
+/* Admin Feedback tab */
+function loadFeedback(){
+  var st=$("admFeedbackStatus"),boxEl=$("admFeedbackList"),sum=$("admFeedbackSummary");
+  if(!st||!boxEl)return;
+  var u=authUser(),owner=window.acsIsOwner||(u&&String(u.email||"").toLowerCase()==="gulshaankhan2@gmail.com");
+  if(!owner){st.innerHTML="<b>Ye sirf owner ko dikhta hai.</b>";return}
+  var d=db();if(!d){st.innerHTML="<b>Firestore connect nahi hua.</b>";return}
+  st.textContent="Feedback load ho raha hai…";
+  d.collection("acs_bug_reports").orderBy("ts","desc").limit(300).get().then(function(snap){
+    var rows=[];snap.forEach(function(doc){var r=doc.data()||{};r.id=doc.id;
+      if(String(r.type||"").indexOf("Feedback:")===0)rows.push(r)});
+    rows.sort(function(a,b){return Number(b.ts||0)-Number(a.ts||0)});
+    function count(re){return rows.filter(function(r){return re.test(String(r.detail||""))}).length}
+    var happy=count(/Rating: Bohot achi/),ok=count(/Rating: Theek hai/),
+        prob=rows.filter(function(r){return /Masla/.test(String(r.type||""))||/Rating: Masla/.test(String(r.detail||""))}).length,
+        exit=rows.filter(function(r){return /Jaane/.test(String(r.type||""))}).length;
+    st.innerHTML="<b>"+rows.length+" feedback</b> — taaza pehle.";
+    if(sum){
+      sum.hidden=false;
+      sum.innerHTML=[["Kul feedback",rows.length],["Bohot achi",happy],["Theek hai",ok],["Masla wale",prob],["Jaane walon ke jawab",exit]]
+        .map(function(x){return '<div class="admin-stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+    }
+    if(!rows.length){boxEl.innerHTML='<p class="note">Abhi koi feedback nahi aaya. Video banne ke baad rating yahan aayegi.</p>';return}
+    boxEl.innerHTML=rows.map(function(r){
+      var when=r.ts?new Date(Number(r.ts)).toLocaleString("en-GB",{timeZone:"Asia/Karachi",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):(r.date||"");
+      return '<div class="order-card"><b>'+esc(String(r.type||"Feedback").replace("Feedback: ",""))+'</b><br>'+esc(r.detail||"")+
+        '<br><span style="color:var(--muted);font-size:12.5px">'+esc(when)+(r.email?" · "+esc(r.email):" · bina login")+'</span></div>';
+    }).join("");
+  }).catch(function(err){
+    st.innerHTML="<b>Feedback load nahi hua.</b> ("+esc((err&&err.code)||"error")+")";
+    boxEl.innerHTML="";
+  });
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t&&t.getAttribute&&t.getAttribute("data-adm-tab")==="feedback")setTimeout(loadFeedback,50);
+  if(t&&t.id==="admRefreshFeedback")loadFeedback();
+});
+var prevAdminOpened=window.acsAdminOpened;
+window.acsAdminOpened=function(){if(prevAdminOpened)prevAdminOpened();loadFeedback()};
+hookExport();
+setInterval(hookExport,3000);
+window.addEventListener("online",flushQueue);
+setTimeout(flushQueue,5000);
+setInterval(flushQueue,20000);
+window.acsFeedbackShowRating=function(){return showRating(true)};
+window.acsFeedbackShowExit=function(){return showExit(true)};
+window.acsFeedbackShowProblem=function(){showProblem("Test")};
+window.acsFeedbackLoadAdmin=loadFeedback;
+})();
+</script>
 <!-- v313: Deep Chat bundle (387KB) ab chat khulne par load hota hai, pehli screen par nahi -->
-<!-- v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
