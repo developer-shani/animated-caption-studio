@@ -25,7 +25,54 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Nastaliq+Urdu:wght@500&family=Anton&family=Bebas+Neue&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Poppins:wght@600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600;1,700;1,800&family=Permanent+Marker&family=Caveat:wght@600;700&family=Luckiest+Guy&family=Archivo+Black&family=Rubik:wght@600;700;800;900&family=Inter:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&family=Barlow+Condensed:wght@600;700&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Kalam:wght@700&family=Titan+One&family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@600;700&family=Shadows+Into+Light&family=Great+Vibes&family=Allura&family=Pinyon+Script&family=Alex+Brush&family=Sacramento&family=Dancing+Script:wght@600;700&family=Parisienne&family=Cinzel:wght@700;800&family=Gulzar&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Amiri+Quran&family=Reem+Kufi:wght@500;700&family=Cairo:wght@700;900&family=Tajawal:wght@700;900&family=Almarai:wght@700;800&family=Lateef:wght@500;700&family=Harmattan:wght@500;700&family=Markazi+Text:wght@600;700&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@600;700&family=Mirza:wght@600;700&family=Rakkas&family=Lalezar&family=Katibeh&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Nastaliq+Urdu:wght@500&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* v313 loading kam: pehli screen par sirf 4 font families (Archivo,
+   Cormorant, Nastaliq, Oswald). Baqi caption fonts tab load hon jab
+   style/preview/chat ki zaroorat pare — pehle 50 families ki 175KB
+   CSS pehli screen rok deti thi. */
+window.acsCaptionFontsP=null;
+window.acsLoadCaptionFonts=function(){
+  if(window.acsCaptionFontsP)return window.acsCaptionFontsP;
+  window.acsCaptionFontsP=new Promise(function(res){
+    var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Poppins:wght@600;700;800&family=Playfair+Display:ital,wght@0,700;1,600;1,700;1,800&family=Permanent+Marker&family=Caveat:wght@600;700&family=Luckiest+Guy&family=Archivo+Black&family=Rubik:wght@600;700;800;900&family=Inter:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&family=Barlow+Condensed:wght@600;700&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Kalam:wght@700&family=Titan+One&family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@600;700&family=Shadows+Into+Light&family=Great+Vibes&family=Allura&family=Pinyon+Script&family=Alex+Brush&family=Sacramento&family=Dancing+Script:wght@600;700&family=Parisienne&family=Cinzel:wght@700;800&family=Gulzar&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Amiri+Quran&family=Reem+Kufi:wght@500;700&family=Cairo:wght@700;900&family=Tajawal:wght@700;900&family=Almarai:wght@700;800&family=Lateef:wght@500;700&family=Harmattan:wght@500;700&family=Markazi+Text:wght@600;700&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@600;700&family=Mirza:wght@600;700&family=Rakkas&family=Lalezar&family=Katibeh&display=swap";
+    l.onload=function(){
+      /* fonts aate hi purani measured width saaf, preview dobara bane */
+      try{if(window.measureCache)window.measureCache.clear();window.loopLastKey="";}catch(e){}
+      try{if(window.buildTemplates)window.buildTemplates();}catch(e){}
+      res(true)};l.onerror=function(){res(false)};
+    document.head.appendChild(l);
+  });
+  return window.acsCaptionFontsP;
+};
+window.acsCaptionFontsWanted=function(){
+  return /#\/(studio|quran|clips|image-edit|compare)/.test(location.hash||"")||
+    document.body.getAttribute("data-page")==="studio";
+};
+/* Studio/Quran khulte hi, ya demo reel/style section nazar aate hi
+   caption fonts peeche load ho jayein — pehli screen atki na rahe. */
+(function(){
+  function maybe(){var h=location.hash||"";
+    if(/#\/(studio|quran|clips|image-edit|compare)/.test(h))window.acsLoadCaptionFonts();}
+  window.addEventListener("hashchange",maybe);
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href^="#/studio"],a[href^="#/quran"]'):null;
+    if(a)window.acsLoadCaptionFonts();
+  },true);
+  document.addEventListener("DOMContentLoaded",function(){
+    maybe();
+    /* Demo reel ke fonts pehli screen ke baad: pehla scroll, ya
+       4 second baad khaali waqt mein — pehla load halka rahe. */
+    var done=false;
+    function later(){if(done)return;done=true;window.acsLoadCaptionFonts();}
+    window.addEventListener("scroll",later,{once:true,passive:true});
+    setTimeout(function(){
+      if("requestIdleCallback" in window)requestIdleCallback(later,{timeout:2000});
+      else later();
+    },4000);
+  });
+})();
+</script>
 <style>@font-face{font-family:'UthmanicHafs';src:url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2'),url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.ttf') format('truetype');font-display:swap}</style>
 <style>
 :root{
@@ -1558,7 +1605,8 @@ body:not([data-page="studio"]) .chip b{color:var(--amber-hi);font-weight:600}
 .hero-demo .hd-small{font-size:15px;color:var(--text);font-weight:600}
 .hero-demo .hd-big{display:block;font-size:40px;line-height:1.05;font-weight:900;letter-spacing:.01em;color:var(--amber-hi);margin:4px 0}
 .hero-demo .hd-line{font-size:13.5px;color:var(--muted)}
-.hero-cta .btn.primary.hero-main{min-height:64px;padding:18px 40px;font-size:16px;width:min(100%,380px);justify-content:center}
+.hero-cta .btn.primary.hero-main{min-height:64px;padding:18px 40px;font-size:16px;width:min(100%,420px);justify-content:center}
+@media(max-width:760px){.hero-cta .btn.primary.hero-main{flex:1 1 100%}}
 .hero-alt{display:block;margin-top:14px;font-size:14.5px;color:var(--muted)}
 .hero-alt a{color:var(--amber-hi);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(226,166,61,.45);padding-bottom:1px}
 .google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;border-radius:10px;
@@ -1572,16 +1620,7 @@ body:not([data-page="studio"]) .chip b{color:var(--amber-hi);font-weight:600}
 .auth-optional .f-field{margin-top:12px}
 .verify-actions{display:grid;gap:10px;margin-top:14px}
 .verify-actions .btn{min-height:56px;font-weight:900;width:100%}
-@media(max-width:760px){
-  .hero{padding-top:34px;gap:20px}
-  .hero-eyebrow{margin-bottom:16px}
-  body:not([data-page="studio"]) .hero h1{font-size:clamp(38px,11vw,52px)}
-  .hero-sub{margin-top:14px;font-size:16px;line-height:1.55}
-  .hero-cta{margin-top:22px}
-  .hero-demo{margin-top:20px;padding:16px 14px 13px}
-  .hero-demo .hd-big{font-size:34px}
-  .hero-chips{display:none}
-}
+/* v313: landing pehle wali Studio Dark shakal, sirf bara FREE VIDEO BANAO button naya wala */
 
 /* --- filmstrip marquee --- */
 .marquee{margin:44px -20px 0;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
@@ -2987,21 +3026,14 @@ body[data-route="quran"] #qgenLayers{display:flex}
 <div class="land">
   <section class="hero" data-page-sec="home" aria-label="Free Roman Urdu Videos Caption Generator — all languages supported">
     <div>
-      <p class="hero-eyebrow"><span>Quran video</span><i aria-hidden="true"></i><span>Roman Urdu captions</span></p>
+      <p class="hero-eyebrow"><span>Har tarah ki video</span><i aria-hidden="true"></i><span>99 caption styles</span></p>
       <h1>Free Roman Urdu <span class="hl">Videos Caption</span> Generator</h1>
-      <p class="hero-sub">Video daalo, <b>captions khud ban jayenge</b>. Quran ki ayat chuno ya apni video lagao — <b>koi watermark nahi</b>.</p>
+      <p class="hero-tagline">All languages supported</p>
+      <p class="hero-sub">Video daalo, captions khud ban jayenge — <b>jis language mein video hai, captions usi language mein</b>. Reels, Shorts aur TikTok ke liye, <b>koi watermark nahi</b>.</p>
       <div class="hero-cta">
         <a class="btn primary hero-main" href="#/studio" style="text-decoration:none;display:inline-flex;align-items:center">FREE VIDEO BANAO</a>
-      </div>
-      <span class="hero-alt">Quran ki video banani hai? <a href="#/quran">Yahan se shuru karo</a></span>
-      <div class="hero-easy-steps" aria-label="Teen asaan qadam">
-        <span><b>1</b>Video ya ayat chuno</span><span><b>2</b>Captions khud banein ge</span><span><b>3</b>Video download karo</span>
-      </div>
-      <div class="hero-demo" aria-label="Caption ki misaal">
-        <small>Misaal — aisi caption bane gi</small>
-        <span class="hd-small">Allah par</span>
-        <span class="hd-big">BHAROSA</span>
-        <span class="hd-line">rakho, wohi kaafi hai</span>
+        <a class="btn" href="#/pricing" style="text-decoration:none;display:inline-flex;align-items:center">PRICING DEKHO</a>
+        <a class="btn" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">WHATSAPP CHANNEL</a>
       </div>
       <div class="hero-chips">
         <span class="chip"><b>99</b> caption styles</span>
@@ -6474,6 +6506,7 @@ function applyTemplate(tpl,announce){
   /* Quran style ke teeno fonts pehle load karo — warna pehla frame
      fallback font mein banta hai aur measured width bhi galat cache
      ho jati hai. Font aate hi cache saaf + frame dobara. */
+  if(window.acsLoadCaptionFonts&&window.acsCaptionFontsWanted&&window.acsCaptionFontsWanted())window.acsLoadCaptionFonts();
   if(tpl.quran&&document.fonts&&document.fonts.load){
     [tpl.f,tpl.f2,tpl.f3].forEach(function(f){
       if(!f)return;
@@ -13717,6 +13750,7 @@ window.acsWebCodecsExport=async function(opts){
   var onProgress=opts.onProgress||function(){};
   if(!window.VideoEncoder||!window.VideoFrame)
     throw new Error("is browser mein H.264 encoder nahi hai");
+  if(window.acsLoadCaptionFonts){try{await window.acsLoadCaptionFonts()}catch(e){}}
   if(document.fonts&&document.fonts.ready){try{await document.fonts.ready}catch(e){}}
   if(!window.Mp4Muxer)
     await acsLoadScript("https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js");
@@ -14375,7 +14409,8 @@ applyTemplate=function(tpl,announce){
      page kahin na jaye, Urdu font pehle load ho phir draw ho */
   try{
     var fonts=[tpl&&tpl.f2,tpl&&tpl.f,tpl&&tpl.f3].filter(Boolean);
-    var loads=fonts.map(function(f){return document.fonts.load('700 60px "'+f+'"',"محبت Abc");});
+    var cssP=(window.acsLoadCaptionFonts&&window.acsCaptionFontsWanted&&window.acsCaptionFontsWanted())?window.acsLoadCaptionFonts():Promise.resolve(true);
+    var loads=[cssP.then(function(){return Promise.all(fonts.map(function(f){return document.fonts.load('700 60px "'+f+'"',"محبت Abc");}));})];
     Promise.all(loads).then(function(){
       if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();
       if(typeof render==="function")render();
@@ -17771,6 +17806,15 @@ requestAnimationFrame(updateSsScroll);
   /* v64: AI chat ab Quran tab ke neeche inline box hai (sab logged-in
      users ke liye) — koi floating panel nahi. "Kholo" matlab: box tak
      scroll karo. Bina Gemini key ke bhi chalta hai (on-device topics). */
+  /* v313: Deep Chat sirf chat khulne par load ho */
+  window.acsLoadDeepChat=function(){
+    if(window.__acsDcLoading)return;window.__acsDcLoading=true;
+    var s=document.createElement("script");s.type="module";
+    s.src="https://cdn.jsdelivr.net/npm/deep-chat@2.5.1/dist/deepChat.bundle.js";
+    s.onerror=function(){var f=document.createElement("script");f.type="module";
+      f.src="https://unpkg.com/deep-chat@2.5.1/dist/deepChat.bundle.js";document.body.appendChild(f);};
+    document.body.appendChild(s);
+  };
   function openAiChat(){
     if(!window.acsLoggedIn)return;
     aiLoadUsedGlobal();
@@ -17789,6 +17833,7 @@ requestAnimationFrame(updateSsScroll);
       return;
     }
     p.style.display="";p.setAttribute("data-open","1");
+    if(window.acsLoadDeepChat)window.acsLoadDeepChat();
     if(btn)btn.textContent="Chat band karo";
     chatRender();
     setTimeout(function(){
@@ -18460,6 +18505,7 @@ requestAnimationFrame(updateSsScroll);
     try{
       setProg(0.02,"Muxer tayyar ho raha hai…");
       await ensureMuxer();
+      if(window.acsLoadCaptionFonts){try{await window.acsLoadCaptionFonts();}catch(e){}}
       if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(e){}}
       /* v292: scene gayab ho to kala kabhi nahi, saaf background */
       if(Q.groups.some(function(g){return !g.scene;})){
@@ -19483,10 +19529,10 @@ requestAnimationFrame(updateSsScroll);
      route settle hone tak neutral loading dikhao. */
   window.acsHideBootVeil=function(){
     var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none"||v.dataset.hiding)return;
-    var wait=Math.max(0,1400-(Date.now()-(window.acsBootT0||Date.now()))); /* v312: splash waisa hi, pehli screen jaldi */
+    var wait=Math.max(0,600-(Date.now()-(window.acsBootT0||Date.now()))); /* v313: splash design waisa hi, waqt kam — login tayyar ho to foran aage */
     if(wait>0){if(!v.dataset.queued){v.dataset.queued="1";setTimeout(function(){delete v.dataset.queued;window.acsHideBootVeil()},wait)}return}
     v.dataset.hiding="1";v.style.opacity="0";v.style.pointerEvents="none";
-    setTimeout(function(){v.style.display="none"},400);
+    setTimeout(function(){v.style.display="none"},250);
   };
   /* v71 BUG 8 (re-QA #2): 5s timeout veil ko tab bhi hata deta tha jab auth
      abhi settle nahi hua tha (profile read chal rahi) — homepage+LOGIN
@@ -19495,7 +19541,7 @@ requestAnimationFrame(updateSsScroll);
   window.acsBootVeilT0=Date.now();
   (function acsBootVeilGuard(){
     if(window.acsStudioAuthKnown||Date.now()-window.acsBootVeilT0>15000){window.acsHideBootVeil();return}
-    setTimeout(acsBootVeilGuard,2000);
+    setTimeout(acsBootVeilGuard,500);
   })();
 })();
 </script>
@@ -21457,6 +21503,6 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/deep-chat@2.5.1/dist/deepChat.bundle.js" onerror="var s=document.createElement('script');s.type='module';s.src='https://unpkg.com/deep-chat@2.5.1/dist/deepChat.bundle.js';document.body.appendChild(s)"></script>
-<!-- v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v313: Deep Chat bundle (387KB) ab chat khulne par load hota hai, pehli screen par nahi -->
+<!-- v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
