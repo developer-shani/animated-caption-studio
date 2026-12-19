@@ -4465,6 +4465,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
           <button type="button" data-adm-tab="withdraw">Withdrawals</button>
           <button type="button" data-adm-tab="bugs">Bug reports</button>
           <button type="button" data-adm-tab="feedback">Feedback</button>
+          <button type="button" data-adm-tab="qredeem">Quran Redeem</button>
           <button type="button" data-adm-tab="numbers">WhatsApp numbers</button>
           <button type="button" data-adm-tab="settings">Settings</button>
           <p class="side-eyebrow">Website</p>
@@ -4648,6 +4649,16 @@ match /acs_bug_reports/{id} {
           <button class="btn primary" id="admRefreshFeedback" type="button">Feedback refresh karo</button>
         </div>
         <p class="note">Video rating, masla aur jaane walon ke jawab yahan taaza pehle dikhte hain. Ye sirf owner ko dikhta hai.</p>
+            </section>
+            <section class="admin-panel" data-adm-panel="qredeem">
+        <h4 class="adm-h">Quran Redeem — QURAN500 code kis kis ne liya</h4>
+        <div class="status" id="admQRedeemStatus" style="margin-top:0">Redeem list load ho rahi hai…</div>
+        <div class="admin-stats" id="admQRedeemSummary" hidden></div>
+        <div id="admQRedeemList"><p class="note">Abhi load nahi hua.</p></div>
+        <div class="admin-actions">
+          <button class="btn primary" id="admRefreshQRedeem" type="button">Redeem list refresh karo</button>
+        </div>
+        <p class="note">Har redeem par user ko 500 Quran Credits mile (ek account par sirf ek dafa). Shared post ka link saath dikhta hai — click karke check kar sakte ho. Ye sirf owner ko dikhta hai.</p>
             </section>
             <section class="admin-panel" data-adm-panel="numbers">
         <h4 class="adm-h">Users ke WhatsApp numbers</h4>
@@ -19511,7 +19522,7 @@ requestAnimationFrame(updateSsScroll);
     guides:"Guides — Roman Urdu Captions | Lafzo",
     updates:"Updates aur bug report — Lafzo",
     compare:"Compare — Lafzo",quran:"Quran — Lafzo",clips:"Viral Clips — Lafzo",
-    "reset-password":"Password reset — Lafzo"};
+    "reset-password":"Password reset — Lafzo",redeem:"500 Quran Credits — Lafzo"};
   var quranActive=false;
   function paint(page,routeName){
     var changed=document.body.getAttribute("data-page")!==page;
@@ -19553,6 +19564,21 @@ requestAnimationFrame(updateSsScroll);
          ho ya na ho, ye page hamesha khulta hai. */
       paint("reset-password");
       if(window.acsOpenReset)window.acsOpenReset();
+      return;
+    }
+    if(h==="redeem"){
+      /* v320: QURAN500 redeem deep-link. Logged-out ko pehle signup
+         (Google ek tap wala easy screen), login ke baad seedha redeem
+         page wapas khule ga, code prefilled. */
+      if(!window.acsLoggedIn){
+        window.acsPendingOwnerRoute=location.hash||"#/redeem?code=QURAN500";
+        if(location.hash!=="#/")location.hash="#/";
+        paint("home");
+        if(window.acsAuthKnown&&window.acsOpenAuth)window.acsOpenAuth("signup","<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir tumhare 500 FREE Quran Credits wala page khule ga.");
+        return;
+      }
+      paint("home","redeem");
+      if(window.acsOpenRedeem)window.acsOpenRedeem();
       return;
     }
     if(h==="compare"||h==="admin"){
@@ -19640,7 +19666,7 @@ requestAnimationFrame(updateSsScroll);
     if(window.acsHideBootVeil)window.acsHideBootVeil();
     /* v69 BUG 8 / v81: login mukammal ho to pending deep-link wapas kholo —
        owner ke liye koi bhi route, baaki logged-in users ke liye sirf #/quran. */
-    if(loggedIn&&window.acsPendingOwnerRoute&&(window.acsIsOwner||window.acsPendingOwnerRoute==="#/quran"||(window.acsPendingOwnerRoute==="#/clips"&&window.acsIsLifetime&&window.acsIsLifetime()))){
+    if(loggedIn&&window.acsPendingOwnerRoute&&(window.acsIsOwner||window.acsPendingOwnerRoute==="#/quran"||window.acsPendingOwnerRoute.indexOf("#/redeem")===0||(window.acsPendingOwnerRoute==="#/clips"&&window.acsIsLifetime&&window.acsIsLifetime()))){
       var pr2=window.acsPendingOwnerRoute;window.acsPendingOwnerRoute=null;
       if(!location.hash||location.hash==="#/"||location.hash==="#"){location.hash=pr2}
     }
@@ -19648,6 +19674,8 @@ requestAnimationFrame(updateSsScroll);
     if(loggedIn&&window.acsAuthAutoOpen&&window.acsCloseAuth)window.acsCloseAuth();
     if(!loggedIn&&window.acsStudioAuthKnown&&window.acsPendingOwnerRoute==="#/quran"&&window.acsOpenAuth)
       window.acsOpenAuth("signup","<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir Quran video wali screen khule gi.");
+    if(!loggedIn&&window.acsStudioAuthKnown&&window.acsPendingOwnerRoute&&window.acsPendingOwnerRoute.indexOf("#/redeem")===0&&window.acsOpenAuth)
+      window.acsOpenAuth("signup","<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir tumhare 500 FREE Quran Credits wala page khule ga.");
   };
   window.acsSetOwner=function(isOwner){
     window.acsIsOwner=!!isOwner;
@@ -21146,7 +21174,7 @@ requestAnimationFrame(updateSsScroll);
     if(!db){st.innerHTML="<b>Firestore connect nahi hua.</b>";return}
     st.innerHTML="Bug reports load ho rahi hain…";
     db.collection("acs_bug_reports").orderBy("ts","desc").limit(200).get().then(function(snap){
-      var rows=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;if(String(r.type||"").indexOf("Feedback:")!==0)rows.push(r)});
+      var rows=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;if(String(r.type||"").indexOf("Feedback:")!==0&&String(r.type||"").indexOf("Quran Redeem:")!==0)rows.push(r)});
       var open=rows.filter(function(r){return r.status!=="fixed"}).length;
       st.innerHTML="<b>"+rows.length+" bug reports</b> — "+open+" fix baqi, "+(rows.length-open)+" fix ho gaye.";
       if(!rows.length){box.innerHTML='<p class="note">Abhi koi bug report nahi aayi.</p>';return}
@@ -21896,5 +21924,241 @@ window.acsFeedbackLoadAdmin=loadFeedback;
 })();
 </script>
 <!-- v313: Deep Chat bundle (387KB) ab chat khulne par load hota hai, pehli screen par nahi -->
-<!-- v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<style>
+.acs-rd{position:fixed;inset:0;z-index:99995;background:radial-gradient(900px 520px at 50% -10%,#2a2113 0%,#0b0b10 58%);color:#f4f4f8;display:none;overflow-y:auto;font-family:Archivo,system-ui,sans-serif}
+.acs-rd.open{display:block}
+.acs-rd-card{max-width:460px;margin:0 auto;padding:34px 20px 44px}
+.acs-rd-brand{text-align:center;letter-spacing:.34em;font-weight:900;font-size:14px;color:#e8b85c;margin-bottom:22px}
+.acs-rd h2{font-size:30px;line-height:1.15;margin:0 0 10px;text-align:center}
+.acs-rd h2 .gold{color:#e8b85c}
+.acs-rd .sub{text-align:center;color:#c9c9d6;font-size:15px;line-height:1.55;margin:0 0 22px}
+.acs-rd-box{background:linear-gradient(160deg,#1d1826,#14141c);border:1px solid rgba(232,184,92,.4);border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.acs-rd label{display:block;font-size:13px;font-weight:800;color:#e8d9b8;margin:0 0 7px}
+.acs-rd input{width:100%;box-sizing:border-box;min-height:54px;border-radius:13px;border:1px solid #34344a;background:#0e0e16;color:#fff;padding:12px 14px;font:600 16px Archivo,system-ui,sans-serif;margin:0 0 16px}
+.acs-rd input:focus{outline:2px solid rgba(232,184,92,.65);border-color:transparent}
+.acs-rd-btn{width:100%;min-height:56px;border:0;border-radius:14px;background:linear-gradient(135deg,#f0c66d,#d99a2b);color:#211407;font:900 17px Archivo,system-ui,sans-serif;cursor:pointer}
+.acs-rd-btn:disabled{opacity:.55;cursor:wait}
+.acs-rd-err{display:none;background:rgba(255,92,57,.13);border:1px solid rgba(255,92,57,.5);color:#ffd9cf;border-radius:13px;padding:12px 14px;font-size:14px;line-height:1.5;margin:0 0 14px}
+.acs-rd-err.show{display:block}
+.acs-rd-steps{margin:20px 2px 0;padding:0;list-style:none;color:#c9c9d6;font-size:14px;line-height:1.5}
+.acs-rd-steps li{margin:0 0 9px;padding-left:30px;position:relative}
+.acs-rd-steps b{position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:rgba(232,184,92,.18);color:#e8b85c;font-size:12px;display:flex;align-items:center;justify-content:center}
+.acs-rd-close{display:block;margin:22px auto 0;background:none;border:0;color:#9a9ab0;font:700 14px Archivo,system-ui,sans-serif;cursor:pointer;padding:10px}
+.acs-rd-done{text-align:center;padding:8px 0 2px}
+.acs-rd-done .big{font-size:26px;font-weight:900;line-height:1.25;margin:0 0 10px}
+.acs-rd-done .bal{display:inline-block;background:rgba(232,184,92,.14);border:1px solid rgba(232,184,92,.5);color:#f0c66d;font-weight:900;border-radius:999px;padding:9px 18px;margin:6px 0 18px;font-size:16px}
+.acs-rd-done p{color:#c9c9d6;font-size:15px;line-height:1.55;margin:0 0 18px}
+</style>
+<script>
+/* v320 Quran 500 Credits redeem (QURAN500):
+   Facebook post ke end par code + ye link. Logged-out ko router pehle
+   signup karata hai, login ke baad redeem page khulta hai, code
+   prefilled. Verify = code sahi + shared post ka Facebook link +
+   ek account par sirf
+   ek dafa (Firestore transaction mein user doc par quranRedeem500
+   flag + quranCredits +500 + quranTeam true, taake maujooda Quran
+   balance wala system hi chale; normal credits ko haath nahi lagta).
+   Record maujooda acs_bug_reports mein type "Quran Redeem:" se jata
+   hai — us collection ki rules pehle se hain (create validated, parhna
+   sirf owner), is liye nayi Firestore rules publish nahi karni padin.
+   Admin "Quran Redeem" tab wahi records gin kar dikhata hai.
+   Quran Team member (quranTeam pehle se true) dobara nahi le sakta. */
+(function(){
+"use strict";
+var CODE="QURAN500",AMOUNT=500,overlay=null,busy=false;
+function $(id){return document.getElementById(id)}
+function esc(x){return String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function authUser(){try{return window.acsAuthUser?window.acsAuthUser():null}catch(e){return null}}
+function db(){try{if(window.firebase&&firebase.apps&&firebase.apps.length)return firebase.firestore()}catch(e){}return null}
+function pktDay(t){try{return new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Karachi"})}catch(e){return new Date(t).toISOString().slice(0,10)}}
+function codeFromHash(){
+  var m=String(location.hash||"").match(/[?&]code=([A-Za-z0-9_-]+)/);
+  return m?m[1].toUpperCase():CODE;
+}
+function build(){
+  if(overlay)return overlay;
+  overlay=document.createElement("div");
+  overlay.className="acs-rd";overlay.id="acsRedeemOverlay";
+  overlay.setAttribute("role","dialog");overlay.setAttribute("aria-label","500 Quran Credits redeem karo");
+  overlay.innerHTML=
+  '<div class="acs-rd-card">'+
+    '<div class="acs-rd-brand">LAFZO</div>'+
+    '<div id="acsRdMain">'+
+      '<h2><span class="gold">500 FREE</span> Quran Credits</h2>'+
+      '<p class="sub">Ye credits sirf Quran videos ke liye hain — 500 credits matlab <b>100 Quran videos</b>, bilkul free. Post share karke apna link neeche paste karo, credits foran mil jayenge.</p>'+
+      '<div class="acs-rd-box">'+
+        '<div class="acs-rd-err" id="acsRdErr"></div>'+
+        '<label for="acsRdCode">Apna code</label>'+
+        '<input type="text" id="acsRdCode" autocapitalize="characters" autocomplete="off" placeholder="QURAN500">'+
+        '<label for="acsRdLink">Apni shared post ka link yahan paste karo</label>'+
+        '<input type="url" id="acsRdLink" inputmode="url" autocomplete="off" placeholder="https://www.facebook.com/...">'+
+        '<button type="button" class="acs-rd-btn" id="acsRdBtn">REDEEM KARO — 500 CREDITS LO</button>'+
+        '<ul class="acs-rd-steps">'+
+          '<li><b>1</b>Facebook post ko like karo, comment karo aur apni profile par share karo.</li>'+
+          '<li><b>2</b>Apni shared post ka link copy karke oopar paste karo.</li>'+
+          '<li><b>3</b>REDEEM dabao — 500 Quran Credits tumhare account mein aa jayenge. Ek account par sirf ek dafa.</li>'+
+        '</ul>'+
+      '</div>'+
+    '</div>'+
+    '<div id="acsRdDone" hidden></div>'+
+    '<button type="button" class="acs-rd-close" id="acsRdClose">Band karo</button>'+
+  '</div>';
+  document.body.appendChild(overlay);
+  $("acsRdClose").addEventListener("click",close);
+  $("acsRdBtn").addEventListener("click",submit);
+  return overlay;
+}
+function showErr(html){
+  var e=$("acsRdErr");if(!e)return;
+  e.innerHTML=html;e.classList.add("show");
+  e.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function hideErr(){var e=$("acsRdErr");if(e){e.classList.remove("show");e.innerHTML=""}}
+function showDone(title,msg,balance){
+  $("acsRdMain").hidden=true;
+  var d=$("acsRdDone");d.hidden=false;
+  d.innerHTML='<div class="acs-rd-box acs-rd-done">'+
+    '<p class="big">'+title+'</p>'+
+    (balance!=null?'<span class="bal">Quran Credits: '+esc(balance)+'</span>':"")+
+    '<p>'+msg+'</p>'+
+    '<button type="button" class="acs-rd-btn" id="acsRdGoQuran">QURAN VIDEO BANAO</button>'+
+  '</div>';
+  $("acsRdGoQuran").addEventListener("click",function(){close();location.hash="#/quran"});
+  window.scrollTo(0,0);
+}
+function open(){
+  build();
+  overlay.classList.add("open");
+  document.body.style.overflow="hidden";
+  $("acsRdMain").hidden=false;$("acsRdDone").hidden=true;hideErr();
+  var c=$("acsRdCode");if(c&&!c.value)c.value=codeFromHash();
+  if(c)c.value=codeFromHash();
+  /* pehle se redeem/team hai to foran bata do, form bharne ki zehmat na ho */
+  var u=authUser(),d=db();
+  if(u&&d){
+    d.collection("acs_users").doc(u.uid).get().then(function(snap){
+      if(!snap.exists||!overlay.classList.contains("open"))return;
+      var p=snap.data()||{};
+      if(p.quranRedeem500){
+        showDone("Tum pehle hi le chuke ho",
+          "500 Quran Credits is account mein pehle mil chuke hain — ek account par sirf ek dafa milte hain. Ab Quran video banao, credits wahin use honge.",
+          Math.max(0,Number(p.quranCredits||0)));
+      }else if(p.quranTeam){
+        showDone("Tumhare paas pehle se Quran Credits hain",
+          "Tum Quran Team mein ho, is liye ye code dobara nahi lagega — tumhara Quran Credits balance pehle se chal raha hai.",
+          Math.max(0,Number(p.quranCredits||0)));
+      }
+    }).catch(function(){});
+  }
+}
+function close(){
+  if(overlay)overlay.classList.remove("open");
+  document.body.style.overflow="";
+  if(String(location.hash||"").indexOf("#/redeem")===0)location.hash="#/";
+}
+function validFbLink(v){
+  v=String(v||"").trim();
+  if(v.length<18||v.length>600)return false;
+  return /^https?:\/\/(www\.|m\.|web\.|business\.)?(facebook\.com|fb\.watch|fb\.com)\/.+/i.test(v);
+}
+function submit(){
+  if(busy)return;
+  hideErr();
+  var code=String(($("acsRdCode")||{}).value||"").trim().toUpperCase();
+  var link=String(($("acsRdLink")||{}).value||"").trim();
+  if(code!==CODE){showErr("<b>Code sahi nahi hai.</b> Post ke akhir mein diya gaya code dobara check karke likho.");return}
+  if(!link){showErr("<b>Shared post ka link paste karo.</b> Pehle post ko apni Facebook profile par share karo, phir usi shared post ka link yahan paste karo.");return}
+  if(!validFbLink(link)){showErr("<b>Ye Facebook post ka link nahi lag raha.</b> Apni shared post kholo, link copy karo aur yahan paste karo — link facebook.com se shuru hona chahiye.");return}
+  var u=authUser(),d=db();
+  if(!u){showErr("<b>Pehle account banao / login karo.</b> Credits tumhare account mein milte hain.");if(window.acsOpenAuth)window.acsOpenAuth("signup","<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir tumhare 500 FREE Quran Credits wala page khule ga.");return}
+  if(!d){showErr("<b>Internet ka masla lag raha hai.</b> Connection check karke dobara try karo.");return}
+  busy=true;
+  var btn=$("acsRdBtn");btn.disabled=true;btn.textContent="Verify ho raha hai…";
+  var now=Date.now();
+  var uRef=d.collection("acs_users").doc(u.uid);
+  var recRef=d.collection("acs_bug_reports").doc();
+  var name=String(u.displayName||"").slice(0,80);
+  d.runTransaction(function(tx){
+    return tx.get(uRef).then(function(snap){
+      var p=snap.exists?(snap.data()||{}):{};
+      if(p.quranRedeem500)throw new Error("already");
+      if(p.quranTeam)throw new Error("team");
+      var total=Math.max(0,Number(p.quranCredits||0))+AMOUNT;
+      var upd={quranCredits:total,quranTeam:true,quranRedeem500:true,
+        quranRedeemCode:CODE,quranRedeemLink:link.slice(0,600),quranRedeemAt:now};
+      if(snap.exists)tx.update(uRef,upd);
+      else tx.set(uRef,Object.assign({uid:u.uid,email:u.email||"",credits:0,plan:"Free",createdAt:now},upd));
+      tx.set(recRef,{type:"Quran Redeem: "+CODE,
+        detail:("500 Quran Credits redeem | Naam: "+(name||"-")+" | Email: "+(u.email||"-")+" | Shared post: "+link).slice(0,2000),
+        name:name,contact:"",uid:u.uid,email:String(u.email||"").slice(0,120),
+        ts:now,date:pktDay(now),status:"new",page:"#/redeem",
+        ua:String(navigator.userAgent||"").slice(0,300)});
+      return total;
+    });
+  }).then(function(total){
+    busy=false;btn.disabled=false;btn.textContent="REDEEM KARO — 500 CREDITS LO";
+    if(window.acsApplyGrowth)window.acsApplyGrowth({quranCredits:total,quranTeam:true});
+    showDone("Mubarak ho! 500 Quran Credits mil gaye",
+      "Tumhari shared post verify ho gayi hai. Ye credits sirf Quran videos par lagenge — 1 video = 5 credits, matlab 100 Quran videos bilkul free. Tumhare normal credits bilkul mehfooz hain.",
+      total);
+  }).catch(function(err){
+    busy=false;btn.disabled=false;btn.textContent="REDEEM KARO — 500 CREDITS LO";
+    var m=String((err&&err.message)||"");
+    if(m==="already"){
+      showDone("Tum pehle hi le chuke ho",
+        "500 Quran Credits is account mein pehle mil chuke hain — ek account par sirf ek dafa milte hain. Ab Quran video banao, credits wahin use honge.",null);
+    }else if(m==="team"){
+      showDone("Tumhare paas pehle se Quran Credits hain",
+        "Tum Quran Team mein ho, is liye ye code dobara nahi lagega — tumhara Quran Credits balance pehle se chal raha hai.",null);
+    }else{
+      showErr("<b>Redeem nahi hua.</b> Internet check karke dobara try karo. ("+esc((err&&err.code)||"error")+")");
+    }
+  });
+}
+window.acsOpenRedeem=open;
+window.acsCloseRedeem=close;
+/* Admin "Quran Redeem" tab — records acs_bug_reports se, sirf owner */
+function loadAdminRedeem(){
+  var st=$("admQRedeemStatus"),boxEl=$("admQRedeemList"),sum=$("admQRedeemSummary");
+  if(!st||!boxEl)return;
+  var u=authUser(),owner=window.acsIsOwner||(u&&String(u.email||"").toLowerCase()==="gulshaankhan2@gmail.com");
+  if(!owner){st.innerHTML="<b>Ye sirf owner ko dikhta hai.</b>";return}
+  var d=db();if(!d){st.innerHTML="<b>Firestore connect nahi hua.</b>";return}
+  st.textContent="Redeem list load ho rahi hai…";
+  d.collection("acs_bug_reports").orderBy("ts","desc").limit(500).get().then(function(snap){
+    var rows=[];snap.forEach(function(doc){var r=doc.data()||{};r.id=doc.id;
+      if(String(r.type||"").indexOf("Quran Redeem:")===0)rows.push(r)});
+    rows.sort(function(a,b){return Number(b.ts||0)-Number(a.ts||0)});
+    st.innerHTML="<b>"+rows.length+" logon ne QURAN500 redeem kiya</b> — taaza pehle. Har ek ko 500 Quran Credits mile.";
+    if(sum){
+      sum.hidden=false;
+      sum.innerHTML=[["Kul redeem",rows.length],["Diye gaye Quran Credits",rows.length*500]]
+        .map(function(x){return '<div class="admin-stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+    }
+    if(!rows.length){boxEl.innerHTML='<p class="note">Abhi kisi ne redeem nahi kiya. Post lagne ke baad yahan naam, email aur shared post ka link aayega.</p>';return}
+    boxEl.innerHTML=rows.map(function(r){
+      var when=r.ts?new Date(Number(r.ts)).toLocaleString("en-GB",{timeZone:"Asia/Karachi",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):(r.date||"");
+      var lm=String(r.detail||"").match(/Shared post: (\S+)/);
+      var link=lm?lm[1]:"";
+      return '<div class="order-card"><b>'+esc(r.name||"Naam nahi diya")+'</b> · 500 Quran Credits'+
+        '<br><span style="color:var(--muted);font-size:12.5px">'+esc(when)+(r.email?" · "+esc(r.email):"")+'</span>'+
+        (link?'<br><a href="'+esc(link)+'" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;word-break:break-all">Shared post kholo</a> <span style="color:var(--muted);font-size:12px;word-break:break-all">'+esc(link)+'</span>':"")+
+        '</div>';
+    }).join("");
+  }).catch(function(err){
+    st.innerHTML="<b>Redeem list load nahi hui.</b> ("+esc((err&&err.code)||"error")+")";
+    boxEl.innerHTML="";
+  });
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t&&t.getAttribute&&t.getAttribute("data-adm-tab")==="qredeem")setTimeout(loadAdminRedeem,50);
+  if(t&&t.id==="admRefreshQRedeem")loadAdminRedeem();
+});
+var prevAdminOpened=window.acsAdminOpened;
+window.acsAdminOpened=function(){if(prevAdminOpened)prevAdminOpened();loadAdminRedeem()};
+window.acsRedeemLoadAdmin=loadAdminRedeem;
+})();
+</script>
+<!-- v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
