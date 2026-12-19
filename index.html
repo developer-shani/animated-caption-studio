@@ -4658,7 +4658,7 @@ match /acs_bug_reports/{id} {
         <div class="admin-actions">
           <button class="btn primary" id="admRefreshQRedeem" type="button">Redeem list refresh karo</button>
         </div>
-        <p class="note">Har redeem par user ko 500 Quran Credits mile (ek account par sirf ek dafa). Shared post ka link saath dikhta hai — click karke check kar sakte ho. Ye sirf owner ko dikhta hai.</p>
+        <p class="note">Har redeem par user ko 500 Quran Credits mile (ek account par sirf ek dafa). Har record par Sahi post / Ghalat post / Check baqi status dikhta hai. Asal post ka link set hote hi purane records bhi khud sahi/ghalat ho jayenge. Ye sirf owner ko dikhta hai.</p>
             </section>
             <section class="admin-panel" data-adm-panel="numbers">
         <h4 class="adm-h">Users ke WhatsApp numbers</h4>
@@ -21966,6 +21966,31 @@ window.acsFeedbackLoadAdmin=loadFeedback;
 (function(){
 "use strict";
 var CODE="QURAN500",AMOUNT=500,overlay=null,busy=false;
+/* === GULSHAAN KI ASAL FACEBOOK POST ===
+   Jab post lag jaye to us ka link ya post ID sirf is ek line mein
+   daal do, masalan: var QURAN_REDEEM_POST_ID="pfbid02....";
+   ya poora link bhi chalega. Phir sirf usi post ka link accept hoga,
+   baqi sab reject. Jab tak khaali hai, Facebook link accept hota hai
+   lekin record mein "Check baqi" status lagta hai. */
+var QURAN_REDEEM_POST_ID="";
+function fbPostId(v){
+  v=String(v||"").trim();
+  try{v=decodeURIComponent(v)}catch(e){}
+  var m=v.match(/pfbid[0-9A-Za-z]+/);if(m)return m[0];
+  m=v.match(/[?&](?:story_fbid|fbid|post_id|v)=([0-9]{5,})/);if(m)return m[1];
+  m=v.match(/\/(?:posts|videos|reel|reels|watch|permalink)\/([0-9]{5,})/);if(m)return m[1];
+  m=v.match(/\/share\/[a-z]\/([0-9A-Za-z_-]{5,})/i);if(m)return m[1];
+  m=v.match(/fb\.watch\/([0-9A-Za-z_-]{5,})/i);if(m)return m[1];
+  m=v.match(/\/([0-9]{10,})(?:[/?#]|$)/);if(m)return m[1];
+  return "";
+}
+function redeemPostStatus(link){
+  var want=fbPostId(QURAN_REDEEM_POST_ID)||String(QURAN_REDEEM_POST_ID||"").trim();
+  var got=fbPostId(link);
+  if(!want)return{status:"post-link-pending",postId:got,label:"Check baqi"};
+  if(got&&got===want)return{status:"sahi-post",postId:got,label:"Sahi post"};
+  return{status:"ghalat-post",postId:got,label:"Ghalat post"};
+}
 function $(id){return document.getElementById(id)}
 function esc(x){return String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function authUser(){try{return window.acsAuthUser?window.acsAuthUser():null}catch(e){return null}}
@@ -21985,17 +22010,17 @@ function build(){
     '<div class="acs-rd-brand">LAFZO</div>'+
     '<div id="acsRdMain">'+
       '<h2><span class="gold">500 FREE</span> Quran Credits</h2>'+
-      '<p class="sub">Ye credits sirf Quran videos ke liye hain — 500 credits matlab <b>100 Quran videos</b>, bilkul free. Post share karke apna link neeche paste karo, credits foran mil jayenge.</p>'+
+      '<p class="sub">Ye credits sirf Quran videos ke liye hain — 500 credits matlab <b>100 Quran videos</b>, bilkul free. Hamari post ko like, comment aur share karke <b>usi post ka link</b> neeche paste karo, credits foran mil jayenge.</p>'+
       '<div class="acs-rd-box">'+
         '<div class="acs-rd-err" id="acsRdErr"></div>'+
         '<label for="acsRdCode">Apna code</label>'+
         '<input type="text" id="acsRdCode" autocapitalize="characters" autocomplete="off" placeholder="QURAN500">'+
-        '<label for="acsRdLink">Apni shared post ka link yahan paste karo</label>'+
+        '<label for="acsRdLink">Hamari post ka link yahan paste karo</label>'+
         '<input type="url" id="acsRdLink" inputmode="url" autocomplete="off" placeholder="https://www.facebook.com/...">'+
         '<button type="button" class="acs-rd-btn" id="acsRdBtn">REDEEM KARO — 500 CREDITS LO</button>'+
         '<ul class="acs-rd-steps">'+
-          '<li><b>1</b>Facebook post ko like karo, comment karo aur apni profile par share karo.</li>'+
-          '<li><b>2</b>Apni shared post ka link copy karke oopar paste karo.</li>'+
+          '<li><b>1</b>Hamari post ko like karo, comment karo aur share karo.</li>'+
+          '<li><b>2</b>Usi post ka link copy karke oopar paste karo.</li>'+
           '<li><b>3</b>REDEEM dabao — 500 Quran Credits tumhare account mein aa jayenge. Ek account par sirf ek dafa.</li>'+
         '</ul>'+
       '</div>'+
@@ -22067,8 +22092,10 @@ function submit(){
   var code=String(($("acsRdCode")||{}).value||"").trim().toUpperCase();
   var link=String(($("acsRdLink")||{}).value||"").trim();
   if(code!==CODE){showErr("<b>Code sahi nahi hai.</b> Post ke akhir mein diya gaya code dobara check karke likho.");return}
-  if(!link){showErr("<b>Shared post ka link paste karo.</b> Pehle post ko apni Facebook profile par share karo, phir usi shared post ka link yahan paste karo.");return}
-  if(!validFbLink(link)){showErr("<b>Ye Facebook post ka link nahi lag raha.</b> Apni shared post kholo, link copy karo aur yahan paste karo — link facebook.com se shuru hona chahiye.");return}
+  if(!link){showErr("<b>Hamari post ka link paste karo.</b> Pehle hamari post ko like, comment aur share karo, phir usi post ka link yahan paste karo.");return}
+  if(!validFbLink(link)){showErr("<b>Ye Facebook post ka link nahi lag raha.</b> Hamari post kholo, usi ka link copy karo aur yahan paste karo — link facebook.com se shuru hona chahiye.");return}
+  var vfy=redeemPostStatus(link);
+  if(vfy.status==="ghalat-post"){showErr("<b>Ye hamari post ka link nahi lag raha.</b> Sahi post ka link paste karo — wahi post jo tum ne like, comment aur share ki hai.");return}
   var u=authUser(),d=db();
   if(!u){showErr("<b>Pehle account banao / login karo.</b> Credits tumhare account mein milte hain.");if(window.acsOpenAuth)window.acsOpenAuth("signup","<b>Bas ek qadam.</b> Google se ek tap, ya email se account banao — phir tumhare 500 FREE Quran Credits wala page khule ga.");return}
   if(!d){showErr("<b>Internet ka masla lag raha hai.</b> Connection check karke dobara try karo.");return}
@@ -22085,11 +22112,11 @@ function submit(){
       if(p.quranTeam)throw new Error("team");
       var total=Math.max(0,Number(p.quranCredits||0))+AMOUNT;
       var upd={quranCredits:total,quranTeam:true,quranRedeem500:true,
-        quranRedeemCode:CODE,quranRedeemLink:link.slice(0,600),quranRedeemAt:now};
+        quranRedeemCode:CODE,quranRedeemLink:link.slice(0,600),quranRedeemPostId:vfy.postId,quranRedeemVerify:vfy.status,quranRedeemAt:now};
       if(snap.exists)tx.update(uRef,upd);
       else tx.set(uRef,Object.assign({uid:u.uid,email:u.email||"",credits:0,plan:"Free",createdAt:now},upd));
       tx.set(recRef,{type:"Quran Redeem: "+CODE,
-        detail:("500 Quran Credits redeem | Naam: "+(name||"-")+" | Email: "+(u.email||"-")+" | Shared post: "+link).slice(0,2000),
+        detail:("500 Quran Credits redeem | Naam: "+(name||"-")+" | Email: "+(u.email||"-")+" | Shared post: "+link+" | Post ID: "+(vfy.postId||"-")+" | Verify: "+vfy.status).slice(0,2000),
         name:name,contact:"",uid:u.uid,email:String(u.email||"").slice(0,120),
         ts:now,date:pktDay(now),status:"new",page:"#/redeem",
         ua:String(navigator.userAgent||"").slice(0,300)});
@@ -22099,7 +22126,7 @@ function submit(){
     busy=false;btn.disabled=false;btn.textContent="REDEEM KARO — 500 CREDITS LO";
     if(window.acsApplyGrowth)window.acsApplyGrowth({quranCredits:total,quranTeam:true});
     showDone("Mubarak ho! 500 Quran Credits mil gaye",
-      "Tumhari shared post verify ho gayi hai. Ye credits sirf Quran videos par lagenge — 1 video = 5 credits, matlab 100 Quran videos bilkul free. Tumhare normal credits bilkul mehfooz hain.",
+      "Tumhara post link mil gaya hai. Ye credits sirf Quran videos par lagenge — 1 video = 5 credits, matlab 100 Quran videos bilkul free. Tumhare normal credits bilkul mehfooz hain.",
       total);
   }).catch(function(err){
     busy=false;btn.disabled=false;btn.textContent="REDEEM KARO — 500 CREDITS LO";
@@ -22132,17 +22159,23 @@ function loadAdminRedeem(){
     st.innerHTML="<b>"+rows.length+" logon ne QURAN500 redeem kiya</b> — taaza pehle. Har ek ko 500 Quran Credits mile.";
     if(sum){
       sum.hidden=false;
-      sum.innerHTML=[["Kul redeem",rows.length],["Diye gaye Quran Credits",rows.length*500]]
+      var nSahi=0,nGhalat=0,nBaqi=0;
+      rows.forEach(function(r){var lm2=String(r.detail||"").match(/Shared post: (\S+)/);var st2=redeemPostStatus(lm2?lm2[1]:"").status;
+        if(st2==="sahi-post")nSahi++;else if(st2==="ghalat-post")nGhalat++;else nBaqi++});
+      sum.innerHTML=[["Kul redeem",rows.length],["Diye gaye Quran Credits",rows.length*500],["Sahi post",nSahi],["Ghalat post",nGhalat],["Check baqi",nBaqi]]
         .map(function(x){return '<div class="admin-stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
     }
-    if(!rows.length){boxEl.innerHTML='<p class="note">Abhi kisi ne redeem nahi kiya. Post lagne ke baad yahan naam, email aur shared post ka link aayega.</p>';return}
+    if(!rows.length){boxEl.innerHTML='<p class="note">Abhi kisi ne redeem nahi kiya. Post lagne ke baad yahan naam, email, post link aur verification status aayega.</p>';return}
     boxEl.innerHTML=rows.map(function(r){
       var when=r.ts?new Date(Number(r.ts)).toLocaleString("en-GB",{timeZone:"Asia/Karachi",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):(r.date||"");
       var lm=String(r.detail||"").match(/Shared post: (\S+)/);
       var link=lm?lm[1]:"";
+      var vfy=redeemPostStatus(link);
+      var vCol=vfy.status==="sahi-post"?"#7ee787":(vfy.status==="ghalat-post"?"#ff7b72":"#e3b341");
       return '<div class="order-card"><b>'+esc(r.name||"Naam nahi diya")+'</b> · 500 Quran Credits'+
         '<br><span style="color:var(--muted);font-size:12.5px">'+esc(when)+(r.email?" · "+esc(r.email):"")+'</span>'+
-        (link?'<br><a href="'+esc(link)+'" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;word-break:break-all">Shared post kholo</a> <span style="color:var(--muted);font-size:12px;word-break:break-all">'+esc(link)+'</span>':"")+
+        '<br><b style="color:'+vCol+'">'+(vfy.status==="sahi-post"?"✓ Sahi post":(vfy.status==="ghalat-post"?"✗ Ghalat post":"◐ Check baqi — asal post link abhi set nahi"))+'</b>'+(vfy.postId?' <span style="color:var(--muted);font-size:12px">Post ID: '+esc(vfy.postId)+'</span>':"")+
+        (link?'<br><a href="'+esc(link)+'" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;word-break:break-all">Post kholo</a> <span style="color:var(--muted);font-size:12px;word-break:break-all">'+esc(link)+'</span>':"")+
         '</div>';
     }).join("");
   }).catch(function(err){
@@ -22160,5 +22193,5 @@ window.acsAdminOpened=function(){if(prevAdminOpened)prevAdminOpened();loadAdminR
 window.acsRedeemLoadAdmin=loadAdminRedeem;
 })();
 </script>
-<!-- v321 Admin bug list se Quran Redeem records filter (type/detail/page teeno check) + v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v322 Redeem verification: hamari asal post ka link paste (apni profile nahi), QURAN_REDEEM_POST_ID config ek line (khaali = Check baqi, set = sirf sahi post accept, ghalat reject), post ID nikala/save, Admin Quran Redeem tab Sahi/Ghalat/Check baqi status + counts + v321 Admin bug list se Quran Redeem records filter (type/detail/page teeno check) + v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
