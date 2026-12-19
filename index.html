@@ -49,6 +49,43 @@ window.acsCaptionFontsWanted=function(){
   return /#\/(studio|quran|clips|image-edit|compare)/.test(location.hash||"")||
     document.body.getAttribute("data-page")==="studio";
 };
+
+/* v323 export font fix (Avneesh report 2026-12-15): acsLoadCaptionFonts
+   sirf CSS file load par resolve hota tha, asal font files nahi.
+   document.fonts.ready bhi sirf pehle se loading fonts ka wait karta
+   hai. Is liye slow net par export fallback font se shuru ho sakta tha
+   jabke preview mein sahi font dikhta tha. Export se pehle selected
+   style ke saare fonts/weights pakka load karo. */
+window.acsEnsureExportFonts=function(){
+  var fonts={};
+  function add(f){if(f)fonts[f]=1}
+  try{
+    var st=window.state||{},tpl=st.template||{};
+    [tpl.f,tpl.f2,tpl.f3,st.font,st.font2].forEach(add);
+    if(typeof selectedTemplates==="function")
+      selectedTemplates().forEach(function(t){[t.f,t.f2,t.f3].forEach(add)});
+  }catch(e){}
+  ["Archivo","Poppins","Noto Nastaliq Urdu","Cormorant Garamond"].forEach(add);
+  var jobs=[];
+  return Promise.resolve(window.acsLoadCaptionFonts?window.acsLoadCaptionFonts():true)
+    .then(function(){
+      if(!document.fonts||!document.fonts.load)return true;
+      Object.keys(fonts).forEach(function(f){
+        [400,600,700,800,900].forEach(function(w){
+          jobs.push(document.fonts.load(w+' 60px "'+f+'"',"Abc \u0645\u062d\u0628\u062a 123").catch(function(){return null}));
+          jobs.push(document.fonts.load('italic '+w+' 60px "'+f+'"',"Abc 123").catch(function(){return null}));
+        });
+      });
+      /* slow net par export hamesha ke liye na atke: zyada se zyada 8s wait */
+      return Promise.race([
+        Promise.all(jobs).then(function(){return document.fonts.ready}),
+        new Promise(function(r){setTimeout(r,8000)})
+      ]);
+    }).then(function(){
+      try{if(window.measureCache)window.measureCache.clear();window.loopLastKey="";}catch(e){}
+      return true;
+    }).catch(function(){return false});
+};
 /* Studio/Quran khulte hi, ya demo reel/style section nazar aate hi
    caption fonts peeche load ho jayein — pehli screen atki na rahe. */
 (function(){
@@ -8808,6 +8845,7 @@ async function exportVideo(green,bgColor){
     }
     if(acsSrvFailed)$("expStatus").innerHTML="<b>Cloud nahi chala — Offline phone export shuru ho raha hai…</b>";
   }
+  if(window.acsEnsureExportFonts){try{await window.acsEnsureExportFonts()}catch(e){}}
   if(!window.VideoEncoder&&(!window.MediaRecorder||!cv.captureStream)){
     $("expStatus").textContent="Ye browser video export support nahi karta — Chrome mein kholo.";return;
   }
@@ -13865,8 +13903,7 @@ window.acsWebCodecsExport=async function(opts){
   var onProgress=opts.onProgress||function(){};
   if(!window.VideoEncoder||!window.VideoFrame)
     throw new Error("is browser mein H.264 encoder nahi hai");
-  if(window.acsLoadCaptionFonts){try{await window.acsLoadCaptionFonts()}catch(e){}}
-  if(document.fonts&&document.fonts.ready){try{await document.fonts.ready}catch(e){}}
+  if(window.acsEnsureExportFonts){try{await window.acsEnsureExportFonts()}catch(e){}}
   if(!window.Mp4Muxer)
     await acsLoadScript("https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js");
   if(!window.Mp4Muxer)throw new Error("MP4 muxer load nahi hua");
@@ -18627,8 +18664,7 @@ requestAnimationFrame(updateSsScroll);
     try{
       setProg(0.02,"Muxer tayyar ho raha hai…");
       await ensureMuxer();
-      if(window.acsLoadCaptionFonts){try{await window.acsLoadCaptionFonts();}catch(e){}}
-      if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(e){}}
+      if(window.acsEnsureExportFonts){try{await window.acsEnsureExportFonts();}catch(e){}}
       /* v292: scene gayab ho to kala kabhi nahi, saaf background */
       if(Q.groups.some(function(g){return !g.scene;})){
         try{var _c2=document.createElement("canvas");_c2.width=1080;_c2.height=1920;var _x2=_c2.getContext("2d");
@@ -22193,5 +22229,5 @@ window.acsAdminOpened=function(){if(prevAdminOpened)prevAdminOpened();loadAdminR
 window.acsRedeemLoadAdmin=loadAdminRedeem;
 })();
 </script>
-<!-- v322 Redeem verification: hamari asal post ka link paste (apni profile nahi), QURAN_REDEEM_POST_ID config ek line (khaali = Check baqi, set = sirf sahi post accept, ghalat reject), post ID nikala/save, Admin Quran Redeem tab Sahi/Ghalat/Check baqi status + counts + v321 Admin bug list se Quran Redeem records filter (type/detail/page teeno check) + v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
+<!-- v323 Export font fix: export se pehle selected style ke fonts/weights document.fonts.load se pakka load (preview jaisa font exported video mein, Avneesh report) + cloud server par Permanent Marker font add (pehle DejaVu fallback lagta tha) + v322 Redeem verification: hamari asal post ka link paste (apni profile nahi), QURAN_REDEEM_POST_ID config ek line (khaali = Check baqi, set = sirf sahi post accept, ghalat reject), post ID nikala/save, Admin Quran Redeem tab Sahi/Ghalat/Check baqi status + counts + v321 Admin bug list se Quran Redeem records filter (type/detail/page teeno check) + v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --></body>
 </html>
