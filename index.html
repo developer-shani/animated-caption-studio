@@ -3836,7 +3836,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
       </div>
       <div class="exp-history" id="exportHistory">
         <h3>Export History</h3>
-        <p class="sub" style="margin:0 0 10px">Past exports is device par mehfooz hain — <b>Download</b> dabao, file oopar wale panel mein aa jayegi. Aakhri 12 exports rehte hain.</p>
+        <p class="sub" style="margin:0 0 10px">Past exports is device par mehfooz hain — <b>Download</b> dabao, file oopar wale panel mein aa jayegi. Phone ki storage bachane ke liye aakhri <b>3 exports</b> rehte hain (kul 150 MB se zyada nahi) — download ki hui file gallery/Downloads mein mehfooz rehti hai.</p>
         <div id="exportHistoryList"></div>
         <p class="note" id="exportHistoryNote"></p>
       </div>
@@ -9160,7 +9160,7 @@ async function exportVideo(green,bgColor){
     var tries=mime?[mime]:[""];
     /* best quality: HD par sab se zyada bitrate jo phone ka encoder le le */
     var bitrates=window.acsQuality==="720"
-      ?[8000000,5000000]:[16000000,12000000,8000000];
+      ?[6000000,4000000]:[10000000,8000000,6000000]; /* v335 storage-safe */
     for(var i=0;i<tries.length&&!rec;i++){
       for(var bi=0;bi<bitrates.length&&!rec;bi++){
         try{
@@ -13331,7 +13331,7 @@ window.acsPresentExport=function(blob,name,label,opts){
      host app der se parhta hai, jaldi revoke se file adhoori reh jati hai */
   if(acsLastExport&&acsLastExport.url&&acsLastExport.url!==url){
     var oldUrl=acsLastExport.url;
-    setTimeout(function(){try{URL.revokeObjectURL(oldUrl)}catch(e){}},10*60*1000);
+    setTimeout(function(){try{URL.revokeObjectURL(oldUrl)}catch(e){}},3*60*1000); /* v335 memory jaldi khali */
   }
   var shareOk=acsShareCapable(blob,name);
   var limited=acsIsMobile()&&!shareOk;
@@ -14116,7 +14116,7 @@ window.acsWebCodecsExport=async function(opts){
   if(window.acsPreviewLow){window._acsWasLow=true;window.acsPreviewLow=false;setAspect(state.aspect)}
   var W=cv.width,H=cv.height,fps=30;
   var scale=(W*H)/(1080*1920);
-  var bitrate=Math.round(Math.max(6000000,(green?10000000:12000000)*scale)); /* v292 perfect quality */
+  var bitrate=Math.round(Math.max(4000000,8000000*scale)); /* v335 storage-safe quality */
   var vCfg=null;
   var codecs=["avc1.64002a","avc1.640028","avc1.4d402a","avc1.42002a","avc1.42E01E"];
   var hwModes=["prefer-hardware","no-preference","prefer-software"];
@@ -14357,17 +14357,34 @@ function acsExportMetas(){
     });
   });
 }
+/* v335 storage fix: history mein poori files jama honay se phone ki
+   storage bhar jati thi (12 x ~90MB = 1GB+) — screenshot/gallery fail,
+   app bhi nahi khulti thi. Ab aakhri 3 exports, kul 150MB cap (sab se
+   nayi hamesha rehti hai), purani khud delete. Download ki hui file
+   Downloads/gallery mein mehfooz rehti hai, sirf app ke andar wali
+   doosri copy hat ti hai. */
+var ACS_EXPORT_MAX_COUNT=3,ACS_EXPORT_MAX_BYTES=150*1024*1024;
+function acsPruneExports(){
+  return acsExportMetas().then(function(all){
+    all.sort(function(a,b){return b.createdAt-a.createdAt});
+    var keep=[],total=0,excess=[];
+    all.forEach(function(x,i){
+      if(i===0||(keep.length<ACS_EXPORT_MAX_COUNT&&total+(x.size||0)<=ACS_EXPORT_MAX_BYTES)){
+        keep.push(x);total+=(x.size||0);
+      }else excess.push(x);
+    });
+    return Promise.all(excess.map(function(x){return acsDel("exports",x.id)}))
+      .then(function(){return{kept:keep,removed:excess.length,total:total}});
+  });
+}
+window.acsPruneExports=acsPruneExports;
 function acsRecordExport(blob,name,label){
   var item={id:"exp"+Date.now()+"-"+Math.random().toString(36).slice(2,8),
     name:name,label:label||name,type:acsPlainType(blob,name),
     size:blob.size,createdAt:Date.now(),blob:blob,
     uid:window.acsCurrentUid||"",email:window.acsCurrentEmail||""};
   acsPut("exports",item).then(function(){
-    return acsExportMetas();
-  }).then(function(all){
-    all.sort(function(a,b){return b.createdAt-a.createdAt});
-    var excess=all.slice(12);
-    return Promise.all(excess.map(function(x){return acsDel("exports",x.id)}));
+    return acsPruneExports();
   }).then(function(){renderExportHistory()})
   .catch(function(){
     var note=$("exportHistoryNote");
@@ -14388,6 +14405,24 @@ async function renderExportHistory(){
   try{items=await acsExportMetas()}catch(e){}
   items=(items||[]).sort(function(a,b){return b.createdAt-a.createdAt});
   list.innerHTML="";
+  var _tot=items.reduce(function(a,x){return a+(x.size||0)},0);
+  var _note=$("exportHistoryNote");
+  if(_note&&items.length)_note.innerHTML="History mein kul <b>"+fmtSize(_tot)+
+    "</b> hai ("+items.length+" exports). Download ki hui files is ke ilawa Downloads mein hain.";
+  if(items.length>1){
+    var _clr=document.createElement("button");
+    _clr.className="btn warn";_clr.type="button";
+    _clr.textContent="Saari history saaf karo ("+fmtSize(_tot)+" khali hoga)";
+    _clr.style.margin="0 0 10px";
+    _clr.addEventListener("click",async function(){
+      _clr.disabled=true;_clr.textContent="Saaf ho raha hai…";
+      for(var i=0;i<items.length;i++){try{await acsDel("exports",items[i].id)}catch(e){}}
+      await renderExportHistory();
+      var n2=$("exportHistoryNote");
+      if(n2)n2.innerHTML="<b>History saaf ho gayi.</b> Download ki hui files Downloads/gallery mein mehfooz hain.";
+    });
+    list.appendChild(_clr);
+  }
   if(!items.length){
     var empty=document.createElement("p");
     empty.className="note";empty.style.marginTop="0";
@@ -14448,7 +14483,9 @@ async function renderExportHistory(){
     list.appendChild(row);
   });
 }
-renderExportHistory();
+/* v335: app khulte hi purani bhari history (12 bari files) khud saaf
+   ho jaye taake phone ki storage khali ho aur app khulti rahe */
+acsPruneExports().then(function(){renderExportHistory()}).catch(function(){renderExportHistory()});
 </script>
 <script>
 "use strict";
@@ -14883,7 +14920,10 @@ requestAnimationFrame(updateSsScroll);
     if(typeof acsAll==="function"){
       acsAll("projects").then(function(a){set("admProjects",a.length)})
         .catch(function(){set("admProjects","–")});
-      acsAll("exports").then(function(a){set("admExports",a.length)})
+      /* v335: acsAll saari export files (1GB tak) memory mein load kar
+         deta tha aur app jam ho jati thi — sirf ginti lo, files nahi */
+      acsDb().then(function(db){return acsReq(db.transaction("exports","readonly").objectStore("exports").count())})
+        .then(function(n){set("admExports",n)})
         .catch(function(){set("admExports","–")});
     }
     try{
@@ -19039,13 +19079,14 @@ requestAnimationFrame(updateSsScroll);
       var vCfg=null;
       var codecs=["avc1.64002a","avc1.640028","avc1.4d402a","avc1.42002a","avc1.42E01E"];
       var hwModes=["prefer-hardware","no-preference","prefer-software"];
-      /* variable bitrate pehle (main export jaisa) — 10 Mbps target wahi,
-         aasan frames par kam data = tez encode, quality same. */
-      var qbrModes=["constant","variable"];
+      /* v335: variable bitrate pehle, 8 Mbps target — 12 Mbps constant
+         par 60s video ~90MB banti thi aur phone ki storage bhar jati thi.
+         8 Mbps par bhi 1080x1920 quality premium rehti hai, file ~1/3 chhoti. */
+      var qbrModes=["variable","constant"];
       for(var bi3=0;bi3<qbrModes.length&&!vCfg;bi3++){
       for(var ci=0;ci<codecs.length&&!vCfg;ci++){
         for(var hi=0;hi<hwModes.length&&!vCfg;hi++){
-          var cand={codec:codecs[ci],width:W,height:H,bitrate:12000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3],latencyMode:"quality"}; /* v292 perfect */
+          var cand={codec:codecs[ci],width:W,height:H,bitrate:8000000,framerate:fps,avc:{format:"avc"},hardwareAcceleration:hwModes[hi],bitrateMode:qbrModes[bi3],latencyMode:"quality"}; /* v335 storage-safe */
           try{var sup=await VideoEncoder.isConfigSupported(cand);if(sup&&sup.supported)vCfg=sup.config||cand;}catch(e){}
         }
       }
@@ -20883,6 +20924,11 @@ requestAnimationFrame(updateSsScroll);
       /* v69 BUG 7: Export History per-account — har entry par uid/email. */
       window.acsCurrentUid=user?user.uid:"";
       window.acsCurrentEmail=user?user.email||"":"";
+      /* v335: login ke baad purani bhari export history saaf karo —
+         load ke waqt uid pata nahi hota, is liye wahan prune reh jata tha */
+      if(user&&window.acsPruneExports)window.acsPruneExports()
+        .then(function(){if(window.renderExportHistory)renderExportHistory()})
+        .catch(function(){});
       /* v71 BUG 18: referral code per-account — uid se derive, taake is
          browser par do accounts ek code share na karein. afterLogin se
          PEHLE, taake naya profile bhi sahi code se bane. */
