@@ -5840,7 +5840,7 @@ function measureInk(text,px,font,italic,weight){
   var m=ctx.measureText(text);
   var ink=(m.actualBoundingBoxLeft!=null&&m.actualBoundingBoxRight!=null)
     ?m.actualBoundingBoxLeft+m.actualBoundingBoxRight:m.width;
-  var out={w:Math.max(m.width,ink)+px*.04,
+  var out={w:Math.max(m.width,Math.min(ink,m.width*1.2))+px*.02, /* v338 ink cap, line centre tight */
     shift:(m.actualBoundingBoxRight!=null&&m.actualBoundingBoxLeft!=null)
       ?(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2:0};
   if(inkCache.size>4000)inkCache.clear();
@@ -5886,7 +5886,7 @@ function sukoonMotion(t,start,end){
 function lineFadeOutAlpha(t,nextStart,lineStart){
   if(!nextStart||nextStart<=lineStart)return 1;
   var win=Math.min(.22,Math.max(.08,(nextStart-lineStart)*.35));
-  var e=nextStart-.12,st=e-win;
+  var e=nextStart-.02,st=e-win; /* v338 gap 0.02s */
   if(t<=st)return 1;if(t>=e)return 0;
   return 1-sukoonEase((t-st)/win);
 }
@@ -16658,7 +16658,7 @@ requestAnimationFrame(updateSsScroll);
      0.42s capped (line ka 30% se zyada nahi). */
   function sukoonMotionQ(t,start,end){
     var dur=Math.max(.2,end-start);
-    var fade=Math.min(.35,Math.max(.12,dur*.3));
+    var fade=Math.min(.2,Math.max(.1,dur*.25)); /* v338 fade-in tez, khaali screen nahi */
     var fi=sukoonEaseQ((t-start)/fade);
     var fo=sukoonEaseQ((end-t)/Math.min(fade,.22));
     var p=sukoonEaseQ((t-start)/dur);
@@ -16667,7 +16667,7 @@ requestAnimationFrame(updateSsScroll);
   function lineFadeOutAlphaQ(t,nextStart,lineStart){
     if(!nextStart||nextStart<=lineStart)return 1;
     var win=Math.min(.22,Math.max(.08,(nextStart-lineStart)*.35));
-    var e=nextStart-.12,st=e-win;
+    var e=nextStart-.02,st=e-win; /* v338 gap 0.02s */
     if(t<=st)return 1;if(t>=e)return 0;
     return 1-sukoonEaseQ((t-st)/win);
   }
@@ -17173,11 +17173,11 @@ requestAnimationFrame(updateSsScroll);
     var _nextChunkAr2=_chunks[chunkIdx+1];
     var _nextStartAr=_nextChunkAr2?eff[_nextChunkAr2[0]]:0;
     var lineAlphaAr=(forceChunkIdx!=null?(alphaMul==null?1:alphaMul)
-      :sukoonEaseQ((t-(eff[chunk[0]]+.02))/.38)*(alphaMul==null?1:alphaMul)
+      :(chunkIdx===0?1:sukoonEaseQ((t-(eff[chunk[0]]-.02))/.2))*(alphaMul==null?1:alphaMul) /* v338 pehli line shuru se, nayi foran */
         *(Q.capAnim==="motion"?1:lineFadeOutAlphaQ(t,_nextStartAr,eff[chunk[0]])));
     var cs=chunk[0];
     var line=chunk.map(function(i){return words[i];});
-    var px=92*((Q.capSize==null?78:Q.capSize)/78),gap=px*0.22 /* v285 default scale kam + size slider */,items=[];
+    var px=92*((Q.capSize==null?78:Q.capSize)/78),gap=px*0.14 /* v285 default scale kam + size slider */,items=[];
     function measure(){
       items=line.map(function(w){
         var txt=w.code;
@@ -17189,13 +17189,16 @@ requestAnimationFrame(updateSsScroll);
            screenshot). Ink slot ke centre mein, size sab ka barabar. */
         var _l=(m.actualBoundingBoxLeft!=null?m.actualBoundingBoxLeft:0);
         var _r=(m.actualBoundingBoxRight!=null?m.actualBoundingBoxRight:m.width);
+        /* v338: slot advance par, ink extra sirf 20% tak — v336 ka
+           pura ink slot line ko phaila kar right se kaat deta tha,
+           marker akela door khara ho jata tha. Line centre tight. */
         return {w:w,txt:txt,fam:fam,adv:m.width,inkL:_l,inkR:_r,
-          wd:Math.max(m.width,_l+_r)+px*.06};
+          wd:Math.max(m.width,Math.min(_l+_r,m.width*1.2))+px*.02};
       });
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>24&&total>W*0.86){px-=2;gap=px*0.22;total=measure();} /* v289 10 lafz fit */
+    while(px>24&&total>W*0.86){px-=2;gap=px*0.14;total=measure();} /* v289 10 lafz fit */
     var cy=H*((Q.capPos==null?50:Q.capPos)/100)+(driftY||0); /* v285 position slider */
     /* v311 Slide Up Arabic: line neeche se naram upar (V2, rang/size waisa) */
     if(forceChunkIdx==null&&Q.capAnim==="slideup")cy+=(1-sukoonEaseQ((t-(eff[chunk[0]]-.35))/.65))*46;
@@ -17204,8 +17207,8 @@ requestAnimationFrame(updateSsScroll);
     var _moAr=null;
     if(forceChunkIdx==null&&Q.capAnim==="motion"){
       var _chunkEndAr=words[chunk[chunk.length-1]].end;
-      var _lineEndAr=_nextStartAr?Math.min(_chunkEndAr+.42,_nextStartAr-.12):_chunkEndAr+.42;
-      _moAr=sukoonMotionQ(t,eff[chunk[0]]+(chunkIdx>0?.02:0),Math.max(_lineEndAr,eff[chunk[0]]+.2));
+      var _lineEndAr=_nextStartAr?Math.min(_chunkEndAr+.42,_nextStartAr-.02):_chunkEndAr+.42;
+      _moAr=sukoonMotionQ(t,eff[chunk[0]]-(chunkIdx>0?.02:.15),Math.max(_lineEndAr,eff[chunk[0]]+.2));
       lineAlphaAr=_moAr.alpha*(alphaMul==null?1:alphaMul);
     }
     var x=(W+total)/2; /* RTL: pehla lafz daayein */
@@ -17230,7 +17233,7 @@ requestAnimationFrame(updateSsScroll);
         if(on)_mixAr=sukoonEaseQ((t-eff[chunk[i]])/.35);
         else if(chunk[i]===act-1&&act>=0)_mixAr=1-sukoonEaseQ((t-eff[act])/.35);
         ctx2.fillStyle="rgb(255,"+Math.round(255-38*_mixAr)+","+Math.round(255-133*_mixAr)+")";
-        ctx2.fillText(it.txt,x+it.wd/2-(it.inkR-it.inkL)/2,cy);
+        ctx2.fillText(it.txt,x+(it.wd-it.adv)/2,cy); /* v338 advance centre */
       }else{
         /* v288 White: saare lafz pure white (highlight bhi white,
            jump nahi) + behtreen layered drop shadow — pehla pass
@@ -17238,10 +17241,10 @@ requestAnimationFrame(updateSsScroll);
         ctx2.fillStyle="#FFFFFF";
         ctx2.shadowColor="rgba(0,0,0,0.88)";
         ctx2.shadowBlur=Math.min(drawPx*.11,13);ctx2.shadowOffsetY=drawPx*.042;ctx2.shadowOffsetX=0;
-        ctx2.fillText(it.txt,x+it.wd/2-(it.inkR-it.inkL)/2,cy);
+        ctx2.fillText(it.txt,x+(it.wd-it.adv)/2,cy); /* v338 advance centre */
         ctx2.shadowColor="rgba(0,0,0,0.92)";
         ctx2.shadowBlur=Math.min(drawPx*.045,6);ctx2.shadowOffsetY=drawPx*.02;
-        ctx2.fillText(it.txt,x+it.wd/2-(it.inkR-it.inkL)/2,cy);
+        ctx2.fillText(it.txt,x+(it.wd-it.adv)/2,cy); /* v338 advance centre */
       }
       ctx2.restore();
       x-=gap;
@@ -17358,7 +17361,7 @@ requestAnimationFrame(updateSsScroll);
       var _moEnd=_nextG2?Math.min(g.end+.42,_nextG2.start-.12):g.end+.42;
       var _moBlk=(!isPrev&&Q.capAnim==="motion")?sukoonMotionQ(t,g.start+(gi2>0?.02:0),Math.max(_moEnd,g.start+.2)):null;
       if(_moBlk)alphaMul=(alphaMul==null?1:alphaMul)*_moBlk.alpha;
-      else if(!isPrev)alphaMul=(alphaMul==null?1:alphaMul)*lineFadeOutAlphaQ(t,_nextG2?_nextG2.start:0,g.start)*(gi2>0?sukoonEaseQ((t-(g.start+.02))/.3):1);
+      else if(!isPrev)alphaMul=(alphaMul==null?1:alphaMul)*lineFadeOutAlphaQ(t,_nextG2?_nextG2.start:0,g.start)*(gi2>0?sukoonEaseQ((t-(g.start-.02))/.2):1);
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs*(_moBlk?_moBlk.scale:1),qcs*(_moBlk?_moBlk.scale:1));ctx2.translate(-W/2,-cy);
       /* v67: word-sync — fade bole gaye waqt par KHATAM ho (0.2s pehle
          shuru), taake lafz apne bolne ke waqt par poora parhne layak
@@ -23196,5 +23199,6 @@ setTab("video");
 @media(max-width:430px){.ai-pick-rows{grid-template-columns:1fr 1fr}.ai-bubble{font-size:14px!important}}
 </style>
 <!-- v337 AI chat professional: ek hi chat UI (Deep Chat dohra system band), purana pick/ask card active nahi rehta, apply par chat band aur preview par scroll, flow message chat mein khara nahi, markdown nishan saaf render, topic label saaf, background dark aesthetic auto, jawab mukhtasar, double-send band -->
+<!-- v338 Arabic captions centre/tight wapas (v336 ink slot cap 20%, advance centre, gap tight, marker line ke sath) + khaali screen khatam (fade gap 0.32s se 0.02s, fade-in 0.2s, pehli line shuru se nazar aye) preview/offline; cloud ASS ink font-file se tha waisa -->
 </body>
 </html>
