@@ -8594,7 +8594,7 @@ function acsExpEtaPaint(){
   if(p>0.03&&acsExpT0){
     var el=(Date.now()-acsExpT0)/1000,rem=el*(1-p)/p;
     acsExpRemSmooth=(acsExpRemSmooth==null)?rem:(acsExpRemSmooth*0.6+rem*0.4);
-    eta.textContent="Baaki waqt: "+acsFmtDur(acsExpRemSmooth);
+    eta.textContent="Guzra waqt "+acsFmtDur(el)+" \u00B7 Baaki takreeban "+acsFmtDur(acsExpRemSmooth);
   }
 }
 /* v144: export ke dauraan back dab jaye to export na ruke — pehle poochho */
@@ -8674,11 +8674,12 @@ function acsExpOverlaySet(p,label){
   $("expOverlayBar").style.width=pct+"%";
   var rf=$("expRingFill");if(rf)rf.style.strokeDashoffset=(502.65*(1-pct/100)).toFixed(1);
   acsExpLastP=p;acsExpStagesPaint(p);
-  if(label){var sub2=$("expOverlaySub");if(sub2)sub2.textContent=label;}
+  if(label){var sub2=$("expOverlaySub");if(sub2)sub2.textContent=label;
+    var _k=$("expKicker");if(_k&&/transparent/i.test(label))_k.textContent="TRANSPARENT CAPTIONS \u00B7 OVERLAY";}
   var eta=$("expOverlayEta");
   if(eta){
     if(p>0.03&&acsExpT0)acsExpEtaPaint();
-    else if(label){eta.textContent=label;}
+    else if(label){eta.textContent="Screen on rakho \u2014 video khud download ho jayegi";}
   }
 }
 function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;if(acsExpTick){clearInterval(acsExpTick);acsExpTick=null;}acsSnakeStop();}
@@ -23850,5 +23851,120 @@ setTab("video");
 <!-- v343 Roman Urdu spelling fix (Urdu script short vowels gayab thay: mhrban->meharban, szaoar->sazawar, prordgar->parwardigar; dictionary + skeleton correction saved project par bhi) + chhote lafz tight centre (Nastaliq ink slot) + keyword saaf safed tez fade + Mix Motion animation (har line motion/slideup/fade/pop bari bari, Quran Arabic+Roman+Studio, preview/offline/cloud) -->
 <!-- v342 Black/Transparent preview fix: background select karte hi preview foran waisa dikhe (Black = full black, Transparent = checkerboard nishani, image = wohi image); Quran mirror par Studio demo poster chipakna band (route-aware redraw); apni scene/video lagi ho to note mein saaf warning ke preview/export mein wohi chalegi -->
 <!-- v341 transparent captions export: background select/upload na ho to sirf captions WebM VP9 alpha + awaz overlay ke liye (Quran+Studio, offline MediaRecorder + cloud ffmpeg, kala kabhi chup-chaap nahi) + Aesthetic Backgrounds preview box ke neeche, heading saaf, Transparent/Black/image saaf farq + Sukoon Motion 90%-100% + chat card compact/input sticky/message kata nahi + mode ek hi sach (oopar button = chat line = card = generator) -->
+
+<style id="v344Css">
+/* v344 export screen bilkul fresh design (user: purana UI pasand nahi).
+   Research patterns: CapCut = bara video preview frame + bara % usi par +
+   "screen band na karo"; progress UX = asal stage naam + guzra/baaki waqt,
+   jhooti % nahi; khatam halat = saaf tayyar panel + share/download buttons.
+   Sirf export mode badla hai — caption/voice screens waisi hi hain. */
+#expOverlay[data-mode="export"]{
+  background:
+    radial-gradient(90vmin 60vmin at 50% 30%,rgba(226,166,61,.20),rgba(5,4,3,0) 62%),
+    radial-gradient(70vmin 50vmin at 50% 108%,rgba(244,201,106,.10),rgba(5,4,3,0) 60%),
+    rgba(5,4,3,.94);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  padding:18px 16px;overflow-y:auto}
+#expOverlay[data-mode="export"] .exp-overlay-card{
+  width:min(94vw,440px);padding:6px 0 2px;border:0;border-radius:0;
+  background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  animation:v344In .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes v344In{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#expOverlay[data-mode="export"] .exp-kicker{
+  order:1;margin:0 0 18px;font-size:11px;font-weight:800;letter-spacing:.34em;
+  color:rgba(244,201,106,.92)}
+#expOverlay[data-mode="export"] .exp-kicker::after{
+  content:"";display:block;width:34px;height:1px;margin:12px auto 0;
+  background:linear-gradient(90deg,transparent,#e2a63d,transparent)}
+/* Video frame — asal jhalak, 9:16, % usi ke andar neeche */
+#expOverlay[data-mode="export"] .exp-ring-wrap{
+  order:2;position:relative;height:min(42dvh,420px);width:auto;aspect-ratio:9/16;
+  margin:0 auto;border-radius:26px;overflow:hidden;background:#000;
+  border:1px solid rgba(244,201,106,.38);
+  box-shadow:0 34px 90px rgba(0,0,0,.68),0 0 0 6px rgba(244,201,106,.05),0 0 60px rgba(226,166,61,.14);
+  animation:v344Frame .65s cubic-bezier(.16,1,.3,1) both}
+@keyframes v344Frame{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+#expOverlay[data-mode="export"] .exp-ring{display:none}
+#expOverlay[data-mode="export"] #expThumb{
+  position:absolute;inset:0;left:0;top:0;width:100%;height:100%;
+  object-fit:cover;border:0;border-radius:0;transform:none;opacity:1;box-shadow:none}
+#expOverlay[data-mode="export"] .exp-ring-wrap::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0) 34%,rgba(0,0,0,0) 55%,rgba(0,0,0,.78))}
+#expOverlay[data-mode="export"] .exp-overlay-pct{
+  position:absolute;inset:auto;left:18px;bottom:12px;z-index:2;display:block;
+  font-family:Archivo,system-ui,sans-serif;font-weight:900;font-size:52px;line-height:1;
+  letter-spacing:-.02em;color:#fff;background:none;-webkit-background-clip:initial;
+  background-clip:initial;text-shadow:0 3px 22px rgba(0,0,0,.8)}
+#expOverlay[data-mode="export"] .exp-overlay-bar{
+  order:3;width:min(62vw,252px);height:4px;margin:20px auto 0;border-radius:99px;
+  background:rgba(242,233,216,.14);overflow:hidden}
+#expOverlay[data-mode="export"] .exp-overlay-bar i{
+  background:linear-gradient(90deg,#c98a26,#f4c96a,#fff0c4);
+  box-shadow:0 0 14px rgba(226,166,61,.65);transition:width .35s cubic-bezier(.16,1,.3,1)}
+#expOverlay[data-mode="export"] #expOverlaySub{
+  order:4;margin-top:18px!important;font-size:19px!important;font-weight:800!important;
+  color:#f7efdd!important;letter-spacing:.01em;line-height:1.35;max-width:340px}
+#expOverlay[data-mode="export"] .exp-overlay-eta{
+  order:5;margin-top:6px;font-size:13.5px;font-weight:600;color:rgba(242,233,216,.62)}
+#expOverlay[data-mode="export"] #expOverlayHint{
+  order:6;margin-top:10px;font-size:12.5px;color:rgba(242,233,216,.45)}
+#expOverlay[data-mode="export"] .v342-stages{
+  order:7;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#expOverlay[data-mode="export"] .v342-stages span{
+  font-size:11px;font-weight:800;letter-spacing:.05em;padding:6px 12px;border-radius:99px;
+  border:1px solid rgba(242,233,216,.14);color:rgba(242,233,216,.42);
+  background:rgba(255,255,255,.02);transition:all .35s ease}
+#expOverlay[data-mode="export"] .v342-stages span.on{
+  border-color:rgba(244,201,106,.8);color:#f4c96a;background:rgba(244,201,106,.10);
+  box-shadow:0 0 18px rgba(226,166,61,.16)}
+#expOverlay[data-mode="export"] .v342-stages span.done{
+  border-color:rgba(244,201,106,.32);color:rgba(244,201,106,.72)}
+#expOverlay[data-mode="export"] #expBackAsk{order:8;width:min(92vw,360px)}
+#expOverlay[data-mode="export"] .exp-game{
+  order:9;width:min(92vw,348px);margin-top:20px;border-radius:20px;
+  border:1px solid rgba(244,201,106,.16);background:rgba(0,0,0,.32);padding:12px}
+#expOverlay[data-mode="export"] .exp-cancel-btn{
+  order:10;margin-top:18px;min-height:46px;padding:0 26px;border-radius:999px;
+  border:1px solid rgba(242,233,216,.18);background:rgba(255,255,255,.03);
+  color:rgba(242,233,216,.68);font-weight:700;font-size:14px;cursor:pointer;
+  transition:all .2s ease}
+#expOverlay[data-mode="export"] .exp-cancel-btn:active{
+  transform:scale(.97);background:rgba(255,92,92,.14);color:#ff9a9a;
+  border-color:rgba(255,138,138,.5)}
+@media(min-width:900px){
+  #expOverlay[data-mode="export"] .exp-ring-wrap{height:min(52dvh,500px)}
+  #expOverlay[data-mode="export"] .exp-overlay-pct{font-size:60px}
+}
+@media(max-height:640px){
+  #expOverlay[data-mode="export"] .exp-ring-wrap{height:34dvh}
+  #expOverlay[data-mode="export"] .exp-game{display:none}
+}
+/* Khatam honay wali halat — tayyar panel fresh */
+.exp-result{
+  border:1px solid rgba(244,201,106,.42)!important;border-radius:24px!important;
+  background:linear-gradient(165deg,rgba(244,201,106,.10),rgba(20,17,12,.96) 58%)!important;
+  padding:26px 22px 22px!important;box-shadow:0 26px 70px rgba(0,0,0,.5);
+  text-align:center}
+.exp-result .exp-cele-tick{
+  width:66px;height:66px;font-size:32px;
+  box-shadow:0 0 0 9px rgba(226,166,61,.12),0 18px 44px rgba(226,166,61,.30)}
+.exp-result h3{
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:30px!important;
+  font-weight:600!important;line-height:1.15;margin:14px 0 8px!important;color:#f7efdd}
+.exp-result p{font-size:14.5px;line-height:1.65;color:rgba(242,233,216,.82)}
+.exp-result .save-big{border-radius:16px!important;min-height:60px!important}
+.exp-result .exp-actions .btn{border-radius:14px!important;min-height:50px}
+.exp-result video{
+  border-radius:18px!important;max-height:420px;margin:14px auto 0;
+  border:1px solid rgba(244,201,106,.28);box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.exp-result .more-toggle{margin-top:14px;color:rgba(244,201,106,.85)}
+@media(prefers-reduced-motion:reduce){
+  #expOverlay[data-mode="export"] .exp-overlay-card,
+  #expOverlay[data-mode="export"] .exp-ring-wrap{animation:none}
+}
+</style>
+<!-- v344 export screen fresh design: card/ring khatam, bara 9:16 video frame + bara % frame ke andar, stage/waqt saaf, tayyar panel khoobsurat; caption/voice screens waisi hi -->
 </body>
 </html>
