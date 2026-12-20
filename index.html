@@ -5368,6 +5368,26 @@ function drawBackground(t){
     ctx.drawImage(_ai3,(W-_ai3.naturalWidth*_as3)/2,(H-_ai3.naturalHeight*_as3)/2,_ai3.naturalWidth*_as3,_ai3.naturalHeight*_as3);
     ctx.fillStyle="rgba(0,0,0,0.38)";ctx.fillRect(0,0,W,H);return;
   }
+  /* v342: Black/Transparent select ho to preview waisa hi dikhe —
+     demo poster (jamni silhouette) select kiye background ko kabhi
+     na chhupaye. Transparent preview mein checkerboard nishani hai,
+     export mein asal alpha jata hai (checker kabhi export nahi hota:
+     alpha mode mein drawBackground chalta hi nahi, aur exporting
+     guard bhi hai). */
+  if(window.__acsAesSel==="black"){
+    ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);return;
+  }
+  if(window.__acsAesSel==="none"){
+    if(state.exporting||window.__acsAlphaExport){
+      ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);return;
+    }
+    var _cs=54;
+    for(var _cy=0;_cy<H;_cy+=_cs)for(var _cx=0;_cx<W;_cx+=_cs){
+      ctx.fillStyle=((_cx/_cs+_cy/_cs)%2===0)?"#3a3a3a":"#222222";
+      ctx.fillRect(_cx,_cy,_cs,_cs);
+    }
+    return;
+  }
   if(!state.demo){
     /* video lagi hi nahi aur sample bhi nahi (maslan project khula,
        video dobara daalni hai) — purple silhouette yahan bhi nahi */
@@ -8567,10 +8587,38 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
+function acsOverlayMode(mode,kicker,hint){
+  var o=$("expOverlay");if(!o)return;
+  o.setAttribute("data-mode",mode);
+  var k=$("expKicker");if(k)k.textContent=kicker;
+  var h=$("expOverlayHint");if(h)h.textContent=hint;
+  var cb=$("expCancelBtn");
+  if(cb)cb.textContent=mode==="voice"?"Voice lana roko":(mode==="caption"?"Caption banana roko":"Export cancel karo");
+}
+function acsExpThumbPaint(){
+  var im=$("expThumb");if(!im)return;
+  try{
+    var src=null,rt=document.body.getAttribute("data-route")||"";
+    if(rt==="quran"||(location.hash||"").indexOf("#/quran")===0)src=$("qgenCanvas");
+    if(!src||!src.width)src=$("cv");
+    if(src&&src.width){im.src=src.toDataURL("image/jpeg",0.72);im.hidden=false;return;}
+  }catch(e){}
+  im.hidden=true;
+}
+function acsExpStagesPaint(p){
+  var box=$("expStages");if(!box)return;
+  var cur=p>=0.92?2:(p>=0.08?1:0);
+  box.querySelectorAll("span").forEach(function(el){
+    var i=Number(el.getAttribute("data-st"));
+    el.className=i<cur?"done":(i===cur?"on":"");
+  });
+}
 function acsExpOverlayShow(){
   window.acsExportCancelled=false;var o=$("expOverlay");
   if(o){
     o.hidden=false;acsExpT0=Date.now();acsExpLastP=0;acsExpRemSmooth=null;
+    acsOverlayMode("export","LAFZO \u00B7 VIDEO EXPORT HO RAHI HAI","Screen on rakho, tab band na karo — video khud download ho jayegi");
+    acsExpThumbPaint();acsExpStagesPaint(0);
     try{history.pushState({acsExport:1},"",location.href);}catch(e){}
     acsExpOverlaySet(0,"Tayyar ho raha hai…");
     if(acsExpTick)clearInterval(acsExpTick);
@@ -8580,6 +8628,12 @@ function acsExpOverlayShow(){
 }
 document.addEventListener("click",function(e){
   if(e.target&&e.target.id==="expCancelBtn"){
+    var _ov=$("expOverlay");
+    if(_ov&&_ov.getAttribute("data-mode")==="voice"){
+      acsVoiceOverlayHide();
+      var _vb=$("qgenFetchVoice");if(_vb)_vb.click();
+      return;
+    }
     window.acsExportCancelled=true;
     acsExpOverlayHide();
     var st=$("expStatus");if(st)st.innerHTML="<b>Export cancel kar diya.</b> Dobara karna ho to Export dabao.";
@@ -8593,7 +8647,7 @@ function acsExpOverlaySet(p,label){
   $("expOverlayPct").textContent=pct+"%";
   $("expOverlayBar").style.width=pct+"%";
   var rf=$("expRingFill");if(rf)rf.style.strokeDashoffset=(502.65*(1-pct/100)).toFixed(1);
-  acsExpLastP=p;
+  acsExpLastP=p;acsExpStagesPaint(p);
   if(label){var sub2=$("expOverlaySub");if(sub2)sub2.textContent=label;}
   var eta=$("expOverlayEta");
   if(eta){
@@ -8722,7 +8776,8 @@ function acsSnakeSteer(e){
 var acsAnT0=0,acsAnTick=null,acsAnP=0;
 function acsAnalyzeShow(label){
   var o=$("expOverlay");if(!o)return;
-  o.hidden=false;acsAnT0=Date.now();acsAnP=0;acsSnakeStart();
+  o.hidden=false;acsAnT0=Date.now();acsAnP=0;
+  acsOverlayMode("caption","LAFZO \u00B7 CAPTIONS BAN RAHE HAIN","Awaz sun kar lafz ba lafz captions likhe ja rahe hain — screen on rakho");
   var sub=$("expOverlaySub");if(sub)sub.textContent=label||"Analyze ho raha hai…";
   acsAnalyzePaint();
   if(acsAnTick)clearInterval(acsAnTick);
@@ -8750,9 +8805,42 @@ function acsAnalyzePaint(){
 function acsAnalyzeHide(){
   if(acsAnTick){clearInterval(acsAnTick);acsAnTick=null;}
   acsSnakeStop();
+  var _o2=$("expOverlay");if(_o2)_o2.removeAttribute("data-mode");
   var o=$("expOverlay");if(o)o.hidden=true;
   var sub=$("expOverlaySub");if(sub)sub.textContent="Screen on rakho, tab band na karo";
 }
+/* v342 voice loading screen: "Is par video banao" / Voice lao ke baad
+   voice load hoti saaf dikhe — wave animation, asal ayat stage,
+   guzra waqt. Jhooti % nahi (download ka asal hisaab ayat ginti hai,
+   woh stage text mein aata hai). */
+var acsVoiceT0=0,acsVoiceTick=null;
+function acsVoiceOverlayShow(label){
+  var o=$("expOverlay");if(!o)return;
+  o.hidden=false;acsVoiceT0=Date.now();
+  acsOverlayMode("voice","LAFZO \u00B7 VOICE LOAD HO RAHI HAI","Qari ki awaz aa rahi hai — is ke baad captions khud banenge");
+  var sub=$("expOverlaySub");if(sub)sub.textContent=label||"Voice load ho rahi hai…";
+  var eta=$("expOverlayEta");if(eta)eta.textContent="Guzra waqt: 0s";
+  if(acsVoiceTick)clearInterval(acsVoiceTick);
+  acsVoiceTick=setInterval(function(){
+    var e=$("expOverlayEta"),oo=$("expOverlay");
+    if(!e||!oo||oo.hidden||oo.getAttribute("data-mode")!=="voice")return;
+    var el=Math.round((Date.now()-acsVoiceT0)/1000);
+    e.textContent="Guzra waqt: "+el+"s"+(el>=12?" · net slow hai, voice phir bhi aa rahi hai — thoda sabr karo":"");
+  },500);
+}
+function acsVoiceOverlaySet(label){
+  var o=$("expOverlay");
+  if(!o||o.hidden||o.getAttribute("data-mode")!=="voice")return;
+  var sub=$("expOverlaySub");if(sub&&label)sub.textContent=label;
+}
+function acsVoiceOverlayHide(){
+  if(acsVoiceTick){clearInterval(acsVoiceTick);acsVoiceTick=null;}
+  var o=$("expOverlay");
+  if(o&&o.getAttribute("data-mode")==="voice"){o.hidden=true;o.removeAttribute("data-mode");}
+}
+window.acsVoiceOverlayShow=acsVoiceOverlayShow;
+window.acsVoiceOverlaySet=acsVoiceOverlaySet;
+window.acsVoiceOverlayHide=acsVoiceOverlayHide;
 /* ============================================================================
    LAFZO SERVER EXPORT — CLIENT PATCH (Phase 1: Cloud Run, free tier)
    ----------------------------------------------------------------------------
@@ -15525,6 +15613,7 @@ requestAnimationFrame(updateSsScroll);
   function voiceSub(html){
     var s=$("qgenVoiceSub");if(!s)return;
     if(html){s.innerHTML=html;s.hidden=false;}else{s.hidden=true;s.innerHTML="";}
+    try{if(window.acsVoiceOverlaySet&&html)window.acsVoiceOverlaySet(s.textContent);}catch(e){}
   }
   function voiceLabel(t){var l=$("qgenVoiceLabel");if(l)l.textContent=t;}
   /* v120 (Bhai order): EK click par poori video — "Is par video banao"
@@ -15586,7 +15675,7 @@ requestAnimationFrame(updateSsScroll);
     if(voiceFetching){voiceCancelled=true;if(voiceAbort){try{voiceAbort.abort();}catch(e){}}return;}
     var rg=readRange();
     voiceFetching=true;voiceCancelled=false;
-    voiceLabel("Voice aa rahi hai…");voiceSub("Rokne ke liye dabao");
+    voiceLabel("Voice aa rahi hai…");voiceSub("Rokne ke liye dabao");try{if(window.acsVoiceOverlayShow)window.acsVoiceOverlayShow("Voice load ho rahi hai…");}catch(e){}
     var r=RECITERS[Q.reciter];
     /* v309: multi-ayat topic video — alag suraton ki ayat ek ke baad ek */
     var segList=(Q.segments&&Q.segments.length)?Q.segments:[{surah:rg.s[0],from:rg.from,to:rg.to}];
@@ -15633,7 +15722,7 @@ requestAnimationFrame(updateSsScroll);
       voiceLabel("Voice lao");voiceSub("Voice nahi mili — dobara try karo.");
       if(Q.autoFlow)qgenFlowFail("Voice nahi mili — net check karke dobara Auto dabao.");
       setStatus("<b>Voice nahi mili</b> ("+esc(String(e&&e.message||e).slice(0,100))+"). Net slow hai ya voice nahi mili — dobara try karo ya apni MP3 upload karo.");
-    }finally{voiceFetching=false;}
+    }finally{voiceFetching=false;try{if(window.acsVoiceOverlayHide)window.acsVoiceOverlayHide();}catch(e){}}
   });
 
   /* --- Bareek player patti: fetched voice suno (play/pause + seek + time).
@@ -17319,7 +17408,17 @@ requestAnimationFrame(updateSsScroll);
     var _alphaExp=!!window.__acsAlphaExport; /* v341 transparent export: background bilkul nahi */
     var qBright=(typeof state!=="undefined"&&state.grade)?state.grade.brightness:0;
     var qBg=Math.max(0,Math.min(90,0+qBright)); /* v336: scene na ho to FULL BLACK (0,0,0) */
-    if(!_alphaExp){ctx2.fillStyle="rgb("+qBg+","+Math.round(qBg*.9)+","+Math.round(qBg*.8)+")";
+    /* v342: Transparent select ho to Quran preview mein checkerboard
+       nishani — kala dikha kar confuse nahi. Export ke waqt
+       (Q.generating / alpha mode) checker kabhi nahi banta. */
+    var _transpPrev=!_alphaExp&&!Q.generating&&window.__acsAesSel==="none";
+    if(_transpPrev){
+      var _cs2=54;
+      for(var _cy2=0;_cy2<H;_cy2+=_cs2)for(var _cx2=0;_cx2<W;_cx2+=_cs2){
+        ctx2.fillStyle=((_cx2/_cs2+_cy2/_cs2)%2===0)?"#3a3a3a":"#222222";
+        ctx2.fillRect(_cx2,_cy2,_cs2,_cs2);
+      }
+    }else if(!_alphaExp){ctx2.fillStyle="rgb("+qBg+","+Math.round(qBg*.9)+","+Math.round(qBg*.8)+")";
     ctx2.fillRect(0,0,W,H);}
     var hit=groupAt(t),g=hit?hit.g:null;
     /* v289 background scenes order se: beech mein mix/crossfade
@@ -17385,7 +17484,7 @@ requestAnimationFrame(updateSsScroll);
     else drawBg(g,1);}
     /* soft dark gradient behind the whole caption block */
     if(!qgenDraw._grad){var _g=ctx2.createLinearGradient(0,H*0.28,0,H*0.62);_g.addColorStop(0,"rgba(0,0,0,0)");_g.addColorStop(0.5,"rgba(0,0,0,0.55)");_g.addColorStop(1,"rgba(0,0,0,0)");qgenDraw._grad=_g;}
-    if(!_alphaExp){ctx2.fillStyle=qgenDraw._grad;ctx2.fillRect(0,H*0.28,W,H*0.34);}
+    if(!_alphaExp&&!_transpPrev){ctx2.fillStyle=qgenDraw._grad;ctx2.fillRect(0,H*0.28,W,H*0.34);}
     /* header top: Surah + ayat ref (toggle se band ho sakta hai) */
     if(Q.wm.ayahNo){
       ctx2.textAlign="center";ctx2.textBaseline="middle";
@@ -17576,6 +17675,16 @@ requestAnimationFrame(updateSsScroll);
     }
     return t;
   }
+  /* v342: apni scene lagi hai to preview/export mein wohi chalegi —
+     Aesthetic note mein saaf warning ke liye ye helper. Auto black
+     scene (khud lagi) asal scene nahi gini jati. */
+  window.__acsQuranHasScene=function(){
+    try{return (Q.groups||[]).some(function(g){
+      var sc=g&&g.scene;
+      if(!sc||sc.name==="Lafzo full black background")return false;
+      return !!(sc.file||sc.el);
+    });}catch(e){return false;}
+  };
   window.acsRedrawQuran=function(){
     qgenFitCache={};qgenLineCache={}; /* v60: style badla to cached measures ghalat na rahen */
     try{qgenDraw(qgenDisplayT());}catch(e){}
@@ -22153,18 +22262,22 @@ requestAnimationFrame(updateSsScroll);
 <!-- Export progress overlay — CapCut jaisa: poori screen blur, bara % + baaki time -->
 <div class="exp-overlay" id="expOverlay" hidden aria-live="polite">
   <div class="exp-overlay-card">
-    <div class="exp-kicker">LAFZO &middot; VIDEO BAN RAHI HAI</div>
+    <div class="exp-kicker" id="expKicker">LAFZO &middot; VIDEO BAN RAHI HAI</div>
+    <div class="v342-capwords" aria-hidden="true"><span>Lafz</span><span>ba</span><span>lafz</span><span>captions</span><span>ban</span><span>rahe</span><span>hain</span></div>
+    <div class="v342-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="exp-ring-wrap">
       <svg class="exp-ring" viewBox="0 0 180 180" aria-hidden="true">
         <circle class="exp-ring-track" cx="90" cy="90" r="80"></circle>
         <circle class="exp-ring-fill" id="expRingFill" cx="90" cy="90" r="80"></circle>
       </svg>
+      <img id="expThumb" alt="" hidden>
       <div class="exp-overlay-pct" id="expOverlayPct">0%</div>
     </div>
     <div class="exp-overlay-bar"><i id="expOverlayBar"></i></div>
     <div class="exp-overlay-eta" id="expOverlayEta">Tayyar ho raha hai…</div>
     <div class="exp-overlay-stage" id="expOverlaySub" style="font-size:16px;font-weight:700;color:#f4c96a;margin-top:6px">Tayyar ho raha hai…</div>
-    <div class="exp-overlay-sub">Screen on rakho, tab band na karo</div>
+    <div class="exp-overlay-sub" id="expOverlayHint">Screen on rakho, tab band na karo</div>
+    <div class="v342-stages" id="expStages"><span data-st="0">Tayyari</span><span data-st="1">Awaz + render</span><span data-st="2">File tayyar</span></div>
     <div id="expBackAsk" hidden style="margin:12px 0;padding:14px;border:1px solid rgba(244,201,106,.4);border-radius:14px;background:rgba(244,201,106,.08);text-align:center">
       <b>Export chal rahi hai</b>
       <div style="font-size:13px;opacity:.85;margin:6px 0 12px">Back dab gaya hai — export jari rakhoon ya cancel kar doon?</div>
@@ -23058,17 +23171,32 @@ window.acsRedeemLoadAdmin=loadAdminRedeem;
   }catch(e){}
   if(sel!=="none"&&sel!=="black"&&!LIB.some(function(x){return x.id===sel;}))sel="none";
   window.__acsAesSel=sel;
+  function sceneWarning(){
+    /* v342: apni scene/video lagi ho to preview/export mein wohi
+       chalegi — select kiya background tab lagega jab woh delete ho.
+       User ko saaf pata chale is waqt konsa background chal raha hai. */
+    try{
+      var has=false;
+      if(typeof window.__acsQuranHasScene==="function"&&window.__acsQuranHasScene())has=true;
+      if(typeof state!=="undefined"&&state.hasVideo)has=true;
+      if(has)return " <b>Lekin is waqt tumhari apni scene/video lagi hai — preview aur export mein wohi chalegi.</b> Use delete karo to ye select kiya background lagega.";
+    }catch(e){}
+    return "";
+  }
   function noteText(){
-    if(sel==="none")return "Background nahi laga — sirf <b>captions transparent export</b> honge, kisi bhi video par overlay ke kaam ayenge. Scene/video lagao to wahi background ayega.";
-    if(sel==="black")return "<b>Black background</b> select hai — export black background ke sath hoga.";
+    if(sel==="none")return "Background nahi laga — sirf <b>captions transparent export</b> honge, kisi bhi video par overlay ke kaam ayenge. Scene/video lagao to wahi background ayega."+sceneWarning();
+    if(sel==="black")return "<b>Black background</b> select hai — export black background ke sath hoga."+sceneWarning();
     var it=null;LIB.forEach(function(x){if(x.id===sel)it=x;});
-    return "<b>"+(it?it.name:"Aesthetic")+" background</b> select hai — export isi image ke sath hoga. Apni video/scene lagao to woh jeetegi.";
+    return "<b>"+(it?it.name:"Aesthetic")+" background</b> select hai — export isi image ke sath hoga. Apni video/scene lagao to woh jeetegi."+sceneWarning();
   }
   function paintNotes(){
-    document.querySelectorAll(".acs-transp-note").forEach(function(el){el.innerHTML=noteText();});
+    var t=noteText();
+    document.querySelectorAll(".acs-transp-note").forEach(function(el){if(el.innerHTML!==t)el.innerHTML=t;});
     var d=document.querySelector(".acs-aesbg .acs-aesbg-note");
-    if(d)d.innerHTML=noteText();
+    if(d&&d.innerHTML!==t)d.innerHTML=t;
   }
+  /* v342: scene/video lagne ya delete honay par note khud taaza rahe */
+  setInterval(paintNotes,2000);
   window.acsPaintTransparentNote=paintNotes;
   function apply(id){
     sel=id;window.__acsAesSel=id;
@@ -23090,8 +23218,20 @@ window.acsRedeemLoadAdmin=loadAdminRedeem;
     redraw();
   }
   function redraw(){
-    try{if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}catch(e){}
-    try{if(typeof render==="function"&&typeof currentTime==="function")render(currentTime());}catch(e){}
+    /* v342 ASAL WAJAH: pehle Quran mirror #cv par aata tha, phir
+       Studio render() usi canvas par demo poster (jamni silhouette,
+       "IGNORE WATCH EVERY SINGLE WORD") chipka deta tha — Black ya
+       Transparent click karne par preview badalta hi nahi tha.
+       Ab route ke hisaab se sirf wahi preview banta hai jo screen
+       par hai. */
+    var rt="";
+    try{rt=document.body.getAttribute("data-route")||"";}catch(e){}
+    var onQuran=rt==="quran"||(location.hash||"").indexOf("#/quran")===0;
+    if(onQuran){
+      try{if(typeof window.acsRedrawQuran==="function")window.acsRedrawQuran();}catch(e){}
+    }else{
+      try{if(typeof render==="function"&&typeof currentTime==="function")render(currentTime());}catch(e){}
+    }
   }
   window.acsAesBgApply=apply;
   /* v341 transparent faisla — ek hi jagah */
@@ -23593,6 +23733,47 @@ setTab("video");
 <!-- v339 gallery/scenes redesign: compact thumbnail card, khali scene par ek action, animation sirf media par, bulk upload professional, aesthetic box saaf -->
 <!-- v340 AI chat khud setup: Surat Fatia complete jaisi boli par seedha pick card (surat spelling, naam alias, complete=poori surat), Yes/Create kro/Ap khud kro par aakhri pick khud apply, inkar/hidayat jawab client par band -->
 
+<style id="v342Css">
+/* v342 loading screens: export / caption / voice — teeno alag pehchan.
+   Patterns research se: CapCut export = preview thumbnail + bara % +
+   "screen band na karo"; AI tools = asal stage ke naam, jhooti % nahi,
+   guzra waqt; caption = lafz ba lafz streaming feel. */
+#expOverlay .v342-capwords,#expOverlay .v342-wave,#expOverlay .v342-stages{display:none}
+#expOverlay[data-mode="caption"] .v342-capwords{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:6px 0 18px;font-family:Archivo,sans-serif;font-weight:900;font-size:21px;color:#f2e9d8}
+#expOverlay[data-mode="caption"] .v342-capwords span{opacity:.18;animation:v342Word 2.1s ease-in-out infinite}
+#expOverlay[data-mode="caption"] .v342-capwords span:nth-child(2){animation-delay:.18s}
+#expOverlay[data-mode="caption"] .v342-capwords span:nth-child(3){animation-delay:.36s}
+#expOverlay[data-mode="caption"] .v342-capwords span:nth-child(4){animation-delay:.54s;color:#f4c96a}
+#expOverlay[data-mode="caption"] .v342-capwords span:nth-child(5){animation-delay:.72s}
+#expOverlay[data-mode="caption"] .v342-capwords span:nth-child(6){animation-delay:.9s}
+#expOverlay[data-mode="caption"] .v342-capwords span:nth-child(7){animation-delay:1.08s}
+@keyframes v342Word{0%,100%{opacity:.18;transform:translateY(3px)}35%,65%{opacity:1;transform:translateY(0)}}
+#expOverlay[data-mode="caption"] .exp-ring-wrap{width:112px;height:112px}
+#expOverlay[data-mode="caption"] .exp-ring{width:112px;height:112px}
+#expOverlay[data-mode="caption"] .exp-overlay-pct{font-size:34px}
+#expOverlay[data-mode="voice"] .v342-wave{display:flex;gap:5px;justify-content:center;align-items:center;height:74px;margin:8px 0 16px}
+#expOverlay[data-mode="voice"] .v342-wave i{width:6px;height:22px;border-radius:99px;background:linear-gradient(180deg,#f4c96a,#c98a26);animation:v342Wave 1.05s ease-in-out infinite}
+#expOverlay[data-mode="voice"] .v342-wave i:nth-child(2){animation-delay:.1s}
+#expOverlay[data-mode="voice"] .v342-wave i:nth-child(3){animation-delay:.2s}
+#expOverlay[data-mode="voice"] .v342-wave i:nth-child(4){animation-delay:.3s}
+#expOverlay[data-mode="voice"] .v342-wave i:nth-child(5){animation-delay:.4s}
+#expOverlay[data-mode="voice"] .v342-wave i:nth-child(6){animation-delay:.5s}
+#expOverlay[data-mode="voice"] .v342-wave i:nth-child(7){animation-delay:.6s}
+#expOverlay[data-mode="voice"] .v342-wave i:nth-child(8){animation-delay:.7s}
+#expOverlay[data-mode="voice"] .v342-wave i:nth-child(9){animation-delay:.8s}
+@keyframes v342Wave{0%,100%{height:20px;opacity:.55}50%{height:64px;opacity:1}}
+#expOverlay[data-mode="voice"] .exp-ring-wrap,#expOverlay[data-mode="voice"] .exp-overlay-bar{display:none}
+#expOverlay[data-mode="caption"] .exp-game,#expOverlay[data-mode="voice"] .exp-game{display:none}
+#expOverlay[data-mode="export"] .v342-stages{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#expOverlay .v342-stages span{font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 11px;border-radius:99px;border:1px solid rgba(242,233,216,.16);color:rgba(242,233,216,.5);transition:all .3s ease}
+#expOverlay .v342-stages span.on{border-color:rgba(244,201,106,.75);color:#f4c96a;background:rgba(244,201,106,.09)}
+#expOverlay .v342-stages span.done{border-color:rgba(244,201,106,.35);color:rgba(244,201,106,.75)}
+#expThumb{position:absolute;left:50%;top:50%;width:52px;height:92px;opacity:.92;object-fit:cover;border-radius:12px;transform:translate(-50%,-50%);border:1px solid rgba(244,201,106,.45);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+#expOverlay[data-mode="export"] .exp-overlay-pct{z-index:2;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 34px rgba(0,0,0,.7)}
+@media (prefers-reduced-motion:reduce){
+  #expOverlay .v342-capwords span,#expOverlay .v342-wave i{animation:none;opacity:.85}
+}
+</style>
 <style id="v341Css">
 /* v341 chat card compact + input hamesha mile + message kata na ho */
 #aiChatMsgs{max-height:min(46vh,430px)!important;padding-bottom:16px!important;scroll-padding-bottom:16px}
@@ -23619,6 +23800,7 @@ setTab("video");
 .ai-pref-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:430px){.ai-pick-rows{grid-template-columns:1fr 1fr!important}}
 </style>
+<!-- v342 Black/Transparent preview fix: background select karte hi preview foran waisa dikhe (Black = full black, Transparent = checkerboard nishani, image = wohi image); Quran mirror par Studio demo poster chipakna band (route-aware redraw); apni scene/video lagi ho to note mein saaf warning ke preview/export mein wohi chalegi -->
 <!-- v341 transparent captions export: background select/upload na ho to sirf captions WebM VP9 alpha + awaz overlay ke liye (Quran+Studio, offline MediaRecorder + cloud ffmpeg, kala kabhi chup-chaap nahi) + Aesthetic Backgrounds preview box ke neeche, heading saaf, Transparent/Black/image saaf farq + Sukoon Motion 90%-100% + chat card compact/input sticky/message kata nahi + mode ek hi sach (oopar button = chat line = card = generator) -->
 </body>
 </html>
