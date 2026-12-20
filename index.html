@@ -23,6 +23,13 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kya Lafzo waqai free hai?","acceptedAnswer":{"@type":"Answer","text":"Haan. Signup par 25 credits free milte hain (1 video = 5 credits, matlab 5 free videos), aur doston ko refer karke aur credits kama sakte ho."}},{"@type":"Question","name":"Kya captions par watermark hota hai?","acceptedAnswer":{"@type":"Answer","text":"Nahi. Export ki hui videos par koi watermark nahi hota."}},{"@type":"Question","name":"Kaun si languages supported hain?","acceptedAnswer":{"@type":"Answer","text":"Sab languages supported hain. Auto-detect default hai — video mein jo zuban boli jaye, captions usi mein bante hain. Roman Urdu aur Urdu script options bhi hain."}}]}
 </script>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="dns-prefetch" href="https://securetoken.googleapis.com">
+<link rel="preload" as="script" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+<link rel="preload" as="script" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
+<link rel="preload" as="script" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Nastaliq+Urdu:wght@500&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2924,6 +2931,18 @@ body[data-route="quran"] #qgenLayers{display:flex}
    kam az kam itni der dikhe ke feature lafz slide hote nazar aayein,
    phir naram fade se hate. Share line neeche hamesha. */
 #acsBootVeil{transition:opacity .38s ease}
+/* v331 simple splash (user order 2026-12-21: "jesy start start ke thi wesy
+   krdoo, ispeh bhoot content hey islie late open hota"): sirf Lafzo naam,
+   halki gold line aur loading bar. Slides/referral/marquee/giant L khatam. */
+#acsBootVeil{justify-content:center;padding:0 22px;background:radial-gradient(80vmin 55vmin at 50% 42%,#241a0c,#0a0908 68%)}
+.boot-word{margin-top:0;align-self:center;font-size:clamp(64px,19vw,104px)}
+.boot-word span{animation-duration:.45s}
+.boot-word span:nth-child(2){animation-delay:.05s}.boot-word span:nth-child(3){animation-delay:.1s}.boot-word span:nth-child(4){animation-delay:.15s}.boot-word span:nth-child(5){animation-delay:.2s}.boot-word span:nth-child(6){animation-delay:.28s}
+.boot-line{align-self:center;margin-top:10px;width:min(220px,52vw);animation:bootLineSimple .6s .25s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bootLineSimple{from{width:0}to{width:min(220px,52vw)}}
+.boot-bar{display:block;align-self:center;margin-top:28px;width:min(180px,44vw)}
+@media(min-width:900px){.boot-word{font-size:120px}}
+
 .boot-share{position:relative;margin-top:18px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#f4c96a;text-align:center;padding:0 20px}
 </style>
 
@@ -2957,8 +2976,52 @@ body[data-route="quran"] #qgenLayers{display:flex}
 </style>
 </head>
 <body data-page="home" data-route="home">
-<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-giant">L</div><div class="boot-top"><span>Caption Studio</span><span>Est. 2026</span></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-feature" id="bootFeature"><small>01 / 04</small><b>Quran <em>Video</em> Maker</b><span>Surah aur ayat chuno, awaz aur captions khud ban jayenge</span></div><div class="boot-dots" id="bootDots"><i class="on"></i><i></i><i></i><i></i></div><div class="boot-share">Share Karo, 30% Referral Kamao</div><div class="boot-bar"><i></i></div><div class="boot-marquee"><div>Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning — Quran Videos — Roman Urdu Captions — Har Language — Share Karke Earning —&nbsp;</div></div></div>
-<script>(function(){window.acsBootT0=Date.now();var f=[["Quran <em>Video</em> Maker","Surah aur ayat chuno, awaz aur captions khud ban jayenge"],["Roman Urdu <em>Captions</em>","Video daalo, lafz ba lafz animated captions tayyar"],["Har <em>Language</em> Captions","Urdu, English, Arabic — jis language mein bolo, captions usi mein"],["Share Karo, <em>30% Referral</em> Kamao","Doston ko Lafzo bhejo — un ke har plan par 30% referral tumhara"]],i=0,el=document.getElementById("bootFeature"),dots=document.querySelectorAll("#bootDots i");if(!el)return;setInterval(function(){var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none")return;i=(i+1)%4;setTimeout(function(){el.innerHTML="<small>0"+(i+1)+" / 04</small><b>"+f[i][0]+"</b><span>"+f[i][1]+"</span>";dots.forEach(function(d,j){d.className=j===i?"on":""})},60)},2000)})();</script>
+<div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-bar"><i></i></div></div>
+<script>window.acsBootT0=Date.now();</script>
+<script>
+/* v325 speed (user order 2026-12-20 "jaldi website open hoo bss"): splash
+   ab auth check ka intezar nahi karta. Hero screen par aate hi veil hat
+   jata hai; login peeche settle hota hai aur UI khud update ho jati hai.
+   Protected deep-link (#/quran, #/clips, #/studio, #/redeem) par auth ko
+   1.8s tak mauqa milta hai taake seedha asal page khule, us ke baad bhi
+   splash nahi rukta — pending route login ke baad wapas khul jata hai. */
+(function(){
+  var t0=window.acsBootT0||Date.now();
+  window.acsHideBootVeil=function(){
+    var v=document.getElementById("acsBootVeil");
+    if(!v||v.style.display==="none"||v.dataset.hiding)return;
+    v.dataset.hiding="1";v.style.opacity="0";v.style.pointerEvents="none";
+    window.acsBootVeilHiddenAt=Date.now();
+    setTimeout(function(){v.style.display="none"},200);
+  };
+  var h=(location.hash||"").replace(/^#\/?/,"").split("?")[0];
+  var protectedRoute=/^(quran|clips|studio|redeem|compare|admin)$/.test(h);
+  var cap=protectedRoute?900:200; /* v331: splash cap kam */
+  /* CSS fallback: JS main thread busy ho tab bhi splash atke na —
+     home par zyada se zyada ~2.8s, protected deep-link par ~3.8s. */
+  try{
+    var st=document.createElement("style");
+    st.textContent="@keyframes acsVeilAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}";
+    document.head.appendChild(st);
+    var veil=document.getElementById("acsBootVeil");
+    if(veil){
+      veil.style.animation="acsVeilAutoHide .38s ease "+(protectedRoute?"1.6s":"1.2s")+" forwards"; /* v331 CSS fallback cap */
+      veil.addEventListener("animationend",function(){
+        window.acsBootVeilHiddenAt=window.acsBootVeilHiddenAt||Date.now();
+        veil.style.display="none";
+      });
+    }
+  }catch(e){}
+  (function check(){
+    var hero=document.querySelector(".hero");
+    var waited=Date.now()-t0;
+    if(hero&&(waited>=cap||window.acsStudioAuthKnown)){window.acsHideBootVeil();return}
+    if(waited>20000){window.acsHideBootVeil();return}
+    setTimeout(check,50);
+  })();
+  document.addEventListener("DOMContentLoaded",function(){window.acsHideBootVeil()});
+})();
+</script>
 
 <div class="toolbar">
   <a class="studio-brand" href="#/" aria-label="Menu kholo" title="Menu kholo"><span class="brand-burger" aria-hidden="true">☰</span><span class="brand-name">Lafzo</span></a>
@@ -19873,20 +19936,20 @@ requestAnimationFrame(updateSsScroll);
      route settle hone tak neutral loading dikhao. */
   window.acsHideBootVeil=function(){
     var v=document.getElementById("acsBootVeil");if(!v||v.style.display==="none"||v.dataset.hiding)return;
-    var wait=Math.max(0,600-(Date.now()-(window.acsBootT0||Date.now()))); /* v313: splash design waisa hi, waqt kam — login tayyar ho to foran aage */
+    var wait=0; /* v325: minimum splash wait khatam — page tayyar, splash foran hate */
     if(wait>0){if(!v.dataset.queued){v.dataset.queued="1";setTimeout(function(){delete v.dataset.queued;window.acsHideBootVeil()},wait)}return}
-    v.dataset.hiding="1";v.style.opacity="0";v.style.pointerEvents="none";
-    setTimeout(function(){v.style.display="none"},250);
+    v.dataset.hiding="1";v.style.opacity="0";v.style.pointerEvents="none";window.acsBootVeilHiddenAt=window.acsBootVeilHiddenAt||Date.now();
+    setTimeout(function(){v.style.display="none"},200);
   };
   /* v71 BUG 8 (re-QA #2): 5s timeout veil ko tab bhi hata deta tha jab auth
      abhi settle nahi hua tha (profile read chal rahi) — homepage+LOGIN
      flash. Timeout sirf tab veil hataye jab auth known ho, warna 2s baad
      dobara check kare (15s cap — veil kabhi stuck na rahe). */
   window.acsBootVeilT0=Date.now();
-  (function acsBootVeilGuard(){
-    if(window.acsStudioAuthKnown||Date.now()-window.acsBootVeilT0>15000){window.acsHideBootVeil();return}
-    setTimeout(acsBootVeilGuard,500);
-  })();
+  /* v325: guard ab auth known honay ka intezar nahi karta (pehle 15s cap
+     tak splash ruk sakta tha). Page ke scripts yahan tak parse ho chuke
+     hain, is liye veil foran hatao; auth peeche settle ho jayega. */
+  window.acsHideBootVeil();
 })();
 </script>
 
@@ -21533,7 +21596,7 @@ requestAnimationFrame(updateSsScroll);
      veil na hate (acsHideBootVeil wrap + poll fallback + 16s cap). */
   try{
     var hero=document.querySelector(".hero");
-    if(hero&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    if(hero&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&!(window.acsBootVeilHiddenAt&&Date.now()-window.acsBootVeilHiddenAt>600)){ /* v325: veil pehle hat gaya ho to hero animation dobara nahi */
       hero.classList.add("hero-enter");
       var heroGo=false;
       function heroStart(){
@@ -22380,7 +22443,7 @@ window.acsAdminOpened=function(){if(prevAdminOpened)prevAdminOpened();loadAdminR
 window.acsRedeemLoadAdmin=loadAdminRedeem;
 })();
 </script>
-<!-- v323 Export font fix: export se pehle selected style ke fonts/weights document.fonts.load se pakka load (preview jaisa font exported video mein, Avneesh report) + cloud server par Permanent Marker font add (pehle DejaVu fallback lagta tha) + v322 Redeem verification: hamari asal post ka link paste (apni profile nahi), QURAN_REDEEM_POST_ID config ek line (khaali = Check baqi, set = sirf sahi post accept, ghalat reject), post ID nikala/save, Admin Quran Redeem tab Sahi/Ghalat/Check baqi status + counts + v321 Admin bug list se Quran Redeem records filter (type/detail/page teeno check) + v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --><script>
+<!-- v331 simple splash + speed live: splash sirf Lafzo naam + loading bar (slides 02/04, referral line, marquee, giant L, top labels khatam), v325 speed fixes ab live (auth wait khatam, Firebase preconnect/preload), splash cap home 200ms/protected 900ms, CSS fallback 1.2s/1.6s + v325 speed: splash auth ka intezar nahi karta, hero aate hi veil hate (protected deep-link cap 1.8s), 600ms minimum wait + 15s guard khatam, Firebase preconnect/preload, hero animation dobara nahi chalti — design/feature bilkul same + v323 Export font fix: export se pehle selected style ke fonts/weights document.fonts.load se pakka load (preview jaisa font exported video mein, Avneesh report) + cloud server par Permanent Marker font add (pehle DejaVu fallback lagta tha) + v322 Redeem verification: hamari asal post ka link paste (apni profile nahi), QURAN_REDEEM_POST_ID config ek line (khaali = Check baqi, set = sirf sahi post accept, ghalat reject), post ID nikala/save, Admin Quran Redeem tab Sahi/Ghalat/Check baqi status + counts + v321 Admin bug list se Quran Redeem records filter (type/detail/page teeno check) + v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --><script>
 /* v328: film color palettes VIDEO par bhi (Studio + Quran).
    Data Image Edit wala hi hai (window.__lafzoFilmPalettes) — copy nahi.
    Card tap = maujooda Color Match grade (sirf video/scene, captions
