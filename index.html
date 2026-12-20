@@ -6320,6 +6320,14 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
         placeLine(itemsA.slice().reverse(),W/2,cyL+(driftQ||0),gapA,t,true,false);
         itemsA.forEach(function(it){
           it.dy=0;it.scale=1;it.blur=0;
+          /* v347 Arabic transform: position bhi line centre se scale
+             ho — pehle sirf glyph apne centre se barta tha, line ki
+             chaudai waisi rehti thi, transform nazar nahi aata tha.
+             Ab poori line 90%->100% centre se phailti hai. */
+          if(captionMotionScale&&captionMotionScale!==1){
+            it.x=W/2+(it.x-W/2)*captionMotionScale;
+            it.y=(cyL+(driftQ||0))+(it.y-(cyL+(driftQ||0)))*captionMotionScale;
+          }
           /* v283: saari line ek saath — koi lafz chhupa nahi */
           it.alpha=alphaQ;
           drawWord(it,t);
@@ -24048,6 +24056,7 @@ setTab("video");
   #expOverlay[data-mode="export"] .exp-ring-wrap{animation:none}
 }
 </style>
+<!-- v347 Arabic transform fix: Sukoon/Mix Motion mein Arabic line ki position bhi centre se scale (90%->100% poori line phailti hai, cloud+Studio preview; Quran preview pehle se whole-line tha) -->
 <!-- v346 Roman Urdu spelling nizam: dictionary barhai (1521 Urdu lafz), auto-skeleton purane saved project par bhi, triple vowel collapse, consonant-cluster fuzzy+vowel fallback, context is/us in/un to/tu -->
 <!-- v345 Roman Urdu caption layout: words-per-line chunk, asal tarteeb, full centre tight, cloud estimate asal ink par -->
 <!-- v344 export screen fresh design: card/ring khatam, bara 9:16 video frame + bara % frame ke andar, stage/waqt saaf, tayyar panel khoobsurat; caption/voice screens waisi hi -->
