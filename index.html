@@ -23,6 +23,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kya Lafzo waqai free hai?","acceptedAnswer":{"@type":"Answer","text":"Haan. Signup par 25 credits free milte hain (1 video = 5 credits, matlab 5 free videos), aur doston ko refer karke aur credits kama sakte ho."}},{"@type":"Question","name":"Kya captions par watermark hota hai?","acceptedAnswer":{"@type":"Answer","text":"Nahi. Export ki hui videos par koi watermark nahi hota."}},{"@type":"Question","name":"Kaun si languages supported hain?","acceptedAnswer":{"@type":"Answer","text":"Sab languages supported hain. Auto-detect default hai — video mein jo zuban boli jaye, captions usi mein bante hain. Roman Urdu aur Urdu script options bhi hain."}}]}
 </script>
+<link rel="preconnect" href="https://verses.quran.foundation" crossorigin>
+<link rel="dns-prefetch" href="https://api.quran.com">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -16728,29 +16730,72 @@ requestAnimationFrame(updateSsScroll);
   /* v265 King Fahad Complex V2 (Quran.com wali asal setting): har mushaf
      page ka apna glyph font Quran Foundation CDN se. Code_v2 glyph sirf
      usi page font mein sahi banta hai — fallback font kabhi nahi. */
+  /* v332: font load state — preview ko attempt/elapsed/error pata chale */
+  var _acsV2State={};
+  window.acsV2FontState=_acsV2State;
+  function acsV2LoadOnce(page,sample){
+    var fam=acsV2Family(page);
+    var url="https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p"+page+".woff2";
+    var loadP;
+    if(typeof FontFace!=="undefined"){
+      var ff=new FontFace(fam,"url('"+url+"') format('woff2')",{display:"block"});
+      loadP=ff.load().then(function(face){
+        document.fonts.add(face);
+        return document.fonts.load('400 160px "'+fam+'"',sample||"\uF8D1");
+      });
+    }else{
+      if(!document.getElementById("acs-v2-"+page)){
+        var st=document.createElement("style");st.id="acs-v2-"+page;
+        st.textContent="@font-face{font-family:'"+fam+"';src:url('"+url+"') format('woff2'),url('https://verses.quran.foundation/fonts/quran/hafs/v2/ttf/p"+page+".ttf') format('truetype');font-display:block}";
+        document.head.appendChild(st);
+      }
+      loadP=document.fonts.load('400 160px "'+fam+'"',sample||"\uF8D1");
+    }
+    return Promise.race([
+      loadP,
+      new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},12000);})
+    ]).then(function(faces){
+      if(!faces||!faces.length||!document.fonts.check('400 160px "'+fam+'"'))
+        throw new Error("King Fahad Complex V2 font load nahi hua (page "+page+")");
+      return true;
+    });
+  }
   function acsEnsureV2Page(page,sample){
     if(_acsV2Ok[page])return Promise.resolve(true);
     if(_acsV2P[page])return _acsV2P[page];
+    if(!document.fonts||!document.fonts.load)
+      return Promise.reject(new Error("font load support nahi"));
+    var st=_acsV2State[page]=_acsV2State[page]||{};
+    st.status="loading";st.attempt=0;st.startedAt=Date.now();st.error=null;
     _acsV2P[page]=(async function(){
-      try{
-        if(!document.fonts||!document.fonts.load)throw new Error("font load support nahi");
-        var fam=acsV2Family(page);
-        if(!document.getElementById("acs-v2-"+page)){
-          var st=document.createElement("style");st.id="acs-v2-"+page;
-          st.textContent="@font-face{font-family:'"+fam+"';src:url('https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p"+page+".woff2') format('woff2'),url('https://verses.quran.foundation/fonts/quran/hafs/v2/ttf/p"+page+".ttf') format('truetype');font-display:block}";
-          document.head.appendChild(st);
+      var lastErr=null;
+      for(var att=1;att<=3;att++){
+        st.attempt=att;st.status="loading";
+        try{
+          await acsV2LoadOnce(page,sample);
+          _acsV2Ok[page]=true;st.status="ok";st.loadedAt=Date.now();
+          return true;
+        }catch(e){
+          lastErr=e;
+          if(att<3)await new Promise(function(r){setTimeout(r,att*1200);});
         }
-        var faces=await Promise.race([
-          document.fonts.load('400 160px "'+fam+'"',sample||"\uF8D1"),
-          new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},15000);})
-        ]);
-        if(!faces||!faces.length||!document.fonts.check('400 160px "'+fam+'"'))
-          throw new Error("King Fahad Complex V2 font load nahi hua (page "+page+")");
-        _acsV2Ok[page]=true;return true;
-      }catch(e){_acsV2P[page]=null;throw e;}
+      }
+      st.status="error";st.error=String(lastErr&&lastErr.message||lastErr||"font load fail");
+      _acsV2P[page]=null;
+      throw lastErr||new Error("King Fahad Complex V2 font load nahi hua (page "+page+")");
     })();
     return _acsV2P[page];
   }
+  window.acsRetryV2Font=function(){
+    Object.keys(_acsV2State).forEach(function(pg){
+      if(_acsV2State[pg].status==="error")delete _acsV2State[pg];
+    });
+    try{setStatus("King Fahad Complex V2 font dobara load ho raha hai…");}catch(e){}
+    return acsEnsureArabicFont()
+      .then(function(){try{setStatus("");}catch(e){}
+        try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}})
+      .catch(function(){try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}});
+  };
   /* v275 AUTO GLYPH REPAIR: purani captions (bina code_v2) par user ko
      Voice/Analyze dobara nahi karna — Surah/ayat (Q, draft ya header)
      se Quran.com se glyph khud la kar timings par laga do. */
@@ -16910,6 +16955,17 @@ requestAnimationFrame(updateSsScroll);
     return _acsArFontP;
   }
   window.acsEnsureArabicFont=acsEnsureArabicFont;
+  /* v332: Quran page khulte hi zaroori V2 font preload — preview tak
+     intezar kam ho. Sirf tab jab Arabic words maujood hon. */
+  function acsV2PreloadOnRoute(){
+    try{
+      if((location.hash||"").indexOf("#/quran")!==0)return;
+      if((Q.words||[]).some(function(w){return w&&w.code&&w.page;}))
+        acsEnsureArabicFont().catch(function(){});
+    }catch(e){}
+  }
+  window.addEventListener("hashchange",function(){setTimeout(acsV2PreloadOnRoute,60);});
+  setTimeout(acsV2PreloadOnRoute,800);
   function qgenDrawArabicLine(ctx2,t,W,H,alphaMul,driftY,forceChunkIdx){
     var words=(Q.words||[]).filter(function(w){return w&&w.text;});
     if(!words.length)return;
@@ -16929,12 +16985,35 @@ requestAnimationFrame(updateSsScroll);
     qgenDrawArabicLine._errShown=false;
     var _needV2=words.some(function(w){return w.code&&w.page&&!_acsV2Ok[w.page];});
     if(_needV2){
-      acsEnsureArabicFont().then(function(){try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}})
-        .catch(function(){try{setStatus("<b>Quran.com V2 font load nahi hua</b> — net check karke page refresh karo. Fallback font nahi chalaya gaya.");}catch(e){}});
+      /* v332: state ke hisaab se asal stage dikhao — loading par elapsed +
+         attempt, fail par saaf error + retry button. Har frame status
+         dobara mat likho (button click kharab hota hai), sirf badlav par. */
+      var _pg=null;words.forEach(function(w){if(!_pg&&w.code&&w.page&&!_acsV2Ok[w.page])_pg=w.page;});
+      var _st=_acsV2State[_pg]||{};
+      var _failed=_st.status==="error";
+      if(!_failed&&!_acsV2P[_pg]){
+        acsEnsureArabicFont().then(function(){try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}})
+          .catch(function(){try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}});
+      }
+      var _sec=_st.startedAt?Math.max(0,Math.round((Date.now()-_st.startedAt)/1000)):0;
+      var _key=_failed?"err":("load"+_sec+"_"+(_st.attempt||1));
+      if(qgenDrawArabicLine._v2Key!==_key){
+        qgenDrawArabicLine._v2Key=_key;
+        try{
+          if(_failed)setStatus("<b>King Fahad Complex V2 font load nahi hua</b> — net check karo. Fallback font nahi chalaya gaya. <button type='button' onclick='window.acsRetryV2Font&&window.acsRetryV2Font()' style='margin-left:8px;padding:8px 16px;border-radius:99px;border:1px solid #f4c96a;background:linear-gradient(180deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:700;cursor:pointer'>Dobara try karo</button>");
+          else setStatus("King Fahad Complex V2 font load ho raha hai… "+_sec+"s (koshish "+(_st.attempt||1)+"/3)");
+        }catch(e){}
+      }
       ctx2.save();ctx2.font='600 34px Archivo,sans-serif';ctx2.textAlign="center";ctx2.textBaseline="middle";
-      ctx2.fillStyle="#F2E9D8";ctx2.fillText("King Fahad Complex V2 font load ho raha hai…",W/2,H*0.5);ctx2.restore();
+      ctx2.fillStyle="#F2E9D8";
+      ctx2.fillText(_failed?"V2 font load nahi hua — neeche Dobara try karo dabao"
+        :("King Fahad Complex V2 font load ho raha hai… "+_sec+"s"),W/2,H*0.5);
+      ctx2.restore();
       return;
     }
+    if(qgenDrawArabicLine._v2Key){qgenDrawArabicLine._v2Key=null;
+      try{var _qs=document.getElementById("qgenStatus");
+        if(_qs&&/V2 font/.test(_qs.innerText))setStatus("");}catch(e){}}
     /* v283: line ayat par tootti hai, agli ayat pehle nahi; maujooda
        line ke saare lafz ek saath, sirf highlight badalta hai */
     var eff=words.map(function(w,i){
@@ -22443,7 +22522,7 @@ window.acsAdminOpened=function(){if(prevAdminOpened)prevAdminOpened();loadAdminR
 window.acsRedeemLoadAdmin=loadAdminRedeem;
 })();
 </script>
-<!-- v331 simple splash + speed live: splash sirf Lafzo naam + loading bar (slides 02/04, referral line, marquee, giant L, top labels khatam), v325 speed fixes ab live (auth wait khatam, Firebase preconnect/preload), splash cap home 200ms/protected 900ms, CSS fallback 1.2s/1.6s + v325 speed: splash auth ka intezar nahi karta, hero aate hi veil hate (protected deep-link cap 1.8s), 600ms minimum wait + 15s guard khatam, Firebase preconnect/preload, hero animation dobara nahi chalti — design/feature bilkul same + v323 Export font fix: export se pehle selected style ke fonts/weights document.fonts.load se pakka load (preview jaisa font exported video mein, Avneesh report) + cloud server par Permanent Marker font add (pehle DejaVu fallback lagta tha) + v322 Redeem verification: hamari asal post ka link paste (apni profile nahi), QURAN_REDEEM_POST_ID config ek line (khaali = Check baqi, set = sirf sahi post accept, ghalat reject), post ID nikala/save, Admin Quran Redeem tab Sahi/Ghalat/Check baqi status + counts + v321 Admin bug list se Quran Redeem records filter (type/detail/page teeno check) + v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --><script>
+<!-- v332 V2 font load fix: preconnect verses.quran.foundation, FontFace asal load, 3 retry backoff, preview par elapsed/attempt, fail par saaf error + Dobara try karo button, Quran route preload, fallback font bilkul nahi + v331 simple splash + speed live: splash sirf Lafzo naam + loading bar (slides 02/04, referral line, marquee, giant L, top labels khatam), v325 speed fixes ab live (auth wait khatam, Firebase preconnect/preload), splash cap home 200ms/protected 900ms, CSS fallback 1.2s/1.6s + v325 speed: splash auth ka intezar nahi karta, hero aate hi veil hate (protected deep-link cap 1.8s), 600ms minimum wait + 15s guard khatam, Firebase preconnect/preload, hero animation dobara nahi chalti — design/feature bilkul same + v323 Export font fix: export se pehle selected style ke fonts/weights document.fonts.load se pakka load (preview jaisa font exported video mein, Avneesh report) + cloud server par Permanent Marker font add (pehle DejaVu fallback lagta tha) + v322 Redeem verification: hamari asal post ka link paste (apni profile nahi), QURAN_REDEEM_POST_ID config ek line (khaali = Check baqi, set = sirf sahi post accept, ghalat reject), post ID nikala/save, Admin Quran Redeem tab Sahi/Ghalat/Check baqi status + counts + v321 Admin bug list se Quran Redeem records filter (type/detail/page teeno check) + v320 Quran 500 Credits redeem: QURAN500 code + #/redeem link, signup ke baad redeem page (code prefilled), shared Facebook post link verify, ek account ek dafa transaction, 500 Quran Credits (quranTeam balance, normal credits mehfooz), Congratulations screen, Admin Quran Redeem tab count+list, record acs_bug_reports mein (nayi rules nahi) + v319 Premium tab: ClashiVFX AutoCaptions jaisi 12 Premium caption styles (Gradient Shadow, White Shadow, Rainbow, Focused Violet, Vivid Lime, Editorial, Aura, Simple Clean, Dollar Hours, Neon Stack, Probably White, Gold Glow) Studio + style sheet mein, Free ko lock + pricing, Creator/Lifetime/owner khula, preview/offline/cloud ek jaisi + landing par languages flags block (Pakistan numaya, auto-detect sach wala claim) + v317 Monthly/Yearly tab + Lafzo Premium Pricing (Creator Monthly Rs 499, Yearly Rs 2,900 = Rs 242/month 52% bachat, Lifetime Rs 4,800 center dono tab, trust line) + v316 Lafzo Premium Pricing heading + commission line Creator/Lifetime + v315 pricing: sirf 3 plan Free / Creator Rs 2,900 (12 months, har month 100 credits) / Lifetime Rs 4,800 BEST VALUE center mein, clipping unlimited + video export unlimited (har month 500 credits top-up hamesha, cost had 100 videos/month), commission Creator Rs 870 Lifetime Rs 1,440, purane paid users ka refill chalta rahega + v314 feedback system: video ke baad ek tap rating (khush ho to share/referral, masla ho to wajah), jaane wale se ek sawal, error par Masla batao + WhatsApp, Admin Feedback tab sirf owner + v313 loading kam (splash waqt kam, caption fonts + Deep Chat zaroorat par load) + landing pehle wali Studio Dark shakal, bara FREE VIDEO BANAO button naya wala, signup easy waisa hi + v312 easy screen/signup Google ek tap + v311 Slide Up caption animation: lafz neeche se naram upar (Quran/Studio/Arabic, preview/offline/cloud), Sukoon default + v310 sukoon caption animations: naram fade+halki slide+halka blur, keyword soft scale, purani line fade-out, Arabic line fade + sunehra rang naram, preview/offline/cloud ek jaisi + v309 multi-ayat topic video: chat lambai poochhti hai (30/45/60/90), alag suraton se ayat jod kar voice andaza lambai ke qareeb + v308 Deep Chat open-source chat (MIT, 3,764 stars) + zuban/qari yaad, dobara sawal nahi + v307 auto-download: render khatam hote hi video khud download/save, bara button sirf fallback + v306 save panel + v305 upload hang fix + v304 splash + v303 styles + v302 Studio Dark --><script>
 /* v328: film color palettes VIDEO par bhi (Studio + Quran).
    Data Image Edit wala hi hai (window.__lafzoFilmPalettes) — copy nahi.
    Card tap = maujooda Color Match grade (sirf video/scene, captions
