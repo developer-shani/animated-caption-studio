@@ -3311,6 +3311,16 @@ body[data-route="quran"] #qgenLayers{display:flex}
         <div class="sample-chip" id="sampleChip">SAMPLE</div>
       </div>
       </div>
+      <div class="qgen-transport" id="qgenTransport">
+        <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
+        <input type="range" id="qgenScrub" min="0" max="1000" value="0" aria-label="Seek">
+        <div class="time" id="qgenTimeLbl">0.0 / 0.0s</div>
+      </div>
+      <div class="transport">
+        <button class="play-btn" id="playBtn" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
+        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Seek">
+        <div class="time" id="timeLbl">0.0 / 0.0s</div>
+      </div>
       <div class="qgen-pos-size" id="qgenPosSize">
         <label><span>Caption position &#8599;&#8595; <b id="qgenCapPosVal">45%</b></span><input type="range" id="qgenCapPos" min="0" max="100" step="1" value="45" aria-label="Caption position upar neeche"></label>
         <label><span>Caption size <b id="qgenCapSizeVal">100%</b></span><input type="range" id="qgenCapSize" min="50" max="150" step="5" value="100" aria-label="Caption size"></label>
@@ -3321,16 +3331,6 @@ body[data-route="quran"] #qgenLayers{display:flex}
         <button type="button" data-ql="main" class="on" aria-pressed="true">Bara Roman</button>
         <button type="button" data-ql="small" class="on" aria-pressed="true">Chhota Roman</button>
         <button type="button" data-ql="urdu" class="on" aria-pressed="true"><span class="ql-urdu">اردو</span> lafz</button>
-      </div>
-      <div class="qgen-transport" id="qgenTransport">
-        <button type="button" class="play-btn" id="qgenPlayBtn" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
-        <input type="range" id="qgenScrub" min="0" max="1000" value="0" aria-label="Seek">
-        <div class="time" id="qgenTimeLbl">0.0 / 0.0s</div>
-      </div>
-      <div class="transport">
-        <button class="play-btn" id="playBtn" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l10-7z" fill="currentColor"/></svg></button>
-        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Seek">
-        <div class="time" id="timeLbl">0.0 / 0.0s</div>
       </div>
       <div class="preview-controls">
         <div class="status" id="nowTemplate" style="margin:0"></div>
@@ -3416,6 +3416,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
                 <button type="button" class="btn" data-qanim="slideup" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Slide Up</button>
                 <button type="button" class="btn" data-qanim="fade" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Sirf fade</button>
                 <button type="button" class="btn" data-qanim="pop" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Halka Pop</button>
+                <button type="button" class="btn" data-qanim="mix" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Mix Motion</button>
               </div>
             </div>
             <span class="qgen-hint">Style, size, jagah, fade aur animation — sab yahin se badlo, preview mein foran nazar aayega. Fade 0% = lafz foran aayega, zyada % = aur naram/dheere fade.</span>
@@ -3698,6 +3699,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
           <select id="animSel">
             <option value="sukoon">Sukoon — naram fade, halki slide</option>
             <option value="motion">Sukoon Motion — fade in/out, halka scale</option>
+            <option value="mix">Mix Motion — har line alag animation (motion, slide up, fade, pop)</option>
             <option value="slideup">Slide Up — neeche se naram upar aaye</option>
             <option value="pop">Halka Pop — naram ubhre</option>
             <option value="bounce">Sukoon Rise — dheere uth kar aaye</option>
@@ -5885,7 +5887,8 @@ function lineWidth(items,gap){
   return w+gap*Math.max(0,items.length-1);
 }
 var captionAlphaMul=1;
-var captionMotionScale=1,captionMotionAlpha=1;
+var captionMotionScale=1,captionMotionAlpha=1,captionGroupIdx=0; /* v343 Mix */
+function acsMixAnimS(i){return ["motion","slideup","fade","pop"][((i%4)+4)%4];}
 function sukoonEase(p){p=clamp(p,0,1);return p*p*p*(p*(p*6-15)+10);}
 /* v330 Sukoon Motion: poori line 94% se 100% size tak halki halki
    bari hoti hai (text aage ki taraf aata hua lage), shuru mein
@@ -5919,23 +5922,24 @@ function animState(raw,t,appear){
      halka pehle (0.18s) bohat halka nazar aana shuru, smootherstep
      fade + halki upar slide + halka blur saaf hota hua, takreeban
      aadha second mein poora. Koi overshoot, jhatka ya uchhal nahi. */
+  var _effAnim=tpl.anim==="mix"?acsMixAnimS(captionGroupIdx):tpl.anim; /* v343 Mix Studio */
   var _win=(tpl.quran?.62:.52)/spd,_pre=.18/spd;
   var since=(t-(raw.start-_pre))/_win;
   if(since<0){alpha=appear?0:.20;scale=appear?.985:1;blur=appear?1:0;}
   else if(since<1){
     var e=sukoonEase(since);
     alpha=appear?e:.20+.80*e;blur=1-e;
-    if(tpl.anim==="bounce"||tpl.anim==="rise"){dy=(1-e)*.14;scale=.985+.015*e;}
-    else if(tpl.anim==="slideup"){dy=(1-e)*.42;scale=.985+.015*e;}
-    else if(tpl.anim==="slide"){dx=(1-e)*.07;dy=(1-e)*.05;scale=.995+.005*e;}
-    else if(tpl.anim==="motion"){dy=0;scale=1;blur=(1-e)*.6;}
-    else if(tpl.anim==="fade"){dy=(1-e)*.045;scale=.995+.005*e;blur=(1-e)*.6;}
-    else if(tpl.anim==="wave"){dy=(1-e)*.08;scale=.99+.01*e;}
-    else if(tpl.anim==="pop"){scale=1-(.035*Math.min(1.4,popI))*(1-e);dy=(1-e)*.06;}
+    if(_effAnim==="bounce"||_effAnim==="rise"){dy=(1-e)*.14;scale=.985+.015*e;}
+    else if(_effAnim==="slideup"){dy=(1-e)*.42;scale=.985+.015*e;}
+    else if(_effAnim==="slide"){dx=(1-e)*.07;dy=(1-e)*.05;scale=.995+.005*e;}
+    else if(_effAnim==="motion"){dy=0;scale=1;blur=(1-e)*.6;}
+    else if(_effAnim==="fade"){dy=(1-e)*.045;scale=.995+.005*e;blur=(1-e)*.6;}
+    else if(_effAnim==="wave"){dy=(1-e)*.08;scale=.99+.01*e;}
+    else if(_effAnim==="pop"){scale=1-(.035*Math.min(1.4,popI))*(1-e);dy=(1-e)*.06;}
     else{dy=(1-e)*.09;scale=.985+.015*e;}
   }
   if(isActive&&(tpl.anim==="glow"||tpl.anim==="stacked"))scale*=1+.012*popI;
-  if(isActive&&tpl.anim==="wave")scale*=1+.015*popI;
+  if(isActive&&_effAnim==="wave")scale*=1+.015*popI;
   return{alpha:alpha,scale:scale,dy:dy,dx:dx,rot:rot,blur:blur,isActive:isActive,isPast:isPast,
     p:clamp((t-raw.start)/dur,0,1)};
 }
@@ -6122,14 +6126,17 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     captionAlphaMul*=lineFadeOutAlpha(t,gs[gi+1].start,grp.start);
   }
   /* v336: nayi line purani ke poori gayab honay ke baad hi aye */
-  if(!forceGrp&&gi>0&&!(tpl.anim==="motion"||(tpl.quran&&state.qCapAnim==="motion"))){
+  captionGroupIdx=gi; /* v343 Mix */
+  var _effAnimG=tpl.anim==="mix"?acsMixAnimS(gi):tpl.anim;
+  var _qAnimG=state.qCapAnim==="mix"?acsMixAnimS(gi):state.qCapAnim;
+  if(!forceGrp&&gi>0&&!(_effAnimG==="motion"||(tpl.quran&&_qAnimG==="motion"))){
     captionAlphaMul*=sukoonEase((t-(grp.start+.02))/.3);
   }
   /* v330 Sukoon Motion: line ki motion globals mein — drawWord
      har lafz ko usi scale/alpha se banata hai. Purani line
      (forceGrp crossfade) par motion band, sirf alphaMul ghulta hai. */
   captionMotionScale=1;captionMotionAlpha=1;
-  if(!forceGrp&&(tpl.anim==="motion"||(tpl.quran&&state.qCapAnim==="motion"))){
+  if(!forceGrp&&(_effAnimG==="motion"||(tpl.quran&&_qAnimG==="motion"))){
     var _nextGrp=gs[gi+1];
     var _lineEnd=_nextGrp?Math.min(grp.end+.42,_nextGrp.start-.12):grp.end+.42; /* v334 fade out agli line se pehle khatam */
     var _mo=sukoonMotion(t,grp.start+(gi>0?.02:0),Math.max(_lineEnd,grp.start+.2));
@@ -6328,7 +6335,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
       /* v330 Arabic Sukoon Motion: poori line ek saath 94%->100%,
          fade in/out line ke hisaab se; har lafz ka size barabar,
          spoken highlight waisa hi (sirf rang). */
-      if(state.qCapAnim==="motion"){
+      var _animQ2=state.qCapAnim==="mix"?acsMixAnimS(chunkIdxQ):state.qCapAnim; /* v343 Mix */
+      if(_animQ2==="motion"){
         var _chunkEndQ=words[chunkQ[chunkQ.length-1]].end;
         var _lineEndQ=_nextStartQ?Math.min(_chunkEndQ+.42,_nextStartQ-.12):_chunkEndQ+.42;
         var _moQ=sukoonMotion(t,lsQ+(chunkIdxQ>0?.02:0),Math.max(_lineEndQ,lsQ+.2));
@@ -6336,7 +6344,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
       }
       /* v312 easy pehli screen + Google ek tap + kam khane signup */
       /* v311 Slide Up Arabic: poori line neeche se naram upar, V2 waisa hi */
-      drawChunkQ(null,state.qCapAnim==="motion"?leQ:leQ*lineFadeOutAlpha(t,_nextStartQ,lsQ),state.qCapAnim==="slideup"?(1-leQ)*46:0);
+      drawChunkQ(null,_animQ2==="motion"?leQ:leQ*lineFadeOutAlpha(t,_nextStartQ,lsQ),_animQ2==="slideup"?(1-leQ)*46:_animQ2==="pop"?(1-leQ)*10:0);
       return;
     }
     var connectors={jo:1,keh:1,ke:1,aur:1,albatta:1,par:1,mein:1,hai:1,hain:1,to:1,ka:1,
@@ -7419,7 +7427,7 @@ $("langSel").addEventListener("change",function(){
     setStatus("Language <b>"+langLabel()+"</b> ho gayi hai — naye captions ke liye button dobara dabao.");
 });
 /* --- Urdu script -> Roman Urdu (common words + letter fallback) --- */
-var URDU_WORDS={"کہ":"ke","اچھی":"achi","کماؤ":"kamao","گے":"ge","دوستو":"dosto","میں":"mein","ہم":"hum","تم":"tum","آپ":"aap","یہ":"ye","وہ":"wo","اس":"is","اسے":"ise","اسی":"isi","ان":"in","مجھے":"mujhe","میرا":"mera","میری":"meri","میرے":"mere","تمہارا":"tumhara","تمہاری":"tumhari","ہمارا":"hamara","ہماری":"hamari","کیا":"kya","کیوں":"kyun","کیسے":"kaise","کب":"kab","کہاں":"kahan","کون":"kaun","کس":"kis","کتنا":"kitna","کتنی":"kitni","ہے":"hai","ہیں":"hain","تھا":"tha","تھی":"thi","تھے":"the","ہو":"ho","ہوں":"hun","ہوگا":"hoga","ہوگی":"hogi","نہیں":"nahi","نہ":"na","مت":"mat","بھی":"bhi","ہی":"hi","تو":"to","اور":"aur","یا":"ya","لیکن":"lekin","مگر":"magar","اگر":"agar","جب":"jab","تب":"tab","اب":"ab","پھر":"phir","آج":"aaj","کل":"kal","یہاں":"yahan","وہاں":"wahan","کا":"ka","کی":"ki","کے":"ke","کو":"ko","سے":"se","نے":"ne","پر":"par","تک":"tak","لیے":"liye","ساتھ":"saath","بعد":"baad","پہلے":"pehle","اندر":"andar","باہر":"bahar","اوپر":"upar","نیچے":"neeche","سامنے":"samne","پیچھے":"peeche","کرنا":"karna","کرو":"karo","کر":"kar","کرے":"kare","کریں":"karein","رہا":"raha","رہی":"rahi","رہے":"rahe","گیا":"gaya","گئی":"gayi","گئے":"gaye","آؤ":"aao","آئے":"aaye","آیا":"aaya","جاؤ":"jao","دیکھو":"dekho","دیکھا":"dekha","سنو":"suno","بولو":"bolo","بتاؤ":"batao","بتایا":"bataya","سمجھ":"samajh","سمجھو":"samjho","چاہیے":"chahiye","چاہتا":"chahta","چاہتی":"chahti","مل":"mil","ملے":"mile","ملا":"mila","حافظ":"hafiz","صاحب":"sahab","بھائی":"bhai","دوست":"dost","لوگ":"log","بندہ":"banda","آدمی":"aadmi","لڑکا":"larka","لڑکی":"larki","بچہ":"bacha","گھر":"ghar","کام":"kaam","بات":"baat","دن":"din","رات":"raat","وقت":"waqt","پیسہ":"paisa","پیسے":"paise","ویڈیو":"video","موبائل":"mobile","چینل":"channel","اچھا":"acha","برا":"bura","بڑا":"bara","چھوٹا":"chota","نیا":"naya","پرانا":"purana","سچ":"sach","جھوٹ":"jhoot","صحیح":"sahi","غلط":"ghalat","آسان":"asan","مشکل":"mushkil","جلدی":"jaldi","دیر":"der","بہت":"bohat","تھوڑا":"thora","زیادہ":"zyada","کم":"kam","سب":"sab","ہر":"har","کوئی":"koi","کچھ":"kuch","ایک":"ek","دو":"do","تین":"teen","چار":"char","پانچ":"paanch","دس":"das","سو":"so","ہزار":"hazar","لاکھ":"lakh","کروڑ":"crore","اللہ":"Allah","انشاءاللہ":"InshaAllah","ماشاءاللہ":"MashaAllah","السلام":"assalam","علیکم":"alaikum","شکریہ":"shukriya","زندگی":"zindagi","محبت":"mohabbat","دل":"dil","دنیا":"duniya","ملک":"mulk","پاکستان":"Pakistan","شہر":"sheher","کھانا":"khana","پانی":"pani","چائے":"chai","رکو":"ruko","شروع":"shuru","ختم":"khatam","انتظار":"intezar","کوشش":"koshish","محنت":"mehnat","کامیابی":"kamyabi","ناکامی":"nakami","ضرور":"zaroor","لازمی":"lazmi","خاص":"khaas","طریقہ":"tareeqa","سیکھو":"seekho","کمانا":"kamana","کمائی":"kamai","غلطی":"ghalti","باتیں":"baatein","کرتے":"karte","کرتی":"karti","کرتا":"karta","ہوتا":"hota","ہوتی":"hoti","ہوتے":"hote","آتا":"aata","آتی":"aati","جاتا":"jata","جاتی":"jati","دیتا":"deta","لیتا":"leta","کہتا":"kehta","کہتی":"kehti","کہا":"kaha","کہے":"kahe","رہتا":"rehta","رہتی":"rehti","بن":"ban","بنا":"bana","بنی":"bani","بناؤ":"banao","لگتا":"lagta","لگتی":"lagti","چاہتے":"chahte","سکتا":"sakta","سکتی":"sakti","سکتے":"sakte","پڑے":"pare","پڑا":"para","والا":"wala","والی":"wali","والے":"wale","جیسا":"jaisa","جیسی":"jaisi","اتنا":"itna","اتنی":"itni","جتنا":"jitna","بس":"bas","صرف":"sirf","ابھی":"abhi","کبھی":"kabhi","ہمیشہ":"hamesha","شاید":"shayad","واقعی":"waqai","بالکل":"bilkul","تقریباً":"taqreeban","اصل":"asal","مطلب":"matlab","وجہ":"wajah","باتوں":"baaton","لوگوں":"logon","دیکھ":"dekh","سن":"sun","بول":"bol","جا":"ja","آ":"aa","دے":"de","لے":"le","رہ":"reh","ہوجائے":"ho jaye","ہوگیا":"ho gaya","کرلو":"kar lo","کردو":"kar do","دیکھیں":"dekhein","سنیں":"sunein","بتائیں":"bataein","جائیں":"jaein","آئیں":"aaein","رکھو":"rakho","رکھا":"rakha","چلو":"chalo","چلا":"chala","چلی":"chali","کھولو":"kholo","بند":"band","کھلا":"khula","گرم":"garam","ٹھنڈا":"thanda","خوش":"khush","ناراض":"naraz","پریشان":"pareshan","مسئلہ":"masla","حل":"hal","سوال":"sawal","جواب":"jawab","خبر":"khabar","کہانی":"kahani","نام":"naam","سال":"saal","مہینہ":"mahina","ہفتہ":"hafta","صبح":"subah","شام":"shaam","دوپہر":"dopahar","ماں":"maa","باپ":"baap","والدین":"walidain","بہن":"behan","بیٹا":"beta","بیٹی":"beti","والد":"walid","والدہ":"walida","شوہر":"shohar","بیوی":"biwi","بچے":"bachay","بچوں":"bachon"};
+var URDU_WORDS={"کہ":"ke","اچھی":"achi","کماؤ":"kamao","گے":"ge","دوستو":"dosto","میں":"mein","ہم":"hum","تم":"tum","آپ":"aap","یہ":"ye","وہ":"wo","اس":"is","اسے":"ise","اسی":"isi","ان":"in","مجھے":"mujhe","میرا":"mera","میری":"meri","میرے":"mere","تمہارا":"tumhara","تمہاری":"tumhari","ہمارا":"hamara","ہماری":"hamari","کیا":"kya","کیوں":"kyun","کیسے":"kaise","کب":"kab","کہاں":"kahan","کون":"kaun","کس":"kis","کتنا":"kitna","کتنی":"kitni","ہے":"hai","ہیں":"hain","تھا":"tha","تھی":"thi","تھے":"the","ہو":"ho","ہوں":"hun","ہوگا":"hoga","ہوگی":"hogi","نہیں":"nahi","نہ":"na","مت":"mat","بھی":"bhi","ہی":"hi","تو":"to","اور":"aur","یا":"ya","لیکن":"lekin","مگر":"magar","اگر":"agar","جب":"jab","تب":"tab","اب":"ab","پھر":"phir","آج":"aaj","کل":"kal","یہاں":"yahan","وہاں":"wahan","کا":"ka","کی":"ki","کے":"ke","کو":"ko","سے":"se","نے":"ne","پر":"par","تک":"tak","لیے":"liye","ساتھ":"saath","بعد":"baad","پہلے":"pehle","اندر":"andar","باہر":"bahar","اوپر":"upar","نیچے":"neeche","سامنے":"samne","پیچھے":"peeche","کرنا":"karna","کرو":"karo","کر":"kar","کرے":"kare","کریں":"karein","رہا":"raha","رہی":"rahi","رہے":"rahe","گیا":"gaya","گئی":"gayi","گئے":"gaye","آؤ":"aao","آئے":"aaye","آیا":"aaya","جاؤ":"jao","دیکھو":"dekho","دیکھا":"dekha","سنو":"suno","بولو":"bolo","بتاؤ":"batao","بتایا":"bataya","سمجھ":"samajh","سمجھو":"samjho","چاہیے":"chahiye","چاہتا":"chahta","چاہتی":"chahti","مل":"mil","ملے":"mile","ملا":"mila","حافظ":"hafiz","صاحب":"sahab","بھائی":"bhai","دوست":"dost","لوگ":"log","بندہ":"banda","آدمی":"aadmi","لڑکا":"larka","لڑکی":"larki","بچہ":"bacha","گھر":"ghar","کام":"kaam","بات":"baat","دن":"din","رات":"raat","وقت":"waqt","پیسہ":"paisa","پیسے":"paise","ویڈیو":"video","موبائل":"mobile","چینل":"channel","اچھا":"acha","برا":"bura","بڑا":"bara","چھوٹا":"chota","نیا":"naya","پرانا":"purana","سچ":"sach","جھوٹ":"jhoot","صحیح":"sahi","غلط":"ghalat","آسان":"asan","مشکل":"mushkil","جلدی":"jaldi","دیر":"der","بہت":"bohat","تھوڑا":"thora","زیادہ":"zyada","کم":"kam","سب":"sab","ہر":"har","کوئی":"koi","کچھ":"kuch","ایک":"ek","دو":"do","تین":"teen","چار":"char","پانچ":"paanch","دس":"das","سو":"so","ہزار":"hazar","لاکھ":"lakh","کروڑ":"crore","اللہ":"Allah","انشاءاللہ":"InshaAllah","ماشاءاللہ":"MashaAllah","السلام":"assalam","علیکم":"alaikum","شکریہ":"shukriya","زندگی":"zindagi","محبت":"mohabbat","دل":"dil","دنیا":"duniya","ملک":"mulk","پاکستان":"Pakistan","شہر":"sheher","کھانا":"khana","پانی":"pani","چائے":"chai","رکو":"ruko","شروع":"shuru","ختم":"khatam","انتظار":"intezar","کوشش":"koshish","محنت":"mehnat","کامیابی":"kamyabi","ناکامی":"nakami","ضرور":"zaroor","لازمی":"lazmi","خاص":"khaas","طریقہ":"tareeqa","سیکھو":"seekho","کمانا":"kamana","کمائی":"kamai","غلطی":"ghalti","باتیں":"baatein","کرتے":"karte","کرتی":"karti","کرتا":"karta","ہوتا":"hota","ہوتی":"hoti","ہوتے":"hote","آتا":"aata","آتی":"aati","جاتا":"jata","جاتی":"jati","دیتا":"deta","لیتا":"leta","کہتا":"kehta","کہتی":"kehti","کہا":"kaha","کہے":"kahe","رہتا":"rehta","رہتی":"rehti","بن":"ban","بنا":"bana","بنی":"bani","بناؤ":"banao","لگتا":"lagta","لگتی":"lagti","چاہتے":"chahte","سکتا":"sakta","سکتی":"sakti","سکتے":"sakte","پڑے":"pare","پڑا":"para","والا":"wala","والی":"wali","والے":"wale","جیسا":"jaisa","جیسی":"jaisi","اتنا":"itna","اتنی":"itni","جتنا":"jitna","بس":"bas","صرف":"sirf","ابھی":"abhi","کبھی":"kabhi","ہمیشہ":"hamesha","شاید":"shayad","واقعی":"waqai","بالکل":"bilkul","تقریباً":"taqreeban","اصل":"asal","مطلب":"matlab","وجہ":"wajah","باتوں":"baaton","لوگوں":"logon","دیکھ":"dekh","سن":"sun","بول":"bol","جا":"ja","آ":"aa","دے":"de","لے":"le","رہ":"reh","ہوجائے":"ho jaye","ہوگیا":"ho gaya","کرلو":"kar lo","کردو":"kar do","دیکھیں":"dekhein","سنیں":"sunein","بتائیں":"bataein","جائیں":"jaein","آئیں":"aaein","رکھو":"rakho","رکھا":"rakha","چلو":"chalo","چلا":"chala","چلی":"chali","کھولو":"kholo","بند":"band","کھلا":"khula","گرم":"garam","ٹھنڈا":"thanda","خوش":"khush","ناراض":"naraz","پریشان":"pareshan","مسئلہ":"masla","حل":"hal","سوال":"sawal","جواب":"jawab","خبر":"khabar","کہانی":"kahani","نام":"naam","سال":"saal","مہینہ":"mahina","ہفتہ":"hafta","صبح":"subah","شام":"shaam","دوپہر":"dopahar","ماں":"maa","باپ":"baap","والدین":"walidain","بہن":"behan","بیٹا":"beta","بیٹی":"beti","والد":"walid","والدہ":"walida","شوہر":"shohar","بیوی":"biwi","بچے":"bachay","بچوں":"bachon","مہربان":"meharban","نہایت":"nihayat","سزاوار":"sazawar","پروردگار":"parwardigar","خدا":"khuda","تعریف":"tareef","طرح":"tarah","رحم":"reham","رحمت":"rehmat","قیامت":"qayamat","دن":"din","مالک":"maalik","حاکم":"haakim","عبادت":"ibadat","مدد":"madad","مانگتے":"mangte","سیدھا":"seedha","راستہ":"rasta","دکھا":"dikha","انعام":"inaam","فرمایا":"farmaya","غضب":"ghazab","گمراہ":"gumrah","نازل":"naazil","کتاب":"kitaab","ہدایت":"hidayat","متقی":"muttaqi","ایمان":"imaan","غیب":"ghaib","نماز":"namaz","قائم":"qaim","رزق":"rizq","خرچ":"kharch","آخرت":"aakhirat","یقین":"yaqeen","کامیاب":"kamyab","کافر":"kaafir","عذاب":"azaab","دردناک":"dardnaak","منافق":"munafiq","فساد":"fasaad","زمین":"zameen","آسمان":"aasman","اصلاح":"islaah","کرنے":"karne","والے":"wale","بے":"be","وقوف":"waqoof","جانتے":"jante","مومن":"momin","شیطان":"shaitan","اکیلے":"akele","مذاق":"mazaaq","اڑاتے":"urate","مہلت":"mohlat","سرکشی":"sarkashi","بھٹکتے":"bhatakte","گمراہی":"gumrahi","خریدی":"khareedi","تجارت":"tijarat","نفع":"nafa","آگ":"aag","جلائی":"jalai","روشنی":"roshni","اندھیرا":"andhera","بہرے":"behre","گونگے":"goonge","اندھے":"andhe","واپس":"wapas","بارش":"barish","بجلی":"bijli","گرج":"garaj","موت":"maut","ڈر":"dar","قریب":"qareeb","آنکھیں":"aankhein","اچکنے":"uchakne","چمک":"chamak","چلتے":"chalte","کھڑے":"khare","طاقت":"taaqat","سماعت":"samaat","بصارت":"basarat","قادر":"qaadir","لوگو":"logo","عبادت":"ibadat","پیدا":"paida","بچو":"bacho","بچھونا":"bichhauna","چھت":"chhat","پانی":"pani","برسایا":"barsaya","پھل":"phal","شریک":"shareek","ٹھہراؤ":"thehrao","شک":"shak","نازل":"naazil","بندے":"bande","سورت":"surat","مثل":"misal","مددگار":"madadgar","بلا":"bula","سچے":"sachche","ایندھن":"eendhan","انسان":"insaan","پتھر":"patthar","تیار":"tayyar","جنت":"jannat","باغ":"baagh","نہریں":"nehrin","بہتی":"behti","پاکیزہ":"pakeeza","بیویاں":"biwiyan","ہمیشہ":"hamesha","رہیں":"rahen","مثال":"misal","بیان":"bayan","شرماتا":"sharmata","مچھر":"machhar","فاسق":"faasiq","عہد":"ehad","توڑتے":"torte","قطع":"qata","حکم":"hukum","جوڑنے":"jorne","کفر":"kufr","مردہ":"murda","زندہ":"zinda","لوٹائے":"lotaye","تمام":"tamaam","علم":"ilm","فرشتوں":"farishton","خلیفہ":"khalifa","خون":"khoon","بہائے":"bahaye","تسبیح":"tasbeeh","تقدیس":"taqdees","نام":"naam","سکھائے":"sikhaye","پیش":"pesh","سجدہ":"sajda","ابلیس":"iblees","انکار":"inkaar","تکبر":"takabbur","جنت":"jannat","کھاؤ":"khao","درخت":"darakht","ظالم":"zaalim","پھسلا":"phisla","نکالا":"nikala","دشمن":"dushman","ٹھکانا":"thikana","مدت":"muddat","کلمات":"kalimaat","توبہ":"tauba","قبول":"qabool","اتر":"utar","پیروی":"pairvi","خوف":"khauf","غم":"gham","جھٹلایا":"jhutlaya","نشانیاں":"nishaniyan","دوزخ":"dozakh","بنی":"bani","اسرائیل":"israel","نعمت":"naimat","یاد":"yaad","پورا":"poora","ڈرو":"daro","حق":"haq","باطل":"baatil","ملاؤ":"milao","چھپاؤ":"chhupao","زکوٰۃ":"zakat","رکوع":"ruku","نیکی":"neki","بھول":"bhool","عقل":"aqal","صبر":"sabr","مشکل":"mushkil","بھاری":"bhaari","عاجزی":"aajizi","ملاقات":"mulaqaat","فضیلت":"fazeelat","بدلہ":"badla","سفارش":"sifarish","نجات":"nijaat","فرعون":"firaun","سخت":"sakht","بیٹوں":"beton","عورتوں":"aurton","آزمائش":"azmaish","سمندر":"samandar","غرق":"gharq","موسیٰ":"musa","چالیس":"chalees","راتیں":"raatein","بچھڑا":"bachhra","معاف":"maaf","شکر":"shukr","فرقان":"furqan","قوم":"qaum","جانوں":"jaanon","قتل":"qatal","بادل":"badal","سایہ":"saya","من":"mann","سلویٰ":"salwa","پاکیزہ":"pakeeza","نافرمانی":"nafarmani","بستی":"basti","داخل":"daakhil","دروازے":"darwaze","گناہ":"gunah","بخش":"bakhsh","بدل":"badal","بات":"baat","آسمان":"aasman","پیاس":"pyaas","عصا":"asa","چٹان":"chataan","چشمے":"chashme","قبیلے":"qabeelay","کھانے":"khane","پینے":"peene","کھاؤ":"khao","پیو":"piyo","خرابی":"kharaabi","پھیلاؤ":"phailao","کھانا":"khana","سبزی":"sabzi","ککڑی":"kakri","لہسن":"lehsun","دال":"daal","پیاز":"pyaaz","ادنیٰ":"adna","بہتر":"behtar","شہر":"sheher","ذلت":"zillat","مسکنت":"maskanat","قہر":"qahar","قتل":"qatal","پیغمبروں":"paighambaron","نافرمانی":"nafarmani","حد":"had","گزر":"guzar","یہودی":"yahudi","نصاریٰ":"nasara","صابی":"saabi","ایمان":"imaan","عمل":"amal","صالح":"saaleh","اجر":"ajar","پہاڑ":"pahaar","اٹھایا":"uthaya","مضبوطی":"mazbooti","پکڑو":"pakro","ہفتہ":"hafta","زیادتی":"zyadti","بندر":"bandar","ذلیل":"zaleel","عبرت":"ibrat","نصیحت":"naseehat","گائے":"gaaye","ذبح":"zabah","مذاق":"mazaaq","پناہ":"panah","جاہل":"jaahil","عمر":"umar","جوان":"jawaan","بوڑھی":"boorhi","درمیانی":"darmiyani","رنگ":"rang","زرد":"zard","دیکھنے":"dekhne","والوں":"walon","خوش":"khush","کرتی":"karti","ہل":"hal","چلاتی":"chalaati","کھیتی":"kheti","باڑی":"baari","عیب":"aib","داغ":"daagh","مشابہ":"mushaba","ہوگئی":"ho gayi","قریب":"qareeb","نقصان":"nuqsaan","دلوں":"dilon","مہر":"mohar","کانوں":"kaanon","آنکھوں":"aankhon","پردہ":"parda","بڑا":"bara","بڑی":"bari","چھوٹا":"chhota","لمبا":"lamba","اونچا":"ooncha","نیچا":"neecha","سخت":"sakht","نرم":"naram","گرم":"garam","ٹھنڈا":"thanda","روشن":"roshan","تاریک":"taareek","زندہ":"zinda","مردہ":"murda","سچا":"sachcha","جھوٹا":"jhoota","نیک":"nek","بد":"bad","پاک":"paak","ناپاک":"napaak","حلال":"halaal","حرام":"haraam","واجب":"waajib","فرض":"farz","سنت":"sunnat","دعا":"dua","ذکر":"zikr","تلاوت":"tilawat","قرآن":"quran","حدیث":"hadees","رسول":"rasool","نبی":"nabi","صحابہ":"sahaba","امت":"ummat","دین":"deen","اسلام":"islam","مسلمان":"musalman","مسجد":"masjid","اذان":"azaan","روزہ":"roza","حج":"hajj","عمرہ":"umrah","جہاد":"jihad","شہید":"shaheed","عالم":"aalim","استاد":"ustaad","شاگرد":"shaagird","محبت":"mohabbat","نفرت":"nafrat","غصہ":"ghussa","خوشی":"khushi","غم":"gham","دکھ":"dukh","سکھ":"sukh","آرام":"aaraam","تکلیف":"takleef","بیماری":"bimari","صحت":"sehat","علاج":"ilaaj","دوا":"dawa","شفا":"shifa","زندگی":"zindagi","موت":"maut","قبر":"qabar","حشر":"hashar","جنت":"jannat","جہنم":"jahannum","پل":"pul","صراط":"siraat","میزان":"meezan","حساب":"hisaab","کتاب":"kitaab","اعمال":"aamaal","گناہ":"gunah","ثواب":"sawaab","معافی":"maafi","توبہ":"tauba","استغفار":"astaghfaar","رحمت":"rehmat","مغفرت":"maghfirat","فضل":"fazal","کرم":"karam","احسان":"ehsaan","انصاف":"insaaf","عدل":"adal","ظلم":"zulm","حق":"haq","باطل":"baatil","سچ":"sach","جھوٹ":"jhoot","وعدہ":"waada","عہد":"ehad","امانت":"amanat","خیانت":"khayanat","صدقہ":"sadqa","خیرات":"khairaat","زکوٰۃ":"zakat","مال":"maal","دولت":"daulat","غربت":"ghurbat","امیر":"ameer","غریب":"ghareeb","مسکین":"miskeen","یتیم":"yateem","بیوہ":"bewa","مظلوم":"mazloom","ظالم":"zaalim","بادشاہ":"badshah","حکومت":"hukumat","ملک":"mulk","شہر":"sheher","گاؤں":"gaon","گھر":"ghar","دروازہ":"darwaza","دیوار":"deewar","چھت":"chhat","زمین":"zameen","آسمان":"aasman","سورج":"sooraj","چاند":"chaand","ستارے":"sitaare","ہوا":"hawa","پانی":"pani","آگ":"aag","مٹی":"mitti","پتھر":"patthar","درخت":"darakht","پھول":"phool","پھل":"phal","باغ":"baagh","نہر":"nehar","دریا":"darya","سمندر":"samandar","پہاڑ":"pahaar","وادی":"waadi","راستہ":"rasta","منزل":"manzil","سفر":"safar","مسافر":"musafir","ساتھی":"saathi","دوست":"dost","دشمن":"dushman","بھائی":"bhai","بہن":"behan","ماں":"maa","باپ":"baap","بیٹا":"beta","بیٹی":"beti","بیوی":"biwi","شوہر":"shohar","بچہ":"bachcha","بزرگ":"buzurg","جوان":"jawaan","بوڑھا":"boorha","عورت":"aurat","مرد":"mard","انسان":"insaan","آدمی":"aadmi","لوگ":"log","قوم":"qaum","جماعت":"jamaat","گروہ":"giroh","جہانوں":"jahanon","سارے":"sare","جہان":"jahan"};
 var URDU_LETTERS={"ا":"a","آ":"aa","ب":"b","پ":"p","ت":"t","ٹ":"t","ث":"s","ج":"j","چ":"ch","ح":"h","خ":"kh","د":"d","ڈ":"d","ذ":"z","ر":"r","ڑ":"r","ز":"z","ژ":"zh","س":"s","ش":"sh","ص":"s","ض":"z","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ک":"k","گ":"g","ل":"l","م":"m","ن":"n","ں":"n","و":"o","ہ":"h","ھ":"h","ء":"","ی":"i","ے":"e","ئ":"i","ؤ":"o","ۃ":"a"};
 function urduWordToRoman(w){
   var clean=w.replace(/[ً-ٰٟـ]/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک");
@@ -7430,7 +7438,7 @@ function urduWordToRoman(w){
   var out="";
   for(var i=0;i<clean.length;i++){
     var ch=clean[i];
-    if(ch==="و"&&i===0)out+="w";
+    if(ch==="و"&&(i===0||clean[i+1]==="ا"))out+="w";
     else if(ch==="ی"&&i===0)out+="y";
     else if(ch==="ہ"&&i===clean.length-1&&clean.length>2)out+="a";
     else if(URDU_LETTERS[ch]!=null)out+=URDU_LETTERS[ch];
@@ -7460,12 +7468,30 @@ function devaWordToRoman(w){
   if(out.length>2&&out.slice(-1)==="a")out=out.slice(0,-1);
   return out;
 }
+
+/* v343: Urdu script mein chhoti vowel awazein likhi nahi jati, is liye
+   harf-ba-harf Roman banane se "mhrban/szaoar/prordgar" jaisay katay
+   lafz bante thay. Ye map un katay lafzon ko sahi spelling par lata hai
+   — naye analyze par bhi, purane saved project par bhi. */
+var ROMAN_SKEL={mhrban:"meharban",nhaiit:"nihayat",szaoar:"sazawar",prordgar:"parwardigar",khda:"khuda",tarif:"tareef",trh:"tarah",rhm:"reham",rhmt:"rehmat",qiamt:"qayamat",malk:"maalik",hakm:"haakim",ibadt:"ibadat",mdd:"madad",mangty:"mangte",sedha:"seedha",rasth:"rasta",dkha:"dikha",inam:"inaam",frmaya:"farmaya",ghzb:"ghazab",gmrah:"gumrah",nazl:"naazil",ktab:"kitaab",hdayt:"hidayat",mtqi:"muttaqi",ghib:"ghaib",nmaz:"namaz",qaim:"qaim",rzq:"rizq",khrch:"kharch",akhart:"aakhirat",iqin:"yaqeen",kamiab:"kamyab",kafr:"kaafir",azab:"azaab",drdnak:"dardnaak",mnafq:"munafiq",fsad:"fasaad",zmin:"zameen",asman:"aasman",aslah:"islaah",krny:"karne",walo:"wale",wqof:"waqoof",janty:"jante",momn:"momin",shitan:"shaitan",akily:"akele",mzaq:"mazaaq",araty:"urate",mhlt:"mohlat",srkshi:"sarkashi",bhtkty:"bhatakte",gmrahi:"gumrahi",khridi:"khareedi",tjart:"tijarat",nfa:"nafa",jlai:"jalai",roshni:"roshni",andhira:"andhera",bhry:"behre",gongy:"goonge",andhy:"andhe",wapsi:"wapsi",barsh:"barish",bjli:"bijli",grj:"garaj",mot:"maut",dr:"dar",qrib:"qareeb",ankhin:"aankhein",achkny:"uchakne",chmk:"chamak",chlty:"chalte",khry:"khare",taqt:"taaqat",smaat:"samaat",bsart:"basarat",qadr:"qaadir",logo:"logo",pida:"paida",bcho:"bacho",bchona:"bichhauna",brsaya:"barsaya",shrik:"shareek",thhrao:"thehrao",shk:"shak",bndy:"bande",sort:"surat",msl:"misal",mddgar:"madadgar",schy:"sachche",indhn:"eendhan",insan:"insaan",pthr:"patthar",tiar:"tayyar",jnt:"jannat",bagh:"baagh",nhrin:"nehrin",bhti:"behti",pakiza:"pakeeza",biwian:"biwiyan",rhin:"rahen",msal:"misal",bian:"bayan",shrmata:"sharmata",mchhr:"machhar",fasq:"faasiq",ahd:"ehad",torty:"torte",qta:"qata",hkm:"hukum",jorny:"jorne",kfr:"kufr",mrda:"murda",znda:"zinda",lotay:"lotaye",tmam:"tamaam",alm:"ilm",frshton:"farishton",khlifa:"khalifa",khon:"khoon",bhay:"bahaye",tsbih:"tasbeeh",tqdis:"taqdees",skhay:"sikhaye",pish:"pesh",sjda:"sajda",ablis:"iblees",ankar:"inkaar",tkbr:"takabbur",khao:"khao",drkht:"darakht",zalm:"zaalim",phsla:"phisla",nkala:"nikala",dshmn:"dushman",thkana:"thikana",mdt:"muddat",klmat:"kalimaat",toba:"tauba",qbol:"qabool",pairvi:"pairvi",khf:"khauf",ghm:"gham",jhthlaya:"jhutlaya",nshanian:"nishaniyan",dozkh:"dozakh",asrail:"israel",namt:"naimat",iad:"yaad",pora:"poora",dro:"daro",haq:"haq",batl:"baatil",mlao:"milao",chhpao:"chhupao",zkat:"zakat",rko:"ruku",niki:"neki",bhol:"bhool",aql:"aqal",sbr:"sabr",mshkl:"mushkil",bhari:"bhaari",aajizi:"aajizi",mlaqat:"mulaqaat",fzilt:"fazeelat",bdla:"badla",sfarsh:"sifarish",njat:"nijaat",fraon:"firaun",skht:"sakht",biton:"beton",aurton:"aurton",azmaish:"azmaish",smndr:"samandar",ghrq:"gharq",mosi:"musa",chalis:"chalees",ratin:"raatein",bchhra:"bachhra",maaf:"maaf",shkr:"shukr",frqan:"furqan",qom:"qaum",janon:"jaanon",qtl:"qatal",badl:"badal",saia:"saya",sloa:"salwa",nafrmani:"nafarmani",bsti:"basti",dakhl:"daakhil",drwazy:"darwaze",gnah:"gunah",bkhsh:"bakhsh",ankhon:"aankhon",prd:"parda",brha:"bara",chhota:"chhota",lmba:"lamba",oncha:"ooncha",nicha:"neecha",nrm:"naram",grm:"garam",thnda:"thanda",roshn:"roshan",tarik:"taareek",scha:"sachcha",jhota:"jhoota",nik:"nek",pak:"paak",napak:"napaak",hlal:"halaal",hram:"haraam",wajib:"waajib",frz:"farz",snt:"sunnat",zkr:"zikr",tlaot:"tilawat",qran:"quran",hdith:"hadees",rsol:"rasool",shaba:"sahaba",amt:"ummat",din:"deen",aslam:"islam",mslman:"musalman",msjd:"masjid",azan:"azaan",roza:"roza",haj:"hajj",amra:"umrah",jhad:"jihad",shhid:"shaheed",alm:"aalim",astad:"ustaad",shagrd:"shaagird",mhbt:"mohabbat",nfrt:"nafrat",ghsa:"ghussa",khshi:"khushi",dkh:"dukh",skh:"sukh",aram:"aaraam",tklif:"takleef",bimari:"bimari",sht:"sehat",alaj:"ilaaj",dwa:"dawa",shfa:"shifa",zndgi:"zindagi",qbr:"qabar",hshr:"hashar",jhnm:"jahannum",srat:"siraat",mizan:"meezan",hsab:"hisaab",amal:"aamaal",swab:"sawaab",mafi:"maafi",astghfar:"astaghfaar",mghfrt:"maghfirat",fzl:"fazal",krm:"karam",hsan:"ehsaan",ansaf:"insaaf",adl:"adal",zlm:"zulm",jhot:"jhoot",wada:"waada",amant:"amanat",khianat:"khayanat",sdqa:"sadqa",khirat:"khairaat",mal:"maal",dolt:"daulat",ghrbt:"ghurbat",amir:"ameer",ghrib:"ghareeb",mskin:"miskeen",itim:"yateem",biwa:"bewa",mzloom:"mazloom",badshah:"badshah",hkumt:"hukumat",mlk:"mulk",shhr:"sheher",gaon:"gaon",ghr:"ghar",drwaza:"darwaza",diwar:"deewar",sorj:"sooraj",chand:"chaand",stary:"sitaare",hawa:"hawa",pani:"pani",mitti:"mitti",phol:"phool",phl:"phal",nhr:"nehar",dria:"darya",pahad:"pahaar",wadi:"waadi",mnzl:"manzil",sfr:"safar",msafr:"musafir",sathi:"saathi",dost:"dost",bhai:"bhai",bhn:"behan",bap:"baap",bita:"beta",biti:"beti",biwi:"biwi",shhr:"shohar",bcha:"bachcha",bzrg:"buzurg",jwan:"jawaan",borha:"boorha",aurt:"aurat",mrd:"mard",admi:"aadmi",log:"log",jmat:"jamaat",groh:"giroh",bndgi:"bandagi",bnda:"banda",krta:"karta",krti:"karti",krty:"karte",hota:"hota",hoti:"hoti",hoty:"hote",ata:"aata",ati:"aati",jata:"jata",jati:"jati",dita:"deta",lita:"leta",khta:"kehta",khti:"kehti",kha:"kaha",rhta:"rehta",rhti:"rehti",lgta:"lagta",lgti:"lagti",chahty:"chahte",skta:"sakta",skti:"sakti",skty:"sakte",wla:"wala",wli:"wali",jisa:"jaisa",jisi:"jaisi",atna:"itna",atni:"itni",jtna:"jitna",abhi:"abhi",kbhi:"kabhi",hmisha:"hamesha",shaid:"shayad",waqai:"waqai",blkl:"bilkul",tqriban:"taqreeban",asl:"asal",mtlb:"matlab",wja:"wajah",baton:"baaton",logon:"logon",dikh:"dekh",son:"sun",bol:"bol",rin:"rahen",krlo:"kar lo",krdo:"kar do",dikhain:"dekhein",sonain:"sunein",btaein:"bataein",rkho:"rakho",rkha:"rakha",chlo:"chalo",chla:"chala",kholo:"kholo",bnd:"band",khla:"khula",khosh:"khush",naraz:"naraz",prishan:"pareshan",msla:"masla",hal:"hal",swal:"sawal",jwab:"jawab",khbr:"khabar",khani:"kahani",sal:"saal",mhina:"mahina",hfta:"hafta",sbh:"subah",sham:"shaam",dophr:"dopahar",waldin:"walidain",bcha:"bacha",bchon:"bachon",walda:"walida",mohabbat:"mohabbat",mohbbat:"mohabbat",rehman:"rehman",raheem:"raheem",rheem:"raheem",rhim:"raheem",rahman:"rehman",bismillah:"bismillah",bsm:"bism",alhamd:"alhamd",hamd:"hamd",sirat:"siraat",mustaqeem:"mustaqeem",mstaqim:"mustaqeem",maghdoob:"maghdoob",mghdoob:"maghdoob",zaaleen:"zaaleen",zalin:"zaaleen",daleen:"zaaleen"};
+function fixRomanSkeletonWord(t){
+  var m=String(t||"").match(/^([^A-Za-z]*)([A-Za-z']+)([^A-Za-z]*)$/);if(!m)return t;
+  var core=m[2].toLowerCase();
+  if(ROMAN_SKEL[core])return m[1]+ROMAN_SKEL[core]+m[3];
+  return t;
+}
+function fixRomanSkeletonWords(words){
+  if(!words)return words;
+  words.forEach(function(w){if(w&&w.text)w.text=fixRomanSkeletonWord(w.text);});
+  return words;
+}
+window.fixRomanSkeletonWords=fixRomanSkeletonWords;
 function toRomanUrdu(text){
   return String(text).split(/\s+/).map(function(w){
     if(!w)return w;
-    if(/[؀-ۿ]/.test(w))return urduWordToRoman(w);
-    if(/[ऀ-ॿ]/.test(w))return devaWordToRoman(w);
-    return w;
+    if(/[؀-ۿ]/.test(w))return fixRomanSkeletonWord(urduWordToRoman(w));
+    if(/[ऀ-ॿ]/.test(w))return fixRomanSkeletonWord(devaWordToRoman(w));
+    return fixRomanSkeletonWord(w);
   }).join(" ");
 }
 function fixRomanContext(words){
@@ -7749,7 +7775,7 @@ var ROMAN_COMMON=("zamana zamanay se ye hai hain aur jo koi kuch ek do teen char
 "subhanallah alhamdulillah inshaallah mashallah assalam alaikum shukriya sahab hafiz " +
 "maa baap walidain walid walida behan beta beti shohar biwi bachay bachon dua duaein").split(" ");
 var ROMAN_SET={};ROMAN_COMMON.forEach(function(w){ROMAN_SET[w]=1});
-var ROMAN_FIX={jamaana:"zamana",zamaana:"zamana",jamanay:"zamanay",zamanay:"zamanay",
+var ROMAN_FIX={mhrban:"meharban",nhaiit:"nihayat",szaoar:"sazawar",prordgar:"parwardigar",khda:"khuda",tarif:"tareef",trh:"tarah",rhm:"reham",qiamt:"qayamat",ibadt:"ibadat",hdayt:"hidayat",nmaz:"namaz",akhart:"aakhirat",kafr:"kaafir",azab:"azaab",mnafq:"munafiq",fsad:"fasaad",zmin:"zameen",asman:"aasman",jamaana:"zamana",zamaana:"zamana",jamanay:"zamanay",zamanay:"zamanay",
   seel:"se",hay:"hai",hein:"hain",naheen:"nahi",nahin:"nahi",boht:"bohat",bht:"bohat",
   krna:"karna",kro:"karo",rha:"raha",rhi:"rahi",gya:"gaya",gyi:"gayi",chahye:"chahiye",
   mtlb:"matlab",kyunke:"kyun ke",isliye:"is liye",isliay:"is liye",kliye:"ke liye",
@@ -15898,6 +15924,7 @@ requestAnimationFrame(updateSsScroll);
     return gs;
   }
   function qgenGroups(words){
+    if(typeof fixRomanSkeletonWords==="function")fixRomanSkeletonWords(words); /* v343 katay lafz theek */
     var gs=[],cur=[];
     /* SCENE FIX: pehle har chhota pause/punctuation par naya scene kat
        jata tha — 14s voice ke 30+ scenes, kuch sirf 0.1s. Ab naya scene
@@ -16820,6 +16847,10 @@ requestAnimationFrame(updateSsScroll);
     if(t<=st)return 1;if(t>=e)return 0;
     return 1-sukoonEaseQ((t-st)/win);
   }
+  /* v343 Mix Motion: har line/ayat par animation badle — Sukoon Motion,
+     Slide Up, Sirf fade, Halka Pop bari bari. Random nahi, tarteeb wali. */
+  function acsMixAnim(i){return ["motion","slideup","fade","pop"][((i%4)+4)%4];}
+  window.acsMixAnim=acsMixAnim;
   function drawWordsLine(ctx2,words,y,maxW,fontPx,opts){
     var sFont=opts.scriptFont||"Great Vibes",sWt=opts.scriptWeight||400;
     var wFont=opts.wordFont||"Archivo",wWt=opts.wordWeight||800;
@@ -16835,9 +16866,11 @@ requestAnimationFrame(updateSsScroll);
         var total=0;
         items.forEach(function(it){
           var _uw=it.isScript?urduScriptText(it.w.text,sFont):null;
-          var f=it.isScript?(_uw?"500 "+Math.round(px*2.4)+"px \"Noto Nastaliq Urdu\", serif":sWt+" "+Math.round(px*1.9)+"px \""+sFont+"\", cursive"):wWt+" "+px+"px \""+wFont+"\", sans-serif";
+          var f=it.isScript?(_uw?"500 "+Math.round(px*1.9)+"px \"Noto Nastaliq Urdu\", serif":sWt+" "+Math.round(px*1.9)+"px \""+sFont+"\", cursive"):wWt+" "+px+"px \""+wFont+"\", sans-serif";
           ctx2.font=f;
-          it.f=f;it.txt=(it.isScript?(urduScriptText(it.w.text,sFont)||toTitle(it.w.text)):it.w.text.toUpperCase()).replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");it.wd=ctx2.measureText(it.txt).width;
+          it.f=f;it.txt=(it.isScript?(urduScriptText(it.w.text,sFont)||toTitle(it.w.text)):it.w.text.toUpperCase()).replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");var _mm=ctx2.measureText(it.txt);it.wd=_mm.width;
+          /* v343 Nastaliq ink slot: advance bara, ink chhoti — warna chhote lafz phail jate thay */
+          if(it.isScript&&_uw){var _ink=(_mm.actualBoundingBoxLeft||0)+(_mm.actualBoundingBoxRight||0);if(_ink>0)it.wd=Math.min(it.wd,_ink+px*0.3);}
           total+=it.wd+gap;
         });
         return total-gap;
@@ -16864,7 +16897,7 @@ requestAnimationFrame(updateSsScroll);
         /* v310 SUKOON: har lafz ek hi naram andaaz — fade + halki
            upar slide + halka blur saaf hota hua. Pehle har lafz ki
            alag animation cycle thi (pop/left/slide), aankh thakti thi. */
-        var wAnim=Q.capAnim||"slide";
+        var wAnim=opts.anim||Q.capAnim||"slide"; /* v343 Mix */
         if(wAnim==="pop"){
           var sc3=.965+.035*p;
           ctx2.translate(x+it.wd/2,y+(1-p)*6);ctx2.scale(sc3,sc3);ctx2.translate(-(x+it.wd/2),-y);
@@ -16884,7 +16917,8 @@ requestAnimationFrame(updateSsScroll);
         ctx2.shadowColor=opts.scriptColor||"#FFD400";ctx2.shadowBlur=18;ctx2.shadowOffsetY=0;
       }
       ctx2.fillStyle=it.isScript?(opts.scriptColor||"#FFD400"):(opts.color||"#FFFFFF");
-      ctx2.fillText(it.txt||it.w.text.toUpperCase(),x,y);
+      if(it.isScript){ctx2.textAlign="center";ctx2.fillText(it.txt||it.w.text.toUpperCase(),x+it.wd/2,y);ctx2.textAlign="left";}
+      else ctx2.fillText(it.txt||it.w.text.toUpperCase(),x,y);
       ctx2.restore();
       x+=rtl?-lay.gap:(it.wd+lay.gap);
     });
@@ -17323,7 +17357,7 @@ requestAnimationFrame(updateSsScroll);
     var _nextStartAr=_nextChunkAr2?eff[_nextChunkAr2[0]]:0;
     var lineAlphaAr=(forceChunkIdx!=null?(alphaMul==null?1:alphaMul)
       :(chunkIdx===0?1:sukoonEaseQ((t-(eff[chunk[0]]-.02))/.2))*(alphaMul==null?1:alphaMul) /* v338 pehli line shuru se, nayi foran */
-        *(Q.capAnim==="motion"?1:lineFadeOutAlphaQ(t,_nextStartAr,eff[chunk[0]])));
+        *((Q.capAnim==="mix"?acsMixAnim(chunkIdx):Q.capAnim)==="motion"?1:lineFadeOutAlphaQ(t,_nextStartAr,eff[chunk[0]])));
     var cs=chunk[0];
     var line=chunk.map(function(i){return words[i];});
     var px=92*((Q.capSize==null?78:Q.capSize)/78),gap=px*0.14 /* v285 default scale kam + size slider */,items=[];
@@ -17350,11 +17384,13 @@ requestAnimationFrame(updateSsScroll);
     while(px>24&&total>W*0.86){px-=2;gap=px*0.14;total=measure();} /* v289 10 lafz fit */
     var cy=H*((Q.capPos==null?50:Q.capPos)/100)+(driftY||0); /* v285 position slider */
     /* v311 Slide Up Arabic: line neeche se naram upar (V2, rang/size waisa) */
-    if(forceChunkIdx==null&&Q.capAnim==="slideup")cy+=(1-sukoonEaseQ((t-(eff[chunk[0]]-.35))/.65))*46;
+    var _animAr=Q.capAnim==="mix"?acsMixAnim(chunkIdx):Q.capAnim; /* v343 Mix Arabic */
+    if(forceChunkIdx==null&&_animAr==="slideup")cy+=(1-sukoonEaseQ((t-(eff[chunk[0]]-.35))/.65))*46;
+    if(forceChunkIdx==null&&_animAr==="pop"){var _pp=sukoonEaseQ((t-(eff[chunk[0]]-.3))/.45);cy+=(1-_pp)*10;}
     /* v330 Arabic Sukoon Motion: poori line centre se 94%->100%,
        fade in/out line par; har lafz barabar size, highlight sirf rang */
     var _moAr=null;
-    if(forceChunkIdx==null&&Q.capAnim==="motion"){
+    if(forceChunkIdx==null&&_animAr==="motion"){
       var _chunkEndAr=words[chunk[chunk.length-1]].end;
       var _lineEndAr=_nextStartAr?Math.min(_chunkEndAr+.42,_nextStartAr-.02):_chunkEndAr+.42;
       _moAr=sukoonMotionQ(t,eff[chunk[0]]-(chunkIdx>0?.02:.15),Math.max(_lineEndAr,eff[chunk[0]]+.2));
@@ -17517,9 +17553,10 @@ requestAnimationFrame(updateSsScroll);
       var cy=H*((Q.capPos==null?54:Q.capPos)/100)+(driftY||0);
       /* v330 Roman Sukoon Motion: poora caption block centre se
          94%->100%, fade in/out line par; layers ek saath, overlap nahi */
+      var _animQ=Q.capAnim==="mix"?acsMixAnim(gi2):Q.capAnim; /* v343 Mix */
       var _nextG2=Q.groups[gi2+1];
       var _moEnd=_nextG2?Math.min(g.end+.42,_nextG2.start-.12):g.end+.42;
-      var _moBlk=(!isPrev&&Q.capAnim==="motion")?sukoonMotionQ(t,g.start+(gi2>0?.02:0),Math.max(_moEnd,g.start+.2)):null;
+      var _moBlk=(!isPrev&&_animQ==="motion")?sukoonMotionQ(t,g.start+(gi2>0?.02:0),Math.max(_moEnd,g.start+.2)):null;
       if(_moBlk)alphaMul=(alphaMul==null?1:alphaMul)*_moBlk.alpha;
       else if(!isPrev)alphaMul=(alphaMul==null?1:alphaMul)*lineFadeOutAlphaQ(t,_nextG2?_nextG2.start:0,g.start)*(gi2>0?sukoonEaseQ((t-(g.start-.02))/.2):1);
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs*(_moBlk?_moBlk.scale:1),qcs*(_moBlk?_moBlk.scale:1));ctx2.translate(-W/2,-cy);
@@ -17536,7 +17573,7 @@ requestAnimationFrame(updateSsScroll);
          0.6 alpha par jhatke se aata tha. Ab bolne se 0.18s pehle
          halka ubharta hai, chhota .55s / script .65s / keyword .8s
          mein poora, aankh ko sukoon. */
-      var revP=function(w,kind){var rs=(w._rev!=null?w._rev:w.start);var dur=(kind==="key"?.8:kind==="script"?.65:.55)*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;return sukoonEaseQ((t-(rs-.18))/dur);};
+      var revP=function(w,kind){var rs=(w._rev!=null?w._rev:w.start);var dur=(kind==="key"?.45:kind==="script"?.5:.38)*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;return sukoonEaseQ((t-(rs-.3))/dur);}; /* v343 fade tez, lafz bolte hi saaf safed */
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase().replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");
@@ -17577,24 +17614,24 @@ requestAnimationFrame(updateSsScroll);
         scriptDrop=(sA-sD)/2+(sm.actualBoundingBoxDescent||20);
         scriptRise=(sA-sD)/2+(sm.actualBoundingBoxAscent||60);
       }
-      var topY=layQ2.main?keyTopY-14-scriptDrop:cy-52;
+      var topY=layQ2.main?keyTopY-26-scriptDrop:cy-52; /* v343 overlap khatam */
       var postY=layQ2.main?keyBotY+16:cy+58;
       var blockTop=topY-Math.max(30,scriptRise);
       var blockBottom=nLines?(postY+(nLines-1)*46+20):keyBotY;
       var shift=cy-(blockTop+blockBottom)/2;
       ky+=shift;keyTopY+=shift;keyBotY+=shift;
-      topY=keyTopY-14-scriptDrop;
+      topY=keyTopY-26-scriptDrop;
       postY=keyBotY+16;
       ctx2.save();
       var kp=revP(g.key,"key");
-      ctx2.globalAlpha=0.92*kp*(alphaMul==null?1:alphaMul);
+      ctx2.globalAlpha=(kp<=0?0:0.72+0.28*kp)*(alphaMul==null?1:alphaMul); /* v343 keyword maddham grey nahi */
       /* v119: keyword bhi smooth slide-up + fade (reference video
          ka pehla bara lafz aise hi uth kar aata hai) */
       if(kp<1){
         /* v310: keyword saans ki tarah soft scale + halki slide +
            halka blur saaf — pehle har group alag animation cycle
            (zoom/left/pop) se koodta tha. */
-        var gAnim=Q.capAnim||"slide";
+        var gAnim=_animQ||"slide"; /* v343 Mix */
         if(gAnim!=="fade"&&gAnim!=="motion"){
           var ks2=(gAnim==="pop"?.965+.035*kp:.985+.015*kp);
           ctx2.translate(W/2,ky+(1-kp)*(gAnim==="slideup"?72:gAnim==="pop"?8:14));ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);
@@ -17610,11 +17647,11 @@ requestAnimationFrame(updateSsScroll);
       if(layQ2.main)ctx2.fillText(keyTxt,W/2,ky);
       ctx2.restore();
       /* top line: small words + script (template font + script rang) */
-      if(preDraw.length)drawWordsLine(ctx2,preDraw,topY,W*0.9/qcs,44,{t:t,scriptWord:layQ2.urdu?g.script:null,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true});
+      if(preDraw.length)drawWordsLine(ctx2,preDraw,topY,W*0.9/qcs,44,{t:t,scriptWord:layQ2.urdu?g.script:null,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true,anim:_animQ});
       /* bottom lines: baaqi chhote lafz — har line max 5 lafz */
       if(post.length){
         for(var li=0;li<post.length;li+=5){
-          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true});
+          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true,anim:_animQ});
         }
       }
       ctx2.restore();
@@ -23184,10 +23221,10 @@ window.acsRedeemLoadAdmin=loadAdminRedeem;
     return "";
   }
   function noteText(){
-    if(sel==="none")return "Background nahi laga — sirf <b>captions transparent export</b> honge, kisi bhi video par overlay ke kaam ayenge. Scene/video lagao to wahi background ayega."+sceneWarning();
-    if(sel==="black")return "<b>Black background</b> select hai — export black background ke sath hoga."+sceneWarning();
+    if(sel==="none")return "Transparent — sirf captions export honge (overlay)."+sceneWarning();
+    if(sel==="black")return "<b>Black</b> background select hai."+sceneWarning();
     var it=null;LIB.forEach(function(x){if(x.id===sel)it=x;});
-    return "<b>"+(it?it.name:"Aesthetic")+" background</b> select hai — export isi image ke sath hoga. Apni video/scene lagao to woh jeetegi."+sceneWarning();
+    return "<b>"+(it?it.name:"Aesthetic")+"</b> background select hai."+sceneWarning();
   }
   function paintNotes(){
     var t=noteText();
@@ -23262,11 +23299,18 @@ window.acsRedeemLoadAdmin=loadAdminRedeem;
         +'<img loading="lazy" alt="'+x.name+'" src="'+x.src+'" style="width:100%;height:100%;object-fit:cover;display:block">'
         +'<span style="position:absolute;left:0;right:0;bottom:0;padding:10px 2px 4px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font:700 10px Archivo,sans-serif;text-align:center">'+x.name+'</span></button>';
     });
-    box.innerHTML='<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">'
+    box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
       +'<b style="font-size:14px">Aesthetic Backgrounds</b>'
-      +'<span style="font-size:11px;opacity:.65">side par ghumao</span></div>'
+      +'<button type="button" class="acs-aesbg-toggle" aria-expanded="true" style="min-height:36px;padding:0 14px;border-radius:99px;border:1px solid rgba(242,233,216,.18);background:rgba(255,255,255,.04);color:#f2e9d8;font:700 12px Archivo,sans-serif;cursor:pointer">Band karo</button></div>'
+      +'<div class="acs-aesbg-body">'
       +'<p class="acs-aesbg-note" style="margin:4px 0 8px;font-size:12.5px;opacity:.85;line-height:1.5"></p>'
-      +'<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch">'+tiles+'</div>';
+      +'<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch">'+tiles+'</div></div>';
+    /* v343: section band/kholo, halat yaad rahe */
+    var _tg=box.querySelector(".acs-aesbg-toggle"),_bd=box.querySelector(".acs-aesbg-body");
+    function paintCol(c){_bd.style.display=c?"none":"";_tg.textContent=c?"Kholo":"Band karo";_tg.setAttribute("aria-expanded",c?"false":"true");}
+    var _col=false;try{_col=localStorage.getItem("lafzo_aes_collapsed")==="1";}catch(e){}
+    paintCol(_col);
+    _tg.addEventListener("click",function(){_col=!_col;try{localStorage.setItem("lafzo_aes_collapsed",_col?"1":"0");}catch(e){}paintCol(_col);});
     box.querySelectorAll("[data-aesbg]").forEach(function(b){
       b.addEventListener("click",function(){apply(b.getAttribute("data-aesbg"));});
     });
@@ -23281,15 +23325,18 @@ window.acsRedeemLoadAdmin=loadAdminRedeem;
     anchor.parentNode.insertBefore(d,anchor.nextSibling);
   }
   function mount(){
-    /* preview box ke foran neeche — Quran + Studio dono ka preview yahi hai */
+    /* v343 tarteeb: preview -> play -> caption controls -> background.
+       Background section caption controls (preview-controls) ke baad. */
+    var pc=document.getElementById("quranPanel")||document.querySelector(".stage-wrap .preview-controls"); /* rang ke baad */
     var row=document.querySelector(".stage-wrap .q-stage-row");
-    if(row&&row.parentNode){
+    var anchorEl=pc||row;
+    if(anchorEl&&anchorEl.parentNode){
       var host=document.getElementById("acsAesHost");
       if(!host){
         host=document.createElement("div");host.id="acsAesHost";
         host.style.cssText="margin-top:10px";
-        row.parentNode.insertBefore(host,row.nextSibling);
       }
+      if(host.previousSibling!==anchorEl)anchorEl.parentNode.insertBefore(host,anchorEl.nextSibling);
       build(host);
     }
     exportNote("qgenExportSeg");
@@ -23800,6 +23847,7 @@ setTab("video");
 .ai-pref-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:430px){.ai-pick-rows{grid-template-columns:1fr 1fr!important}}
 </style>
+<!-- v343 Roman Urdu spelling fix (Urdu script short vowels gayab thay: mhrban->meharban, szaoar->sazawar, prordgar->parwardigar; dictionary + skeleton correction saved project par bhi) + chhote lafz tight centre (Nastaliq ink slot) + keyword saaf safed tez fade + Mix Motion animation (har line motion/slideup/fade/pop bari bari, Quran Arabic+Roman+Studio, preview/offline/cloud) -->
 <!-- v342 Black/Transparent preview fix: background select karte hi preview foran waisa dikhe (Black = full black, Transparent = checkerboard nishani, image = wohi image); Quran mirror par Studio demo poster chipakna band (route-aware redraw); apni scene/video lagi ho to note mein saaf warning ke preview/export mein wohi chalegi -->
 <!-- v341 transparent captions export: background select/upload na ho to sirf captions WebM VP9 alpha + awaz overlay ke liye (Quran+Studio, offline MediaRecorder + cloud ffmpeg, kala kabhi chup-chaap nahi) + Aesthetic Backgrounds preview box ke neeche, heading saaf, Transparent/Black/image saaf farq + Sukoon Motion 90%-100% + chat card compact/input sticky/message kata nahi + mode ek hi sach (oopar button = chat line = card = generator) -->
 </body>
