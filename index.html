@@ -6347,6 +6347,14 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
       drawChunkQ(null,_animQ2==="motion"?leQ:leQ*lineFadeOutAlpha(t,_nextStartQ,lsQ),_animQ2==="slideup"?(1-leQ)*46:_animQ2==="pop"?(1-leQ)*10:0);
       return;
     }
+    /* v345: Roman block words-per-line chunk mein — pehle poora scene
+       ek block tha, alfaaz phail jate thay aur tarteeb bigar jati thi */
+    (function(){var _per=Math.max(1,Math.min(10,Math.round(state.wordsPerLine||5)));
+      if(words.length>_per){var _nc=Math.ceil(words.length/_per),_bs=Math.floor(words.length/_nc),_rm=words.length%_nc,_at=0,_chunks=[];
+        for(var _c=0;_c<_nc;_c++){var _sz=_bs+(_c<_rm?1:0);_chunks.push(words.slice(_at,_at+_sz));_at+=_sz;}
+        var _pick=_chunks[_chunks.length-1];
+        for(var _i=0;_i<_chunks.length;_i++){if(t<_chunks[_i][_chunks[_i].length-1].end+0.12||_i===_chunks.length-1){_pick=_chunks[_i];break;}}
+        words=_pick;}})();
     var connectors={jo:1,keh:1,ke:1,aur:1,albatta:1,par:1,mein:1,hai:1,hain:1,to:1,ka:1,
       ki:1,ne:1,se:1,bhi:1,hi:1,or:1,phir:1,jab:1,tab:1,agar:1,magar:1,lekin:1,
       ek:1,is:1,us:1,ye:1,wo:1,liye:1,allah:1};
@@ -6361,40 +6369,29 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     words.forEach(function(w,i){
       var c=cleanQ(w),len=c.length;
       if(len<(isArQ?2:4)||(connectors[c]&&!(tpl.art&&c==="allah"))||verbOnly[c])return;
-      var score=Math.min(len,7)+(len>=6?1:0)-Math.abs(i-5)*.22+(tpl.art&&c==="allah"?4:0);
+      var score=Math.min(len,7)+(len>=6?1:0)-Math.abs(i-(words.length-1)/2)*.22+(tpl.art&&c==="allah"?4:0); /* v345 */
       if(words[i+1]&&verbNext[cleanQ(words[i+1])])score+=2;
       if(score>bestQ){bestQ=score;kiQ=i}
     });
     if(kiQ<0)kiQ=words.length-1;
     /* script lafz: Jo / Keh / Albatta pehle; na mile to koi connecter */
+    /* v345: pre = keyword se pehle, post = baad mein — asal tarteeb,
+       script sirf pre mein se, displacement khatam */
+    var preWords=words.slice(0,kiQ),postWords=words.slice(kiQ+1);
     var scriptWord=null,scriptFirst={jo:1,keh:1,albatta:1};
-    words.forEach(function(w,i){
-      if(!scriptWord&&i!==kiQ&&scriptFirst[cleanQ(w)])scriptWord=w;
+    preWords.forEach(function(w){
+      if(!scriptWord&&scriptFirst[cleanQ(w)])scriptWord=w;
     });
-    if(!scriptWord)words.forEach(function(w,i){
+    if(!scriptWord)preWords.forEach(function(w){
       var c=cleanQ(w);
-      if(!scriptWord&&i!==kiQ&&connectors[c]&&c!=="allah"&&c!=="hai"&&c!=="tha"&&c!=="thi")
+      if(!scriptWord&&connectors[c]&&c!=="allah"&&c!=="hai"&&c!=="tha"&&c!=="thi")
         scriptWord=w;
     });
-    /* v259 Arabic: keyword se pehla lafz sunehra script ban kar oopar */
-    if(isArQ&&!scriptWord)scriptWord=words[kiQ-1]||words.find(function(w,i){return i!==kiQ})||null;
-    var restQ=words.filter(function(w,i){return i!==kiQ});
-    var preCount=restQ.length>=7?4:Math.max(1,Math.ceil(restQ.length/2));
-    var preWords=restQ.slice(0,preCount),postWords=restQ.slice(preCount);
-    /* script lafz hamesha oopar line mein, doosri jagah par (Jo/Keh
-       jaisay) — peeche ho to oopar ka aakhri lafz neeche chala jata hai */
-    if(scriptWord&&preWords.indexOf(scriptWord)<0&&preWords.length){
-      var displaced=preWords[preWords.length-1];
-      preWords=preWords.slice(0,preWords.length-1);
-      preWords.splice(Math.min(1,preWords.length),0,scriptWord);
-      postWords=postWords.filter(function(w){return w!==scriptWord});
-      postWords.unshift(displaced);
-    }
     var paletteQ=tpl.qcyc||QURAN_ACCENTS;
     var accentQ=state.quranCycle?paletteQ[gi%paletteQ.length]:state.accent;
     var qScale=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
     var topPx=W*(tpl.qt||.045)*qScale,postPx=W*(tpl.qb||.036)*qScale;
-    var scriptPxQ=W*(tpl.qs||.175)*qScale,gapTop=W*.024*qScale;
+    var scriptPxQ=W*(tpl.qs||.175)*qScale,gapTop=topPx*.34; /* v345 tight gap */
     function qSmall(w,pxv){return makeItem(w,pxv,tpl.f3||"Archivo",false,
       tpl.w3||800,tpl.art?"#ffffff":"#ffffff",{noKaraoke:true,forceCase:isArQ?null:(tpl.art?"title":"upper"),
       glow:isArQ,glowColor:"rgba(0,0,0,.45)"})}
@@ -6451,7 +6448,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     keyQ=buildKeyQ(keyPxQ);
     while(keyPxQ>24&&keyQ.w>W*.92){keyPxQ-=4;keyQ=buildKeyQ(keyPxQ)}
     function buildPost(pxv){
-      var linesQ=[[]],gapQ=pxv*.38;
+      var linesQ=[[]],gapQ=pxv*.30; /* v345 tight */
       postWords.forEach(function(w){
         var it=qSmall(w,pxv),cur=linesQ[linesQ.length-1];
         if(cur.length&&lineWidth(cur.concat([it]),gapQ)>W*.94)linesQ.push([it]);
@@ -6468,7 +6465,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     /* v62: keyword center user ki marzi se — position slider poori
        azadi se upar-neeche le ja sakta hai (pehle .44-.485 par band tha) */
     var cyQ=state.posY*H+(yOff||0);
-    var cxQ=W*(tpl.qx||.5); /* v303 artistic block center se halka left */
+    var cxQ=W/2; /* v345 full centre, qx offset khatam */
     if(!layQ.main)cyQ=cyQ; /* layers: bara band ho to baaki centre ke aas paas */
     var keyCap=keyPxQ*(tpl.qcap||.72);
     if(preQ.length){
@@ -15903,7 +15900,7 @@ requestAnimationFrame(updateSsScroll);
   /* --- STEP 3: analyze (Whisper word timestamps + breaks + energy) --- */
   var STARTERS={albatta:1,aur:1,lekin:1,magar:1,jab:1,agar:1,phir:1,to:1,kyun:1,isliye:1,ke:1};
   var VERBNEXT={kare:1,karta:1,karti:1,karte:1,rakha:1,banane:1,kaafi:1,hoga:1,hogi:1,hai:1};
-  var CONNECTORS={aur:1,lekin:1,magar:1,jab:1,agar:1,phir:1,to:1,kyun:1,isliye:1,ke:1,ki:1,ka:1,jo:1,keh:1,albatta:1};
+  var CONNECTORS={aur:1,lekin:1,magar:1,jab:1,agar:1,phir:1,to:1,kyun:1,isliye:1,ke:1,ki:1,ka:1,jo:1,keh:1,albatta:1,hi:1,ko:1,se:1,ne:1,bhi:1,par:1,mein:1}; /* v345 cloud jaisa */
   function cleanQ(w){return String(w.text||"").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g,"");}
   function wordEnergy(w){
     var a=Q.audio16,s0=Math.max(0,Math.floor(w.start*16000)),s1=Math.min(a.length,Math.ceil(w.end*16000));
@@ -17550,6 +17547,26 @@ requestAnimationFrame(updateSsScroll);
     }else if(g){
       var drawQCapBlock=function(gg,gi2,alphaMul,driftY,isPrev){
       var g=gg;
+      /* v345: scene ke andar words-per-line chunk — keyword beech mein,
+         pehle wale oopar, baad wale neeche, asal tarteeb. Pehle poora
+         scene (14 lafz) ek block tha: alfaaz phailay, tarteeb bigri. */
+      (function(){var _ws=gg.words||[];var _per=Math.max(1,Math.min(10,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5)));
+        if(_ws.length<=_per)return;
+        var _nc=Math.ceil(_ws.length/_per),_bs=Math.floor(_ws.length/_nc),_rm=_ws.length%_nc,_at=0,_ch=null;
+        for(var _c=0;_c<_nc;_c++){var _sz=_bs+(_c<_rm?1:0);var _part=_ws.slice(_at,_at+_sz);_at+=_sz;
+          if(t<_part[_part.length-1].end+0.12||_c===_nc-1){_ch=_part;break;}}
+        if(!_ch||!_ch.length)return;
+        var _ki=0,_best=-1e9;
+        _ch.forEach(function(w,i){var _len=cleanQ(w).length;
+          var _sc=Math.min(_len,7)+(_len>=6?1:0)-Math.abs(i-(_ch.length-1)/2)*0.22+(w.imp?3:0);
+          if(_ch[i+1]&&VERBNEXT[cleanQ(_ch[i+1])])_sc+=2;
+          if(_sc>_best){_best=_sc;_ki=i;}});
+        var _pre=_ch.slice(0,_ki),_post=_ch.slice(_ki+1),_script=null;
+        _pre.forEach(function(w){if(!_script&&{jo:1,keh:1,albatta:1}[cleanQ(w)])_script=w;});
+        if(!_script)_pre.forEach(function(w){var _cc=cleanQ(w);
+          if(!_script&&CONNECTORS[_cc]&&_cc!=="allah"&&_cc!=="hai"&&_cc!=="tha"&&_cc!=="thi")_script=w;});
+        g={words:_ch,start:_ch[0].start,end:_ch[_ch.length-1].end,key:_ch[_ki],script:_script,pre:_pre,post:_post,scene:gg.scene,color:gg.color};
+      })();
       var qcs=(Q.capSize==null?78:Q.capSize)/100;
       var cy=H*((Q.capPos==null?54:Q.capPos)/100)+(driftY||0);
       /* v330 Roman Sukoon Motion: poora caption block centre se
@@ -23965,6 +23982,7 @@ setTab("video");
   #expOverlay[data-mode="export"] .exp-ring-wrap{animation:none}
 }
 </style>
+<!-- v345 Roman Urdu caption layout: words-per-line chunk, asal tarteeb, full centre tight, cloud estimate asal ink par -->
 <!-- v344 export screen fresh design: card/ring khatam, bara 9:16 video frame + bara % frame ke andar, stage/waqt saaf, tayyar panel khoobsurat; caption/voice screens waisi hi -->
 </body>
 </html>
