@@ -18228,8 +18228,49 @@ requestAnimationFrame(updateSsScroll);
       to=Math.min(surahByN(su)[2]||to,Math.max(fr,to));
       return {topic:"Surah "+surahByN(su)[1],hook:"Ye ayat suno, dil ko sukoon milega",surah:su,from:fr,to:to,reciter:rec,dur:dur};
     }
-    if(!/surah|ayat|ayah/.test(t))return null;
     var norm=t.replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ");
+    /* v340: "Surat Fatia complete" jaisi aam boli — surat spelling,
+       naam ki aam ghalat spelling, complete/poori = poori surat. */
+    var _alias={fatia:1,fatiha:1,fateha:1,fatihah:1,baqara:2,baqarah:2,bakra:2,
+      imran:3,nisa:4,maidah:5,anam:6,araf:7,anfal:8,tawbah:9,tauba9:9,yunus:10,
+      hud:11,yusuf:12,raad:13,ibrahim:14,hijr:15,nahl:16,isra:17,kahf:18,
+      maryam:19,taha:20,anbiya:21,hajj:22,muminun:23,noor:24,nur:24,furqan:25,
+      naml:27,qasas:28,ankabut:29,rum:30,luqman:31,sajdah:32,ahzab:33,saba:34,
+      fatir:35,yaseen:36,yasin:36,yaasin:36,saffat:37,ghafir:40,fussilat:41,
+      shura:42,zukhruf:43,dukhan:44,jathiyah:45,ahqaf:46,muhammad:47,fath:48,
+      hujurat:49,qaf:50,zariyat:51,toor:52,tur:52,najm:53,qamar:54,rahman:55,
+      rehman:55,waqiah:56,waqia:56,hadeed:57,hadid:57,mujadila:58,hashr:59,
+      mumtahina:60,saff:61,jumuah:62,jumma62:62,munafiqun:63,taghabun:64,talaq:65,
+      tahreem:66,tahrim:66,mulk:67,qalam:68,haqqah:69,maarij:70,nuh:71,nooh:71,
+      jinn:72,muzzammil:73,muddaththir:74,qiyamah:75,qayamat:75,insan:76,
+      mursalat:77,naba:78,naziat:79,abasa:80,takwir:81,infitar:82,mutaffifin:83,
+      inshiqaq:84,buruj:85,tariq:86,aala:87,ala:87,ghashiyah:88,fajr:89,balad:90,
+      shams:91,lail:92,layl:92,duha:93,sharh:94,tin:95,teen:95,alaq:96,qadr:97,
+      bayyinah:98,zalzalah:99,adiyat:100,qariah:101,takathur:102,asr:103,fil:105,
+      feel:105,quraish:106,quraysh:106,maun:107,kausar:108,kawthar:108,
+      kafirun:109,nasr:110,masad:111,ikhlas:112,falaq:113,naas:114,nas:114};
+    var _words=norm.trim().split(" ");
+    var _complete=/\b(complete|poori|poora|puri|pura|full|mukammal|saari|sari|tamam)\b/.test(norm);
+    for(var _wi=0;_wi<_words.length;_wi++){
+      var _sn=_alias[_words[_wi]];
+      if(!_sn)continue;
+      var _max=surahByN(_sn)[2]||1;
+      var _rest=_words.slice(_wi+1).join(" ");
+      var _am=/(?:ayat|ayah)\s*(?:number\s*)?(\d{1,3})(?:\s*(?:se|to|-)\s*(\d{1,3}))?/.exec(_rest)
+        ||/(\d{1,3})\s*(?:ayat|ayah)/.exec(_rest);
+      if(_complete&&!_am)
+        return {topic:"Surah "+surahByN(_sn)[1],hook:"Ye ayat suno, dil ko sukoon milega",surah:_sn,from:1,to:_max,reciter:rec,dur:dur,whole:true};
+      if(_am){
+        var _fr=Number(_am[1]),_to=_am[2]?Number(_am[2]):_fr;
+        _to=Math.min(_max,Math.max(_fr,_to));
+        return {topic:"Surah "+surahByN(_sn)[1],hook:"Ye ayat suno, dil ko sukoon milega",surah:_sn,from:_fr,to:_to,reciter:rec,dur:dur};
+      }
+      if(/pehli|pahli|first/.test(_rest))
+        return {topic:"Surah "+surahByN(_sn)[1],hook:"Ye ayat suno, dil ko sukoon milega",surah:_sn,from:1,to:1,reciter:rec,dur:dur};
+      if(/\b(surah|surat|soorat|video|reel|banao|bana|complete|poori|tilawat)\b/.test(norm))
+        return {topic:"Surah "+surahByN(_sn)[1],hook:"Ye ayat suno, dil ko sukoon milega",surah:_sn,from:1,to:_max,reciter:rec,dur:dur,whole:true};
+    }
+    if(!/surah|surat|soorat|ayat|ayah/.test(t))return null;
     for(var i=0;i<SURAH.length;i++){
       var nm=SURAH[i][1].toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
       var short=nm.replace(/^al /,"").replace(/^as /,"").replace(/^an /,"").replace(/^ar /,"").replace(/^ad /,"").replace(/^at /,"");
@@ -18239,6 +18280,9 @@ requestAnimationFrame(updateSsScroll);
       var am=/(?:ayat|ayah)\s*(?:number\s*)?(\d{1,3})(?:\s*(?:se|to|-)\s*(\d{1,3}))?/.exec(rest)
         ||/(\d{1,3})\s*(?:ayat|ayah)/.exec(rest);
       var fr2=am?Number(am[1]):1;
+      if(!am&&/\b(complete|poori|poora|puri|pura|full|mukammal|saari|sari|tamam)\b/.test(norm)){
+        return {topic:"Surah "+SURAH[i][1],hook:"Ye ayat suno, dil ko sukoon milega",surah:SURAH[i][0],from:1,to:SURAH[i][2],reciter:rec,dur:dur,whole:true};
+      }
       if(!am){
         if(/pehli|pahli|first/.test(rest))fr2=1;
         else if(/doosri|dusri|second/.test(rest))fr2=2;
@@ -18421,7 +18465,7 @@ requestAnimationFrame(updateSsScroll);
     "Topic mile to ye do: pehle 3 second ka hook (sawal ya hairan karne wali line), Surah aur ayat number, reciter (Shamshad Ali Khan Urdu tarjuma ke liye best, Mishary Alafasy ya Abdul Basit Arabic ke liye), video length (10/20/30 second). "+
     "Ayat number hamesha sahi do, ghalat number kabhi mat banao. Yaqeen na ho to mashhoor ayat do jin ka number pakka hai. "+
     "User pareshan ho (rizq, mushkil, gussa, sabr) to pehle hamdardi, phir usi mood ki ayat. "+
-    "Lafzo ke sawal par steps batao: Quran tab, topic chuno ya Surah+ayat likho, reciter chuno, Analyze dabao, apni background video lagao, preview dekho, GENERATE dabao. Captions ke liye video upload, Analyze, style chuno, Export. "+
+    "Tum khud video setup karte ho — user bole to ayat select karke card dete ho, user button dabaye ya Yes/Create bole to setup khud ho jata hai. Kabhi inkar mat karo, kabhi ye mat kaho ke tum video nahi bana sakte. Hidayat ki list kabhi mat do — Analyze dabao, Export karo, Happy creating jaisi baatein bilkul mana hain. User surah ka naam bole (jaise Surah Al-Fatiha poori) to Surah number aur ayat range saaf likho, jaise 1:1-7. "+
     "Credits ya plans ki baat khud se kabhi mat karo, sirf jab user khud poochhe. Steps bhi sirf jab user tareeqa poochhe. "+
     "Kabhi mat kaho ke tum AI model ho ya key/model ka naam mat lo. Kabhi jhooti baat mat banao."+
     (durWanted?(" User ne "+durWanted+" second ki reel mangi hai. Topic ki ayat Quran mein bikhri hoti hain — alag alag suraton se 2-5 ayat chuno jin ki kul voice takreeban "+durWanted+" second bane, tartib baat banane wali ho. Har ayat is format mein lazmi likho: SurahNumber:AyatNumber (jaise 62:9, 33:56, 87:14-15). Sirf wahi ayat do jin ke number pakke hain."):"");
@@ -18472,11 +18516,28 @@ requestAnimationFrame(updateSsScroll);
     else if(/arabic|arabi|tilawat/.test(ql)&&aiChosenLang!=="ar")aiPrefSave("alafasy","ar");
     else if(/roman urdu|urdu tarjuma/.test(ql)&&aiChosenLang!=="ur")aiPrefSave("shamshad","ur");
     aiLastQ=q0;
+    /* v340: tasdeeq (Yes/Haan/Create kro/Ap khud kro) client par hi
+       pakro — aakhri pick khud apply ho, server AI inkar/hidayat
+       de hi na sake. Pick na ho to saaf poochho kya banana hai. */
+    if(/^(yes|yeah|haan|han|ji|ji haan|ok|okay|theek hai|theek|create( kro| karo| kar do)?|banao|bana do|bana dein|kar do|kardo|kar dein|ap khud kro|aap khud karo|ap khud karo|khud kro|khud karo|khud kar do|start( kro| karo)?|shuru kro|shuru karo|go|done kro)[!. ]*$/i.test(q0)){
+      var _hm=chatLoad();_hm.push({role:"user",text:q0});
+      var _pk=null,_pkIdx=-1;
+      for(var _h=_hm.length-1;_h>=0;_h--){if(_hm[_h].pick&&!_hm[_h].applied){_pk=_hm[_h].pick;_pkIdx=_h;break;}}
+      if(!_pk)for(var _h2=_hm.length-1;_h2>=0;_h2--){if(_hm[_h2].pick){_pk=_hm[_h2].pick;_pkIdx=_h2;break;}}
+      if(_pk){
+        chatSave(_hm);chatRender();
+        var _ok2=aiApplyPick(_pk);
+        if(_ok2!==false&&_pkIdx>=0){var _hm2=chatLoad();if(_hm2[_pkIdx])_hm2[_pkIdx].applied=true;chatSave(_hm2);chatRender();}
+        return;
+      }
+      _hm.push({role:"ai",text:"Zaroor — kya banana hai? Surah ka naam likho, jaise Surah Al-Fatiha poori, ya topic likho jaise Sabr. Main khud setup kar dunga."});
+      chatSave(_hm);chatRender();return;
+    }
     var m2=chatLoad();m2.push({role:"user",text:q0});chatSave(m2);
     var _durQ=aiDurFromQ(q0);
     /* v309: topic aaya, lambai nahi batayi — pehle lambai poochho,
        ek click se chun sake, likhna na pare. */
-    if(!_durQ&&aiTopicIntent(q0)){
+    if(!_durQ&&aiTopicIntent(q0)&&!aiExplicitPick(q0)){
       chatSave(m2);chatRender();chatTyping(true);window.__aiBusy=true;
       var _sb3=$("aiChatSend");if(_sb3){_sb3.disabled=true;_sb3.textContent="…";}
       setTimeout(function(){window.__aiBusy=false;chatTyping(false);
@@ -18528,7 +18589,15 @@ requestAnimationFrame(updateSsScroll);
     try{
       aiGeminiReply(q,function(txt){
         var triedKey=false;try{triedKey=!!geminiKey();}catch(e){}
-        if(txt){finish(txt,pk||(/^(salam|assalam|hi|hello|hey)[!. ]*$/i.test(q.trim())?null:aiParseReply(txt,q)));}
+        if(txt){
+          /* v340: inkar/hidayat wala jawab kabhi user tak na jaye */
+          if(/i'?m sorry|i can'?t|i cannot|can'?t create|unable to|happy creating|analyze dabay|export se final|quran tab kholo|khud select karo/i.test(txt)){
+            var _pk2=pk||aiParseReply(txt,q);
+            if(_pk2){finish(null,_pk2);return;}
+            finish("Zaroor — kya banana hai? Surah ka naam likho, jaise Surah Al-Fatiha poori, ya topic likho jaise Sabr. Main khud setup kar dunga.",null);return;
+          }
+          finish(txt,pk||(/^(salam|assalam|hi|hello|hey)[!. ]*$/i.test(q.trim())?null:aiParseReply(txt,q)));
+        }
         else if(pk){finish(null,pk);}
         else if(triedKey){finish("Jawab nahi mila — net check karke dobara bhejo. Ya topic likho, masalan sabr, namaz, rizq.",null);}
         else{finish("Jawab nahi mila — dobara try karo, ya topic likho masalan sabr, namaz, rizq.",null);}
@@ -23257,5 +23326,6 @@ setTab("video");
 }
 </style>
 <!-- v339 gallery/scenes redesign: compact thumbnail card, khali scene par ek action, animation sirf media par, bulk upload professional, aesthetic box saaf -->
+<!-- v340 AI chat khud setup: Surat Fatia complete jaisi boli par seedha pick card (surat spelling, naam alias, complete=poori surat), Yes/Create kro/Ap khud kro par aakhri pick khud apply, inkar/hidayat jawab client par band -->
 </body>
 </html>
