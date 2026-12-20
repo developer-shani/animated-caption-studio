@@ -3394,7 +3394,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
             <deep-chat id="lafzoDeepChat" aria-label="Ayat AI chat"></deep-chat>
             <div id="aiChatMsgs"></div>
             <div class="ai-chat-foot">
-              <input type="text" id="aiChatInput" placeholder="Apna topic likho… (jaise: Jumma, sabr, rizq)" aria-label="Apna topic likho">
+              <input type="text" id="aiChatInput" placeholder="Topic likho… (Sabr, Jumma, rizq)" aria-label="Apna topic likho">
               <button type="button" class="ai-send" id="aiChatSend">Bhejo</button>
             </div>
 
@@ -15479,16 +15479,12 @@ requestAnimationFrame(updateSsScroll);
      har lamha pata ho kya ho raha hai. Manual buttons sab rehte hain. */
   var QGEN_FLOW=["Ayat select ho gayi","Voice aa rahi hai","Captions ban rahe hain","Background scenes lag rahe hain","Video ban rahi hai (GENERATE)"];
   function qgenFlowStep(n,msg){
-    var box=$("aiChatMsgs");if(!box)return;
-    var b=document.getElementById("aiFlowProg");
-    if(!b){box.insertAdjacentHTML("beforeend",'<div class="ai-bubble ai" id="aiFlowProg"></div>');b=document.getElementById("aiFlowProg");}
-    var html="<b>Video khud ban rahi hai — bas dekho:</b><br>"+QGEN_FLOW.map(function(t,i){
-      var k=i+1;return (k<n?"✓ ":k===n?"● ":"○ ")+t;
-    }).join("<br>");
-    if(n>QGEN_FLOW.length)html="<b>Ho gaya — video ban gayi, download shuru ho gaya hai.</b><br>Doosri video ke liye Auto dabao ya topic likho.";
-    b.innerHTML=html;box.scrollTop=box.scrollHeight;
-    window.__aiFlowHtml=html;if(typeof window.__dcSync==="function")window.__dcSync();
+    /* v337: progress chat mein atka message nahi — generator status mein */
+    window.__aiFlowHtml="";
+    var old=document.getElementById("aiFlowProg");if(old)old.remove();
     if(msg)setStatus(msg);
+    else if(n>QGEN_FLOW.length)setStatus("<b>Ho gaya — video tayyar hai.</b>");
+    else setStatus("<b>"+esc(QGEN_FLOW[Math.max(0,n-1)]||"")+"…</b>");
   }
   function qgenScenePopup(){
     var old=document.getElementById("qgenScenePop");if(old)old.remove();
@@ -15528,11 +15524,9 @@ requestAnimationFrame(updateSsScroll);
   }
   function qgenFlowFail(msg){
     Q.autoFlow=false;
-    var b=document.getElementById("aiFlowProg");
-    window.__aiFlowHtml="<b>Yahan ruk gaya:</b> "+esc(msg)+"<br>Neeche wale buttons se khud aage barh sakte ho — Voice lao, Analyze karo, phir GENERATE. Koi button gayab nahi hua.";
-    if(typeof window.__dcSync==="function")window.__dcSync();
-    if(b)b.innerHTML="<b>Yahan ruk gaya:</b> "+esc(msg)+"<br>Neeche wale buttons se khud aage barh sakte ho — Voice lao, Analyze karo, phir GENERATE. Koi button gayab nahi hua.";
-    setStatus("<b>"+esc(msg)+"</b>");
+    window.__aiFlowHtml="";
+    var old=document.getElementById("aiFlowProg");if(old)old.remove();
+    setStatus("<b>"+esc(msg)+"</b><br>Neeche wale buttons se khud aage barh sakte ho — Voice lao, Analyze karo, phir GENERATE.");
   }
   $("qgenFetchVoice").addEventListener("click",async function(){
     if(voiceFetching){voiceCancelled=true;if(voiceAbort){try{voiceAbort.abort();}catch(e){}}return;}
@@ -18021,9 +18015,10 @@ requestAnimationFrame(updateSsScroll);
       if(!_whole){
         setStatus("<b>Abdul Rahman Masood ki awaz sirf 10 mukammal suraton mein hai</b> — ye multi-ayat list un par nahi chalegi. Chat mein <b>Zuban / Qari badlo</b> se Sudais ya Alafasy chuno, ya ek poori surah select karo.");
         if(typeof qgenFlowFail==="function")qgenFlowFail("Masood ki awaz is multi-ayat list par available nahi — qari badal kar dobara try karo.");
-        return;
+        return false;
       }
     }
+    if(pk.bg&&typeof window.acsAesBgApply==="function"){try{window.acsAesBgApply(pk.bg);}catch(e){}}
     Q.method="reciter";paintMethod();
     Q.segments=(pk.segments&&pk.segments.length)?pk.segments:null;
     Q.surah=pk.surah;Q.surahName=surahByN(pk.surah)[1];
@@ -18038,7 +18033,15 @@ requestAnimationFrame(updateSsScroll);
     Q.autoFlow=true;
     qgenFlowStep(2,"<b>"+esc(pk.topic)+" select ho gaya ✓</b> Voice aa rahi hai, phir captions aur video khud baneinge…");
     $("qgenFetchVoice").click();
-    var panel=$("aiChatPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
+    /* v337: apply ke baad chat band, seedha preview — purana card khara nahi */
+    var panel=$("aiChatPanel");
+    if(panel){panel.style.display="none";panel.setAttribute("data-open","0");}
+    var _ob=$("qgenAiOpen");if(_ob)_ob.textContent="Auto ayat chuno / topic likho";
+    setTimeout(function(){
+      var stage=document.querySelector(".qgen-stage")||$("qgenPanel");
+      if(stage)stage.scrollIntoView({behavior:"smooth",block:"start"});
+    },150);
+    return true;
   }
   /* --- v58: AI CHAT PANEL — asli chat (bubbles + chips + history) ---
      On-device smart picker (koi server/LLM nahi) — jawab foran milta hai.
@@ -18092,7 +18095,7 @@ requestAnimationFrame(updateSsScroll);
     q=String(q||"").toLowerCase();
     for(var i=0;i<AI_POOLS.length;i++)
       for(var k=0;k<AI_POOLS[i].keys.length;k++)
-        if(q.indexOf(AI_POOLS[i].keys[k])>=0)return AI_POOLS[i];
+        if(aiKeyMatch(q,AI_POOLS[i].keys[k]))return AI_POOLS[i];
     return null;
   }
   function aiSegEst(seg,lang){
@@ -18136,7 +18139,7 @@ requestAnimationFrame(updateSsScroll);
     if(aiPoolFor(q))return true;
     for(var i=0;i<AI_TOPICS.length;i++)
       for(var k=0;k<AI_TOPICS[i].keys.length;k++)
-        if(q.indexOf(AI_TOPICS[i].keys[k])>=0)return true;
+        if(aiKeyMatch(q,AI_TOPICS[i].keys[k]))return true;
     return /(video|reel|ayat|topic)/.test(q)&&/(banao|banani|banana|chahiye|related|par|ke)/.test(q);
   }
   function aiPickFor(q){
@@ -18146,7 +18149,7 @@ requestAnimationFrame(updateSsScroll);
     var secs=dm?Number(dm[1]):aiDur;
     var pk=null;
     if(/random|koi achi|koi acchi|koi si|surprise|koi bhi|auto/.test(q))pk=aiExtendPick(aiRandomPick(),secs);
-    else for(var i=0;i<AI_TOPICS.length;i++){var t=AI_TOPICS[i];for(var k=0;k<t.keys.length;k++){if(q.indexOf(t.keys[k])>=0){pk=aiExtendPick(t,secs);break;}}if(pk)break;}
+    else for(var i=0;i<AI_TOPICS.length;i++){var t=AI_TOPICS[i];for(var k=0;k<t.keys.length;k++){if(aiKeyMatch(q,t.keys[k])){pk=aiExtendPick(t,secs);break;}}if(pk)break;}
     if(pk&&wantAr)pk=Object.assign({},pk,{reciter:/masood|mossad|mosad/.test(q)?"masood":(/sudais/.test(q)?"sudais":(/basit/.test(q)?"basit":"alafasy")),lang:"ar"});
     if(pk&&wantUr)pk=Object.assign({},pk,{reciter:"shamshad",lang:"ur"});
     return pk;
@@ -18182,7 +18185,7 @@ requestAnimationFrame(updateSsScroll);
       var _dm2=/(30|45|60|90)\s*(second|sec)/.exec(q||"");
       var _dur=_dm2?Number(_dm2[1]):aiDur;
       var _est=_refs.reduce(function(t,x){return t+x.est;},0);
-      return {topic:(q||"Quran").replace(/\d+\s*(second|sec).*/i,"").trim().slice(0,40)||"Quran",
+      return {topic:((typeof aiPoolFor==="function"&&aiPoolFor((q||"").toLowerCase()))||{}).topic||"Chuni hui ayat",
         hook:"Ye ayat suno, dil ko sukoon milega",
         surah:_refs[0].surah,from:_refs[0].from,to:_refs[0].to,
         segments:_refs,est:_est,dur:_dur,variant:0,short:_est<_dur*0.7,
@@ -18192,9 +18195,131 @@ requestAnimationFrame(updateSsScroll);
     if(surah<1||surah>114||from<1)return null;
     var maxA=surahByN(surah)[2]||to;to=Math.min(maxA,Math.max(from,to));
     var dm=/(10|20|30|45|60|90)\s*(second|sec)/.exec(q||"");
-    return {topic:(q||"Quran").slice(0,40),hook:"Ye ayat suno, dil ko sukoon milega",surah:surah,from:from,to:to,reciter:(typeof aiChosenReciter!=="undefined"&&aiChosenReciter)?aiChosenReciter:(/masood|mossad|mosad/i.test(q||"")?"masood":(/arabic|arabi|tilawat|sudais|alafasy|basit/i.test(q||"")?(/sudais/i.test(q||"")?"sudais":"alafasy"):"shamshad")),dur:dm?Number(dm[1]):aiDur};
+    return {topic:"Surah "+surahByN(surah)[1],hook:"Ye ayat suno, dil ko sukoon milega",surah:surah,from:from,to:to,reciter:(typeof aiChosenReciter!=="undefined"&&aiChosenReciter)?aiChosenReciter:(/masood|mossad|mosad/i.test(q||"")?"masood":(/arabic|arabi|tilawat|sudais|alafasy|basit/i.test(q||"")?(/sudais/i.test(q||"")?"sudais":"alafasy"):"shamshad")),dur:dm?Number(dm[1]):aiDur};
   }
-  function aiAnswerHtml(pk,q){
+
+  /* v337: topic lafz ki hadd par mile — "dark" ke andar "dar" milne se
+     Khauf select ho jata tha, ye asal glitch tha. */
+  function aiKeyMatch(q,key){
+    q=String(q||"").toLowerCase();key=String(key||"").toLowerCase();
+    if(!key)return false;
+    if(/[^a-z0-9 -]/.test(key))return q.indexOf(key)>=0;
+    var escK=key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    return new RegExp("(^|[^a-z0-9])"+escK+"([^a-z0-9]|$)").test(q);
+  }
+  /* v337: user khud Surah/ayat bole to wahi pehle — topic guess baad mein */
+  function aiExplicitPick(q){
+    var t=String(q||"").toLowerCase();
+    var dm=/(10|20|30|45|60|90)\s*(second|sec)/.exec(t);
+    var dur=dm?Number(dm[1]):(typeof aiDur!=="undefined"?aiDur:45);
+    var rec=(typeof aiChosenReciter!=="undefined"&&aiChosenReciter)?aiChosenReciter:"shamshad";
+    var m=/(\d{1,3})\s*[:：]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?/.exec(t);
+    if(m&&Number(m[1])>=1&&Number(m[1])<=114){
+      var su=Number(m[1]),fr=Number(m[2]),to=m[3]?Number(m[3]):fr;
+      to=Math.min(surahByN(su)[2]||to,Math.max(fr,to));
+      return {topic:"Surah "+surahByN(su)[1],hook:"Ye ayat suno, dil ko sukoon milega",surah:su,from:fr,to:to,reciter:rec,dur:dur};
+    }
+    if(!/surah|ayat|ayah/.test(t))return null;
+    var norm=t.replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ");
+    for(var i=0;i<SURAH.length;i++){
+      var nm=SURAH[i][1].toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+      var short=nm.replace(/^al /,"").replace(/^as /,"").replace(/^an /,"").replace(/^ar /,"").replace(/^ad /,"").replace(/^at /,"");
+      var at=norm.indexOf(nm)>=0?norm.indexOf(nm):(short.length>=3?norm.indexOf(" "+short+" "):-1);
+      if(at<0)continue;
+      var rest=norm.slice(at);
+      var am=/(?:ayat|ayah)\s*(?:number\s*)?(\d{1,3})(?:\s*(?:se|to|-)\s*(\d{1,3}))?/.exec(rest)
+        ||/(\d{1,3})\s*(?:ayat|ayah)/.exec(rest);
+      var fr2=am?Number(am[1]):1;
+      if(!am){
+        if(/pehli|pahli|first/.test(rest))fr2=1;
+        else if(/doosri|dusri|second/.test(rest))fr2=2;
+        else if(/teesri|third/.test(rest))fr2=3;
+        else continue;
+      }
+      var to2=am&&am[2]?Number(am[2]):fr2;
+      to2=Math.min(SURAH[i][2]||to2,Math.max(fr2,to2));
+      return {topic:"Surah "+SURAH[i][1],hook:"Ye ayat suno, dil ko sukoon milega",surah:SURAH[i][0],from:fr2,to:to2,reciter:rec,dur:dur};
+    }
+    return null;
+  }
+  /* v337: AI chat professional — markdown nishan kabhi raw nahi,
+     topic label kata hua jumla nahi, pick card tarteeb se. */
+  function aiRichText(txt){
+    var t=String(txt||"").replace(/\r/g,"");
+    t=t.replace(/```[a-z]*\n?/gi,"").replace(/`([^`]+)`/g,"$1");
+    t=esc(t);
+    t=t.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/__([^_]+)__/g,"<b>$1</b>");
+    t=t.replace(/(^|\n)\s{0,3}#{1,6}\s*/g,"$1");
+    t=t.replace(/(^|\n)\s*[-*•]\s+/g,"$1• ");
+    t=t.replace(/\n{3,}/g,"\n\n");
+    return t.replace(/\n/g,"<br>");
+  }
+  function aiStreamHtml(txt){
+    var words=String(txt||"").replace(/\*\*|__|#{1,6}\s|`/g,"").split(/(\s+)/),n=0;
+    return words.map(function(w){
+      if(!w.trim())return w==="\n"?"<br>":" ";
+      var d=Math.min(850,n*55);n++;
+      return '<span class="ai-word" style="animation-delay:'+d+'ms">'+aiRichText(w)+'</span>';
+    }).join("");
+  }
+  function aiBgForQ(q){
+    var t=String(q||"").toLowerCase();
+    if(/masjid|mosque/.test(t))return "bg3";
+    if(/samandar|sea|ocean/.test(t))return "bg6";
+    if(/kainat|space|stars|sitare/.test(t))return "bg5";
+    if(/jheel|lake/.test(t))return "bg1";
+    if(/khizan|autumn/.test(t))return "bg2";
+    if(/phool|flower/.test(t))return "bg9";
+    if(/pahar|mountain/.test(t))return "bg10";
+    if(/gaon|village/.test(t))return "bg8";
+    if(/darakht|tree|forest/.test(t))return "bg7";
+    if(/black|kala background/.test(t))return "black";
+    if(/dark|aesthetic|raat|night/.test(t))return "bg4";
+    return "";
+  }
+  function aiBgLabel(pk){
+    var names={black:"Black",bg1:"Jheel",bg2:"Khizan",bg3:"Masjid Chand",bg4:"Raat (dark aesthetic)",bg5:"Kainat",bg6:"Samandar",bg7:"Darakht Rasta",bg8:"Gaon Rasta",bg9:"Phool Ghar",bg10:"Pahar Jheel"};
+    if(pk&&pk.bg&&names[pk.bg])return names[pk.bg];
+    var cur="black";try{cur=localStorage.getItem("lafzo_aes_bg")||"black";}catch(e){}
+    return names[cur]||"Black";
+  }
+  function aiDisplayTopic(pk){
+    var t=String((pk&&pk.topic)||"").trim();
+    var bad=!t||t.length>=38||/video banao|tilawat ki video|second ki|background/i.test(t);
+    if(!bad)return t;
+    if(pk&&pk.segments&&pk.segments.length>1)return "Chuni hui ayat";
+    if(pk&&pk.surah)return "Surah "+surahByN(pk.surah)[1];
+    return "Quran ayat";
+  }
+  function aiPickCard(pk,q,state,rows,hook,note){
+    var rec=(RECITERS[pk.reciter]||{});
+    var lang=rec.lang==="ar"?"Arabic Tilawat":"Roman Urdu Tarjuma";
+    var head=state==="applied"?"Video setup ho gaya":(state==="old"?"Purani selection":"Ayat select ho gayi");
+    var html='<div class="ai-pick-card'+(state!=="active"?" is-done":"")+'">'
+      +'<div class="ai-pick-head"><span>'+head+'</span><b>'+esc(aiDisplayTopic(pk))+'</b></div>'
+      +'<div class="ai-pick-rows">'+rows
+      +'<div><span>Qari</span><b>'+esc(rec.name||"")+'</b></div>'
+      +'<div><span>Zuban</span><b>'+lang+'</b></div>'
+      +'<div><span>Background</span><b>'+esc(aiBgLabel(pk))+'</b></div>'
+      +'</div>';
+    if(hook)html+='<p class="ai-pick-hook">'+esc(hook)+'</p>';
+    if(note)html+='<p class="ai-pick-note">'+note+'</p>';
+    if(state==="active"){
+      html+='<button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'" data-pick-id="'+esc(pk.id||"")+'">Is par video banao — sab auto</button>'
+        +'<div class="ai-pick-actions">'
+        +(pk.segments&&pk.segments.length
+          ? '<button type="button" class="ai-multi-again" data-q="'+esc(q||pk.topic)+'" data-dur="'+pk.dur+'" data-variant="'+((pk.variant||0)+1)+'">Ayat badlo</button>'
+            +'<button type="button" class="ai-dur-again" data-q="'+esc(q||pk.topic)+'">Lambai badlo</button>'
+          : '<button type="button" class="ai-again" data-q="'+esc(q||"auto random")+'">Doosri ayat</button>')
+        +'<button type="button" class="ai-again ai-badlo" data-q="'+esc((q||pk.topic)+" "+(pk.dur||45)+" second")+'">Zuban / Qari badlo</button>'
+        +'</div>';
+    }else if(state==="applied"){
+      html+='<p class="ai-pick-done">Generator mein set kar diya hai — preview oopar dekho, pasand aye to GENERATE dabao.</p>';
+    }
+    return html+'</div>';
+  }
+  function aiAnswerHtml(pk,q,state){
+    state=state||"active";
     if(pk.segments&&pk.segments.length){
       var _lang=(RECITERS[pk.reciter]||{}).lang||"ur";
       var _list=pk.segments.map(function(x,i){
@@ -18203,18 +18328,17 @@ requestAnimationFrame(updateSsScroll);
       var _surahCount={};pk.segments.forEach(function(x){_surahCount[x.surah]=1;});
       var _note=pk.short?("<br><b>Saaf baat:</b> is topic par itni ayat nahi mili ke "+pk.dur+" second poora ho — ye qareeb tareen option hai, takreeban "+pk.est+" second. Lambi chahiye to lambai badal kar dekho ya topic aur wazeh likho."):"";
       var _qDur=esc(q||pk.topic);
-      return '<b>✓ '+esc(pk.topic)+' ki ayat jod di hain</b> — '+pk.segments.length+' ayat, '+Object.keys(_surahCount).length+' suraton se, kul takreeban <b>'+pk.est+' second</b> (tum ne '+pk.dur+' second ki reel chuni thi).<br>'
-        +_list+'<br><b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||"")+' · <b>Hook:</b> '+esc(pk.hook)+_note
-        +'<br>Pasand hai to bas <b>ek click</b> — saari ayat ki voice ek ke baad ek lagegi, captions har ayat ke saath aayenge, video khud ban jayegi.'
-        +'<button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">Is par video banao — sab auto</button>'
-        +'<button type="button" class="ai-multi-again" data-q="'+_qDur+'" data-dur="'+pk.dur+'" data-variant="'+((pk.variant||0)+1)+'">Ayat badlo</button>'
-        +'<button type="button" class="ai-dur-again" data-q="'+_qDur+'">Lambai badlo</button>'
-        +'<button type="button" class="ai-again ai-badlo" data-q="'+esc((q||pk.topic)+" "+pk.dur+" second")+'">Zuban / Qari badlo</button>';
+      var _rows='<div><span>Ayat</span><b>'+pk.segments.length+' ayat · '+Object.keys(_surahCount).length+' suratein</b></div>'
+        +'<div><span>Lambai</span><b>takreeban '+pk.est+' second</b></div>'
+        +'<div class="ai-pick-list"><span>Tarteeb</span><b>'+_list+'</b></div>';
+      return aiPickCard(pk,q,state,_rows,pk.hook,_note?_note.replace(/^<br>/,""):"");
     }
     var secs=pk.dur||Math.max(10,(pk.to-pk.from+1)*5);
     var mins=/(\d+)\s*(min|minute)/.exec(q||"");
     var longNote=(mins&&parseInt(mins[1],10)>1)?(" Tum ne "+mins[1]+" minute ki reel mangi — ye pick "+secs+" second ki hai (1 minute se kam). Lambi chahiye to ayat ki range barha lo."):"";
-    return '<b>✓ Ayat select ho gayi hai</b> — topic: <b>'+esc(pk.topic)+'</b><br><b>Hook (pehle 3 second):</b> '+esc(pk.hook)+'<br><b>Surah:</b> '+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+' · <b>Reciter:</b> '+esc((RECITERS[pk.reciter]||{}).name||'')+' · <b>Length:</b> taqreeban '+secs+' second.'+longNote+'<br>Pasand hai to bas <b>ek click</b> — voice, captions, scenes aur video sab khud ban jayega. Pasand nahi to doosri ayat le lo.<br><button type="button" class="ai-apply" data-topic="'+esc(pk.topic)+'">Is par video banao — sab auto</button><button type="button" class="ai-again" data-q="'+esc(q||"auto random")+'">Doosri ayat</button><button type="button" class="ai-again ai-badlo" data-q="'+esc(q||"auto random")+'">Zuban / Qari badlo</button>';
+    var _rows2='<div><span>Surah / Ayat</span><b>'+esc(surahByN(pk.surah)[1])+' '+pk.surah+':'+pk.from+(pk.to>pk.from?'–'+pk.to:'')+'</b></div>'
+      +'<div><span>Lambai</span><b>takreeban '+secs+' second</b></div>';
+    return aiPickCard(pk,q,state,_rows2,pk.hook,longNote?esc(longNote.trim()):"");
   }
   var CHAT_KEY="lafzo_ai_chat_hist";
   /* v308: zuban/qari EK dafa chuno, phir yaad rahe — har video par
@@ -18238,7 +18362,7 @@ requestAnimationFrame(updateSsScroll);
   }
   function aiPaintPref(){
     var el=document.getElementById("aiPrefLine");if(!el)return;
-    el.innerHTML="<span>Zuban / Qari: <b>"+esc(aiPrefLabel())+"</b> — yaad rahega, dobara nahi poochhunga.</span>"
+    el.innerHTML="<span><b>"+esc(aiPrefLabel())+"</b></span>"
       +'<button type="button" id="aiPrefBadlo">Badlo</button>';
     var b=document.getElementById("aiPrefBadlo");
     if(b)b.addEventListener("click",function(){aiAskLang(aiLastQ||"auto random");});
@@ -18249,17 +18373,20 @@ requestAnimationFrame(updateSsScroll);
     var box=$("aiChatMsgs");if(!box)return;
     var hint=document.getElementById("aiKeyHint");
     if(hint){try{hint.hidden=!!(typeof geminiKey==="function"&&geminiKey());}catch(e){hint.hidden=true;}}
-    var msgs=chatLoad(),html="";
-    if(!msgs.length){html+='<div class="ai-bubble ai">Topic likho ya <b>Auto</b> dabao — ayat khud select ho jayegi. Zuban/Qari <b>'+esc(aiPrefLabel())+'</b> yaad hai, dobara nahi poochhunga.</div>';}
-    msgs.forEach(function(m){
-      if(m.role==="user"){html+='<div class="ai-bubble user">'+esc(m.text)+'</div>';}
-      else if(m.ask==="lang"){html+='<div class="ai-bubble ai"><b>Video kis zuban mein banaun?</b><br><button type="button" class="ai-apply ai-lang" data-lang="ar" data-q="'+esc(m.q||"")+'">Arabic Tilawat</button><button type="button" class="ai-apply ai-lang" data-lang="ur" data-q="'+esc(m.q||"")+'">Roman Urdu Tarjuma</button></div>';}
-      else if(m.ask==="dur"){html+='<div class="ai-bubble ai"><b>Kitne second ki reel banani hai?</b><br>Isi hisaab se alag alag suraton se ayat jod kar voice ka andaza utna hi rakhunga.'+[30,45,60,90].map(function(d){return '<button type="button" class="ai-apply ai-durpick" data-dur="'+d+'" data-q="'+esc(m.q||"")+'">'+d+' second</button>';}).join("")+'</div>';}
-      else if(m.ask==="qari"){var qs=m.lang==="ar"?[["sudais","Sudais"],["alafasy","Mishary Alafasy"],["basit","Abdul Basit"],["masood","Abdul Rahman Masood"]]:[["shamshad","Shamshad Ali Khan"],["farhat","Dr Farhat Hashmi"]];html+='<div class="ai-bubble ai"><b>Qari chuno:</b>'+qs.map(function(x){return '<button type="button" class="ai-apply ai-qari" data-reciter="'+x[0]+'" data-lang="'+m.lang+'" data-q="'+esc(m.q||"")+'">'+x[1]+'</button>';}).join("")+'<button type="button" class="ai-again ai-badlo" data-q="'+esc(m.q||"")+'">Zuban badlo</button></div>';}
-      else if(m.pick){html+='<div class="ai-bubble ai">'+(m.text?esc(m.text)+'<br><br>':"")+aiAnswerHtml(m.pick,m.q||"")+'</div>';}
-      else{html+='<div class="ai-bubble ai">'+esc(m.text)+'</div>';}
+    var msgs=chatLoad(),html="";var _nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<180;
+    if(!msgs.length){html+='<div class="ai-bubble ai"><b>Topic likho, ayat main chun dunga.</b><br><span class="ai-ask-sub">Masalan: Sabr, Jumma, rizq — ya Surah aur ayat number likho.</span></div>';}
+    var _lastPick=-1,_lastAsk=-1;
+    msgs.forEach(function(m,i){if(m.pick)_lastPick=i;if(m.ask)_lastAsk=i;});
+    msgs.forEach(function(m,mi){
+      var _askOn=mi===_lastAsk&&mi> _lastPick;
+      if(m.role==="user"){html+='<div class="ai-bubble user'+(mi===msgs.length-1?' ai-new':'')+'">'+esc(m.text)+'</div>';}
+      else if(m.ask==="lang"){html+='<div class="ai-bubble ai"><b>Video kis zuban mein banaun?</b>'+(_askOn?'<div class="ai-ask-grid"><button type="button" class="ai-apply ai-lang" data-lang="ar" data-q="'+esc(m.q||"")+'">Arabic Tilawat</button><button type="button" class="ai-apply ai-lang" data-lang="ur" data-q="'+esc(m.q||"")+'">Roman Urdu Tarjuma</button></div>':'')+'</div>';}
+      else if(m.ask==="dur"){html+='<div class="ai-bubble ai"><b>Kitne second ki reel banani hai?</b><br><span class="ai-ask-sub">Isi hisaab se alag alag suraton se ayat jodunga.</span>'+(_askOn?'<div class="ai-ask-grid ai-ask-dur">'+[30,45,60,90].map(function(d){return '<button type="button" class="ai-apply ai-durpick" data-dur="'+d+'" data-q="'+esc(m.q||"")+'">'+d+' second</button>';}).join("")+'</div>':'')+'</div>';}
+      else if(m.ask==="qari"){var qs=m.lang==="ar"?[["sudais","Sudais"],["alafasy","Mishary Alafasy"],["basit","Abdul Basit"],["masood","Abdul Rahman Masood"]]:[["shamshad","Shamshad Ali Khan"],["farhat","Dr Farhat Hashmi"]];html+='<div class="ai-bubble ai"><b>Qari chuno:</b>'+(_askOn?'<div class="ai-ask-grid">'+qs.map(function(x){return '<button type="button" class="ai-apply ai-qari" data-reciter="'+x[0]+'" data-lang="'+m.lang+'" data-q="'+esc(m.q||"")+'">'+x[1]+'</button>';}).join("")+'</div>':"")+'<button type="button" class="ai-again ai-badlo" data-q="'+esc(m.q||"")+'">Zuban badlo</button></div>';}
+      else if(m.pick){var _st=m.applied?"applied":(mi===_lastPick?"active":"old");html+='<div class="ai-bubble ai ai-has-card'+(mi===msgs.length-1?' ai-new':'')+'">'+aiAnswerHtml(m.pick,m.q||"",_st)+'</div>';}
+      else{var _stream=m.id&&m.id===window.__aiStreamId;html+='<div class="ai-bubble ai'+(mi===msgs.length-1?' ai-new':'')+'">'+(_stream?aiStreamHtml(m.text):aiRichText(m.text))+'</div>';}
     });
-    box.innerHTML=html;box.scrollTop=box.scrollHeight;
+    box.innerHTML=html;if(_nearBottom||!msgs.length||msgs[msgs.length-1].role==="user")box.scrollTop=box.scrollHeight;
     aiPaintPref();
     if(typeof window.__dcSync==="function")window.__dcSync();
   }
@@ -18281,13 +18408,13 @@ requestAnimationFrame(updateSsScroll);
     aiCancelled=false;
     var sys="Tum Lafzo ke AI assistant ho. Lafzo ek caption studio hai jahan user video upload karke animated captions lagata hai, aur Quran tab mein Quran reel banata hai: topic ya Surah+ayat chuno, reciter ki awaz aati hai, captions word-by-word voice ke saath sync hote hain, user apni background video lagata hai, preview dekhta hai, phir GENERATE dabata hai to video export hoti hai. "+
     "Tumhara kaam: user ko sahi ayat/topic chunne mein madad, hook likhna, video viral karne ke mashware, aur Lafzo use karne ka tareeqa samjhana. "+
-    "Jawab hamesha Roman Urdu mein, chhota, seedha, dostana. Salam/Hi par salam ka jawab do aur poochho kis topic par reel banani hai. "+
+    "Jawab hamesha Roman Urdu mein, bohat mukhtasar (zyada se zyada 3-4 chhoti line), seedha aur professional. Markdown bilkul mat likho — **, #, bullet list, heading kabhi nahi, sirf saada text. Salam/Hi par salam ka jawab do aur poochho kis topic par reel banani hai. "+
     "Topic mile to ye do: pehle 3 second ka hook (sawal ya hairan karne wali line), Surah aur ayat number, reciter (Shamshad Ali Khan Urdu tarjuma ke liye best, Mishary Alafasy ya Abdul Basit Arabic ke liye), video length (10/20/30 second). "+
     "Ayat number hamesha sahi do, ghalat number kabhi mat banao. Yaqeen na ho to mashhoor ayat do jin ka number pakka hai. "+
     "User pareshan ho (rizq, mushkil, gussa, sabr) to pehle hamdardi, phir usi mood ki ayat. "+
     "Lafzo ke sawal par steps batao: Quran tab, topic chuno ya Surah+ayat likho, reciter chuno, Analyze dabao, apni background video lagao, preview dekho, GENERATE dabao. Captions ke liye video upload, Analyze, style chuno, Export. "+
-    "Credits: 1 video 5 credits, signup par 25 free. Plans ka poochhe to Earn/Plans page dekhne ko kaho, qeemat khud mat banao. "+
-    "Kabhi mat kaho ke tum AI model ho ya key/model ka naam mat lo. Kabhi jhooti baat mat banao. Jawab 6-8 line se zyada nahi."+
+    "Credits ya plans ki baat khud se kabhi mat karo, sirf jab user khud poochhe. Steps bhi sirf jab user tareeqa poochhe. "+
+    "Kabhi mat kaho ke tum AI model ho ya key/model ka naam mat lo. Kabhi jhooti baat mat banao."+
     (durWanted?(" User ne "+durWanted+" second ki reel mangi hai. Topic ki ayat Quran mein bikhri hoti hain — alag alag suraton se 2-5 ayat chuno jin ki kul voice takreeban "+durWanted+" second bane, tartib baat banane wali ho. Har ayat is format mein lazmi likho: SurahNumber:AyatNumber (jaise 62:9, 33:56, 87:14-15). Sirf wahi ayat do jin ke number pakke hain."):"");
     var hist=chatLoad().slice(-10),contents=[];
     hist.forEach(function(m){
@@ -18321,7 +18448,9 @@ requestAnimationFrame(updateSsScroll);
   var aiChosenReciter=aiPrefLoad().reciter,aiChosenLang=aiPrefLoad().lang,aiLastQ="";
   function aiAskLang(q){var m=chatLoad();m.push({role:"ai",ask:"lang",q:q});chatSave(m);chatRender();}
   function chatSend(text){
-    var q0=(text||"").trim();if(!q0)return;
+    var q0=(text||"").trim();if(!q0||window.__aiBusy)return;
+    window.__aiFlowHtml="";
+    var _inp=$("aiChatInput");if(_inp)_inp.value="";
     if(/^(zuban|qari)?\s*(badlo|change karo|change)$/i.test(q0)){var mm=chatLoad();mm.push({role:"user",text:q0});chatSave(mm);aiAskLang(aiLastQ||"auto random");return;}
     /* topic mein zuban/qari ka naam ho to wahi yaad kar lo, sawal nahi */
     var ql=q0.toLowerCase();
@@ -18339,28 +18468,43 @@ requestAnimationFrame(updateSsScroll);
     /* v309: topic aaya, lambai nahi batayi — pehle lambai poochho,
        ek click se chun sake, likhna na pare. */
     if(!_durQ&&aiTopicIntent(q0)){
-      m2.push({role:"ai",ask:"dur",q:q0});chatSave(m2);chatRender();return;
+      chatSave(m2);chatRender();chatTyping(true);window.__aiBusy=true;
+      var _sb3=$("aiChatSend");if(_sb3){_sb3.disabled=true;_sb3.textContent="…";}
+      setTimeout(function(){window.__aiBusy=false;chatTyping(false);
+        var _sb4=$("aiChatSend");if(_sb4){_sb4.disabled=false;_sb4.textContent="Bhejo";}
+        var _m3=chatLoad();_m3.push({role:"ai",ask:"dur",q:q0});chatSave(_m3);chatRender();},650);
+      return;
     }
     chatSave(m2);chatRender();
     chatSendInner(text,_durQ||0,0);
   }
   function chatSendInner(text,durOverride,variant){
-    var q=(text||"").trim();if(!q)return;
+    var q=(text||"").trim();if(!q||window.__aiBusy)return;
+    window.__aiBusy=true;window.__aiFlowHtml="";window.__aiStreamId="";
+    var _pn=$("aiChatPanel");if(_pn)_pn.classList.add("ai-busy");
+    var _sb=$("aiChatSend");if(_sb){_sb.disabled=true;_sb.textContent="…";}
     chatRender();chatTyping(true);
     var inp=$("aiChatInput");if(inp)inp.value="";
     var _pool=aiPoolFor(q.toLowerCase());
     var _dur=durOverride||aiDurFromQ(q)||(_pool?aiDur:0);
-    var done=false,pk=null;
-    if(_pool&&_dur)pk=aiMultiPick(_pool,q,_dur,variant||0);
-    else pk=aiPickFor(q.toLowerCase());
+    var done=false,_started=Date.now(),pk=aiExplicitPick(q);
+    if(!pk&&_pool&&_dur)pk=aiMultiPick(_pool,q,_dur,variant||0);
+    else if(!pk)pk=aiPickFor(q.toLowerCase());
     if(pk&&aiChosenReciter)pk=Object.assign({},pk,{reciter:aiChosenReciter});
     if(pk&&!/random|auto/.test(q.toLowerCase()))aiMarkUsed(pk);
     function finish(replyText,pick){
-      if(done)return;done=true;
+      if(done)return;
+      var _wait=1100-(Date.now()-_started);
+      if(_wait>0&&!aiCancelled){setTimeout(function(){finish(replyText,pick);},_wait);return;}
+      done=true;
+      window.__aiBusy=false;
+      var _pn2=$("aiChatPanel");if(_pn2)_pn2.classList.remove("ai-busy");
+      var _sb2=$("aiChatSend");if(_sb2){_sb2.disabled=false;_sb2.textContent="Bhejo";}
+      if(pick){pick.id=pick.id||("pk"+Date.now()+Math.floor(Math.random()*9999));var _bg=aiBgForQ(q);if(_bg)pick.bg=_bg;}
       aiCancelFn=null;chatTyping(false);
       var m2=chatLoad();
-      if(pick){var mm={role:"ai",q:q,pick:pick};if(replyText)mm.text=replyText;m2.push(mm);}
-      else if(replyText){m2.push({role:"ai",text:replyText});}
+      var _mid="m"+Date.now();if(pick){var mm={role:"ai",id:_mid,q:q,pick:pick};if(replyText)mm.text=replyText;m2.push(mm);}
+      else if(replyText){window.__aiStreamId=_mid;m2.push({role:"ai",id:_mid,text:replyText});}
       else{m2.push({role:"ai",text:"Is baare mein thora aur batao — kis cheez par reel banani hai? Jaise namaz, sabr, rizq, roza… ya neeche wali chips mein se koi dabao, main foran idea deta hoon."});}
       chatSave(m2);chatRender(); /* v308: qari yaad rahega — reset nahi */
     }
@@ -18370,15 +18514,15 @@ requestAnimationFrame(updateSsScroll);
        kabhi stuck nahi hota (main thread busy ho to bhi). */
     var chatCap=setTimeout(function(){if(!done){aiCancelled=true;if(aiAbort){try{aiAbort.abort();}catch(e){}}finish(null,pk);}},12000);
     var _fin=finish;finish=function(a,b){clearTimeout(chatCap);_fin(a,b);};
-    if(pk&&pk.segments&&_pool){finish(null,pk);return;}
+    if(pk&&(pk.segments&&_pool||aiExplicitPick(q))){finish(null,pk);return;}
     window.__aiDurWanted=_dur||0;
     try{
       aiGeminiReply(q,function(txt){
         var triedKey=false;try{triedKey=!!geminiKey();}catch(e){}
-        if(txt){finish(txt,pk||aiParseReply(txt,q));}
-        else if(pk){finish(triedKey?"AI se jawab nahi mila — ye idea dekho:":null,pk);}
-        else if(triedKey){finish("AI se jawab nahi mila (key ya net check karo). Is baare mein thora aur batao — kis cheez par reel banani hai? Jaise namaz, sabr, rizq, roza… ya neeche wali chips mein se koi dabao, main foran idea deta hoon.",null);}
-        else{finish(window._aiErr?("AI error: "+window._aiErr):null,null);}
+        if(txt){finish(txt,pk||(/^(salam|assalam|hi|hello|hey)[!. ]*$/i.test(q.trim())?null:aiParseReply(txt,q)));}
+        else if(pk){finish(null,pk);}
+        else if(triedKey){finish("Jawab nahi mila — net check karke dobara bhejo. Ya topic likho, masalan sabr, namaz, rizq.",null);}
+        else{finish("Jawab nahi mila — dobara try karo, ya topic likho masalan sabr, namaz, rizq.",null);}
       });
     }catch(e){finish(null,pk);}
   }
@@ -18387,12 +18531,9 @@ requestAnimationFrame(updateSsScroll);
      scroll karo. Bina Gemini key ke bhi chalta hai (on-device topics). */
   /* v313: Deep Chat sirf chat khulne par load ho */
   window.acsLoadDeepChat=function(){
-    if(window.__acsDcLoading)return;window.__acsDcLoading=true;
-    var s=document.createElement("script");s.type="module";
-    s.src="https://cdn.jsdelivr.net/npm/deep-chat@2.5.1/dist/deepChat.bundle.js";
-    s.onerror=function(){var f=document.createElement("script");f.type="module";
-      f.src="https://unpkg.com/deep-chat@2.5.1/dist/deepChat.bundle.js";document.body.appendChild(f);};
-    document.body.appendChild(s);
+    /* v337: Deep Chat ka dohra history system glitch ki jar tha —
+       ab sirf Lafzo ka apna saaf chat UI chalta hai. */
+    var p=$("aiChatPanel");if(p)p.classList.remove("dc-on");
   };
   function openAiChat(){
     if(!window.acsLoggedIn)return;
@@ -18426,7 +18567,7 @@ requestAnimationFrame(updateSsScroll);
   function buildDurChips(){
     var row=$("aiDurChips");if(!row)return;
     row.innerHTML=[30,45,60,90].map(function(d){
-      return '<button type="button" class="ai-chip ai-dur'+(aiDur===d?" on":"")+'" data-dur="'+d+'">'+d+' second ki reel</button>';
+      return '<button type="button" class="ai-chip ai-dur'+(aiDur===d?" on":"")+'" data-dur="'+d+'">'+d+' second</button>';
     }).join("");
   }
   buildDurChips();
@@ -18572,7 +18713,7 @@ requestAnimationFrame(updateSsScroll);
   var aiSend=$("aiChatSend");if(aiSend)aiSend.addEventListener("click",function(){var i=$("aiChatInput");chatSend(i?i.value:"");});
   var aiIn2=$("aiChatInput");if(aiIn2)aiIn2.addEventListener("keydown",function(e){if(e.key==="Enter")chatSend(aiIn2.value);});
   var aiOpen=$("qgenAiOpen");if(aiOpen)aiOpen.addEventListener("click",openAiChat);
-  var aiClr=$("aiChatClear");if(aiClr)aiClr.addEventListener("click",function(){try{lsSet(CHAT_KEY,"[]");}catch(e){}window.__aiFlowHtml="";chatRender();});
+  var aiClr=$("aiChatClear");if(aiClr)aiClr.addEventListener("click",function(){if(aiCancelFn){var _f=aiCancelFn;aiCancelFn=null;_f();}try{lsSet(CHAT_KEY,"[]");}catch(e){}window.__aiFlowHtml="";window.__aiBusy=false;chatTyping(false);chatRender();});
   var aiKeyBtn=$("aiKeyHintBtn");if(aiKeyBtn)aiKeyBtn.addEventListener("click",function(){if(typeof openApiSettings==="function")openApiSettings();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAiChat();});
   var msgsBox=$("aiChatMsgs");
@@ -18597,13 +18738,16 @@ requestAnimationFrame(updateSsScroll);
     var ag=e.target.closest?e.target.closest(".ai-again"):null;
     if(ag){chatSend(ag.getAttribute("data-q")||"auto random");return;}
     var b=e.target.closest?e.target.closest(".ai-apply"):null;
-    if(!b)return;
-    var tp=b.getAttribute("data-topic"),pk=null;
+    if(!b||b.disabled)return;
+    var tp=b.getAttribute("data-topic"),pid=b.getAttribute("data-pick-id"),pk=null,pkIdx=-1;
     var hist=chatLoad();
-    for(var h=hist.length-1;h>=0;h--){if(hist[h].pick&&hist[h].pick.topic===tp){pk=hist[h].pick;break;}}
+    for(var h=hist.length-1;h>=0;h--){if(hist[h].pick&&((pid&&hist[h].pick.id===pid)||(!pid&&hist[h].pick.topic===tp))){pk=hist[h].pick;pkIdx=h;break;}}
     if(!pk)for(var i=0;i<AI_TOPICS.length;i++){if(AI_TOPICS[i].topic===tp){pk=aiExtendPick(AI_TOPICS[i],aiDur);break;}}
     if(!pk)return;
-    closeAiChat();aiApplyPick(pk);
+    b.disabled=true;b.textContent="Setup ho raha hai…";
+    var _ok=aiApplyPick(pk);
+    if(_ok!==false&&pkIdx>=0){hist[pkIdx].applied=true;chatSave(hist);chatRender();}
+    else{b.disabled=false;b.textContent="Is par video banao — sab auto";}
   });
 
 
@@ -18617,6 +18761,8 @@ requestAnimationFrame(updateSsScroll);
      ============================================================ */
   (function(){
     var panel=$("aiChatPanel"),el=document.getElementById("lafzoDeepChat");
+    if(panel)panel.classList.remove("dc-on");
+    return; /* v337: Deep Chat band — ek hi chat, koi dohra message nahi */
     if(!panel||!el)return;
     var ready=false;
     function btnHtml(m){
@@ -22972,5 +23118,83 @@ setTab("video");
 <!-- v330 Sukoon Motion caption animation: poori line 94% se 100% size tak halki halki bari (text aage aata hua), fade in/out 0.42s capped, Quran Arabic+Roman default (purani save choice waisi), Studio option, preview/offline/cloud ek jaisi + Quran cloud payload mein capAnim ab asal mein jata hai -->
 <!-- v334 caption overlay fix: purani line nayi ke sath crossfade khatam, sequential fade (purani agli se 0.22s pehle fade out mukammal, nayi phir fade in, scale 94-100 waisa) Arabic+Roman+Studio preview/offline/cloud + BG Remove (Quran scene ek-ek/saari + Studio background video, undo, auto-save mein bhi hat jaye) + reload Continue/Naya par project wale tab par switch (auth pending ho to bhi) -->
 <!-- v336 caption overlay sequential fade hard gap (purani line agli se 0.12s pehle poori gayab, nayi +0.02s baad aye, Arabic ink-width slot, canvas transform reset) + full black default background (scene na ho to preview/offline/cloud pure black, green gradient khatam) + Aesthetic Backgrounds library live (Black default, 10 curated images, user khud select kare to hi lage, upload scene/video jeetti hai) + BG Remove labels wazeh (Studio/Quran delete buttons) -->
+
+<style id="v337ChatCss">
+/* v337 AI chat professional — Studio Dark, tarteeb, koi fake card nahi */
+#lafzoDeepChat{display:none!important}
+#aiChatPanel.dc-on #aiChatMsgs{display:flex!important}
+#aiChatPanel.dc-on .ai-chat-foot{display:flex!important}
+#aiChatPanel{background:linear-gradient(180deg,#171410,#100e0b)!important;border:1px solid rgba(244,201,106,.28)!important;border-radius:18px!important;overflow:hidden}
+#aiChatPanel .ai-chat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+#aiChatPanel .ai-chat-head b{font-size:16px;letter-spacing:.2px}
+#aiChatPanel .ai-clear{background:transparent;border:1px solid rgba(244,201,106,.35);color:#d8c491;border-radius:99px;min-height:36px;padding:0 14px;font-weight:700;cursor:pointer}
+#aiPrefLine{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 10px;font-size:13px;color:#cbbd97}
+#aiPrefLine span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#aiPrefLine button{background:transparent;border:1px solid rgba(244,201,106,.4);color:#f4c96a;border-radius:99px;min-height:36px;padding:0 14px;font-weight:800;cursor:pointer;flex:none}
+#aiChatMsgs{max-height:min(52vh,460px)!important;padding:6px 14px 14px!important;gap:10px!important;scroll-behavior:smooth}
+.ai-bubble{max-width:92%!important;padding:12px 14px!important;font-size:14.5px!important;line-height:1.55!important;border-radius:16px!important;word-wrap:break-word}
+.ai-bubble.ai{align-self:flex-start;background:#1d1a15!important;color:#f2e9d8!important;border:1px solid rgba(244,201,106,.18)!important;border-bottom-left-radius:5px!important}
+.ai-bubble.user{align-self:flex-end;max-width:85%!important;background:linear-gradient(160deg,#f4c96a,#e2a63d)!important;color:#1a1409!important;border-bottom-right-radius:5px!important;font-weight:600}
+.ai-bubble.ai-has-card{width:100%;max-width:100%!important;padding:0!important;background:transparent!important;border:0!important}
+.ai-pick-card{background:linear-gradient(180deg,#211c14,#171410);border:1px solid rgba(244,201,106,.4);border-radius:16px;padding:14px}
+.ai-pick-card.is-done{opacity:.75;border-color:rgba(244,201,106,.2)}
+.ai-pick-head{display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid rgba(244,201,106,.18)}
+.ai-pick-head span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#c9a44f}
+.ai-pick-head b{font-size:18px;color:#fff6e0}
+.ai-pick-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px 0 4px}
+.ai-pick-rows>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ai-pick-rows span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a99a76}
+.ai-pick-rows b{font-size:14.5px;color:#f2e9d8;overflow-wrap:anywhere}
+.ai-pick-rows .ai-pick-list{grid-column:1/-1}
+.ai-pick-rows .ai-pick-list b{font-weight:600;line-height:1.6}
+.ai-pick-hook{margin:8px 0 0;font-size:13.5px;color:#d8c491;line-height:1.5}
+.ai-pick-note,.ai-pick-done{margin:10px 0 0;font-size:13px;color:#cbbd97;line-height:1.55}
+.ai-pick-card .ai-apply{margin-top:12px}
+.ai-pick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ai-pick-actions button{min-height:46px;border-radius:12px;background:transparent;border:1px solid rgba(244,201,106,.4);color:#f0d492;font-weight:700;font-size:13.5px;cursor:pointer;padding:6px 8px}
+.ai-pick-actions button:last-child:nth-child(odd){grid-column:1/-1}
+.ai-ask-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ai-ask-grid .ai-apply{margin-top:0;min-height:50px;font-size:14px;padding:8px}
+.ai-ask-sub{color:#cbbd97;font-size:13.5px}
+.ai-typing{display:flex;align-items:center;gap:6px}
+.ai-typing i{width:7px;height:7px;border-radius:50%;background:#e2a63d;animation:aiDot 1s infinite}
+.ai-typing i:nth-of-type(2){animation-delay:.15s}.ai-typing i:nth-of-type(3){animation-delay:.3s}
+@keyframes aiDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.ai-cancel{margin-left:auto;background:transparent;border:1px solid rgba(244,201,106,.4);color:#f0d492;border-radius:99px;min-height:36px;padding:0 12px;font-weight:700;cursor:pointer}
+#aiChatPanel .ai-chat-foot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid rgba(244,201,106,.16);background:#0d0b09}
+#aiChatInput{flex:1;min-width:0;min-height:50px;border-radius:14px!important;border:1px solid rgba(244,201,106,.3)!important;background:#171410!important;color:#f2e9d8!important;padding:0 14px!important;font-size:15px}
+#aiChatSend{min-height:50px;border:0;border-radius:14px;background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1409;font-weight:800;padding:0 20px;cursor:pointer}
+#aiChatSend:disabled{opacity:.55;cursor:wait}
+#aiChatPanel .ai-sec-label{padding:12px 16px 2px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a99a76}
+#aiChatPanel .ai-chips{padding:8px 14px 12px!important}
+#aiChatPanel .ai-dur-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#aiChatPanel .ai-dur-row .ai-chip{min-height:44px;border-radius:12px;padding:0 2px;font-size:12.5px;min-width:0;white-space:normal;line-height:1.2}
+#aiChatPanel .ai-topic-row{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#aiChatPanel .ai-topic-row::-webkit-scrollbar{display:none}
+#aiChatChips .ai-chip:first-child{flex:none!important;min-height:44px!important;font-size:14px!important;border-radius:99px!important;padding:0 18px!important}
+@keyframes aiMsgIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes aiWordIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes aiShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes aiPanelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#aiChatPanel{animation:aiPanelIn .45s cubic-bezier(.16,1,.3,1)}
+.ai-bubble.ai-new{animation:aiMsgIn .42s cubic-bezier(.16,1,.3,1) both}
+.ai-word{display:inline-block;animation:aiWordIn .32s cubic-bezier(.16,1,.3,1) both}
+.ai-new .ai-pick-rows>div{animation:aiMsgIn .45s cubic-bezier(.16,1,.3,1) both}
+.ai-new .ai-pick-rows>div:nth-child(2){animation-delay:.05s}
+.ai-new .ai-pick-rows>div:nth-child(3){animation-delay:.1s}
+.ai-new .ai-pick-rows>div:nth-child(4){animation-delay:.15s}
+.ai-new .ai-pick-rows>div:nth-child(5){animation-delay:.2s}
+.ai-new .ai-pick-rows>div:nth-child(6){animation-delay:.25s}
+.ai-typing span{background:linear-gradient(90deg,#cbbd97 35%,#fff3d6 50%,#cbbd97 65%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aiShimmer 1.4s linear infinite;font-weight:700}
+#aiChatPanel.ai-busy .ai-chat-foot{border-top-color:rgba(244,201,106,.65);box-shadow:0 -1px 18px rgba(226,166,61,.14)}
+#aiChatInput{transition:border-color .25s,box-shadow .25s}
+#aiChatInput:focus{outline:none;border-color:#e2a63d!important;box-shadow:0 0 0 3px rgba(226,166,61,.18)}
+#aiChatPanel button{transition:transform .16s cubic-bezier(.16,1,.3,1),filter .16s,background .16s}
+#aiChatPanel button:active{transform:scale(.97)}
+#aiChatPanel button:hover{filter:brightness(1.07)}
+@media(prefers-reduced-motion:reduce){#aiChatPanel,.ai-bubble.ai-new,.ai-word,.ai-new .ai-pick-rows>div,.ai-typing i,.ai-typing span{animation:none!important}#aiChatMsgs{scroll-behavior:auto}}
+@media(max-width:430px){.ai-pick-rows{grid-template-columns:1fr 1fr}.ai-bubble{font-size:14px!important}}
+</style>
+<!-- v337 AI chat professional: ek hi chat UI (Deep Chat dohra system band), purana pick/ask card active nahi rehta, apply par chat band aur preview par scroll, flow message chat mein khara nahi, markdown nishan saaf render, topic label saaf, background dark aesthetic auto, jawab mukhtasar, double-send band -->
 </body>
 </html>
