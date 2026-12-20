@@ -2966,7 +2966,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
   <input class="project-name" id="projectName" value="My Project" aria-label="Project name">
   <div class="spacer"></div>
   <button class="pill" id="topCredits" title="Credits aur earning">◆ <span id="creditCount">0</span> <span id="creditWord">credits</span></button>
-  <button class="add-ref-btn" id="ssAddRef" type="button" aria-expanded="false" title="Color Match — reference image se video ke rang copy karo"><span class="add-ref-label">＋ Add reference</span><span class="grade-state">OFF</span></button>
+  <button class="add-ref-btn" id="ssAddRef" type="button" aria-expanded="false" title="Film Palette — video aur image ke rang"><span class="add-ref-label">Film Palette</span><span class="grade-state">OFF</span></button>
   <button class="top-export-btn" id="topExportBtn" type="button" aria-label="Export par jao">⬆ Export</button>
 </div>
 
@@ -2990,7 +2990,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Film Palette — Image</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/clips" data-lifetime-only data-route="clips"><span class="idx">10</span><span class="lbl2">Viral Clips</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <p class="side-eyebrow">Studio</p>
@@ -3080,7 +3080,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
     <a href="#/guides" data-route="guides"><span class="idx">06</span><span class="lbl2">Guides</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/updates" data-route="updates"><span class="idx">07</span><span class="lbl2">Updates — bug report</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/studio" class="menu-admin" data-owner-only><span class="idx">08</span><span class="lbl2">Admin — management</span><span class="arr" aria-hidden="true">→</span></a>
-    <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Image Edit</span><span class="arr" aria-hidden="true">→</span></a>
+    <a href="#/image-edit" data-owner-only id="menuImageEdit"><span class="idx">09</span><span class="lbl2">Film Palette — Image</span><span class="arr" aria-hidden="true">→</span></a>
     <a href="#/clips" data-lifetime-only data-route="clips"><span class="idx">10</span><span class="lbl2">Viral Clips</span><span class="arr" aria-hidden="true">→</span></a>
   </nav>
   <a class="side-wa" href="https://whatsapp.com/channel/0029Vb1xcagFi8xbMuND7C2K" target="_blank" rel="noopener"><span>WhatsApp channel</span><span aria-hidden="true">↗</span></a>
@@ -4288,7 +4288,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
   <div class="gs-inner">
     <div class="gs-head">
       <button class="gs-reset" id="gradeReset" type="button"><span class="rs-ico" aria-hidden="true">↺</span> Reset</button>
-      <div class="gs-title">Color match</div>
+      <div class="gs-title">Film Palette</div>
       <button class="gs-close" id="gradeClose" type="button" aria-label="Color match band karo">⌄</button>
     </div>
     <div class="gs-ref">
@@ -4317,7 +4317,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
 #gradeFilmPalettes::-webkit-scrollbar{height:6px}
 #gradeFilmPalettes::-webkit-scrollbar-thumb{background:rgba(232,184,92,.4);border-radius:3px}
 </style>
-    <div class="gs-film-h">Film palette — video ke rang</div>
+    <div class="gs-film-h">Film palette chuno</div>
     <div class="gs-film-sel">Laga hua palette: <b id="gradeFilmName">Original</b></div>
     <div id="gradeFilmPalettes" aria-label="Film color palettes"></div>
     <label class="gs-slider"><span>Intensity</span>
@@ -4534,7 +4534,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
         </div>
         <div class="ie-preview"><canvas id="ieCanvas"></canvas></div>
         <div class="ie-sel"><span>Laga hua palette:</span><b id="ieSelName">Original</b><div id="ieStrip"></div></div>
-        <div class="ie-h">Film palette chuno — side par scroll karo</div>
+        <div class="ie-h">Film palette chuno</div>
         <div id="iePalettes"></div>
         <div class="ie-h">Adjustment</div>
         <div id="ieSliders"></div>
@@ -5585,7 +5585,7 @@ function gradePaint(){
   document.querySelectorAll(".grade-state").forEach(function(el){
     el.textContent=gradeActive()?"ON":"OFF"});
   document.querySelectorAll(".add-ref-label").forEach(function(el){
-    el.textContent=g.ref?"✎ Edit reference":"＋ Add reference"});
+    el.textContent="Film Palette"});
   var frameBtn=$("gradeFrameBtn");
   if(frameBtn)frameBtn.disabled=!state.hasVideo;
 }
@@ -22375,6 +22375,171 @@ document.addEventListener("DOMContentLoaded",function(){
   var ss=$("ssAddRef");if(ss)ss.addEventListener("click",function(){setTimeout(sync,60)});
   var rs=$("gradeReset");if(rs)rs.addEventListener("click",function(){setTimeout(sync,60)});
 });
+})();
+</script>
+
+<style id="v329PaletteCss">
+/* v329: ek hi Film Palette button + responsive professional sheet */
+.add-ref-btn{border-color:rgba(232,184,92,.55)!important;background:rgba(232,184,92,.12)!important;color:#f7ead2!important}
+.add-ref-btn .grade-state{color:#f0c66d!important}
+/* phone par bhi ek button ka naam parha jaye — sirf icon nahi */
+@media(max-width:760px){
+  body[data-page="studio"] .toolbar #ssAddRef .add-ref-label{display:inline!important;
+    font-size:11.5px;font-weight:800;white-space:nowrap}
+  body[data-page="studio"] .toolbar #ssAddRef::before{content:"◐";font-size:14px;line-height:1;color:#f0c66d}
+  body[data-page="studio"] .toolbar #ssAddRef{padding:0 9px!important;gap:5px;min-height:40px}
+}
+#gradeSheet{background:linear-gradient(180deg,#1d1d22,#141418);border:1px solid rgba(232,184,92,.28);
+  border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -24px 70px rgba(0,0,0,.65)}
+#gradeSheet .gs-inner{width:100%;max-width:none;padding:10px 16px 20px;box-sizing:border-box}
+#gradeSheet .gs-title{font-size:18px;font-weight:800;letter-spacing:.01em;color:#f7ead2}
+#gradeSheet .gs-close{width:44px;height:44px;border-color:rgba(255,255,255,.28);font-size:17px}
+#gradeSheet .pal-seg{display:flex;gap:4px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.10);padding:4px;border-radius:999px;margin:2px 0 14px;
+  position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+#gradeSheet .pal-seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;
+  color:#b9b4aa;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;letter-spacing:.02em}
+#gradeSheet .pal-seg button.on{background:linear-gradient(135deg,#f0c66d,#d99a2b);color:#211407;
+  box-shadow:0 6px 18px rgba(217,154,43,.35)}
+#gradeSheet .pal-pane[hidden]{display:none!important}
+/* reference row compact — preview stage oopar hi rehta hai */
+#gradeSheet .gs-ref{flex-direction:row;align-items:center;text-align:left;gap:12px;margin-top:0}
+#gradeSheet .gs-thumb{width:64px;height:64px;min-height:64px;border-radius:12px}
+#gradeSheet .gs-hint{text-align:left;font-size:14px;color:#e8e2d4}
+#gradeSheet .gs-hint small{color:#9a958c}
+#gradeSheet .gs-actions{margin-top:12px}
+#gradeSheet .gs-actions .btn{flex:1 1 30%;min-height:46px;font-size:13.5px;border-radius:13px;
+  background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#f2eee4}
+#gradeSheet .gs-actions .btn.primary{background:linear-gradient(135deg,#f0c66d,#d99a2b);
+  border-color:#d99a2b;color:#211407;font-weight:800}
+#gradeSheet .gs-film-h,#gradeSheet .ie-h{margin:16px 0 2px;font-size:11px;font-weight:800;
+  letter-spacing:.14em;text-transform:uppercase;color:#9a958c}
+#gradeSheet .gs-film-sel,#gradeSheet .ie-sel{font-size:13px;margin:2px 0 6px;color:#cfc9ba}
+#gradeSheet .gs-film-sel b,#gradeSheet .ie-sel b{font-size:14px;color:#f0c66d}
+#gradeSheet .ie-sel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#gradeSheet #ieStrip{flex:1 1 120px;height:12px;border-radius:6px;overflow:hidden;display:flex}
+#gradeSheet #ieStrip i{flex:1}
+/* cards: phone 3-column grid, naam parha jaye, koi horizontal scroll nahi */
+#gradeFilmPalettes,#iePalettes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  overflow:visible;padding:4px 0 10px}
+#gradeSheet .ie-card{flex:none;width:auto;min-width:0;border-radius:12px;
+  background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+#gradeSheet .ie-card .ie-name{font-size:11px;padding:6px 7px 7px}
+#gradeSheet .ie-card .ie-strip{height:8px}
+#gradeSheet .ie-card.on{border-color:#e8b85c;box-shadow:0 0 0 1px #e8b85c,0 8px 22px rgba(0,0,0,.45)}
+/* sliders compact, ungli-friendly */
+#gradeSheet .gs-slider{grid-template-columns:84px 1fr 46px;gap:10px;margin-top:2px}
+#gradeSheet .gs-slider span{font-size:13.5px}
+#gradeSheet .gs-slider input[type=range]{height:44px}
+#gradeSheet .gs-slider input[type=range]::-webkit-slider-runnable-track{
+  background:linear-gradient(90deg,#e8b85c var(--fill,80%),#44444e var(--fill,80%))}
+#gradeSheet .gs-slider input[type=range]::-moz-range-progress{background:#e8b85c}
+#gradeSheet .gs-status{font-size:12.5px;color:#a49e90}
+/* image pane */
+#palImagePane .ie-note{margin:0 0 10px;font-size:13px;color:#b9b4aa;line-height:1.5}
+#palImagePane .ie-uploads{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+#palImagePane .ie-uploads .btn{flex:1 1 40%;min-height:46px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:13.5px;border-radius:13px}
+#palImagePane .ie-preview{background:#0a0a0e;border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;overflow:hidden}
+#palImagePane #ieCanvas{max-height:32dvh}
+#palImagePane #ieSliders label{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:13px;min-height:44px}
+#palImagePane #ieSliders label span{flex:0 0 116px;color:#e8e2d4}
+#palImagePane #ieSliders input[type=range]{flex:1;min-width:0;accent-color:#e8b85c;height:44px}
+#palImagePane #ieSliders b{flex:0 0 36px;text-align:right}
+#palImagePane .ie-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#palImagePane .ie-actions .btn{flex:1 1 40%;min-height:50px;border-radius:13px;font-size:14px}
+#palImagePane .ie-actions .btn.primary{background:linear-gradient(135deg,#f0c66d,#d99a2b);
+  border-color:#d99a2b;color:#211407;font-weight:800}
+#palImagePane #ieStatus{font-size:12.5px;color:#a49e90}
+@media(max-width:760px){
+  #gradeSheet{left:8px;right:8px;border-radius:22px 22px 0 0;max-height:64dvh}
+  #gradeSheet .gs-inner{padding:8px 14px 18px}
+}
+@media(max-width:380px){
+  #gradeFilmPalettes,#iePalettes{gap:6px}
+  #gradeSheet .ie-card .ie-name{font-size:10.5px}
+  #gradeSheet .gs-actions .btn{font-size:12.5px}
+}
+/* desktop / tablet: centered wide sheet, zyada columns, khali jagah zaya nahi */
+@media(min-width:768px){
+  #gradeSheet{left:50%;right:auto;transform:translateX(-50%);width:min(1080px,94vw);
+    bottom:22px;border-radius:24px;border-bottom:1px solid rgba(232,184,92,.28);max-height:88dvh}
+  #gradeSheet .gs-inner{padding:14px 24px 24px}
+  #gradeFilmPalettes,#iePalettes{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+  #gradeSheet .ie-card .ie-name{font-size:12px}
+  #palVideoPane{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;align-items:start}
+  #palVideoPane .gs-ref,#palVideoPane .gs-actions,#palVideoPane .gs-film-h,
+  #palVideoPane .gs-film-sel,#palVideoPane #gradeFilmPalettes,#palVideoPane .gs-status{grid-column:1/-1}
+  #palImagePane #ieCanvas{max-height:42dvh}
+  #palImagePane #ieSliders{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}
+}
+</style>
+<script>
+/* v329: Image + Video palette EK hi sheet mein.
+   Video pane = maujooda Color Match gradeSheet content (reference upload
+   samet). Image pane = Image Edit ka content usi sheet mein move —
+   functionality wahi, alag modal khatam. Image tab sirf owner ko. */
+(function(){
+function $(id){return document.getElementById(id)}
+var sheet=$("gradeSheet");if(!sheet)return;
+var inner=sheet.querySelector(".gs-inner");if(!inner)return;
+var head=inner.querySelector(".gs-head");
+var title=inner.querySelector(".gs-title");if(title)title.textContent="Film Palette";
+sheet.setAttribute("aria-label","Film Palette — video aur image ke rang");
+var closeBtn=$("gradeClose");if(closeBtn){closeBtn.textContent="✕";
+  closeBtn.setAttribute("aria-label","Film Palette band karo")}
+/* segmented switch */
+var seg=document.createElement("div");seg.className="pal-seg";seg.setAttribute("role","tablist");
+seg.setAttribute("aria-label","Video ya Image palette");
+seg.innerHTML='<button type="button" role="tab" data-pal-tab="video">Video</button>'+
+  '<button type="button" role="tab" data-pal-tab="image" data-owner-only>Image</button>';
+/* video pane: head ke baad ka saara maujooda content */
+var videoPane=document.createElement("div");videoPane.className="pal-pane";videoPane.id="palVideoPane";
+var nodes=[];var n=head?head.nextSibling:inner.firstChild;
+while(n){var nx=n.nextSibling;nodes.push(n);n=nx}
+nodes.forEach(function(x){videoPane.appendChild(x)});
+/* image pane: Image Edit modal ka content yahan move */
+var imagePane=document.createElement("div");imagePane.className="pal-pane";imagePane.id="palImagePane";
+imagePane.hidden=true;
+var ie=$("ieModal");
+if(ie){var body=ie.querySelector(".sheet-body");
+  if(body){while(body.firstChild)imagePane.appendChild(body.firstChild)}
+  ie.classList.remove("open");ie.style.display="none";ie.setAttribute("aria-hidden","true");}
+inner.appendChild(seg);inner.appendChild(videoPane);inner.appendChild(imagePane);
+function isOwner(){return !!(window.acsIsOwner||document.body.classList.contains("is-owner"))}
+function setTab(tab){
+  if(tab==="image"&&!isOwner())tab="video";
+  sheet.setAttribute("data-pal-tab",tab);
+  videoPane.hidden=tab!=="video";imagePane.hidden=tab!=="image";
+  seg.querySelectorAll("button").forEach(function(b){
+    var on=b.getAttribute("data-pal-tab")===tab;
+    b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
+  var rs=$("gradeReset");if(rs)rs.style.visibility=tab==="image"?"hidden":"";
+  sheet.scrollTop=0;
+}
+window.acsPaletteTab=setTab;
+window.acsOpenPalette=function(tab){
+  setTab(tab||"video");
+  if(sheet.hidden&&typeof gradeOpenSheet==="function")gradeOpenSheet();
+  else if(sheet.hidden){sheet.hidden=false;document.body.classList.add("cm-open")}
+  setTab(tab||"video");
+};
+seg.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button[data-pal-tab]"):null;
+  if(b)setTab(b.getAttribute("data-pal-tab"))});
+/* toolbar ke ek button se hamesha Video tab khule (Studio/Quran surface) */
+var ss=$("ssAddRef");
+if(ss)ss.addEventListener("click",function(){if(!sheet.hidden)setTab("video")});
+/* menu / purana Image Edit route bhi isi sheet ke Image tab par jaye */
+document.addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest('a[href="#/image-edit"]'):null;
+  if(a){e.preventDefault();e.stopPropagation();window.acsOpenPalette("image")}
+},true);
+function hashCheck(){if(location.hash==="#/image-edit")
+  setTimeout(function(){window.acsOpenPalette("image")},750)}
+window.addEventListener("hashchange",hashCheck);hashCheck();
+setTab("video");
 })();
 </script>
 </body>
