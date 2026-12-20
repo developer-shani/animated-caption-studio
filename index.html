@@ -3488,15 +3488,15 @@ body[data-route="quran"] #qgenLayers{display:flex}
             <div id="qgenAnalysis"></div>
           </div>
           <div class="qgen-step">
-            <b>4 · Background videos do</b><p class="qgen-hint" style="margin:4px 0 8px">Scene na do to background <b>full black</b> rahega. Lagi hui video hatani ho to scene par <b>BG delete karo</b> dabao.</p>
+            <b>4 · Background scenes</b><p class="qgen-hint" style="margin:4px 0 10px">Scene na do to background <b>full black</b> rahega.</p>
             <p id="qgenSceneNeed"></p>
-            <label class="qgen-filebtn qgen-bulk-big">Background videos upload karo<input type="file" id="qgenBulkScenes" accept="image/*,video/*" multiple hidden></label>
+            <label class="qgen-filebtn qgen-bulk-big"><span class="qgen-bulk-plus">+</span><span class="qgen-bulk-txt"><b>Gallery se scenes lagao</b><small>Ek saath kai chuno — tarteeb se Scene 1, 2, 3 mein lag jayenge</small></span><input type="file" id="qgenBulkScenes" accept="image/*,video/*" multiple hidden></label>
             <div id="qgenScenes"></div>
             <div id="qgenSceneStatus" class="qgen-scene-status"></div>
             <div class="qgen-row">
               <button type="button" class="btn" id="qgenRandom">Random scenes</button>
             </div>
-            <span class="qgen-hint">Aik saath kai scenes chuno — pehli wali Scene 1 mein, doosri Scene 2 mein, isi tarteeb se lag jayengi. Number ko pakad kar kheenchna (touch par bhi) ya ◀ ▶ se order badlo. Zyada scenes pool mein reh jayengi.</span>
+            <span class="qgen-hint">Order badalna ho to number pakad kar kheencho, ya scene par ◀ ▶ dabao.</span>
           </div>
           <details class="qgen-step"><summary><b>SFX + BG Nasheed (auto)</b></summary>
             <div id="qgenSfxList"></div><div id="qgenBgList"></div>
@@ -16141,7 +16141,7 @@ requestAnimationFrame(updateSsScroll);
     setTimeout(function(){finish(!!v.videoWidth);},6000);
   }
   function sceneThumb(g,i){
-    if(!g.scene)return "<span class=\"qgen-slot-empty\">Scene "+(i+1)+" khali — gallery se bhejo"+"</span>";
+    if(!g.scene)return "<span class=\"qgen-slot-empty\"><i>+</i><small>Khali</small></span>";
     if(g.scene.kind==="img")return "<img src=\""+esc(g.scene.url)+"\" alt=\"\">";
     queueScenePoster(g.scene);
     var dur="";
@@ -16197,13 +16197,19 @@ requestAnimationFrame(updateSsScroll);
     Q.groups.forEach(function(g,i){
       var d=document.createElement("div");
       d.className="qgen-scene";d.draggable=true;d.dataset.i=i;
+      d.className="qgen-scene"+(g.scene?" has-media":" is-empty");
       d.innerHTML="<span class=\"qgen-num\" title=\"Pakad kar kheenchna — order badlo\">"+(i+1)+"</span><div class=\"qgen-scene-thumb\">"+sceneThumb(g,i)+"</div>"+
-        "<div class=\"qgen-scene-meta\"><b>Scene "+(i+1)+"</b><span>"+fmtT(g.start)+" – "+fmtT(g.end)+" · "+esc(g.key?g.key.text:"")+"</span>"+
-        (g.scene&&g.scene.name?"<span class=\"qgen-scene-name\">"+esc(g.scene.name)+"</span>":"")+
-        "<label class=\"qgen-filebtn\">Gallery se scene bhejo<input type=\"file\" accept=\"image/*,video/*\" hidden></label>"+
-        (g.scene?"<button type=\"button\" class=\"qgen-bg-remove\" data-bgremove=\""+i+"\">BG delete karo</button>":"")+
-        "<span class=\"qgen-moves\"><button type=\"button\" data-mv=\"-1\" title=\"Pehle\">◀</button><button type=\"button\" data-mv=\"1\" title=\"Baad mein\">▶</button></span>"+
-        "<div class=\"qgen-anim\"><span>Animation:</span>"+["none","fade","slide","zoom"].map(function(a){var lbl=a==="none"?"None":a==="fade"?"Fade In":a==="slide"?"Slide":"Zoom";var on=g.scene&&((g.scene.anim||"fade")===a);return "<button type=\"button\" data-anim=\""+a+"\" class=\""+(on?"on":"")+"\""+(g.scene?"":" disabled")+">"+lbl+"</button>";}).join("")+"</div></div>";
+        "<div class=\"qgen-scene-meta\"><div class=\"qgen-scene-top\"><b>Scene "+(i+1)+"</b><span class=\"qgen-time-chip\">"+fmtT(g.start)+" – "+fmtT(g.end)+"</span>"+(g.key&&g.key.text?"<span class=\"qgen-key-word\">"+esc(g.key.text)+"</span>":"")+"</div>"+
+        (g.scene?
+          (g.scene.name?"<span class=\"qgen-scene-name\">"+esc(g.scene.name)+"</span>":"")+
+          "<div class=\"qgen-scene-actions\"><label class=\"qgen-filebtn qgen-act\">Badlo<input type=\"file\" accept=\"image/*,video/*\" hidden></label>"+
+          "<button type=\"button\" class=\"qgen-bg-remove\" data-bgremove=\""+i+"\">BG delete karo</button>"+
+          "<span class=\"qgen-moves\"><button type=\"button\" data-mv=\"-1\" title=\"Pehle\" aria-label=\"Scene pehle karo\">◀</button><button type=\"button\" data-mv=\"1\" title=\"Baad mein\" aria-label=\"Scene baad mein karo\">▶</button></span></div>"+
+          "<div class=\"qgen-anim\"><span>Animation</span>"+["none","fade","slide","zoom"].map(function(a){var lbl=a==="none"?"None":a==="fade"?"Fade":"slide"===a?"Slide":"Zoom";var on=(g.scene.anim||"fade")===a;return "<button type=\"button\" data-anim=\""+a+"\" class=\""+(on?"on":"")+"\">"+lbl+"</button>";}).join("")+"</div>"
+        :
+          "<span class=\"qgen-empty-note\">Background khali hai — full black chalega</span>"+
+          "<label class=\"qgen-filebtn qgen-act qgen-act-main\">Gallery se lagao<input type=\"file\" accept=\"image/*,video/*\" hidden></label>"
+        )+"</div>";
       var _bgBtn=d.querySelector("[data-bgremove]");
       if(_bgBtn)_bgBtn.addEventListener("click",function(){window.acsRemoveQScene(i);});
       var inp=d.querySelector("input[type=file]");
@@ -23200,5 +23206,56 @@ setTab("video");
 </style>
 <!-- v337 AI chat professional: ek hi chat UI (Deep Chat dohra system band), purana pick/ask card active nahi rehta, apply par chat band aur preview par scroll, flow message chat mein khara nahi, markdown nishan saaf render, topic label saaf, background dark aesthetic auto, jawab mukhtasar, double-send band -->
 <!-- v338 Arabic captions centre/tight wapas (v336 ink slot cap 20%, advance centre, gap tight, marker line ke sath) + khaali screen khatam (fade gap 0.32s se 0.02s, fade-in 0.2s, pehli line shuru se nazar aye) preview/offline; cloud ASS ink font-file se tha waisa -->
+<style id="v339GalleryCss">
+/* v339 gallery/scenes section — compact professional (CapCut/Canva pattern) */
+.qgen-bulk-big{display:flex!important;width:100%;align-items:center;gap:12px;justify-content:flex-start!important;min-height:60px;padding:10px 14px;background:linear-gradient(165deg,rgba(244,201,106,.10),rgba(255,255,255,.02))!important;color:var(--text)!important;border:1.5px dashed rgba(244,201,106,.55)!important;border-radius:16px;cursor:pointer;box-sizing:border-box;transition:border-color .18s,background .18s,transform .12s}
+.qgen-bulk-big:active{transform:scale(.99)}
+.qgen-bulk-plus{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#f4c96a,#d99a2b);color:#211407;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+.qgen-bulk-txt{display:grid;gap:1px;text-align:left;min-width:0}
+.qgen-bulk-txt b{font-size:15px;color:#f7ead2}
+.qgen-bulk-txt small{font-size:11.5px;color:var(--muted);font-weight:500;line-height:1.35}
+#qgenScenes{display:grid;gap:8px;margin-top:10px}
+.qgen-bg-toolbar{display:flex;justify-content:flex-end;margin:0}
+.qgen-bg-remove-all{min-height:36px;padding:7px 12px;border-radius:99px;border:1px solid rgba(255,120,120,.4);background:rgba(120,20,20,.18);color:#ffb3b3;font:700 12px Archivo,sans-serif;cursor:pointer}
+.qgen-scene{display:flex;gap:10px;border:1px solid rgba(242,233,216,.10);border-radius:16px;padding:10px;align-items:stretch;background:linear-gradient(165deg,rgba(255,255,255,.035),rgba(255,255,255,.008));position:relative;animation:qgenCardIn .32s cubic-bezier(.16,1,.3,1) both}
+@keyframes qgenCardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.qgen-scene{animation:none}}
+.qgen-num{position:absolute;top:6px;left:6px;z-index:3;width:24px;height:24px;font-size:12.5px;background:rgba(10,9,8,.78);color:#f4c96a;border:1.5px solid rgba(244,201,106,.8);backdrop-filter:blur(4px)}
+.qgen-scene-thumb{width:56px;height:100px;flex:none;border-radius:12px;overflow:hidden;background:#0d0b09;display:flex;align-items:center;justify-content:center;position:relative;border:1px solid rgba(242,233,216,.08)}
+.qgen-scene.is-empty .qgen-scene-thumb{border:1.5px dashed rgba(244,201,106,.35);background:rgba(244,201,106,.04)}
+.qgen-slot-empty{display:grid;justify-items:center;gap:2px;color:var(--muted);padding:4px;text-align:center}
+.qgen-slot-empty i{font-style:normal;font-size:22px;line-height:1;color:#f4c96a;font-weight:700}
+.qgen-slot-empty small{font-size:10px;font-weight:700;letter-spacing:.04em}
+.qgen-scene-meta{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;justify-content:center}
+.qgen-scene-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.qgen-scene-top b{font-size:14px;color:#f7ead2}
+.qgen-time-chip{font-size:11px;font-weight:700;color:#f0c66d;background:rgba(244,201,106,.10);border:1px solid rgba(244,201,106,.22);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.qgen-key-word{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.qgen-scene-name{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.qgen-empty-note{font-size:12px;color:var(--muted)}
+.qgen-scene-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qgen-act{min-height:38px!important;padding:0 14px!important;border-radius:99px!important;font-size:13px;width:auto!important;justify-content:center}
+.qgen-act-main{align-self:flex-start;background:rgba(226,166,61,.16)!important}
+.qgen-bg-remove{margin-top:0;min-height:38px;padding:0 13px;border-radius:99px;border:1px solid rgba(255,120,120,.45);background:rgba(120,20,20,.20);color:#ffb3b3;font:700 12.5px Archivo,sans-serif;cursor:pointer}
+.qgen-moves{display:flex;gap:5px;margin-left:auto}
+#qgenSceneStatus{font-size:11.5px;line-height:1.6;opacity:.85}
+.qgen-moves button{width:38px;height:38px;border:1px solid rgba(242,233,216,.16);background:rgba(255,255,255,.04);color:var(--text);border-radius:50%;cursor:pointer;font-size:12px}
+.qgen-anim{display:flex;gap:4px;align-items:center;background:rgba(0,0,0,.28);border:1px solid rgba(242,233,216,.09);padding:3px;border-radius:99px;align-self:flex-start;max-width:100%}
+.qgen-anim span{color:var(--muted);font-size:11px;font-weight:700;padding:0 6px 0 8px}
+.qgen-anim button{min-height:30px;padding:0 11px;border:0;background:transparent;color:#b9b4aa;border-radius:99px;font:700 12px Archivo,sans-serif;cursor:pointer;transition:background .16s,color .16s}
+.qgen-anim button.on{background:linear-gradient(160deg,#f4c96a,#d99a2b);color:#211407}
+.acs-aesbg{margin-top:14px!important;border:1px solid rgba(242,233,216,.10);border-radius:16px;padding:12px;background:linear-gradient(165deg,rgba(255,255,255,.03),rgba(255,255,255,.008))}
+.acs-aesbg [data-aesbg]{transition:transform .14s,box-shadow .14s}
+.acs-aesbg [data-aesbg]:active{transform:scale(.96)}
+@media(max-width:600px){
+  .qgen-scene{flex-wrap:nowrap!important;padding:9px}
+  .qgen-scene-thumb{width:52px;height:92px}
+  .qgen-key-word{max-width:76px}
+  .qgen-anim span{display:none}
+  .qgen-anim button{padding:0 9px}
+  .qgen-moves button{width:36px;height:36px}
+}
+</style>
+<!-- v339 gallery/scenes redesign: compact thumbnail card, khali scene par ek action, animation sirf media par, bulk upload professional, aesthetic box saaf -->
 </body>
 </html>
