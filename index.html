@@ -5893,6 +5893,25 @@ function lineWidth(items,gap){
 var captionAlphaMul=1;
 var captionMotionScale=1,captionMotionAlpha=1,captionGroupIdx=0; /* v343 Mix */
 function acsMixAnimS(i){return ["motion","slideup","fade","pop"][((i%4)+4)%4];}
+/* v350 Roman Urdu MAZA wapas: har lafz apni bari par alag simt se aata
+   hai — kabhi left se, kabhi right se, kabhi neeche se, kabhi halka
+   pop. v310 mein ye variety khatam karke sab ko ek pheeka fade kar
+   diya gaya tha, user ko maza ana band ho gaya. Professional rakha:
+   harkat 0.4s mein smootherstep se apni jagah par rukti hai, line
+   centre tight rehti hai, overlap nahi. mode: motion/mix/slide =
+   directional, slideup = neeche se, pop = scale, fade = sirf fade. */
+function acsWordDir(i,kind,mode){
+  if(mode==="fade")return{dx:0,dy:0,sc:1};
+  var amp=mode==="slide"?0.65:mode==="mix"?1.2:1;
+  if(kind==="key")return{dx:(i%2?34:-34)*amp,dy:26*amp,sc:0.88};
+  if(mode==="pop")return{dx:0,dy:14,sc:kind==="script"?0.82:0.86};
+  if(mode==="slideup")return{dx:0,dy:kind==="script"?56:42,sc:0.96};
+  var cyc=[[-54,10],[54,10],[0,38],[-42,24],[42,24]];
+  var d=cyc[((i%5)+5)%5];
+  if(kind==="script")return{dx:d[0]*1.15*amp,dy:(d[1]+8)*amp,sc:0.90};
+  return{dx:d[0]*amp,dy:d[1]*amp,sc:0.92};
+}
+window.acsWordDir=acsWordDir;
 function sukoonEase(p){p=clamp(p,0,1);return p*p*p*(p*(p*6-15)+10);}
 /* v330 Sukoon Motion: poori line 94% se 100% size tak halki halki
    bari hoti hai (text aage ki taraf aata hua lage), shuru mein
@@ -6096,7 +6115,7 @@ function placeLine(items,cx,y,gap,t,appear,wave){
     /* pop/bounce scale itna hi ke lafz apni jagah + aadhe gap se bahar na jaye */
     var room=items.length>1?(it.w+gap*.85)/it.w:(cv.width*.94)/it.w;
     it.scale=Math.min(st.scale,Math.max(1,room));
-    it.dx=clamp(st.dx,-(gap*.4)/Math.max(1,it.px),(gap*.4)/Math.max(1,it.px));
+    it.dx=st.dx; /* v350 directional slide clamp nahi (qAlpha apna dx deta hai) */
     it.dy=st.dy;it.blur=st.blur||0;
     it.isActive=st.isActive;it.isPast=st.isPast;it.p=st.p;
     if(wave&&st.alpha>0){
@@ -6416,20 +6435,20 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     /* v67: word-sync — fade bole gaye waqt par KHATAM ho (dur pehle
        shuru), taake lafz start par poora parhne layak ho; pehle fade
        start ke baad 0.30–0.38s chalti thi, lafz late nazar aata tha. */
-    function qAlpha(it,dur,rise){
-      /* v310 SUKOON (reference videos): lafz bolne se 0.18s pehle
-         halka sa ubharna shuru, smootherstep fade + bohat halki
-         upar slide + halka blur saaf hota hua. Keyword saans ki
-         tarah soft scale (.985 se 1), zor se koodta nahi. */
-      dur=dur*(state.qFadeMul==null?1:state.qFadeMul);
-      var p=dur<0.02?(t>=it.raw.start?1:0):clamp((t-(it.raw.start-.18))/dur,0,1);
+    function qAlpha(it,dur,rise,kind,wi){
+      /* v350 Roman MAZA: har lafz alag simt se aata hai (left/right/
+         neeche/pop), alpha tez taake bolte hi saaf parha jaye.
+         Arabic par haath nahi (isArQ waisa hi). */
+      dur=(kind==="key"?.5:kind==="script"?.48:.42)*(state.qFadeMul==null?1:state.qFadeMul);
+      var p=dur<0.02?(t>=it.raw.start?1:0):clamp((t-(it.raw.start-.16))/dur,0,1);
       var e=sukoonEase(p);
-      it.alpha=e;it.dx=0;it.blur=1-e;
-      if(isArQ){it.scale=1;it.dy=0;it.blur=0;}
-      else if(state.qCapAnim==="fade"||state.qCapAnim==="motion"){it.scale=1;it.dy=0;it.blur=(1-e)*.6;}
-      else if(state.qCapAnim==="pop"){it.scale=.965+.035*e;it.dy=(1-e)*.05;}
-      else if(state.qCapAnim==="slideup"){it.scale=.985+.015*e;it.dy=(1-e)*Math.max(.26,Math.min(.85,40/Math.max(1,it.px)));}
-      else{it.scale=.985+.015*e;it.dy=(1-e)*(rise||.38)*.32;}
+      it.alpha=Math.min(1,e*1.7);it.blur=1-e;
+      if(isArQ){it.alpha=e;it.scale=1;it.dx=0;it.dy=0;it.blur=0;return;}
+      var _m=state.qCapAnim==="mix"?"mix":(state.qCapAnim||"slide");
+      var _d=acsWordDir(wi||0,kind||"small",_m);
+      it.dx=_d.dx*(1-e)/Math.max(1,it.px);
+      it.dy=_d.dy*(1-e)/Math.max(1,it.px);
+      it.scale=_d.sc+(1-_d.sc)*e;
     }
     var layQ=acsQLayers();
     function buildPre(spx){
@@ -6490,8 +6509,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
       var topY=layQ.main?cyQ-keyCap/2-W*(isArQ?.105:.072)*qScale-topPx*.36:cyQ-W*.055*qScale;
       placeLine(isArQ?preQ.slice().reverse():preQ,isArQ?W/2:cxQ,topY,
         isArQ?gapTop*1.7:gapTop,t,true,false);
-      preQ.forEach(function(it){
-        qAlpha(it,it.raw===scriptWord?.65:.55,it.raw===scriptWord?.22:.42);
+      preQ.forEach(function(it,_i){
+        qAlpha(it,.48,.42,it.raw===scriptWord?"script":"small",_i);
         if(it.raw===scriptWord)it.y-=scriptPxQ*.20;
         drawWord(it,t);
       });
@@ -6500,16 +6519,16 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
       if(tpl.art&&layQ.urdu&&scriptWord){
         var _uw=acsUrduWord(scriptWord.text);
         if(_uw){var _ui=makeItem(scriptWord,scriptPxQ*.55,"Noto Nastaliq Urdu",false,500,accentQ,{noKaraoke:true,text:_uw,glow:true,glowColor:"rgba(244,201,106,.55)"});
-          _ui.x=cxQ;_ui.y=topY-scriptPxQ*.62;qAlpha(_ui,.65,.22);drawWord(_ui,t);}
+          _ui.x=cxQ;_ui.y=topY-scriptPxQ*.62;qAlpha(_ui,.48,.22,"script",preWords.indexOf(scriptWord));drawWord(_ui,t);}
       }
     }
     if(layQ.main){placeLine([keyQ],cxQ,cyQ,0,t,true,false);
-    qAlpha(keyQ,.8,.18);keyQ.alpha*=.92;drawWord(keyQ,t);}
+    qAlpha(keyQ,.5,.18,"key",gi);drawWord(keyQ,t);}
     var yPost=layQ.main?cyQ+keyCap/2+W*(isArQ?.070:.038)*qScale:cyQ+W*.045*qScale;
     bpQ.lines.forEach(function(lineQ){
       placeLine(isArQ?lineQ.slice().reverse():lineQ,isArQ?W/2:cxQ,yPost,
         isArQ?bpQ.gap*1.7:bpQ.gap,t,true,false);
-      lineQ.forEach(function(it){qAlpha(it,.55,.42);drawWord(it,t)});
+      lineQ.forEach(function(it,_i){qAlpha(it,.42,.42,"small",kiQ+1+_i);drawWord(it,t)});
       yPost+=postPx*(isArQ?1.95:1.36);
     });
     return;
@@ -16987,30 +17006,21 @@ requestAnimationFrame(updateSsScroll);
     ctx2.textAlign="left";ctx2.textBaseline="middle";
     ctx2.save();
     ctx2.shadowColor="rgba(0,0,0,0.8)";ctx2.shadowBlur=6;ctx2.shadowOffsetY=3;
-    lay.items.forEach(function(it){
+    lay.items.forEach(function(it,_wi){
       if(rtl)x-=it.wd;
       ctx2.save();
       /* v62f: reveal variety — sirf tab jab revealP diya gaya ho (Quran);
          Studio calls revealP nahi dete, wahan sab kuch pehle jaisa. */
       var p=(opts.revealP?opts.revealP(it.w,it.isScript?"script":"small"):null);
-      ctx2.globalAlpha=(p!=null?p:Math.max(0,Math.min(1,opts.alpha(it.w))))*(opts.alphaMul==null?1:opts.alphaMul);
+      /* v350: alpha tez (lafz bolte hi saaf), harkat naram */
+      ctx2.globalAlpha=(p!=null?Math.min(1,p*1.7):Math.max(0,Math.min(1,opts.alpha(it.w))))*(opts.alphaMul==null?1:opts.alphaMul);
       if(p!=null&&p<1){
-        /* v310 SUKOON: har lafz ek hi naram andaaz — fade + halki
-           upar slide + halka blur saaf hota hua. Pehle har lafz ki
-           alag animation cycle thi (pop/left/slide), aankh thakti thi. */
-        var wAnim=opts.anim||Q.capAnim||"slide"; /* v343 Mix */
-        if(wAnim==="pop"){
-          var sc3=.965+.035*p;
-          ctx2.translate(x+it.wd/2,y+(1-p)*6);ctx2.scale(sc3,sc3);ctx2.translate(-(x+it.wd/2),-y);
-        }else if(wAnim==="slideup"){
-          /* v311 Slide Up: lafz neeche se naram upar apni jagah */
-          var sc5=.99+.01*p;
-          ctx2.translate(x+it.wd/2,y+(1-p)*(it.isScript?52:38));ctx2.scale(sc5,sc5);ctx2.translate(-(x+it.wd/2),-y);
-        }else if(wAnim!=="fade"&&wAnim!=="motion"){
-          var sc4=.99+.01*p;
-          ctx2.translate(x+it.wd/2,y+(1-p)*(it.isScript?10:7));ctx2.scale(sc4,sc4);ctx2.translate(-(x+it.wd/2),-y);
-        }
-        try{ctx2.filter="blur("+((1-p)*(it.isScript?2:1.2)).toFixed(2)+"px)";}catch(e){}
+        /* v350: har lafz alag simt se — left/right/neeche/pop bari bari */
+        var wAnim=opts.anim||Q.capAnim||"slide";
+        var _dir=acsWordDir((opts.wordOffset||0)+_wi,it.isScript?"script":"small",wAnim==="mix"?"mix":wAnim);
+        var _q=1-p,_sc=_dir.sc+(1-_dir.sc)*p;
+        ctx2.translate(x+it.wd/2+_dir.dx*_q,y+_dir.dy*_q);ctx2.scale(_sc,_sc);ctx2.translate(-(x+it.wd/2),-y);
+        try{ctx2.filter="blur("+(_q*(it.isScript?2:1.2)).toFixed(2)+"px)";}catch(e){}
       }
       ctx2.font=it.f;
       /* v168: Urdu lafz ka rang wahi jo style box mein hai */
@@ -17696,7 +17706,7 @@ requestAnimationFrame(updateSsScroll);
          0.6 alpha par jhatke se aata tha. Ab bolne se 0.18s pehle
          halka ubharta hai, chhota .55s / script .65s / keyword .8s
          mein poora, aankh ko sukoon. */
-      var revP=function(w,kind){var rs=(w._rev!=null?w._rev:w.start);var dur=(kind==="key"?.45:kind==="script"?.5:.38)*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;return sukoonEaseQ((t-(rs-.3))/dur);}; /* v343 fade tez, lafz bolte hi saaf safed */
+      var revP=function(w,kind){var rs=(w._rev!=null?w._rev:w.start);var dur=(kind==="key"?.5:kind==="script"?.48:.42)*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;return sukoonEaseQ((t-(rs-.16))/dur);}; /* v350 harkat bolne ke baad bhi nazar aye */
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase().replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");
@@ -17737,44 +17747,42 @@ requestAnimationFrame(updateSsScroll);
         scriptDrop=(sA-sD)/2+(sm.actualBoundingBoxDescent||20);
         scriptRise=(sA-sD)/2+(sm.actualBoundingBoxAscent||60);
       }
-      var topY=layQ2.main?keyTopY-26-scriptDrop:cy-52; /* v343 overlap khatam */
+      var topY=layQ2.main?keyTopY-54-Math.max(0,scriptDrop-16):cy-52; /* v350 chhota lafz keyword se chipke nahi */
       var postY=layQ2.main?keyBotY+16:cy+58;
       var blockTop=topY-Math.max(30,scriptRise);
       var blockBottom=nLines?(postY+(nLines-1)*46+20):keyBotY;
       var shift=cy-(blockTop+blockBottom)/2;
       ky+=shift;keyTopY+=shift;keyBotY+=shift;
-      topY=keyTopY-26-scriptDrop;
-      postY=keyBotY+16;
+      topY=keyTopY-54-Math.max(0,scriptDrop-16);
+      postY=keyBotY+34;
       ctx2.save();
       var kp=revP(g.key,"key");
-      ctx2.globalAlpha=(kp<=0?0:0.72+0.28*kp)*(alphaMul==null?1:alphaMul); /* v343 keyword maddham grey nahi */
+      ctx2.globalAlpha=(kp<=0?0:Math.min(1,0.55+0.45*kp))*(alphaMul==null?1:alphaMul); /* v350 keyword saaf */
       /* v119: keyword bhi smooth slide-up + fade (reference video
          ka pehla bara lafz aise hi uth kar aata hai) */
       if(kp<1){
-        /* v310: keyword saans ki tarah soft scale + halki slide +
-           halka blur saaf — pehle har group alag animation cycle
-           (zoom/left/pop) se koodta tha. */
-        var gAnim=_animQ||"slide"; /* v343 Mix */
-        if(gAnim!=="fade"&&gAnim!=="motion"){
-          var ks2=(gAnim==="pop"?.965+.035*kp:.985+.015*kp);
-          ctx2.translate(W/2,ky+(1-kp)*(gAnim==="slideup"?72:gAnim==="pop"?8:14));ctx2.scale(ks2,ks2);ctx2.translate(-W/2,-ky);
-        }
-        try{ctx2.filter="blur("+((1-kp)*3).toFixed(2)+"px)";}catch(e){}
+        /* v350: bara keyword simt se slide + pop scale, glow pulse */
+        var gAnim=_animQ||"slide";
+        var _kd=acsWordDir(gi2,"key",gAnim==="mix"?"mix":gAnim);
+        if(gAnim==="slideup")_kd={dx:0,dy:72,sc:0.94};
+        var _kq=1-kp,_ks=_kd.sc+(1-_kd.sc)*kp;
+        ctx2.translate(W/2+_kd.dx*_kq,ky+_kd.dy*_kq);ctx2.scale(_ks,_ks);ctx2.translate(-W/2,-ky);
+        try{ctx2.filter="blur("+(_kq*2.2).toFixed(2)+"px)";}catch(e){}
       }
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       /* v146: keyword aate hi halki golden glow pulse — proper feel */
-      if(kp>0&&kp<1){ctx2.shadowColor="rgba(244,201,106,"+(0.25*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=24*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;}
+      if(kp>0&&kp<1){ctx2.shadowColor="rgba(244,201,106,"+(0.45*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=34*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;}
       else{ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;}
       ctx2.fillStyle=keyCol;
       if(layQ2.main)ctx2.fillText(keyTxt,W/2,ky);
       ctx2.restore();
       /* top line: small words + script (template font + script rang) */
-      if(preDraw.length)drawWordsLine(ctx2,preDraw,topY,W*0.9/qcs,44,{t:t,scriptWord:layQ2.urdu?g.script:null,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true,anim:_animQ});
+      if(preDraw.length)drawWordsLine(ctx2,preDraw,topY,W*0.9/qcs,44,{t:t,wordOffset:0,scriptWord:layQ2.urdu?g.script:null,scriptColor:scriptCol,scriptFont:qtpl.f2||"Great Vibes",scriptWeight:qtpl.sw||400,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true,anim:_animQ});
       /* bottom lines: baaqi chhote lafz — har line max 5 lafz */
       if(post.length){
         for(var li=0;li<post.length;li+=5){
-          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true,anim:_animQ});
+          drawWordsLine(ctx2,post.slice(li,li+5),postY+Math.floor(li/5)*46,W*0.9/qcs,40,{t:t,wordOffset:(g.pre||[]).length+1+li,wordFont:qtpl.f3||"Archivo",wordWeight:qtpl.w3||800,color:keyCol,alpha:alpha,revealP:revP,alphaMul:alphaMul,rtl:true,anim:_animQ});
         }
       }
       ctx2.restore();
@@ -19100,7 +19108,7 @@ requestAnimationFrame(updateSsScroll);
     /* v122: fade setting + animation choice, saved */
     var af=$("qgenAiFade");
     try{Q.fadeMul=Number(lsGet("lafzo_q_fade")||100)/100;}catch(e){Q.fadeMul=1;}
-    try{Q.capAnim=lsGet("lafzo_q_anim")||"motion";}catch(e){Q.capAnim="motion";} /* v330 default Sukoon Motion; purani save choice waisi */
+    try{Q.capAnim=lsGet("lafzo_q_anim")||"mix";}catch(e){Q.capAnim="mix";} /* v350 naya user Mix Motion (har line alag harkat); purani save choice waisi */
     if(typeof state!=="undefined"){state.qFadeMul=Q.fadeMul;state.qCapAnim=Q.capAnim;}
     function paintFade(){
       if(af)af.value=Math.round((Q.fadeMul==null?1:Q.fadeMul)*100);
@@ -24088,6 +24096,7 @@ setTab("video");
 }
 </style>
 <!-- v348 Arabic gap tight (.22->.07) + Bold ON/OFF toggle (default ON, yaad rehta hai, preview/offline/cloud) -->
+<!-- v350 Roman Urdu captions MAZA wapas: har lafz alag simt se (left/right/neeche/pop bari bari), bara keyword slide+pop+glow, alpha tez bolte hi saaf, Mix Motion naya default, preview/offline/cloud/transparent ek jaisa; Arabic bilkul waisa hi -->
 <!-- v347 Arabic transform fix: Sukoon/Mix Motion mein Arabic line ki position bhi centre se scale (90%->100% poori line phailti hai, cloud+Studio preview; Quran preview pehle se whole-line tha) -->
 <!-- v346 Roman Urdu spelling nizam: dictionary barhai (1521 Urdu lafz), auto-skeleton purane saved project par bhi, triple vowel collapse, consonant-cluster fuzzy+vowel fallback, context is/us in/un to/tu -->
 <!-- v345 Roman Urdu caption layout: words-per-line chunk, asal tarteeb, full centre tight, cloud estimate asal ink par -->
