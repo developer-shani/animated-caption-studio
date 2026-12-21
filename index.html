@@ -71,6 +71,8 @@ window.acsEnsureExportFonts=function(){
   try{
     var st=window.state||{},tpl=st.template||{};
     [tpl.f,tpl.f2,tpl.f3,st.font,st.font2].forEach(add);
+    if(tpl.anim==="reference"||st.qCapAnim==="reference")
+      ["Anton","Archivo","Great Vibes","Noto Nastaliq Urdu"].forEach(add); /* v352 Reference Style */
     if(typeof selectedTemplates==="function")
       selectedTemplates().forEach(function(t){[t.f,t.f2,t.f3].forEach(add)});
   }catch(e){}
@@ -3421,6 +3423,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
                 <button type="button" class="btn" data-qanim="fade" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Sirf fade</button>
                 <button type="button" class="btn" data-qanim="pop" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Halka Pop</button>
                 <button type="button" class="btn" data-qanim="mix" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Mix Motion</button>
+                <button type="button" class="btn" data-qanim="reference" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Reference Style</button>
               </div>
             </div>
             <span class="qgen-hint">Style, size, jagah, fade aur animation — sab yahin se badlo, preview mein foran nazar aayega. Fade 0% = lafz foran aayega, zyada % = aur naram/dheere fade.</span>
@@ -3704,6 +3707,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
             <option value="sukoon">Sukoon — naram fade, halki slide</option>
             <option value="motion">Sukoon Motion — fade in/out, halka scale</option>
             <option value="mix">Mix Motion — har line alag animation (motion, slide up, fade, pop)</option>
+            <option value="reference">Reference Style — script lafz + bara keyword, alfaaz jama hon</option>
             <option value="slideup">Slide Up — neeche se naram upar aaye</option>
             <option value="pop">Halka Pop — naram ubhre</option>
             <option value="bounce">Sukoon Rise — dheere uth kar aaye</option>
@@ -5217,12 +5221,12 @@ function groups(){
   /* har frame dobara grouping = lag. Words/mode/style badle tabhi dobara
      banao; buildWords() har edit par version barha deta hai. */
   var gk=(window.acsWordsVersion||0)+"|"+state.words.length+"|"+state.mode+"|"+
-    state.template.n+"|"+(state.wordsPerLine||0);
+    state.template.n+"|"+(state.wordsPerLine||0)+"|"+(state.template.anim||"")+"|"+(state.qCapAnim||""); /* v352 */
   if(groupsCache.key===gk&&groupsCache.val)return groupsCache.val;
   /* Quran exact style: phrase hamesha reference jaisa aik hi block —
      words-per-line slider ya Important mode isay chhote tukron mein
      nahi todta, warna har tukra apni alag lines bana deta hai. */
-  var isQuran=!!state.template.quran;
+  var isQuran=!!state.template.quran||state.template.anim==="reference"; /* v352 Reference: poora phrase ek block */
   var ws=isQuran?state.words:activeWords(),
       g=isQuran?(state.template.art?7:18):Math.max(1,state.wordsPerLine||state.template.g||3),out=[],cur=[];
   if(state.mode==="important"&&!isQuran)g=Math.min(g,3);
@@ -5912,6 +5916,166 @@ function acsWordDir(i,kind,mode){
   return{dx:d[0]*amp,dy:d[1]*amp,sc:0.92};
 }
 window.acsWordDir=acsWordDir;
+/* v352 REFERENCE STYLE — user ki bheji reference video (Surah
+   At-Takathur Roman Urdu) jaisa andaaz, frames se naapa:
+   oopar line = chhote safed BOLD CAPS + un mein EK rang wala
+   script lafz (laal/narangi/gulabi/sunehra, Great Vibes, title
+   case, chhoton se takreeban dugna), beech mein EK HUGE safed
+   keyword (Anton caps), neeche baaki chhote caps keyword ke
+   left kinare se shuru hokar wrap hote hain. Har lafz apne
+   bolne ke waqt par naram fade + halki rise se aata hai aur
+   screen par jama rehta hai; keyword halka scale 96%->100%.
+   Koi tilt/pop/3D nahi — reference mein hai hi nahi. Arabic
+   par ye kabhi nahi lagta (caller V2 check karta hai). */
+var ACS_REF_SCRIPT_COLORS=["#FF3B30","#FF8604","#FF5CA8","#F4C96A"];
+function acsRefClean(w){return String(w&&w.text||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");}
+function acsDrawReference(c2,wordsIn,t,o){
+  o=o||{};var W=o.W||1080,H=o.H||1920,eff=o.eff||1,gi=o.gi||0;
+  var words=(wordsIn||[]).filter(function(w){return w&&w.text;}).map(function(w){
+    var tx=w.text;
+    if(!(w.code&&w.page)&&typeof toRomanUrdu==="function"&&/[\u0600-\u06FF]/.test(tx||""))tx=toRomanUrdu(tx);
+    return {text:String(tx).replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,""),start:w.start,end:w.end,imp:w.imp,raw:w};
+  }).filter(function(w){return w.text;});
+  if(!words.length)return;
+  var conn={jo:1,keh:1,ke:1,aur:1,albatta:1,par:1,mein:1,hai:1,hain:1,to:1,ka:1,ki:1,ne:1,se:1,bhi:1,hi:1,or:1,phir:1,jab:1,tab:1,agar:1,magar:1,lekin:1,ek:1,is:1,us:1,ye:1,wo:1,liye:1};
+  var verbOnly={kar:1,kare:1,rakha:1,rakho:1,kiya:1,diya:1,liya:1,gaya:1,gayi:1};
+  var verbNext={kar:1,kare:1,rakha:1,rakho:1,hai:1,ho:1,tha:1,thi:1,gaya:1,gayi:1,deta:1,deti:1,liya:1,diya:1,raha:1,rahi:1};
+  var ki=-1,best=-1e9;
+  words.forEach(function(w,i){
+    var c=acsRefClean(w),len=c.length;
+    if(len<4||verbOnly[c])return;
+    var score=Math.min(len,7)+(len>=6?1:0)-Math.abs(i-(words.length-1)/2)*0.22+(c==="allah"?1.5:0)+(w.imp?3:0);
+    if(words[i+1]&&verbNext[acsRefClean(words[i+1])])score+=2;
+    if(score>best){best=score;ki=i;}
+  });
+  if(ki<0)ki=words.length-1;
+  var showSmall=o.small!==false;
+  var pre=showSmall?words.slice(0,ki):[],post=showSmall?words.slice(ki+1):[];
+  /* script lafz: pre mein sab se wazni maani wala (connector nahi) */
+  var si=-1,sBest=-1;
+  pre.forEach(function(w,i){
+    var c=acsRefClean(w);if(conn[c]||c.length<3)return;
+    var sc=Math.min(c.length,7)-i*0.3;
+    if(sc>sBest){sBest=sc;si=i;}
+  });
+  /* script sirf maani wala lafz, warna chhota caps hi */
+  var scriptCol=ACS_REF_SCRIPT_COLORS[((gi%4)+4)%4];
+  var smallPx=W*0.035*eff,scriptPx=W*0.080*eff,postPx=W*0.031*eff;
+  var keyPx=W*0.155*eff;
+  function fontOf(px,kind){
+    if(kind==="script")return "400 "+Math.round(px)+"px \"Great Vibes\", cursive";
+    if(kind==="key")return "400 "+Math.round(px)+"px Anton, Archivo, sans-serif";
+    return "800 "+Math.round(px)+"px Archivo, sans-serif";
+  }
+  function textOf(w,kind){
+    if(kind==="script")return w.text.charAt(0).toUpperCase()+w.text.slice(1).toLowerCase();
+    return w.text.toUpperCase();
+  }
+  function measure(w,px,kind){c2.font=fontOf(px,kind);return c2.measureText(textOf(w,kind)).width;}
+  /* keyword fit: 78% width se zyada nahi */
+  var keyW=measure(words[ki],keyPx,"key");
+  if(keyW>W*0.72){keyPx*=W*0.72/keyW;keyW=measure(words[ki],keyPx,"key");}
+  /* pre line fit: 92% width */
+  function preItems(sp,scp){
+    return pre.map(function(w,i){
+      var kind=i===si?"script":"small",px=kind==="script"?scp:sp;
+      return {w:w,kind:kind,px:px,width:measure(w,px,kind)};
+    });
+  }
+  var gap=smallPx*0.5,items=preItems(smallPx,scriptPx);
+  var preW=items.reduce(function(a,it){return a+it.width;},0)+gap*Math.max(0,items.length-1);
+  if(preW>W*0.92&&preW>0){
+    var f=W*0.92/preW;smallPx*=f;scriptPx*=f;gap*=f;items=preItems(smallPx,scriptPx);
+    preW=items.reduce(function(a,it){return a+it.width;},0)+gap*Math.max(0,items.length-1);
+  }
+  /* post wrap: keyword left se, 86% width tak */
+  var leftX=Math.max(W*0.07,W/2-keyW/2);
+  var wrapW=Math.min(W*0.86,W-leftX-W*0.06);
+  var postLines=[[]],postGap=postPx*0.5;
+  post.forEach(function(w){
+    var it={w:w,kind:"post",px:postPx,width:measure(w,postPx,"post")};
+    var cur=postLines[postLines.length-1];
+    var curW=cur.reduce(function(a,x){return a+x.width;},0)+postGap*Math.max(0,cur.length);
+    if(cur.length&&curW+it.width>wrapW)postLines.push([it]);else cur.push(it);
+  });
+  if(!post.length)postLines=[];
+  var preH=pre.length?(si>=0?scriptPx*0.92:smallPx*1.3):0;
+  var keyH=keyPx*0.96,postH=postLines.length*postPx*1.5;
+  var gapPK=pre.length?smallPx*0.35:0,gapKP=postLines.length?postPx*0.55:0;
+  var totalH=preH+gapPK+keyH+gapKP+postH;
+  var cy=o.cy==null?H*0.45:o.cy;
+  cy=Math.max(totalH/2+H*0.07,Math.min(H-totalH/2-H*0.05,cy));
+  var top=cy-totalH/2;
+  /* halki dark backdrop (reference jaisi) — transparent export par nahi */
+  if(!window.__acsAlphaExport){
+    c2.save();
+    var gr=c2.createRadialGradient(W/2,cy,10,W/2,cy,Math.max(W*0.62,totalH*1.15));
+    gr.addColorStop(0,"rgba(0,0,0,0.42)");gr.addColorStop(1,"rgba(0,0,0,0)");
+    c2.fillStyle=gr;c2.fillRect(0,Math.max(0,cy-totalH*1.3),W,totalH*2.6);
+    c2.restore();
+  }
+  function prog(w,dur){
+    var p=(t-((w.raw&&w.raw._rev!=null?w.raw._rev:w.start)-0.03))/(dur||0.28);
+    p=Math.max(0,Math.min(1,p));
+    return p*p*p*(p*(p*6-15)+10);
+  }
+  function drawOne(w,kind,px,x,y,align){
+    var e=prog(w,kind==="key"?0.36:0.28);
+    if(e<=0.01)return;
+    c2.save();
+    c2.globalAlpha=Math.min(1,e*1.7)*(o.alphaMul==null?1:o.alphaMul);
+    c2.font=fontOf(px,kind);c2.textAlign=align||"center";c2.textBaseline="middle";
+    c2.shadowColor=kind==="script"?scriptCol:"rgba(0,0,0,0.85)";
+    c2.shadowBlur=kind==="script"?px*0.16:Math.min(14,px*0.09);
+    c2.shadowOffsetY=kind==="script"?0:4;
+    c2.fillStyle=kind==="script"?scriptCol:"#FFFFFF";
+    var dy=(1-e)*10;
+    if(kind==="key"){
+      var sc=0.96+0.04*e;
+      c2.translate(x,y+dy);c2.scale(sc,sc);c2.fillText(textOf(w,kind),0,0);
+    }else c2.fillText(textOf(w,kind),x,y+dy);
+    c2.restore();
+  }
+  /* pre line centre mein */
+  var scriptCx=null;
+  if(pre.length){
+    var x=W/2-preW/2,preCy=top+preH/2;
+    items.forEach(function(it){
+      var cx=x+it.width/2;
+      if(it.kind==="script")scriptCx=cx;
+      drawOne(it.w,it.kind,it.px,cx,it.kind==="script"?preCy+scriptPx*0.04:preCy+smallPx*0.18);
+      x+=it.width+gap;
+    });
+    /* Urdu layer on ho to script lafz ke oopar chhota Urdu lafz */
+    if(o.urdu&&si>=0&&typeof acsUrduWord==="function"){
+      var uw=acsUrduWord(pre[si].text);
+      if(uw){
+        var e2=prog(pre[si],0.28);
+        if(e2>0.01){
+          c2.save();c2.globalAlpha=Math.min(1,e2*1.7)*(o.alphaMul==null?1:o.alphaMul);
+          c2.font="500 "+Math.round(52*eff)+"px \"Noto Nastaliq Urdu\", serif";
+          c2.textAlign="center";c2.textBaseline="middle";
+          c2.shadowColor="rgba(0,0,0,0.8)";c2.shadowBlur=8;c2.shadowOffsetY=3;
+          c2.fillStyle=scriptCol;
+          c2.fillText(uw,scriptCx==null?W/2:scriptCx,top-30*eff);
+          c2.restore();
+        }
+      }
+    }
+  }
+  drawOne(words[ki],"key",keyPx,W/2,top+preH+gapPK+keyH/2);
+  var py=top+preH+gapPK+keyH+gapKP+postPx*0.75;
+  postLines.forEach(function(line){
+    var x=leftX;
+    line.forEach(function(it){
+      drawOne(it.w,"post",postPx,x,py,"left");
+      x+=it.width+postGap;
+    });
+    py+=postPx*1.5;
+  });
+}
+window.acsDrawReference=acsDrawReference;
+
 function sukoonEase(p){p=clamp(p,0,1);return p*p*p*(p*(p*6-15)+10);}
 /* v330 Sukoon Motion: poori line 94% se 100% size tak halki halki
    bari hoti hai (text aage ki taraf aata hua lage), shuru mein
@@ -6158,7 +6322,8 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
   captionGroupIdx=gi; /* v343 Mix */
   var _effAnimG=tpl.anim==="mix"?acsMixAnimS(gi):tpl.anim;
   var _qAnimG=state.qCapAnim==="mix"?acsMixAnimS(gi):state.qCapAnim;
-  if(!forceGrp&&gi>0&&!(_effAnimG==="motion"||(tpl.quran&&_qAnimG==="motion"))){
+  var _isRef=(tpl.anim==="reference"||(tpl.quran&&state.qCapAnim==="reference")); /* v352 */
+  if(!forceGrp&&gi>0&&!_isRef&&!(_effAnimG==="motion"||(tpl.quran&&_qAnimG==="motion"))){
     captionAlphaMul*=sukoonEase((t-(grp.start+.02))/.3);
   }
   /* v330 Sukoon Motion: line ki motion globals mein — drawWord
@@ -6172,6 +6337,17 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     captionMotionScale=_mo.scale;captionMotionAlpha=_mo.alpha;
   }
   var words=grp.words;
+  /* v352 Reference Style: Arabic V2 par kabhi nahi, baaki sab par
+     reference wala block (preview/offline ek hi renderer) */
+  if(_isRef&&!(words.length&&words.filter(function(w){return w.code&&w.page;}).length>=Math.ceil(words.length/2))){
+    var _layR=tpl.quran&&typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:false};
+    if(_layR.main){
+      acsDrawReference(ctx,words,t,{W:W,H:H,cy:H*state.posY+(yOff||0),
+        eff:(tpl.quran?state.sizeMul/0.78:state.sizeMul)*(scaleMul||1)*(state.aspect==="16:9"?0.74:1),
+        alphaMul:captionAlphaMul,gi:gi,urdu:_layR.urdu,small:_layR.small});
+      return;
+    }
+  }
   var base=W*.082*tpl.s*state.sizeMul*(state.mode==="important"?1.18:1);
   if(state.aspect==="16:9")base*=.74;
   var cy=H*state.posY,rtl=/[\u0600-\u06FF]/.test(words.map(function(w){return w.text}).join(" "));
@@ -9596,7 +9772,7 @@ function snapshotStyle(name){
     stroke:state.stroke,upper:state.upper,shadow:state.shadow,italic:state.italic,
     animSpeed:state.animSpeed,wordsPerLine:state.wordsPerLine,
     timingOffset:state.timingOffset,strokeWidth:state.strokeWidth,
-    popIntensity:state.popIntensity};
+    popIntensity:state.popIntensity,anim:state.template.anim}; /* v352 animation choice yaad rahe */
 }
 function applyStyleSnapshot(s,announce){
   if(!s||typeof s!=="object")return false;
@@ -9620,6 +9796,7 @@ function applyStyleSnapshot(s,announce){
   state.timingOffset=num(s.timingOffset,-.5,.5,0);
   state.strokeWidth=num(s.strokeWidth,0,2,1);
   state.popIntensity=num(s.popIntensity,.5,1.8,1);
+  if(s.anim&&state.template)state.template.anim=s.anim; /* v352 */
   syncCloneControls();
   if(announce)$("saveStyleStatus").innerHTML="<b>"+String(s.name||"Style").replace(/</g,"&lt;")+
     "</b> lag gaya — preview aur compare dono mein wahi style hai.";
@@ -17675,7 +17852,7 @@ requestAnimationFrame(updateSsScroll);
       /* v345: scene ke andar words-per-line chunk — keyword beech mein,
          pehle wale oopar, baad wale neeche, asal tarteeb. Pehle poora
          scene (14 lafz) ek block tha: alfaaz phailay, tarteeb bigri. */
-      (function(){var _ws=gg.words||[];var _per=Math.max(1,Math.min(10,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5)));
+      (function(){if(Q.capAnim==="reference")return; /* v352 poora phrase */ var _ws=gg.words||[];var _per=Math.max(1,Math.min(10,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5)));
         if(_ws.length<=_per)return;
         var _nc=Math.ceil(_ws.length/_per),_bs=Math.floor(_ws.length/_nc),_rm=_ws.length%_nc,_at=0,_ch=null;
         for(var _c=0;_c<_nc;_c++){var _sz=_bs+(_c<_rm?1:0);var _part=_ws.slice(_at,_at+_sz);_at+=_sz;
@@ -17701,7 +17878,16 @@ requestAnimationFrame(updateSsScroll);
       var _moEnd=_nextG2?Math.min(g.end+.42,_nextG2.start-.12):g.end+.42;
       var _moBlk=(!isPrev&&_animQ==="motion")?sukoonMotionQ(t,g.start+(gi2>0?.02:0),Math.max(_moEnd,g.start+.2)):null;
       if(_moBlk)alphaMul=(alphaMul==null?1:alphaMul)*_moBlk.alpha;
-      else if(!isPrev)alphaMul=(alphaMul==null?1:alphaMul)*lineFadeOutAlphaQ(t,_nextG2?_nextG2.start:0,g.start)*(gi2>0?sukoonEaseQ((t-(g.start-.02))/.2):1);
+      else if(!isPrev)alphaMul=(alphaMul==null?1:alphaMul)*lineFadeOutAlphaQ(t,_nextG2?_nextG2.start:0,g.start)*((gi2>0&&Q.capAnim!=="reference")?sukoonEaseQ((t-(g.start-.02))/.2):1); /* v352 */
+      /* v352 Reference Style (Quran Roman preview/offline) */
+      if(Q.capAnim==="reference"&&typeof window.acsDrawReference==="function"){
+        var _layR2=(typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:true});
+        if(_layR2.main){
+          window.acsDrawReference(ctx2,gg.words||g.words,t,{W:W,H:H,cy:cy,eff:qcs/0.78,
+            alphaMul:alphaMul,gi:gi2,urdu:_layR2.urdu,small:_layR2.small});
+          return;
+        }
+      }
       ctx2.save();ctx2.translate(W/2,cy);ctx2.scale(qcs*(_moBlk?_moBlk.scale:1),qcs*(_moBlk?_moBlk.scale:1));ctx2.translate(-W/2,-cy);
       /* v67: word-sync — fade bole gaye waqt par KHATAM ho (0.2s pehle
          shuru), taake lafz apne bolne ke waqt par poora parhne layak
@@ -24106,7 +24292,7 @@ setTab("video");
 }
 </style>
 <!-- v348 Arabic gap tight (.22->.07) + Bold ON/OFF toggle (default ON, yaad rehta hai, preview/offline/cloud) -->
-<!-- v351 Studio All Caption Generator glitch fix: aam video ke Urdu alfaaz Arabic glyph loading par nahi atkenge, Roman stylish captions preview/offline/cloud mein foran; Arabic sirf asal V2 glyph data par -->
+<!-- v352 Reference Style animation: user ki reference video jaisa (script rang wala lafz + chhote caps + HUGE keyword + neeche jama hote alfaaz), Quran Roman + Studio, preview/offline/cloud/transparent ek jaisa, Arabic haath nahi, purane options/default waisay + v351 Studio All Caption Generator glitch fix: aam video ke Urdu alfaaz Arabic glyph loading par nahi atkenge, Roman stylish captions preview/offline/cloud mein foran; Arabic sirf asal V2 glyph data par -->
 <!-- v350 Roman Urdu captions MAZA wapas: har lafz alag simt se (left/right/neeche/pop bari bari), bara keyword slide+pop+glow, alpha tez bolte hi saaf, Mix Motion naya default, preview/offline/cloud/transparent ek jaisa; Arabic bilkul waisa hi -->
 <!-- v347 Arabic transform fix: Sukoon/Mix Motion mein Arabic line ki position bhi centre se scale (90%->100% poori line phailti hai, cloud+Studio preview; Quran preview pehle se whole-line tha) -->
 <!-- v346 Roman Urdu spelling nizam: dictionary barhai (1521 Urdu lafz), auto-skeleton purane saved project par bhi, triple vowel collapse, consonant-cluster fuzzy+vowel fallback, context is/us in/un to/tu -->
