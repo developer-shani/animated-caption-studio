@@ -3379,6 +3379,10 @@ body[data-route="quran"] #qgenLayers{display:flex}
               <button type="button" class="btn" data-arcolor="white">White</button>
               <button type="button" class="btn" data-arcolor="gold">Sunehra</button>
             </div>
+            <label style="display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px;cursor:pointer">Bold
+              <input type="checkbox" id="qgenArBold" checked aria-label="Arabic caption bold on off" style="width:26px;height:26px;accent-color:#f4c96a;cursor:pointer">
+              <span id="qgenArBoldState" style="opacity:.8;font-weight:600">ON</span>
+            </label>
           </div>
           <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 Auto</span><span>2 Ayat select</span><span>3 Ek click</span><span>4 Video tayyar</span></div>
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
@@ -6005,6 +6009,12 @@ function drawWord(it,t){
   }
   ctx.fillStyle=fill;
   var txt=it.text;
+  /* v348 Arabic Bold: V2 glyph ek hi weight ka hai — usi rang ki
+     stroke se glyph mota (tashkeel saaf rehti hai, test kiya) */
+  if(it.bold){
+    ctx.save();ctx.lineWidth=Math.max(1.5,px*.04);ctx.lineJoin="round";ctx.miterLimit=2;
+    ctx.strokeStyle=fill;ctx.strokeText(txt,0,0);ctx.restore();
+  }
   if(tpl.anim==="type"&&it.isActive)txt=txt.slice(0,Math.max(1,Math.ceil(txt.length*it.p)));
   /* Contrast ON: outline hamesha, gehra aur mota (box wale styles ke
      ilawa). OFF: pehle wala — outline sirf Outline toggle ON ho to,
@@ -6059,7 +6069,7 @@ function makeItem(raw,px,font,italic,weight,color,opts){
   var _ink=/^QCF2\d+$/.test(font||"")?measureInk(text,px,font,italic,weight):null;
   return{raw:raw,text:text,px:px,font:font,italic:italic,weight:weight,color:color,
     grad:opts.grad||null,rainbow:!!opts.rainbow,glow:!!opts.glow,crisp:!!opts.crisp,perfectShadow:!!opts.perfectShadow,glowColor:opts.glowColor||null,box:!!opts.box,
-    noKaraoke:!!opts.noKaraoke,inkShift:_ink?_ink.shift:0,
+    noKaraoke:!!opts.noKaraoke,bold:!!opts.bold,inkShift:_ink?_ink.shift:0,
     w:_ink?_ink.w:measureWord(text,px,font,italic,weight),x:0,y:0,alpha:1,scale:1,dx:0,dy:0,rot:0,blur:0,
     isActive:false,isPast:false,p:0};
 }
@@ -6282,7 +6292,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
       var csQ=chunkQ[0];
       var lineQ=chunkQ.map(function(i){return words[i];});
       var qSc=state.sizeMul*(state.aspect==="16:9"?.74:1)*(scaleMul||1);
-      var pxQ=W*.0852*((state.sizeMul||.78)/.78)*(state.aspect==="16:9"?.74:1)*(scaleMul||1),gapQ=pxQ*.22; /* v285 default scale kam, size slider kaam karta hai, saaf gap */
+      var pxQ=W*.0852*((state.sizeMul||.78)/.78)*(state.aspect==="16:9"?.74:1)*(scaleMul||1),gapQ=pxQ*.07 /* v348 gap tight (pehle .22) */; /* v285 default scale kam, size slider kaam karta hai, saaf gap */
       /* v272: Studio Arabic bhi sirf King Fahad Complex V2 glyph —
          code/page na ho to fallback font NAHI, saaf error. */
       if(lineQ.some(function(w){return !w.code||!w.page;})){
@@ -6309,14 +6319,14 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
             colQ="rgb(255,"+Math.round(255-38*mixQ)+","+Math.round(255-133*mixQ)+")";
           }
           return makeItem(gw,pxv,"QCF2"+w.page,false,400,
-            colQ,{noKaraoke:true,glow:true,crisp:true,perfectShadow:!goldQ,
+            colQ,{noKaraoke:true,bold:(window.acsArBold?window.acsArBold():true),glow:true,crisp:true,perfectShadow:!goldQ,
             glowColor:"rgba(0,0,0,.72)"}); /* v288 White full white, highlight bhi white */
         });
       }
       var cyL=H*(state.posY==null?0.5:state.posY); /* v285 position slider upar-neeche */
       function drawChunkQ(chunkArg,alphaQ,driftQ){
         var pxA=pxQ,gapA=gapQ,itemsA=buildLineQ(pxA,chunkArg);
-        while(pxA>22&&lineWidth(itemsA,gapA)>W*.86){pxA-=3;gapA=pxA*.22;itemsA=buildLineQ(pxA,chunkArg);}
+        while(pxA>22&&lineWidth(itemsA,gapA)>W*.86){pxA-=3;gapA=pxA*.07 /* v348 */;itemsA=buildLineQ(pxA,chunkArg);}
         placeLine(itemsA.slice().reverse(),W/2,cyL+(driftQ||0),gapA,t,true,false);
         itemsA.forEach(function(it){
           it.dy=0;it.scale=1;it.blur=0;
@@ -9012,7 +9022,8 @@ function acsServerJobPayload(green) {
       qk: tpl.qk, qkw: tpl.qkw, qkx: tpl.qkx, qs: tpl.qs, qt: tpl.qt, qb: tpl.qb,
       qcyc: tpl.qcyc, qcap: tpl.qcap, art: !!tpl.art, qx: tpl.qx, sw: tpl.sw, quranCycle: state.quranCycle !== false,
       arabic: !!tpl.arabic || (state.words||[]).some(function(w){return /[\u0600-\u06FF]/.test(w.text||"");}),
-      arColor: (function(){try{return localStorage.getItem("lafzo_q_ar_color")==="gold"?"gold":"white";}catch(e){return "white";}})()
+      arColor: (function(){try{return localStorage.getItem("lafzo_q_ar_color")==="gold"?"gold":"white";}catch(e){return "white";}})(),
+      arBold: (function(){try{return localStorage.getItem("lafzo_q_ar_bold")!=="0";}catch(e){return true;}})() /* v348 */
     },
     settings: {
       aspect: state.aspect, quality: window.acsQuality || "1080",
@@ -15434,6 +15445,7 @@ requestAnimationFrame(updateSsScroll);
     if(box){
       var ar=false;try{ar=qgenReciterLang()==="ar";}catch(e){}
       box.style.display=ar?"grid":"none";
+      try{if(window.acsPaintArBold)window.acsPaintArBold();}catch(e){}
       box.querySelectorAll("[data-arcolor]").forEach(function(b){
         var on=b.getAttribute("data-arcolor")===Q.arColor;
         b.classList.toggle("on",on);
@@ -15444,6 +15456,23 @@ requestAnimationFrame(updateSsScroll);
       });
     }
   }
+  /* v348 Arabic Bold ON/OFF (default ON, choice yaad) */
+  Q.arBold=true;
+  try{if(lsGet("lafzo_q_ar_bold")==="0")Q.arBold=false;}catch(e){}
+  window.acsArBold=function(){try{return localStorage.getItem("lafzo_q_ar_bold")!=="0";}catch(e){return true;}};
+  function paintArBold(){
+    var t=$("qgenArBold"),st=$("qgenArBoldState");
+    var on=window.acsArBold();Q.arBold=on;
+    if(t)t.checked=on; if(st)st.textContent=on?"ON":"OFF";
+  }
+  window.acsPaintArBold=paintArBold;
+  (function(){var t=$("qgenArBold");if(t)t.addEventListener("change",function(){
+    Q.arBold=!!t.checked;
+    try{lsSet("lafzo_q_ar_bold",Q.arBold?"1":"0");}catch(e){}
+    paintArBold();
+    try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}
+    try{if(typeof drawFrame==="function")drawFrame();}catch(e){}
+  });paintArBold();})();
   window.acsPaintArColor=paintArColor;
   document.querySelectorAll("#qgenArColorBox [data-arcolor]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -17432,7 +17461,7 @@ requestAnimationFrame(updateSsScroll);
         *((Q.capAnim==="mix"?acsMixAnim(chunkIdx):Q.capAnim)==="motion"?1:lineFadeOutAlphaQ(t,_nextStartAr,eff[chunk[0]])));
     var cs=chunk[0];
     var line=chunk.map(function(i){return words[i];});
-    var px=92*((Q.capSize==null?78:Q.capSize)/78),gap=px*0.14 /* v285 default scale kam + size slider */,items=[];
+    var px=92*((Q.capSize==null?78:Q.capSize)/78),gap=px*0.07 /* v348 gap tight */ /* v285 default scale kam + size slider */,items=[];
     function measure(){
       items=line.map(function(w){
         var txt=w.code;
@@ -17453,7 +17482,7 @@ requestAnimationFrame(updateSsScroll);
       return items.reduce(function(a,it){return a+it.wd;},0)+gap*Math.max(0,items.length-1);
     }
     var total=measure();
-    while(px>24&&total>W*0.86){px-=2;gap=px*0.14;total=measure();} /* v289 10 lafz fit */
+    while(px>24&&total>W*0.86){px-=2;gap=px*0.07 /* v348 gap tight */;total=measure();} /* v289 10 lafz fit */
     var cy=H*((Q.capPos==null?50:Q.capPos)/100)+(driftY||0); /* v285 position slider */
     /* v311 Slide Up Arabic: line neeche se naram upar (V2, rang/size waisa) */
     var _animAr=Q.capAnim==="mix"?acsMixAnim(chunkIdx):Q.capAnim; /* v343 Mix Arabic */
@@ -17490,6 +17519,7 @@ requestAnimationFrame(updateSsScroll);
         if(on)_mixAr=sukoonEaseQ((t-eff[chunk[i]])/.35);
         else if(chunk[i]===act-1&&act>=0)_mixAr=1-sukoonEaseQ((t-eff[act])/.35);
         ctx2.fillStyle="rgb(255,"+Math.round(255-38*_mixAr)+","+Math.round(255-133*_mixAr)+")";
+        if(Q.arBold!==false){ctx2.lineWidth=Math.max(1.5,drawPx*.04);ctx2.lineJoin="round";ctx2.strokeStyle=ctx2.fillStyle;ctx2.strokeText(it.txt,x+(it.wd-it.adv)/2,cy);} /* v348 Bold */
         ctx2.fillText(it.txt,x+(it.wd-it.adv)/2,cy); /* v338 advance centre */
       }else{
         /* v288 White: saare lafz pure white (highlight bhi white,
@@ -17501,6 +17531,7 @@ requestAnimationFrame(updateSsScroll);
         ctx2.fillText(it.txt,x+(it.wd-it.adv)/2,cy); /* v338 advance centre */
         ctx2.shadowColor="rgba(0,0,0,0.92)";
         ctx2.shadowBlur=Math.min(drawPx*.045,6);ctx2.shadowOffsetY=drawPx*.02;
+        if(Q.arBold!==false){ctx2.lineWidth=Math.max(1.5,drawPx*.04);ctx2.lineJoin="round";ctx2.strokeStyle="#FFFFFF";ctx2.strokeText(it.txt,x+(it.wd-it.adv)/2,cy);} /* v348 Bold */
         ctx2.fillText(it.txt,x+(it.wd-it.adv)/2,cy); /* v338 advance centre */
       }
       ctx2.restore();
@@ -18032,7 +18063,7 @@ requestAnimationFrame(updateSsScroll);
         breaks:Q.breaks||[],sfx:Q.sfx||[],sceneMap:sc.groupMap,poolIds:sc.poolIds,sceneCount:sc.count,
         style:(typeof snapshotStyle==="function"&&state.template)?snapshotStyle(state.template.n):null,
         size:state.scale,posY:state.posY,capPos:Q.capPos,capSize:Q.capSize,
-        wordsPerLine:state.wordsPerLine,qLayers:(typeof acsQLayers==="function"?acsQLayers():null),arColor:lsGet("lafzo_q_ar_color"),
+        wordsPerLine:state.wordsPerLine,qLayers:(typeof acsQLayers==="function"?acsQLayers():null),arColor:lsGet("lafzo_q_ar_color"),arBold:lsGet("lafzo_q_ar_bold"),
         bgId:(typeof Q.bgId==="undefined"?"halaal":Q.bgId),bgVol:Q.bgVol,bgArabic:!!Q.bgArabic,
         wm:Q.wm||null,voiceVol:Q.voiceVol,silenceTrim:Q.silenceTrim,ts:Date.now()};}catch(e){return null}
     }
@@ -19496,7 +19527,7 @@ requestAnimationFrame(updateSsScroll);
         wordsPerLine:Math.max(1,Math.min(10,Math.round((typeof state!=="undefined"&&state.wordsPerLine)||5))), /* v289 words 1-10 cloud ko bhi */
         qLayers:(typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:true}), /* v295 layers cloud ko bhi */
         capAnim:Q.capAnim||"motion",fadeMul:Q.fadeMul==null?1:Q.fadeMul,anim:tpl.anim, /* v330 animation choice cloud ko bhi (pehle ja hi nahi rahi thi) */
-        arabic:!!tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic(),arColor:Q.arColor==="gold"?"gold":"white",
+        arabic:!!tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic(),arColor:Q.arColor==="gold"?"gold":"white",arBold:Q.arBold!==false, /* v348 */
         quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
       settings:{aspect:"9:16",quality:"1080",transparent:_transpQ,grade:(window.acsGradePayload?window.acsGradePayload():null)} /* v328+v341 */
     };
@@ -24056,6 +24087,7 @@ setTab("video");
   #expOverlay[data-mode="export"] .exp-ring-wrap{animation:none}
 }
 </style>
+<!-- v348 Arabic gap tight (.22->.07) + Bold ON/OFF toggle (default ON, yaad rehta hai, preview/offline/cloud) -->
 <!-- v347 Arabic transform fix: Sukoon/Mix Motion mein Arabic line ki position bhi centre se scale (90%->100% poori line phailti hai, cloud+Studio preview; Quran preview pehle se whole-line tha) -->
 <!-- v346 Roman Urdu spelling nizam: dictionary barhai (1521 Urdu lafz), auto-skeleton purane saved project par bhi, triple vowel collapse, consonant-cluster fuzzy+vowel fallback, context is/us in/un to/tu -->
 <!-- v345 Roman Urdu caption layout: words-per-line chunk, asal tarteeb, full centre tight, cloud estimate asal ink par -->
