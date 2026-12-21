@@ -6285,7 +6285,15 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
        keyword center ~46.5% — oopar line ~38.5%, neeche line ~55%,
        block neeche nahi jata. Har Quran style ka size preset hai
        (qk/qkw/qs/qt/qb), user ko size set nahi karna padta. */
-    var isArQ=words.some(function(w){return /[\u0600-\u06FF]/.test(w.text||"")});
+    /* v351 Studio glitch fix: aam video ke Urdu-script alfaaz ko
+       Arabic Quran samajh kar "Arabic glyph load ho raha hai" par
+       atak jata tha (un ke paas V2 code/page hota hi nahi). Arabic
+       sirf tab jab asal V2 glyph data (code+page) ho; warna Urdu
+       alfaaz Roman mein badal kar stylish captions chalte hain. */
+    var isArQ=words.length&&words.filter(function(w){return w.code&&w.page;}).length>=Math.ceil(words.length/2);
+    if(!isArQ&&typeof toRomanUrdu==="function"&&words.some(function(w){return /[\u0600-\u06FF]/.test(w.text||"")&&!(w.code&&w.page);})){
+      words=words.map(function(w){return (w.code&&w.page)?w:Object.assign({},w,{text:toRomanUrdu(w.text||"")});});
+    }
     /* v270 Arabic LINE-BY-LINE: White (default, sab pure white + white
        glow) ya Sunehra (maujooda gold highlight). */
     if(isArQ){
@@ -9021,7 +9029,9 @@ function acsServerJobPayload(green) {
   var tpl = state.template || {};
   return {
     words: (state.words || []).map(function (w) {
-      return { text: w.text, code: w.code || "", page: w.page || 0, endMark: !!w.endMark, start: w.start, end: w.end, imp: !!w.imp };
+      var _tx=w.text;
+      if(!(w.code&&w.page)&&typeof toRomanUrdu==="function"&&/[\u0600-\u06FF]/.test(_tx||""))_tx=toRomanUrdu(_tx); /* v351 cloud par bhi Roman */
+      return { text: _tx, code: w.code || "", page: w.page || 0, endMark: !!w.endMark, start: w.start, end: w.end, imp: !!w.imp };
     }),
     style: {
       template: tpl.n, layout: tpl.lay || "phrase",
@@ -24096,6 +24106,7 @@ setTab("video");
 }
 </style>
 <!-- v348 Arabic gap tight (.22->.07) + Bold ON/OFF toggle (default ON, yaad rehta hai, preview/offline/cloud) -->
+<!-- v351 Studio All Caption Generator glitch fix: aam video ke Urdu alfaaz Arabic glyph loading par nahi atkenge, Roman stylish captions preview/offline/cloud mein foran; Arabic sirf asal V2 glyph data par -->
 <!-- v350 Roman Urdu captions MAZA wapas: har lafz alag simt se (left/right/neeche/pop bari bari), bara keyword slide+pop+glow, alpha tez bolte hi saaf, Mix Motion naya default, preview/offline/cloud/transparent ek jaisa; Arabic bilkul waisa hi -->
 <!-- v347 Arabic transform fix: Sukoon/Mix Motion mein Arabic line ki position bhi centre se scale (90%->100% poori line phailti hai, cloud+Studio preview; Quran preview pehle se whole-line tha) -->
 <!-- v346 Roman Urdu spelling nizam: dictionary barhai (1521 Urdu lafz), auto-skeleton purane saved project par bhi, triple vowel collapse, consonant-cluster fuzzy+vowel fallback, context is/us in/un to/tu -->
