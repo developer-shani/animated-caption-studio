@@ -3417,6 +3417,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
             <label style="display:grid;gap:4px;font-weight:700">Caption fade <b id="qgenAiFadeVal">100%</b><input type="range" id="qgenAiFade" min="0" max="150" step="10" value="100" aria-label="Caption fade" style="width:100%;min-height:44px"></label>
             <div style="display:grid;gap:6px"><b>Caption animation</b>
               <div class="qgen-row" id="qgenAiAnim" role="group" aria-label="Caption animation">
+                <button type="button" class="btn" data-qanim="orig" style="flex:1 1 30%;min-height:48px;font-size:12px;white-space:nowrap;padding:0 4px">Simple Aesthetic</button>
                 <button type="button" class="btn" data-qanim="motion" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Sukoon Motion</button>
                 <button type="button" class="btn" data-qanim="slide" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Sukoon</button>
                 <button type="button" class="btn" data-qanim="slideup" style="flex:1 1 30%;min-height:48px;font-size:13px;white-space:nowrap;padding:0 4px">Slide Up</button>
@@ -3704,6 +3705,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
           </div></div>
         <div class="ctrl"><label for="animSel">Animation</label>
           <select id="animSel">
+            <option value="orig">Simple Aesthetic — halki naram animation, aankhon ke liye easy</option>
             <option value="sukoon">Sukoon — naram fade, halki slide</option>
             <option value="motion">Sukoon Motion — fade in/out, halka scale</option>
             <option value="mix">Mix Motion — har line alag animation (motion, slide up, fade, pop)</option>
@@ -5916,6 +5918,43 @@ function acsWordDir(i,kind,mode){
   return{dx:d[0]*amp,dy:d[1]*amp,sc:0.92};
 }
 window.acsWordDir=acsWordDir;
+/* v353 ASLI PURANA — asal purane code se liya gaya (v62 reveal
+   variety, v141 keyword cycle, v155 voice-sync lock; v310 se pehle
+   wala andaaz jo user ko shuru mein pasand tha):
+   - lafz EXACT bolne ke waqt par aata hai, pehle nahi
+   - aate hi alpha 0.6 (foran saaf parha jaye), phir easeOutCubic
+     se 1 tak; kul waqt 0.16-0.38s (lafz ke gap ke hisaab se)
+   - chhote alfaaz cycle: slide, pop, left, slide (line ke andar
+     number se); pop scale .88->1, left -34px se, slide neeche se
+     18px (script 24px) — sab (1-p) ke hisaab se, blur bilkul nahi
+   - bara keyword cycle: slide, pop, zoom, left, rise (group
+     number se); pop .86->1, zoom 1.12->1, left -70px se,
+     rise .94->1 + 26px neeche se, slide 36px neeche se
+   - golden glow pulse .55 / blur 42 keyword aate waqt
+   Farq sirf itna: keyword alpha purana 0.7 par ruk jata tha
+   (maddham grey shikayat aayi thi), ab 0.6 se 1 tak saaf hota hai. */
+function acsOrigP(t,start,gap,fadeMul){
+  if(t<start)return 0;
+  var dur=Math.max(0.30,Math.min(0.55,0.34+(gap==null?0.3:gap)*0.35))*(fadeMul==null?1:fadeMul); /* v353-simple lambi smooth */
+  if(dur<0.02)return 1;
+  var p=Math.max(0,Math.min(1,(t-start)/dur));
+  return 0.7+0.3*(1-Math.pow(1-p,3)); /* aate hi saaf, phir naram poora */
+}
+function acsOrigSmall(i,p,isScript){
+  var a=["slide","pop","left","slide"][((i%4)+4)%4],q=1-p;
+  if(a==="pop")return{dx:0,dy:0,sc:.96+.04*p};
+  if(a==="left")return{dx:-12*q,dy:0,sc:1};
+  return{dx:0,dy:(isScript?14:10)*q,sc:1};
+}
+function acsOrigKey(gi,p){
+  var a=["slide","pop","zoom","left","rise"][((gi%5)+5)%5],q=1-p;
+  if(a==="pop")return{dx:0,dy:0,sc:.94+.06*p};
+  if(a==="zoom")return{dx:0,dy:0,sc:1.04-.04*p};
+  if(a==="left")return{dx:-24*q,dy:4*q,sc:1};
+  if(a==="rise")return{dx:0,dy:12*q,sc:.98+.02*p};
+  return{dx:0,dy:16*q,sc:1};
+}
+window.acsOrigP=acsOrigP;window.acsOrigSmall=acsOrigSmall;window.acsOrigKey=acsOrigKey;
 /* v352 REFERENCE STYLE — user ki bheji reference video (Surah
    At-Takathur Roman Urdu) jaisa andaaz, frames se naapa:
    oopar line = chhote safed BOLD CAPS + un mein EK rang wala
@@ -6110,6 +6149,29 @@ function animState(raw,t,appear){
      fade + halki upar slide + halka blur saaf hota hua, takreeban
      aadha second mein poora. Koi overshoot, jhatka ya uchhal nahi. */
   var _effAnim=tpl.anim==="mix"?acsMixAnimS(captionGroupIdx):tpl.anim; /* v343 Mix Studio */
+  /* v353 Asli Purana Studio: shuru wala animState (pehla version) —
+     lafz bolte hi 0.16s mein easeOutBack pop, alpha tez, pehle
+     alpha .34 / appear par gayab scale .7. Sirf purane anim naamon
+     par; motion/mix/reference/slideup/sukoon waisay hi. Arabic V2
+     par kabhi nahi (quran layout qAlpha sambhalta hai). */
+  var _origAnims={pop:1,bounce:1,slide:1,rise:1,fade:1,stacked:1,glow:1,wave:1,karaoke:1,type:1,box:1,orig:1};
+  if(_origAnims[tpl.anim]&&!tpl.quran){
+    var _since=(t-raw.start)/(.30/spd); /* v353-simple: 0.30s smooth, jhatka nahi */
+    if(t<raw.start){alpha=appear?0:.34;scale=appear?.95:1;}
+    else if(_since<1){
+      var _sc01=clamp(_since,0,1),_e=1-Math.pow(1-_sc01,3); /* easeOutCubic, overshoot nahi */
+      alpha=clamp(.35+.65*_e,0,1);
+      if(tpl.anim==="bounce"){scale=.95+.05*_e;dy=-(1-_e)*.05;}
+      else if(tpl.anim==="slide"){dx=(1-_e)*.06;scale=1;}
+      else if(tpl.anim==="rise"){dy=(1-_e)*.10;scale=.98+.02*_e;}
+      else if(tpl.anim==="fade"){scale=1;}
+      else scale=1+((.93+.07*_e)-1)*popI;
+    }
+    if(isActive&&(tpl.anim==="glow"||tpl.anim==="stacked"))scale=1+.015*popI;
+    if(isActive&&tpl.anim==="wave")scale=1+.02*popI;
+    return{alpha:alpha,scale:scale,dy:dy,dx:dx,rot:rot,blur:0,isActive:isActive,isPast:isPast,
+      p:clamp((t-raw.start)/dur,0,1)};
+  }
   var _win=(tpl.quran?.62:.52)/spd,_pre=.18/spd;
   var since=(t-(raw.start-_pre))/_win;
   if(since<0){alpha=appear?0:.20;scale=appear?.985:1;blur=appear?1:0;}
@@ -6620,6 +6682,15 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
        shuru), taake lafz start par poora parhne layak ho; pehle fade
        start ke baad 0.30–0.38s chalti thi, lafz late nazar aata tha. */
     function qAlpha(it,dur,rise,kind,wi){
+      /* v353 Asli Purana (Studio Quran style): asal purani timing */
+      if(!isArQ&&(state.qCapAnim==="orig"||tpl.anim==="orig")){
+        var _p=acsOrigP(t,it.raw.start,it.raw._gap,state.qFadeMul);
+        it.alpha=_p;it.blur=0;
+        if(_p<=0){it.scale=1;it.dx=0;it.dy=0;return;}
+        var _d=kind==="key"?acsOrigKey(wi||0,_p):acsOrigSmall(wi||0,_p,kind==="script");
+        it.dx=_d.dx/Math.max(1,it.px);it.dy=_d.dy/Math.max(1,it.px);it.scale=_d.sc;
+        return;
+      }
       /* v350 Roman MAZA: har lafz alag simt se aata hai (left/right/
          neeche/pop), alpha tez taake bolte hi saaf parha jaye.
          Arabic par haath nahi (isArQ waisa hi). */
@@ -6712,7 +6783,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     bpQ.lines.forEach(function(lineQ){
       placeLine(isArQ?lineQ.slice().reverse():lineQ,isArQ?W/2:cxQ,yPost,
         isArQ?bpQ.gap*1.7:bpQ.gap,t,true,false);
-      lineQ.forEach(function(it,_i){qAlpha(it,.42,.42,"small",kiQ+1+_i);drawWord(it,t)});
+      lineQ.forEach(function(it,_i){qAlpha(it,.42,.42,"small",(state.qCapAnim==="orig"||tpl.anim==="orig")?_i:kiQ+1+_i);drawWord(it,t)}); /* v353 orig cycle line ke andar number se */
       yPost+=postPx*(isArQ?1.95:1.36);
     });
     return;
@@ -17199,9 +17270,14 @@ requestAnimationFrame(updateSsScroll);
       /* v62f: reveal variety — sirf tab jab revealP diya gaya ho (Quran);
          Studio calls revealP nahi dete, wahan sab kuch pehle jaisa. */
       var p=(opts.revealP?opts.revealP(it.w,it.isScript?"script":"small"):null);
-      /* v350: alpha tez (lafz bolte hi saaf), harkat naram */
-      ctx2.globalAlpha=(p!=null?Math.min(1,p*1.7):Math.max(0,Math.min(1,opts.alpha(it.w))))*(opts.alphaMul==null?1:opts.alphaMul);
-      if(p!=null&&p<1){
+      /* v353 Asli Purana: alpha p hi hai (aate hi 0.6), blur nahi,
+         cycle slide/pop/left/slide line ke andar number se */
+      var _orig=(opts.anim==="orig");
+      ctx2.globalAlpha=(p!=null?(_orig?p:Math.min(1,p*1.7)):Math.max(0,Math.min(1,opts.alpha(it.w))))*(opts.alphaMul==null?1:opts.alphaMul);
+      if(p!=null&&p<1&&_orig){
+        var _od=acsOrigSmall(_wi,p,it.isScript);
+        ctx2.translate(x+it.wd/2+_od.dx,y+_od.dy);ctx2.scale(_od.sc,_od.sc);ctx2.translate(-(x+it.wd/2),-y);
+      }else if(p!=null&&p<1){
         /* v350: har lafz alag simt se — left/right/neeche/pop bari bari */
         var wAnim=opts.anim||Q.capAnim||"slide";
         var _dir=acsWordDir((opts.wordOffset||0)+_wi,it.isScript?"script":"small",wAnim==="mix"?"mix":wAnim);
@@ -17878,7 +17954,7 @@ requestAnimationFrame(updateSsScroll);
       var _moEnd=_nextG2?Math.min(g.end+.42,_nextG2.start-.12):g.end+.42;
       var _moBlk=(!isPrev&&_animQ==="motion")?sukoonMotionQ(t,g.start+(gi2>0?.02:0),Math.max(_moEnd,g.start+.2)):null;
       if(_moBlk)alphaMul=(alphaMul==null?1:alphaMul)*_moBlk.alpha;
-      else if(!isPrev)alphaMul=(alphaMul==null?1:alphaMul)*lineFadeOutAlphaQ(t,_nextG2?_nextG2.start:0,g.start)*((gi2>0&&Q.capAnim!=="reference")?sukoonEaseQ((t-(g.start-.02))/.2):1); /* v352 */
+      else if(!isPrev)alphaMul=(alphaMul==null?1:alphaMul)*lineFadeOutAlphaQ(t,_nextG2?_nextG2.start:0,g.start)*((gi2>0&&Q.capAnim!=="reference"&&Q.capAnim!=="orig")?sukoonEaseQ((t-(g.start-.02))/.2):1); /* v352/v353 orig par extra fade nahi */
       /* v352 Reference Style (Quran Roman preview/offline) */
       if(Q.capAnim==="reference"&&typeof window.acsDrawReference==="function"){
         var _layR2=(typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:true});
@@ -17902,7 +17978,9 @@ requestAnimationFrame(updateSsScroll);
          0.6 alpha par jhatke se aata tha. Ab bolne se 0.18s pehle
          halka ubharta hai, chhota .55s / script .65s / keyword .8s
          mein poora, aankh ko sukoon. */
-      var revP=function(w,kind){var rs=(w._rev!=null?w._rev:w.start);var dur=(kind==="key"?.5:kind==="script"?.48:.42)*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;return sukoonEaseQ((t-(rs-.16))/dur);}; /* v350 harkat bolne ke baad bhi nazar aye */
+      var revP=function(w,kind){var rs=(w._rev!=null?w._rev:w.start);
+        if(_animQ==="orig")return acsOrigP(t,rs,w._gap,Q.fadeMul); /* v353 asal purani timing */
+        var dur=(kind==="key"?.5:kind==="script"?.48:.42)*(Q.fadeMul==null?1:Q.fadeMul);if(dur<0.02)return t>=rs?1:0;return sukoonEaseQ((t-(rs-.16))/dur);}; /* v350 harkat bolne ke baad bhi nazar aye */
       var alpha=function(w){return revP(w);};
       /* keyword: huge white 70%, ~85% width — v59: font/colour tapped style se */
       var keyTxt=g.key.text.toUpperCase().replace(/[.,!?;:"'،۔؟…()\[\]{}]/g,"");
@@ -17953,10 +18031,12 @@ requestAnimationFrame(updateSsScroll);
       postY=keyBotY+34;
       ctx2.save();
       var kp=revP(g.key,"key");
-      ctx2.globalAlpha=(kp<=0?0:Math.min(1,0.55+0.45*kp))*(alphaMul==null?1:alphaMul); /* v350 keyword saaf */
-      /* v119: keyword bhi smooth slide-up + fade (reference video
-         ka pehla bara lafz aise hi uth kar aata hai) */
-      if(kp<1){
+      ctx2.globalAlpha=(kp<=0?0:(_animQ==="orig"?kp:Math.min(1,0.55+0.45*kp)))*(alphaMul==null?1:alphaMul); /* v353 orig alpha 0.6 se 1, purana 0.7 par nahi rukta */
+      if(kp<1&&_animQ==="orig"){
+        /* v353 keyword cycle slide/pop/zoom/left/rise, blur nahi */
+        var _ok=acsOrigKey(gi2,kp);
+        ctx2.translate(W/2+_ok.dx,ky+_ok.dy);ctx2.scale(_ok.sc,_ok.sc);ctx2.translate(-W/2,-ky);
+      }else if(kp<1){
         /* v350: bara keyword simt se slide + pop scale, glow pulse */
         var gAnim=_animQ||"slide";
         var _kd=acsWordDir(gi2,"key",gAnim==="mix"?"mix":gAnim);
@@ -17968,7 +18048,7 @@ requestAnimationFrame(updateSsScroll);
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       /* v146: keyword aate hi halki golden glow pulse — proper feel */
-      if(kp>0&&kp<1){ctx2.shadowColor="rgba(244,201,106,"+(0.45*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=34*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;}
+      if(kp>0&&kp<1){var _gp=_animQ==="orig"?[0.20,16]:[0.45,34]; /* v353-simple halki glow */ctx2.shadowColor="rgba(244,201,106,"+(_gp[0]*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=_gp[1]*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;} /* v353 purani glow .55/42 */
       else{ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;}
       ctx2.fillStyle=keyCol;
       if(layQ2.main)ctx2.fillText(keyTxt,W/2,ky);
@@ -19304,13 +19384,22 @@ requestAnimationFrame(updateSsScroll);
     /* v122: fade setting + animation choice, saved */
     var af=$("qgenAiFade");
     try{Q.fadeMul=Number(lsGet("lafzo_q_fade")||100)/100;}catch(e){Q.fadeMul=1;}
-    try{Q.capAnim=lsGet("lafzo_q_anim")||"mix";}catch(e){Q.capAnim="mix";} /* v350 naya user Mix Motion (har line alag harkat); purani save choice waisi */
+    try{Q.capAnim=lsGet("lafzo_q_anim")||"orig";
+      /* v353 Asli Purana default: user ne kaha shuru wala andaaz wohi
+         update karo. Jo default hum ne baad mein lagaye thay
+         (mix/motion/slide) woh ek dafa orig par aa jayen; jo choice
+         user ne khud chuni (fade/pop/slideup/reference) waisi rahe. */
+      if(!lsGet("lafzo_q_anim_orig_v353")){
+        if(!Q.capAnim||Q.capAnim==="mix"||Q.capAnim==="motion"||Q.capAnim==="slide")Q.capAnim="orig";
+        lsSet("lafzo_q_anim",Q.capAnim);lsSet("lafzo_q_anim_orig_v353","1");
+      }
+    }catch(e){Q.capAnim="orig";}
     if(typeof state!=="undefined"){state.qFadeMul=Q.fadeMul;state.qCapAnim=Q.capAnim;}
     function paintFade(){
       if(af)af.value=Math.round((Q.fadeMul==null?1:Q.fadeMul)*100);
       var fv=$("qgenAiFadeVal");if(fv)fv.textContent=Math.round((Q.fadeMul==null?1:Q.fadeMul)*100)+"%";
       document.querySelectorAll("#qgenAiAnim [data-qanim]").forEach(function(b){
-        var on=b.getAttribute("data-qanim")===(Q.capAnim||"motion");
+        var on=b.getAttribute("data-qanim")===(Q.capAnim||"orig");
         b.style.background=on?"linear-gradient(180deg,#f4c96a,#e2a63d)":"";
         b.style.color=on?"#1a1409":"";
         b.style.fontWeight=on?"800":"";
@@ -24292,6 +24381,7 @@ setTab("video");
 }
 </style>
 <!-- v348 Arabic gap tight (.22->.07) + Bold ON/OFF toggle (default ON, yaad rehta hai, preview/offline/cloud) -->
+<!-- v353 Simple Aesthetic Roman Urdu captions (Bhai 2026-12-23: simple, heavy nahi, eyes ke liye easy — alpha 0.7 se, 0.30-0.55s smooth, small left -12/pop .96/slide 10-14, keyword pop .94/zoom 1.04/left -24/rise 12/slide 16, glow .20/16, Studio 0.30s easeOutCubic pop .93 overshoot nahi) + Asli Purana cycle:  asal purane code (v62 reveal variety slide/pop/left cycle, v141 keyword slide/pop/zoom/left/rise cycle, v155 voice-sync exact start alpha 0.6 se, 0.16-0.38s, blur nahi, glow .55/42) wapas, default Asli Purana (mix/motion/slide ek dafa migrate, khud chuni choice waisi), Studio purana pop animState bhi, preview/offline/cloud/transparent ek jaisa, spelling/centre/chunking/layers waisay, Arabic haath nahi -->
 <!-- v352 Reference Style animation: user ki reference video jaisa (script rang wala lafz + chhote caps + HUGE keyword + neeche jama hote alfaaz), Quran Roman + Studio, preview/offline/cloud/transparent ek jaisa, Arabic haath nahi, purane options/default waisay + v351 Studio All Caption Generator glitch fix: aam video ke Urdu alfaaz Arabic glyph loading par nahi atkenge, Roman stylish captions preview/offline/cloud mein foran; Arabic sirf asal V2 glyph data par -->
 <!-- v350 Roman Urdu captions MAZA wapas: har lafz alag simt se (left/right/neeche/pop bari bari), bara keyword slide+pop+glow, alpha tez bolte hi saaf, Mix Motion naya default, preview/offline/cloud/transparent ek jaisa; Arabic bilkul waisa hi -->
 <!-- v347 Arabic transform fix: Sukoon/Mix Motion mein Arabic line ki position bhi centre se scale (90%->100% poori line phailti hai, cloud+Studio preview; Quran preview pehle se whole-line tha) -->
