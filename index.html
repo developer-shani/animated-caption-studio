@@ -3705,7 +3705,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
           </div></div>
         <div class="ctrl"><label for="animSel">Animation</label>
           <select id="animSel">
-            <option value="orig">Simple Aesthetic — halki naram animation, aankhon ke liye easy</option>
+            <option value="orig">Simple Aesthetic — sirf naram fade, ek dam show nahi hota</option>
             <option value="sukoon">Sukoon — naram fade, halki slide</option>
             <option value="motion">Sukoon Motion — fade in/out, halka scale</option>
             <option value="mix">Mix Motion — har line alag animation (motion, slide up, fade, pop)</option>
@@ -5934,25 +5934,23 @@ window.acsWordDir=acsWordDir;
    Farq sirf itna: keyword alpha purana 0.7 par ruk jata tha
    (maddham grey shikayat aayi thi), ab 0.6 se 1 tak saaf hota hai. */
 function acsOrigP(t,start,gap,fadeMul){
+  /* v354 MINIMAL FADE: Bhai 'ek dam se show na ho, jhatke se na ho,
+     minimal animation zaroor ho jaise fade' — lafz alpha 0 se shuru,
+     easeOutCubic se naram saaf, 0.55-0.75s. Bolte hi halka nazar
+     aana shuru, ~0.2s mein parhne layak, phir poora saaf. */
   if(t<start)return 0;
-  var dur=Math.max(0.30,Math.min(0.55,0.34+(gap==null?0.3:gap)*0.35))*(fadeMul==null?1:fadeMul); /* v353-simple lambi smooth */
+  var dur=Math.max(0.55,Math.min(0.75,0.58+(gap==null?0.3:gap)*0.3))*(fadeMul==null?1:fadeMul);
   if(dur<0.02)return 1;
   var p=Math.max(0,Math.min(1,(t-start)/dur));
-  return 0.7+0.3*(1-Math.pow(1-p,3)); /* aate hi saaf, phir naram poora */
+  return 1-Math.pow(1-p,3);
 }
 function acsOrigSmall(i,p,isScript){
-  var a=["slide","pop","left","slide"][((i%4)+4)%4],q=1-p;
-  if(a==="pop")return{dx:0,dy:0,sc:.96+.04*p};
-  if(a==="left")return{dx:-12*q,dy:0,sc:1};
-  return{dx:0,dy:(isScript?14:10)*q,sc:1};
+  /* v354: sirf halki si rise, koi pop/left jhatka nahi */
+  return{dx:0,dy:(isScript?6:4)*(1-p),sc:1};
 }
 function acsOrigKey(gi,p){
-  var a=["slide","pop","zoom","left","rise"][((gi%5)+5)%5],q=1-p;
-  if(a==="pop")return{dx:0,dy:0,sc:.94+.06*p};
-  if(a==="zoom")return{dx:0,dy:0,sc:1.04-.04*p};
-  if(a==="left")return{dx:-24*q,dy:4*q,sc:1};
-  if(a==="rise")return{dx:0,dy:12*q,sc:.98+.02*p};
-  return{dx:0,dy:16*q,sc:1};
+  /* v354: keyword bhi sirf naram fade + bohot halki rise/scale */
+  return{dx:0,dy:6*(1-p),sc:.99+.01*p};
 }
 window.acsOrigP=acsOrigP;window.acsOrigSmall=acsOrigSmall;window.acsOrigKey=acsOrigKey;
 /* v352 REFERENCE STYLE — user ki bheji reference video (Surah
@@ -6156,11 +6154,15 @@ function animState(raw,t,appear){
      par kabhi nahi (quran layout qAlpha sambhalta hai). */
   var _origAnims={pop:1,bounce:1,slide:1,rise:1,fade:1,stacked:1,glow:1,wave:1,karaoke:1,type:1,box:1,orig:1};
   if(_origAnims[tpl.anim]&&!tpl.quran){
-    var _since=(t-raw.start)/(.30/spd); /* v353-simple: 0.30s smooth, jhatka nahi */
-    if(t<raw.start){alpha=appear?0:.34;scale=appear?.95:1;}
+    /* v354: orig = minimal fade, alpha 0 se, 0.55s, jhatka nahi.
+       Baaki purane anim naam v353-simple waisay hi. */
+    var _odur=tpl.anim==="orig"?.55:.30;
+    var _since=(t-raw.start)/(_odur/spd);
+    if(t<raw.start){alpha=appear?0:(tpl.anim==="orig"?0:.34);scale=appear?.99:1;}
     else if(_since<1){
       var _sc01=clamp(_since,0,1),_e=1-Math.pow(1-_sc01,3); /* easeOutCubic, overshoot nahi */
-      alpha=clamp(.35+.65*_e,0,1);
+      alpha=tpl.anim==="orig"?clamp(_e,0,1):clamp(.35+.65*_e,0,1);
+      if(tpl.anim==="orig"){scale=.99+.01*_e;dy=(1-_e)*.03;}
       if(tpl.anim==="bounce"){scale=.95+.05*_e;dy=-(1-_e)*.05;}
       else if(tpl.anim==="slide"){dx=(1-_e)*.06;scale=1;}
       else if(tpl.anim==="rise"){dy=(1-_e)*.10;scale=.98+.02*_e;}
@@ -18048,7 +18050,7 @@ requestAnimationFrame(updateSsScroll);
       ctx2.font=keyWt+" "+kpx+"px \""+keyFont+"\", Archivo, sans-serif";
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       /* v146: keyword aate hi halki golden glow pulse — proper feel */
-      if(kp>0&&kp<1){var _gp=_animQ==="orig"?[0.20,16]:[0.45,34]; /* v353-simple halki glow */ctx2.shadowColor="rgba(244,201,106,"+(_gp[0]*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=_gp[1]*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;} /* v353 purani glow .55/42 */
+      if(kp>0&&kp<1){var _gp=_animQ==="orig"?[0.08,10]:[0.45,34]; /* v354 minimal glow */ctx2.shadowColor="rgba(244,201,106,"+(_gp[0]*Math.sin(kp*Math.PI)).toFixed(3)+")";ctx2.shadowBlur=_gp[1]*Math.sin(kp*Math.PI);ctx2.shadowOffsetY=0;} /* v353 purani glow .55/42 */
       else{ctx2.shadowColor="rgba(0,0,0,0.85)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=4;}
       ctx2.fillStyle=keyCol;
       if(layQ2.main)ctx2.fillText(keyTxt,W/2,ky);
