@@ -7666,9 +7666,14 @@ function loadVideo(file){
 }
 video.addEventListener("error",function(){
   if(!state.hasVideo||!videoURL)return;
-  state.hasVideo=false;state.videoFile=null;state.playing=false;paintPlayBtn(false);
-  $("transcribeBtn").disabled=true;$("sampleChip").style.display="";
-  setStatus("<b>Ye video is browser mein nahi chal saki</b> — aksar MKV/AVI codec ki wajah se hota hai. Wahi video MP4 mein convert karke daalo, captions phir ban jayenge. App aur sample bilkul theek chal rahe hain.");
+  /* v356: preview codec error par GENERATE band nahi hoga — Fast model ko
+     sirf awaz chahiye, video file maujood hai. Pehle button chup-chaap dim
+     ho jata tha aur wajah neeche status mein chhupi rehti thi (Bhai ka
+     2026-12-23 wala case: video load, button dim, captions nahi bane). */
+  state.playing=false;paintPlayBtn(false);
+  $("transcribeBtn").disabled=false;$("transcribeBtn").classList.add("ready");
+  try{drop.querySelector("span").textContent="Preview is phone par nahi chal raha, lekin captions ban sakte hain — neeche GENERATE FREE CAPTIONS dabao.";}catch(e){}
+  setStatus("<b>Video ka preview is browser mein nahi chala</b> (codec ki wajah se) — <b>lekin captions phir bhi ban sakte hain</b>, Fast model sirf awaz sunta hai. Neeche <b>GENERATE FREE CAPTIONS</b> dabao.");
 });
 video.addEventListener("ended",function(){if(!state.exporting)togglePlay(false)});
 /* manual transcript */
@@ -8537,6 +8542,16 @@ async function scribeUpload(form,key,onProgress){
     xhr.send(form);
   });
 }
+/* v356: generate busy/cancel state — button kabhi chup-chaap dim na rahe */
+window.acsTranscribeBusy=false;window.acsCaptionCancelled=false;
+setInterval(function(){
+  try{
+    var b=$("transcribeBtn");
+    if(b&&state.hasVideo&&state.videoFile&&!window.acsTranscribeBusy&&b.disabled){
+      b.disabled=false;b.classList.add("ready");
+    }
+  }catch(e){}
+},1000);
 async function transcribeScribe(){
   var btn=$("transcribeBtn"),conf=langConf();
   var key=$("scribeKey").value.trim();
@@ -8547,6 +8562,7 @@ async function transcribeScribe(){
     return;
   }
   btn.disabled=true;btn.classList.remove("ready");
+  window.acsTranscribeBusy=true;window.acsCaptionCancelled=false;
   var scT0=Date.now();
   if(typeof acsAnalyzeShow==="function")acsAnalyzeShow("Fast model se lafz nikal raha hoon…");
   var creep=null,fallBack=false;
@@ -8562,7 +8578,7 @@ async function transcribeScribe(){
     setProgress(6);
     setStatus("<b>Video se saaf awaz nikali ja rahi hai…</b> poori video upload nahi hogi, captions jaldi aur saaf baneinge.");
     try{
-      var trimmed=trimSilence(await decodeAudio16k());
+      var trimmed=trimSilence(await acsWithTimeout(decodeAudio16k(),45000,"awaz nikalne mein dair"));
       var mp3=await encodeMp3_16k(normalizeAudio(trimmed.audio));
       uploadFile=mp3;uploadName=mp3.type==="audio/mpeg"?"audio.mp3":"audio.wav";offset=trimmed.offset;
     }catch(extractErr){/* awaz na nikle to purana tareeqa: poori video */}
@@ -8581,7 +8597,7 @@ async function transcribeScribe(){
        un ka extra kharcha hai, user order: paisa nahi lagana. */
     /* v224: Quran generator wali setting — temperature/secondary nahi,
        seedha model, foran jawab. */
-    var res=await scribeUpload(form,key,function(frac){
+    var scribeProgress=function(frac){
       setProgress(15+55*frac);
       if(frac>=1){
         setStatus("<b>Awaz pohanch gayi — Fast model lafz likh raha hai ("+conf.label+")…</b> bas chand second.");
@@ -8591,7 +8607,23 @@ async function transcribeScribe(){
         setStatus("<b>Awaz upload ho rahi hai… "+Math.round(frac*100)+"%</b> ("+fmtMB(uploadFile.size)+", "+conf.label+")");
         if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.1+0.55*frac,"Fast model ko awaz bhej raha hoon… "+Math.round(frac*100)+"%");
       }
-    });
+    };
+    var res=null,scribeErr=null;
+    for(var attempt=0;attempt<2;attempt++){
+      try{
+        res=await scribeUpload(form,key,scribeProgress);
+        if(res.status<500)break;
+        scribeErr=new Error("Fast model server error ("+res.status+")");
+      }catch(netErr){scribeErr=netErr;res=null;}
+      if(attempt===0){
+        setStatus("<b>Fast model tak awaz nahi pohanchi</b> — internet slow lag raha hai, <b>ek dafa khud dobara try kar raha hoon</b>…");
+        if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.15,"Dobara try kar raha hoon…");
+        await new Promise(function(r){setTimeout(r,2000)});
+        if(window.acsCaptionCancelled)break;
+      }
+    }
+    if(window.acsCaptionCancelled){var cx=new Error("cancelled-by-user");cx.noFallback=true;throw cx;}
+    if(!res)throw scribeErr||new Error("Fast model tak awaz nahi pohanchi");
     var data=null;
     try{data=JSON.parse(res.text)}catch(e){}
     if(res.status<200||res.status>=300){
@@ -8623,7 +8655,7 @@ async function transcribeScribe(){
       if(tok.type&&tok.type!=="word")return;
       var text=String(tok.text||"").trim();
       if(!text)return;
-      if(effConf.roman)if(!(Q.method!=="upload"&&qgenReciterLang()==="ar"))text=toRomanUrdu(text);
+      if(effConf.roman)text=toRomanUrdu(text); /* v356 ASAL BUG: yahan Q/qgenReciterLang Quran wale band scope ke thay — Studio Roman Urdu generate par "Q is not defined" se captions gir jate thay. Studio mein hamesha Roman convert karo. */
       var start=(Number(tok.start)||0)+offset;
       var end=(tok.end!=null?Number(tok.end):Number(tok.start)||0)+offset;
       if(end<=start)end=start+.3;
@@ -8644,24 +8676,24 @@ async function transcribeScribe(){
     }
     await correctThenFinalize(words,effConf," (Fast model (Pro) se — "+Math.round((Date.now()-scT0)/1000)+" second mein mukammal)");
   }catch(err){
-    if(err&&err.noFallback){
-      setProgress(0);$("prog").classList.remove("show");
-      btn.classList.add("ready");
-      setStatus("<b>Fast model captions nahi ban sake</b> ("+escHtml(String(err.message||err).slice(0,240))+
-        "). Video mein saaf awaz check karke dobara dabao. Sample wale lafz aapki video par nahi lagenge.");
+    /* v356: Fast fail par Free model khud start NAHI hoga — slow net par
+       80MB model download captions ko ghanton rok deta tha aur button dim
+       rehta tha. Ab saaf wajah + button wapas ready + status nazar ke
+       saamne. Free chahiye to user khud select karke dabaye. */
+    setProgress(0);$("prog").classList.remove("show");
+    btn.classList.add("ready");
+    if(window.acsCaptionCancelled||/cancelled/.test(String(err&&err.message||err))){
+      setStatus("<b>Captions cancel kar diye.</b> Dobara banana ho to <b>GENERATE FREE CAPTIONS</b> dabao.");
     }else{
-      /* Fast model ruk jaye (payment/key/limit/network) to user ko dobara
-         engine badal kar button nahi dabana padega — Free model khud
-         start ho jata hai, waqt zaya nahi hota. */
-      fallBack=true;
-      setStatus("<b>Fast model nahi chala</b> ("+escHtml(String(err&&err.message||err).slice(0,200))+
-        ") — waqt zaya na ho, is liye <b>free model khud start kar diya hai</b>, captions phone par ban rahe hain.");
+      setStatus("<b>Captions nahi ban sake</b> ("+escHtml(String(err&&err.message||err).slice(0,240))+
+        "). <b>GENERATE FREE CAPTIONS dobara dabao</b> — aksar doosri dafa ban jate hain. Internet slow ho to thora ruk kar try karo, ya Caption model mein <b>Free model</b> select karke dabao. Sample wale lafz aapki video par nahi lagenge.");
     }
+    try{$("status").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
   }finally{
     if(creep)clearInterval(creep);
+    window.acsTranscribeBusy=false;
     btn.disabled=false;
     if(typeof acsAnalyzeHide==="function")acsAnalyzeHide();
-    if(fallBack){transcribeEngine="whisper";paintEngine();transcribeWhisper()}
   }
 }
 /* v78: pipeline ke chunks se lafz banana — aik jagah, taake pehli run aur
@@ -8671,7 +8703,7 @@ function whisperWordsFromChunks(chunks,effConf,offset){
   (chunks||[]).forEach(function(c){
     var text=String(c.text||"").trim();
     if(!text)return;
-    if(effConf.roman)if(!(Q.method!=="upload"&&qgenReciterLang()==="ar"))text=toRomanUrdu(text);
+    if(effConf.roman)text=toRomanUrdu(text); /* v356 ASAL BUG: yahan Q/qgenReciterLang Quran wale band scope ke thay — Studio Roman Urdu generate par "Q is not defined" se captions gir jate thay. Studio mein hamesha Roman convert karo. */
     var start=(c.timestamp[0]||0)+offset;
     var end=(c.timestamp[1]!=null?c.timestamp[1]:(c.timestamp[0]||0)+.3)+offset;
     var parts=text.split(/\s+/).filter(Boolean);
@@ -8686,6 +8718,7 @@ function whisperWordsFromChunks(chunks,effConf,offset){
 }
 async function transcribeWhisper(){
   var btn=$("transcribeBtn");btn.disabled=true;btn.classList.remove("ready");
+  window.acsTranscribeBusy=true;window.acsCaptionCancelled=false;
   var twT0=Date.now();
   if(typeof acsAnalyzeShow==="function")acsAnalyzeShow("Shuru ho raha hai…");
   var conf=langConf(),tick=null;
@@ -8704,7 +8737,7 @@ async function transcribeWhisper(){
        doosra hota tha). Model cache/preload se tayyar ho to ye step
        button dabate hi khatam ho jata hai. Model dispose nahi hota —
        agli video par dobara load nahi karna padta. */
-    var audioP=decodeAudio16k();
+    var audioP=acsWithTimeout(decodeAudio16k(),60000,"Video se awaz nahi nikli — model Fast kar ke try karo");
     var modelP=getWhisperTranscriber(conf);
     modelP.catch(function(){});
     var trimmed=trimSilence(await audioP);
@@ -8818,12 +8851,18 @@ async function transcribeWhisper(){
   }catch(err){
     setProgress(0);$("prog").classList.remove("show");
     btn.classList.add("ready");
-    setStatus("<b>Free model captions nahi ban sake</b> ("+escHtml(String(err&&err.message||err).slice(0,120))+
-      "). Dobara dabao (retry) — ya model <b>Fast</b> kar lo, wo server se chalta hai aur koi key nahi chahiye. Ya neeche 'Transcript khud likhna hai' se script paste kar do. Sample wale lafz aapki video par nahi lagenge.");
+    if(window.acsCaptionCancelled){
+      setStatus("<b>Captions cancel kar diye.</b> Dobara banana ho to <b>GENERATE FREE CAPTIONS</b> dabao.");
+    }else{
+      setStatus("<b>Free model captions nahi ban sake</b> ("+escHtml(String(err&&err.message||err).slice(0,160))+
+        "). Dobara dabao (retry) — ya model <b>Fast</b> kar lo, wo server se chalta hai aur koi key nahi chahiye. Ya neeche 'Transcript khud likhna hai' se script paste kar do. Sample wale lafz aapki video par nahi lagenge.");
+    }
+    try{$("status").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
   }finally{
     if(typeof acsAnalyzeHide==="function")acsAnalyzeHide();
     whisperProgressCb=null;
     if(tick)clearInterval(tick);
+    window.acsTranscribeBusy=false;
     btn.disabled=false;
   }
 }
@@ -9001,6 +9040,7 @@ function acsExpOverlayShow(){
   if(o){
     o.hidden=false;acsExpT0=Date.now();acsExpLastP=0;acsExpRemSmooth=null;
     acsOverlayMode("export","LAFZO \u00B7 VIDEO EXPORT HO RAHI HAI","Screen on rakho, tab band na karo — video khud download ho jayegi");
+    var _cb2=$("expCancelBtn");if(_cb2)_cb2.textContent="Export cancel karo";
     acsExpThumbPaint();acsExpStagesPaint(0);
     try{history.pushState({acsExport:1},"",location.href);}catch(e){}
     acsExpOverlaySet(0,"Tayyar ho raha hai…");
@@ -9015,6 +9055,15 @@ document.addEventListener("click",function(e){
     if(_ov&&_ov.getAttribute("data-mode")==="voice"){
       acsVoiceOverlayHide();
       var _vb=$("qgenFetchVoice");if(_vb)_vb.click();
+      return;
+    }
+    if(_ov&&_ov.getAttribute("data-mode")==="caption"){
+      /* v356: captions cancel = asal cancel. Pehle sirf overlay band hota
+         tha, kaam peeche chalta rehta aur button dim rehta tha. */
+      window.acsCaptionCancelled=true;window.acsTranscribeBusy=false;
+      acsAnalyzeHide();
+      var _tb=$("transcribeBtn");if(_tb){_tb.disabled=false;_tb.classList.add("ready");}
+      if(typeof setStatus==="function")try{setStatus("<b>Captions cancel kar diye.</b> Dobara banana ho to <b>GENERATE FREE CAPTIONS</b> dabao.");}catch(err){}
       return;
     }
     window.acsExportCancelled=true;
@@ -9162,6 +9211,7 @@ function acsAnalyzeShow(label){
   var o=$("expOverlay");if(!o)return;
   o.hidden=false;acsAnT0=Date.now();acsAnP=0;
   acsOverlayMode("caption","LAFZO \u00B7 CAPTIONS BAN RAHE HAIN","Awaz sun kar lafz ba lafz captions likhe ja rahe hain — screen on rakho");
+  var _cb=$("expCancelBtn");if(_cb)_cb.textContent="Cancel karo";
   var sub=$("expOverlaySub");if(sub)sub.textContent=label||"Analyze ho raha hai…";
   acsAnalyzePaint();
   if(acsAnTick)clearInterval(acsAnTick);
