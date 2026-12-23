@@ -5385,6 +5385,45 @@ function rememberVideoFrame(W,H){
     lastVideoFrameW=W;lastVideoFrameH=H;
   }catch(e){}
 }
+/* v359: preview box ka default look premium — pheeka checkerboard
+   hata kar gehra warm gradient, halki sunehri roshni aur bareek
+   frame. Sirf preview hai: export/generating/alpha mein ye kabhi
+   nahi banta (callers par guard hai). Transparent ho to oopar chhota
+   label saaf batata hai ke export mein sirf captions jayenge. */
+window.acsPremiumPreviewBg=function(c,W,H,transparent){
+  var g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#1d1610");g.addColorStop(.45,"#110d0a");g.addColorStop(1,"#070605");
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var rg=c.createRadialGradient(W/2,H*.40,0,W/2,H*.40,W*.88);
+  rg.addColorStop(0,"rgba(226,166,61,.17)");rg.addColorStop(.55,"rgba(226,166,61,.05)");rg.addColorStop(1,"rgba(226,166,61,0)");
+  c.fillStyle=rg;c.fillRect(0,0,W,H);
+  c.fillStyle="rgba(244,201,106,.05)";
+  for(var dy=90;dy<H-60;dy+=90)for(var dx=90;dx<W-60;dx+=90)c.fillRect(dx,dy,3,3);
+  var vg=c.createRadialGradient(W/2,H/2,H*.26,W/2,H/2,H*.74);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.52)");
+  c.fillStyle=vg;c.fillRect(0,0,W,H);
+  c.strokeStyle="rgba(226,166,61,.26)";c.lineWidth=2;
+  c.strokeRect(36,36,W-72,H-72);
+  c.strokeStyle="rgba(244,201,106,.85)";c.lineWidth=5;c.lineCap="round";
+  var L=56,I=36;
+  c.beginPath();
+  c.moveTo(I,I+L);c.lineTo(I,I);c.lineTo(I+L,I);
+  c.moveTo(W-I-L,I);c.lineTo(W-I,I);c.lineTo(W-I,I+L);
+  c.moveTo(W-I,H-I-L);c.lineTo(W-I,H-I);c.lineTo(W-I-L,H-I);
+  c.moveTo(I+L,H-I);c.lineTo(I,H-I);c.lineTo(I,H-I-L);
+  c.stroke();
+  if(transparent){
+    var label="TRANSPARENT BACKGROUND";
+    c.font="700 23px Archivo, sans-serif";c.textAlign="center";c.textBaseline="middle";
+    var tw=c.measureText(label).width+44,th=52,tx=(W-tw)/2,ty=64;
+    c.beginPath();
+    if(c.roundRect)c.roundRect(tx,ty,tw,th,26);else c.rect(tx,ty,tw,th);
+    c.fillStyle="rgba(0,0,0,.55)";c.fill();
+    c.strokeStyle="rgba(226,166,61,.4)";c.lineWidth=1.5;c.stroke();
+    c.fillStyle="rgba(255,240,214,.88)";
+    c.fillText(label,W/2,ty+th/2+1);
+  }
+};
 function drawBackground(t){
   var W=cv.width,H=cv.height;
   if(state.green){
@@ -5435,11 +5474,7 @@ function drawBackground(t){
     if(state.exporting||window.__acsAlphaExport){
       ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);return;
     }
-    var _cs=54;
-    for(var _cy=0;_cy<H;_cy+=_cs)for(var _cx=0;_cx<W;_cx+=_cs){
-      ctx.fillStyle=((_cx/_cs+_cy/_cs)%2===0)?"#3a3a3a":"#222222";
-      ctx.fillRect(_cx,_cy,_cs,_cs);
-    }
+    window.acsPremiumPreviewBg(ctx,W,H,true); /* v359 */
     return;
   }
   if(!state.demo){
@@ -17919,11 +17954,9 @@ requestAnimationFrame(updateSsScroll);
        (Q.generating / alpha mode) checker kabhi nahi banta. */
     var _transpPrev=!_alphaExp&&!Q.generating&&window.__acsAesSel==="none";
     if(_transpPrev){
-      var _cs2=54;
-      for(var _cy2=0;_cy2<H;_cy2+=_cs2)for(var _cx2=0;_cx2<W;_cx2+=_cs2){
-        ctx2.fillStyle=((_cx2/_cs2+_cy2/_cs2)%2===0)?"#3a3a3a":"#222222";
-        ctx2.fillRect(_cx2,_cy2,_cs2,_cs2);
-      }
+      window.acsPremiumPreviewBg(ctx2,W,H,true); /* v359 */
+    }else if(!_alphaExp&&!Q.generating&&(!Q.groups||!Q.groups.length)&&window.__acsAesSel!=="black"){
+      window.acsPremiumPreviewBg(ctx2,W,H,false); /* v359 default look */
     }else if(!_alphaExp){ctx2.fillStyle="rgb("+qBg+","+Math.round(qBg*.9)+","+Math.round(qBg*.8)+")";
     ctx2.fillRect(0,0,W,H);}
     var hit=groupAt(t),g=hit?hit.g:null;
@@ -18000,30 +18033,46 @@ requestAnimationFrame(updateSsScroll);
     }
     /* v74: khaali preview — koi group/scene nahi to kaala khaali frame
        nahi, saaf placeholder dikhao (preview mirror + export dono) */
-    if(!_alphaExp&&(!Q.groups||!Q.groups.length)){
+    if(!_alphaExp&&!Q.generating&&(!Q.groups||!Q.groups.length)){
+      /* v359: default preview premium andaaz — chand nishan, saaf
+         heading, sample caption numaya. Sirf preview, export nahi. */
       ctx2.textAlign="center";ctx2.textBaseline="middle";
+      ctx2.save();
+      ctx2.shadowColor="rgba(226,166,61,.45)";ctx2.shadowBlur=34;
+      ctx2.fillStyle="#f4c96a";
+      ctx2.beginPath();
+      ctx2.arc(W/2,H*0.295,46,0,7);
+      ctx2.arc(W/2+21,H*0.295-11,38,0,7,true);
+      ctx2.fill("evenodd");
+      ctx2.restore();
+      ctx2.fillStyle="rgba(244,201,106,.85)";
+      ctx2.font="700 29px Archivo, sans-serif";
+      ctx2.fillText("Q U R A N   V I D E O",W/2,H*0.355);
+      ctx2.fillStyle="rgba(255,248,235,0.96)";
+      ctx2.font="800 66px Archivo, sans-serif";
+      ctx2.fillText("Apni ayat chuno",W/2,H*0.398);
       ctx2.fillStyle="#e2a63d";
-      ctx2.fillRect(W/2-60,H*0.42-130,120,6);
-      ctx2.fillStyle="rgba(255,255,255,0.92)";
-      ctx2.font="700 56px Archivo, sans-serif";
-      ctx2.fillText("Abhi koi scene nahi",W/2,H*0.42-40);
+      ctx2.fillRect(W/2-44,H*0.432,88,5);
       /* v358: style/font click preview box mein foran dikhe — scene na ho
          tab bhi chuna hua style sample lafz mein nazar aaye */
       try{var _tpl=(window.state&&state.template)||{};
+        ctx2.save();
+        ctx2.shadowColor="rgba(0,0,0,.65)";ctx2.shadowBlur=22;ctx2.shadowOffsetY=5;
         ctx2.fillStyle=_tpl.a||"#e2a63d";
-        ctx2.font="700 44px '"+(_tpl.f3||_tpl.f2||_tpl.f||"Archivo")+"', sans-serif";
-        ctx2.fillText("meharban",W/2,H*0.42+190);
+        ctx2.font="700 56px '"+(_tpl.f3||_tpl.f2||_tpl.f||"Archivo")+"', sans-serif";
+        ctx2.fillText("meharban",W/2,H*0.548);
         ctx2.fillStyle=_tpl.c||"#ffffff";
-        ctx2.font="800 92px '"+(_tpl.f||"Archivo")+"', sans-serif";
-        ctx2.fillText("MEHARBAN",W/2,H*0.42+275);
-        ctx2.fillStyle="rgba(255,255,255,0.55)";
-        ctx2.font="400 30px Archivo, sans-serif";
-        ctx2.fillText("Style: "+(_tpl.n||""),W/2,H*0.42+345);
+        ctx2.font="800 122px '"+(_tpl.f||"Archivo")+"', sans-serif";
+        ctx2.fillText("MEHARBAN",W/2,H*0.612);
+        ctx2.restore();
+        ctx2.fillStyle="rgba(255,240,214,0.62)";
+        ctx2.font="600 30px Archivo, sans-serif";
+        ctx2.fillText("Style: "+(_tpl.n||""),W/2,H*0.662);
       }catch(e){}
-      ctx2.fillStyle="rgba(255,255,255,0.55)";
-      ctx2.font="400 32px Archivo, sans-serif";
-      ctx2.fillText("Neeche se Surah aur reciter chuno,",W/2,H*0.42+50);
-      ctx2.fillText("Voice lao, phir Analyze karo",W/2,H*0.42+100);
+      ctx2.fillStyle="rgba(255,248,235,0.62)";
+      ctx2.font="400 34px Archivo, sans-serif";
+      ctx2.fillText("Neeche se Surah aur reciter chuno,",W/2,H*0.468);
+      ctx2.fillText("Voice lao, phir Analyze karo",W/2,H*0.496);
     }
     /* caption block: centre = Q.capPos (v62: user poori azadi se upar-neeche
        kar sakta hai, default 45%); size = Q.capSize (default 100%) */
