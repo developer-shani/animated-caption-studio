@@ -6474,7 +6474,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
   if(_isRef&&!(words.length&&words.filter(function(w){return w.code&&w.page;}).length>=Math.ceil(words.length/2))){
     var _layR=tpl.quran&&typeof acsQLayers==="function"?acsQLayers():{main:true,small:true,urdu:false};
     if(_layR.main){
-      acsDrawReference(ctx,words,t,{W:W,H:H,cy:H*state.posY+(yOff||0),
+      acsDrawReference(ctx,words,t,{W:W,H:H,cy:clamp(H*state.posY,H*.08*(state.sizeMul||1)+40,H-H*.08*(state.sizeMul||1)-40)+(yOff||0), /* v366 kinara clamp */
         eff:(tpl.quran?state.sizeMul/0.78:state.sizeMul)*(scaleMul||1)*(state.aspect==="16:9"?0.74:1),
         alphaMul:captionAlphaMul,gi:gi,urdu:_layR.urdu,small:_layR.small});
       return;
@@ -6482,7 +6482,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
   }
   var base=W*.082*tpl.s*state.sizeMul*(state.mode==="important"?1.18:1);
   if(state.aspect==="16:9")base*=.74;
-  var cy=H*state.posY,rtl=/[\u0600-\u06FF]/.test(words.map(function(w){return w.text}).join(" "));
+  var cy=clamp(H*state.posY,base*1.9+30,H-base*1.9-30),rtl= /* v366 pos kinare par caption kata nahi *//[\u0600-\u06FF]/.test(words.map(function(w){return w.text}).join(" "));
   var lay=tpl.lay||"phrase";
   ctx.textBaseline="middle";
 
@@ -6658,7 +6658,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
             glowColor:"rgba(0,0,0,.72)"}); /* v288 White full white, highlight bhi white */
         });
       }
-      var cyL=H*(state.posY==null?0.5:state.posY); /* v285 position slider upar-neeche */
+      var cyL=clamp(H*(state.posY==null?0.5:state.posY),H*.09*((state.sizeMul||.78)/.78)+30,H-H*.09*((state.sizeMul||.78)/.78)-30); /* v285 slider + v366 kinara clamp */
       function drawChunkQ(chunkArg,alphaQ,driftQ){
         var pxA=pxQ,gapA=gapQ,itemsA=buildLineQ(pxA,chunkArg);
         while(pxA>22&&lineWidth(itemsA,gapA)>W*.86){pxA-=3;gapA=pxA*.07 /* v348 */;itemsA=buildLineQ(pxA,chunkArg);}
@@ -6826,7 +6826,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
     while(bpQ.lines.length>2&&postPx>16){postPx-=2;bpQ=buildPost(postPx)}
     /* v62: keyword center user ki marzi se — position slider poori
        azadi se upar-neeche le ja sakta hai (pehle .44-.485 par band tha) */
-    var cyQ=state.posY*H+(yOff||0);
+    var cyQ=clamp(state.posY*H,H*.09*((state.sizeMul||.78)/.78)+30,H-H*.09*((state.sizeMul||.78)/.78)-30)+(yOff||0); /* v366 kinara clamp */
     var cxQ=W/2; /* v345 full centre, qx offset khatam */
     if(!layQ.main)cyQ=cyQ; /* layers: bara band ho to baaki centre ke aas paas */
     var keyCap=keyPxQ*(tpl.qcap||.72);
@@ -17876,7 +17876,7 @@ requestAnimationFrame(updateSsScroll);
     }
     var total=measure();
     while(px>24&&total>W*0.86){px-=2;gap=px*0.07 /* v348 gap tight */;total=measure();} /* v289 10 lafz fit */
-    var cy=H*((Q.capPos==null?50:Q.capPos)/100)+(driftY||0); /* v285 position slider */
+    var cy=Math.max(H*.09*((Q.capSize==null?78:Q.capSize)/78)+30,Math.min(H-H*.09*((Q.capSize==null?78:Q.capSize)/78)-30,H*((Q.capPos==null?50:Q.capPos)/100)))+(driftY||0); /* v285 slider + v366 kinara clamp */
     /* v311 Slide Up Arabic: line neeche se naram upar (V2, rang/size waisa) */
     var _animAr=Q.capAnim==="mix"?acsMixAnim(chunkIdx):Q.capAnim; /* v343 Mix Arabic */
     if(forceChunkIdx==null&&_animAr==="slideup")cy+=(1-sukoonEaseQ((t-(eff[chunk[0]]-.35))/.65))*46;
@@ -18030,17 +18030,23 @@ requestAnimationFrame(updateSsScroll);
          halki line. Heading/steps/nishan sab hata diye.
          Sirf preview, export nahi. */
       ctx2.textAlign="center";ctx2.textBaseline="middle";
+      /* v366: sample word bhi size/position slider se hile aur bara/chhota
+         ho — pehle fixed jagah/size tha, slider ghumane par kuch nahi
+         hota tha (Bhai screenshot glitch). Kinare par kata bhi nahi. */
+      var _effS=Math.max(.4,Math.min(2.2,((Q.capSize==null?78:Q.capSize)/78)));
+      var _mS=210*_effS+50;
+      var _cyS=Math.max(_mS,Math.min(H-_mS,H*((Q.capPos==null?54:Q.capPos)/100)));
       try{var _tpl=(window.state&&state.template)||{};
         ctx2.fillStyle=_tpl.a||"#e2a63d";
-        ctx2.font="700 52px '"+(_tpl.f3||_tpl.f2||_tpl.f||"Archivo")+"', sans-serif";
-        ctx2.fillText("meharban",W/2,H*0.462);
+        ctx2.font="700 "+Math.round(52*_effS)+"px '"+(_tpl.f3||_tpl.f2||_tpl.f||"Archivo")+"', sans-serif";
+        ctx2.fillText("meharban",W/2,_cyS-127*_effS);
         ctx2.fillStyle=_tpl.c||"#ffffff";
-        ctx2.font="800 116px '"+(_tpl.f||"Archivo")+"', sans-serif";
-        ctx2.fillText("MEHARBAN",W/2,H*0.528);
+        ctx2.font="800 "+Math.round(116*_effS)+"px '"+(_tpl.f||"Archivo")+"', sans-serif";
+        ctx2.fillText("MEHARBAN",W/2,_cyS);
       }catch(e){}
       ctx2.fillStyle="rgba(255,255,255,0.38)";
       ctx2.font="400 30px Archivo, sans-serif";
-      ctx2.fillText("Apni ayat chuno",W/2,H*0.60);
+      ctx2.fillText("Apni ayat chuno",W/2,_cyS+138*_effS);
     }
     /* caption block: centre = Q.capPos (v62: user poori azadi se upar-neeche
        kar sakta hai, default 45%); size = Q.capSize (default 100%) */
@@ -18070,7 +18076,7 @@ requestAnimationFrame(updateSsScroll);
         g={words:_ch,start:_ch[0].start,end:_ch[_ch.length-1].end,key:_ch[_ki],script:_script,pre:_pre,post:_post,scene:gg.scene,color:gg.color};
       })();
       var qcs=(Q.capSize==null?78:Q.capSize)/100;
-      var cy=H*((Q.capPos==null?54:Q.capPos)/100)+(driftY||0);
+      var cy=Math.max(H*.10*qcs+30,Math.min(H-H*.10*qcs-30,H*((Q.capPos==null?54:Q.capPos)/100)))+(driftY||0); /* v366 kinara clamp */
       /* v330 Roman Sukoon Motion: poora caption block centre se
          94%->100%, fade in/out line par; layers ek saath, overlap nahi */
       var _animQ=Q.capAnim==="mix"?acsMixAnim(gi2):Q.capAnim; /* v343 Mix */
@@ -24603,6 +24609,7 @@ body.route-enter .layout,body.route-enter [data-page-sec]{animation:routeIn .28s
   .qgen-panel .btn{min-height:48px}
 }
 </style>
+<!-- v366 size/position glitch fix: sample word (meharban/MEHARBAN) slider se hile/bare, caption pos kinare (0/100) par screen se kata nahi (Studio+Quran preview/export clamp), Arabic glyph haath nahi, v349 nahi -->
 <!-- v348 Arabic gap tight (.22->.07) + Bold ON/OFF toggle (default ON, yaad rehta hai, preview/offline/cloud) -->
 <!-- v353 Simple Aesthetic Roman Urdu captions (Bhai 2026-12-23: simple, heavy nahi, eyes ke liye easy — alpha 0.7 se, 0.30-0.55s smooth, small left -12/pop .96/slide 10-14, keyword pop .94/zoom 1.04/left -24/rise 12/slide 16, glow .20/16, Studio 0.30s easeOutCubic pop .93 overshoot nahi) + Asli Purana cycle:  asal purane code (v62 reveal variety slide/pop/left cycle, v141 keyword slide/pop/zoom/left/rise cycle, v155 voice-sync exact start alpha 0.6 se, 0.16-0.38s, blur nahi, glow .55/42) wapas, default Asli Purana (mix/motion/slide ek dafa migrate, khud chuni choice waisi), Studio purana pop animState bhi, preview/offline/cloud/transparent ek jaisa, spelling/centre/chunking/layers waisay, Arabic haath nahi -->
 <!-- v352 Reference Style animation: user ki reference video jaisa (script rang wala lafz + chhote caps + HUGE keyword + neeche jama hote alfaaz), Quran Roman + Studio, preview/offline/cloud/transparent ek jaisa, Arabic haath nahi, purane options/default waisay + v351 Studio All Caption Generator glitch fix: aam video ke Urdu alfaaz Arabic glyph loading par nahi atkenge, Roman stylish captions preview/offline/cloud mein foran; Arabic sirf asal V2 glyph data par -->
