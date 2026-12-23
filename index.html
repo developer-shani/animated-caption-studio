@@ -809,6 +809,11 @@ body.multi-on .select-btn{display:grid}
 .quran-accents button.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,245,66,.4)}
 .quran-accents .dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
 .mobile-nav button .aa{font-family:Caveat,cursive;font-size:25px;color:var(--accent);line-height:.9}
+/* v362: nav icons — ek hi minimal stroke andaaz */
+.mobile-nav button .nav-ic{display:grid;place-items:center;height:24px;line-height:0}
+.mobile-nav button .nav-ic svg{width:22px;height:22px;display:block}
+body[data-route="quran"] .mobile-nav button .nav-ic{height:21px}
+body[data-route="quran"] .mobile-nav button .nav-ic svg{width:20px;height:20px}
 /* ===== Bottom Styles sheet: preview dekhte dekhte style badlo ===== */
 .style-sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;background:#12121b;
   border-top:2px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.55);
@@ -4363,12 +4368,12 @@ body[data-route="quran"] #qgenLayers{display:flex}
 </div>
 
 <nav class="mobile-nav" aria-label="Mobile navigation">
-  <button id="navPreview"><span>▶</span>Preview</button>
-  <button id="navStyles" aria-expanded="false"><span class="aa">Aa</span>Styles</button>
-  <button id="navQuran"><span>☪</span>Quran</button>
-  <button id="navHistory"><span>◷</span>History</button>
-  <button id="navCaptions"><span>☰</span>Captions</button>
-  <button id="navExport"><span>⇪</span>Export</button>
+  <button id="navPreview"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.8v10.4c0 .9 1 1.5 1.8 1L19 13a1.15 1.15 0 0 0 0-2L10.8 5.8C10 5.3 9 5.9 9 6.8Z"/></svg></span>Preview</button>
+  <button id="navStyles" aria-expanded="false"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 18.5 7.4 6.2c.2-.7 1.2-.7 1.4 0l4.2 12.3"/><path d="M4.9 14.2h6.4"/><circle cx="16.6" cy="14.6" r="3.1"/><path d="M19.7 11.8v6.7"/></svg></span>Styles</button>
+  <button id="navQuran"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.6 15.2A8.4 8.4 0 1 1 8.8 4.4a6.9 6.9 0 1 0 10.8 10.8Z"/><path d="M17.8 3.6l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="currentColor" stroke="none"/></svg></span>Quran</button>
+  <button id="navHistory"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></svg></span>History</button>
+  <button id="navCaptions"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="5.6" width="17.2" height="12.8" rx="3.2"/><path d="M7.2 10.2h9.6"/><path d="M7.2 14h6.2"/></svg></span>Captions</button>
+  <button id="navExport"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.2V4.2"/><path d="m7.2 8.6 4.8-4.8 4.8 4.8"/><path d="M4.8 13.4v5.4c0 1 .8 1.8 1.8 1.8h10.8c1 0 1.8-.8 1.8-1.8v-5.4"/></svg></span>Export</button>
 </nav>
 
 
