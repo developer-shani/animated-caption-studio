@@ -3363,7 +3363,7 @@ body[data-route="quran"] #qgenLayers{display:flex}
       <div class="q-stage-row">
       <div class="stage a916" id="stage">
         <canvas id="cv" width="1080" height="1920"></canvas>
-        <div class="sample-chip" id="sampleChip">SAMPLE</div>
+        <div class="sample-chip" id="sampleChip" style="display:none">SAMPLE</div>
       </div>
       </div>
       <div class="qgen-transport" id="qgenTransport">
@@ -5232,7 +5232,7 @@ var state={
   words:[], template:TEMPLATES[0], mode:"full", aspect:"9:16",
   font:TEMPLATES[0].f, font2:TEMPLATES[0].f, weight:900, sizeMul:.78, posY:.78, color:"#ffffff", accent:"#ff1f2c",
   stroke:false, upper:false, low:true, shadow:true, italic:false,
-  hasVideo:false, demo:true, playing:false, demoT:0, lastTs:0, captionsSource:"demo", videoFile:null,
+  hasVideo:false, demo:false, playing:false, demoT:0, lastTs:0, captionsSource:"none", videoFile:null, /* v368 auto sample band */
   selected:-1, exporting:false, green:false, screenBg:"#00b140", duration:8,
   animSpeed:1, wordsPerLine:5, timingOffset:0, strokeWidth:1, popIntensity:1, contrast:false,
   /* Color Match: poori VIDEO ka grade (captions ke rang nahi badalte) */
@@ -7560,6 +7560,17 @@ function loadSample(){
   setStatus("<b>Sample chal raha hai.</b> Template tap karo, Full / Important mode badlo — phir apni video upload karo.");
 }
 $("sampleBtn").addEventListener("click",loadSample);
+/* v368 khaali halat: koi sample lafz nahi, saada preview */
+window.acsClearStudioEmpty=function(){
+  window.acsAppliedManualText="";
+  state.words=[];state.demo=false;state.hasVideo=false;state.videoFile=null;
+  state.demoT=0;state.selected=-1;state.captionsSource="none";
+  state.loopInfo=null;state.langDetected=null;state.langDetectFailed=false;
+  state.playing=false;
+  try{$("sampleChip").style.display="none";}catch(e){}
+  try{buildWords();}catch(e){}
+  try{if(typeof render==="function")render(0);}catch(e){}
+};
 /* v334 BG Remove (Studio): lagi hui background video ek tap mein hatao,
    captions waisay rahein, preview saaf black, auto-save mein bhi hat
    jaye (video blob IDB se delete), Undo se wapas. */
@@ -10326,8 +10337,8 @@ function runSelfCheck(announce){
 }
 $("runCheckBtn").addEventListener("click",function(){runSelfCheck(true)});
 
-/* init */
-state.words=demoWords();
+/* init v368 auto sample nahi */
+state.words=[];
 setAspect("9:16");
 buildTemplates();
 applyTemplate(TEMPLATES[0],false);
@@ -10339,7 +10350,7 @@ applyTemplate(TEMPLATES[0],false);
 })();
 buildWords();
 renderSavedStyles();
-togglePlay(true);
+togglePlay(false);
 paintExpFormat();
 runSelfCheck(false);
 requestAnimationFrame(loop);
@@ -10539,7 +10550,7 @@ async function acsDiscardCurrent(){
    bhi, account badalne par bhi). Saved copy delete NAHI karta. */
 function acsDetachDraft(){
   window.acsAppliedManualText="";
-  try{loadSample()}catch(e){}
+  try{window.acsClearStudioEmpty()}catch(e){} /* v368 sample par wapas nahi */
   currentProjectId=null;acsCreatedAt=null;acsVideoSavedFor=null;acsPendingWords=null;
   acsLastVideoFile=null;acsDirty=false;
   try{$("projectName").value="My Project"}catch(e){}
@@ -10652,7 +10663,7 @@ function acsGuardDestructive(action,opts){
 }
 function acsResetToNewProject(){
   closeHistory();
-  loadSample();
+  window.acsClearStudioEmpty(); /* v368 naya project khaali */
   currentProjectId=null;acsCreatedAt=null;acsVideoSavedFor=null;acsPendingWords=null;
   acsLastVideoFile=null;acsDirty=false;
   $("projectName").value="My Project";
@@ -18023,34 +18034,10 @@ requestAnimationFrame(updateSsScroll);
       ctx2.font="700 26px Archivo, sans-serif";
       ctx2.fillText(Q.headerText,W/2,150);
     }
-    /* v74: khaali preview — koi group/scene nahi to kaala khaali frame
-       nahi, saaf placeholder dikhao (preview mirror + export dono) */
-    if(!_alphaExp&&!Q.generating&&(!Q.groups||!Q.groups.length)
-       &&!(Q.words&&Q.words.length)&&!(Q.audioDur>0)&&!Q.voice48
-       &&!Q.analyzed&&!(Q.scenes&&Q.scenes.length)){ /* v367 sample sirf khaali halat mein; voice/caption aate hi ghayab */
-      /* v360: default preview MINIMAL — beech mein sirf sample
-         caption (style click foran dikhe, v358) aur ek chhoti
-         halki line. Heading/steps/nishan sab hata diye.
-         Sirf preview, export nahi. */
-      ctx2.textAlign="center";ctx2.textBaseline="middle";
-      /* v366: sample word bhi size/position slider se hile aur bara/chhota
-         ho — pehle fixed jagah/size tha, slider ghumane par kuch nahi
-         hota tha (Bhai screenshot glitch). Kinare par kata bhi nahi. */
-      var _effS=Math.max(.4,Math.min(2.2,((Q.capSize==null?78:Q.capSize)/78)));
-      var _mS=210*_effS+50;
-      var _cyS=Math.max(_mS,Math.min(H-_mS,H*((Q.capPos==null?54:Q.capPos)/100)));
-      try{var _tpl=(window.state&&state.template)||{};
-        ctx2.fillStyle=_tpl.a||"#e2a63d";
-        ctx2.font="700 "+Math.round(52*_effS)+"px '"+(_tpl.f3||_tpl.f2||_tpl.f||"Archivo")+"', sans-serif";
-        ctx2.fillText("meharban",W/2,_cyS-127*_effS);
-        ctx2.fillStyle=_tpl.c||"#ffffff";
-        ctx2.font="800 "+Math.round(116*_effS)+"px '"+(_tpl.f||"Archivo")+"', sans-serif";
-        ctx2.fillText("MEHARBAN",W/2,_cyS);
-      }catch(e){}
-      ctx2.fillStyle="rgba(255,255,255,0.38)";
-      ctx2.font="400 30px Archivo, sans-serif";
-      ctx2.fillText("Apni ayat chuno",W/2,_cyS+138*_effS);
-    }
+    /* v368: sample word bilkul khatam — khaali halat mein bhi
+       meharban/MEHARBAN/Apni ayat chuno nahi (Bhai: "ye show nahi
+       hona chahiye"). Saada minimal preview; style preview style
+       sheet ke andar hi hai. */
     /* caption block: centre = Q.capPos (v62: user poori azadi se upar-neeche
        kar sakta hai, default 45%); size = Q.capSize (default 100%) */
     if(g&&qgenIsArabic()){
@@ -18265,10 +18252,12 @@ requestAnimationFrame(updateSsScroll);
   window.acsRedrawQuran=function(){
     qgenFitCache={};qgenLineCache={}; /* v60: style badla to cached measures ghalat na rahen */
     try{qgenDraw(qgenDisplayT());}catch(e){}
-    /* force mirror — qgenDraw ka andar wala mirror route par chalta hai,
-       yahan seedha #cv par bhi daalo taake static redraw kabhi na khoye */
+    /* v368 force mirror SIRF Quran route par — Studio par Quran frame
+       kabhi #cv par na chipke (meharban sample Studio mein yahin se
+       aata tha). */
     try{
-      if(!Q.generating){
+      var _rt368=document.body.getAttribute("data-route")||"";
+      if(!Q.generating&&(_rt368==="quran"||(location.hash||"").indexOf("#/quran")===0)){
         var cvs=$("qgenCanvas"),cv2=$("cv");
         if(cvs&&cv2){var x2=cv2.getContext("2d");try{x2.setTransform(1,0,0,1,0,0);x2.globalAlpha=1;}catch(e){}x2.clearRect(0,0,cv2.width,cv2.height);x2.drawImage(cvs,0,0,cv2.width,cv2.height);}
       }
@@ -24612,6 +24601,7 @@ body.route-enter .layout,body.route-enter [data-page-sec]{animation:routeIn .28s
   .qgen-panel .btn{min-height:48px}
 }
 </style>
+<!-- v368 sample word bilkul khatam: meharban/MEHARBAN/Apni ayat chuno kahin nahi, khaali preview saada minimal, Quran mirror Studio canvas par kabhi nahi (Studio slider wala asal bug), Arabic glyph haath nahi, v349 nahi -->
 <!-- v367 sample word sirf khaali halat mein: Quran voice/caption/scene aate hi meharban sample ghayab, Studio demo lafz asal video/export par kabhi nahi, Arabic glyph haath nahi, v349 nahi -->
 <!-- v366 size/position glitch fix: sample word (meharban/MEHARBAN) slider se hile/bare, caption pos kinare (0/100) par screen se kata nahi (Studio+Quran preview/export clamp), Arabic glyph haath nahi, v349 nahi -->
 <!-- v348 Arabic gap tight (.22->.07) + Bold ON/OFF toggle (default ON, yaad rehta hai, preview/offline/cloud) -->
@@ -24649,7 +24639,7 @@ body.route-enter .layout,body.route-enter [data-page-sec]{animation:routeIn .28s
     var ew=$("editWordsRange");if(ew)ew.value=state.wordsPerLine;
     var sr=$("sizeRange");if(sr)sr.value=Math.round(state.sizeMul*100);
     var pr=$("posRange");if(pr)pr.value=Math.round(state.posY*100);
-    if(typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon();
+    if(document.body.getAttribute("data-route")==="quran"&&typeof window.acsRedrawQuranSoon==="function")window.acsRedrawQuranSoon(); /* v368 Studio slider Quran mirror na bulaye */
     if(typeof acsScheduleSave==="function")try{acsScheduleSave()}catch(e){}
   }
   W.addEventListener("input",function(){state.wordsPerLine=Number(W.value);after()});
