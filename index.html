@@ -2697,6 +2697,38 @@ body.is-owner #topCredits{border-color:var(--accent);color:var(--amber-hi)}
     font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;flex:none;padding-top:2px}
   .users-table td:first-child{font-weight:800;font-size:15px}
   .users-table td:first-child::before{content:""}
+  /* v355 Admin credits box responsive: number/buttons vertical na tootein */
+  .users-table td[data-label="Credits"]{flex-direction:column;align-items:stretch;gap:6px}
+  .adm-credits-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;min-width:0;box-sizing:border-box}
+  .adm-credits-box .adm-cred-num{font-weight:800;font-size:16px;white-space:nowrap;flex:0 0 auto}
+  .adm-credits-box .btn{flex:0 0 auto;white-space:nowrap;min-width:64px;padding:0 14px}
+  .adm-credits-box input{flex:1 1 130px;min-width:0;width:auto!important;box-sizing:border-box}
+  .adm-credits-box .adm-qcred-line{flex:1 1 100%;margin-top:6px}
+}
+.adm-credits-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.adm-credits-box .adm-cred-num{font-weight:800;white-space:nowrap}
+.adm-credits-box .btn{white-space:nowrap}
+.adm-credits-box input{min-width:0;box-sizing:border-box}
+.adm-credits-box .adm-qcred-line{flex:1 1 100%}
+/* v355 Admin SAB boxes phone responsive */
+@media(max-width:760px){
+  #adminModal .sheet.admin-sheet{width:100%;max-width:100vw;box-sizing:border-box}
+  #adminModal .sheet-body{padding:12px;box-sizing:border-box;overflow-x:hidden}
+  .admin-main,.admin-panel{min-width:0;max-width:100%}
+  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .admin-stat{min-width:0;padding:12px;overflow-wrap:anywhere}
+  .admin-stat b{font-size:26px;white-space:nowrap}
+  .admin-actions .btn{white-space:normal;width:100%;box-sizing:border-box}
+  #adminModal .order-card{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+  #adminModal .order-card .g-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  #adminModal .order-card .g-row .btn{flex:1 1 130px;min-width:0;white-space:normal;min-height:48px}
+  #adminModal input,#adminModal select,#adminModal textarea{max-width:100%;box-sizing:border-box}
+  #adminModal .rules-pre{max-width:100%;box-sizing:border-box}
+  #adminModal .status{overflow-wrap:anywhere;box-sizing:border-box;max-width:100%}
+  .users-table tr{box-sizing:border-box;max-width:100%}
+  .users-table td{min-width:0;box-sizing:border-box}
+  .users-table td>*{min-width:0}
+  .admin-side button,.admin-side a{flex:1 1 auto;justify-content:center;text-align:center}
 }
 .setup-box{border:1px solid var(--accent);background:rgba(226,166,61,.07);border-radius:2px;
   padding:16px;margin-top:12px}
@@ -22427,7 +22459,7 @@ requestAnimationFrame(updateSsScroll);
             '<td data-label="Name">'+esc(u.name||"—")+badge+'</td>'+
             '<td data-label="Email">'+esc(u.email||"—")+'</td>'+
             '<td data-label="WhatsApp">'+(wa?esc(wa)+(digits?' <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">Chat</a>':""):"—")+'</td>'+
-            '<td data-label="Credits">'+(owner?"UNLIMITED":esc(u.credits||0)+'<br><button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="25" type="button" style="min-height:36px;margin-top:6px">+25</button> <button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="100" type="button" style="min-height:36px;margin-top:6px">+100</button><br><input class="adm-credit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact credits" style="width:110px;min-height:36px;margin-top:6px"> <button class="btn adm-credit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:36px;margin-top:6px">SET</button>'+'<br><span style="display:inline-block;margin-top:10px"><b>Quran Credits: '+esc(u.quranCredits||0)+'</b>'+(u.quranTeam?' (Quran Team)':'')+'</span><br><button class="btn adm-qcredit" data-uid="'+esc(u.uid||"")+'" data-add="500" type="button" style="min-height:36px;margin-top:6px">+500 Quran</button><br><input class="adm-qcredit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact Quran credits" style="width:110px;min-height:36px;margin-top:6px"> <button class="btn adm-qcredit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:36px;margin-top:6px">SET</button>')+'</td>'+
+            '<td data-label="Credits">'+(owner?"UNLIMITED":'<div class="adm-credits-box"><span class="adm-cred-num">'+esc(u.credits||0)+'</span><button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="25" type="button" style="min-height:40px">+25</button><button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="100" type="button" style="min-height:40px">+100</button><input class="adm-credit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact credits" style="width:130px;min-height:40px"><button class="btn adm-credit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:40px">SET</button><span class="adm-qcred-line"><b>Quran Credits: '+esc(u.quranCredits||0)+'</b>'+(u.quranTeam?' (Quran Team)':'')+'</span><button class="btn adm-qcredit" data-uid="'+esc(u.uid||"")+'" data-add="500" type="button" style="min-height:40px">+500 Quran</button><input class="adm-qcredit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact Quran credits" style="width:150px;min-height:40px"><button class="btn adm-qcredit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:40px">SET</button></div>')+'</td>'+
             '<td data-label="Plan">'+esc(planLabel(u))+'</td>'+
             '<td data-label="Referrals">'+esc(refByCode[u.code]||0)+'</td>'+
             '<td data-label="Sales">'+esc(salesByCode[u.code]||0)+'</td>'+
