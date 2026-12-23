@@ -15746,7 +15746,7 @@ requestAnimationFrame(updateSsScroll);
     var cards=Array.prototype.slice.call(trk.children);
     var dots=$("reelDots"),prog=$("reelProg"),cnt=$("reelCount"),note=$("reelNote");
     var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    cards.forEach(function(c,i){var d=document.createElement("button");d.type="button";d.className="reel-dot";d.setAttribute("aria-label","Slide "+(i+1));d.addEventListener("click",function(){goTo(i);});dots.appendChild(d);});
+    cards.forEach(function(c,i){var d=document.createElement("button");d.type="button";d.className="reel-dot";d.setAttribute("aria-label","Slide "+(i+1));d.addEventListener("click",function(){pauseAuto();goTo(i);resumeAuto();});dots.appendChild(d);});
     var dotEls=Array.prototype.slice.call(dots.children);
     function maxI(){return cards.length-1;}
     /* v69 BUG 12: getBoundingClientRect har scroll frame par layout
@@ -15763,8 +15763,8 @@ requestAnimationFrame(updateSsScroll);
       cards.forEach(function(c,j){c.classList.toggle("on",j===i);});dotEls.forEach(function(d,j){d.classList.toggle("on",j===i);});var max=vp.scrollWidth-vp.clientWidth;prog.style.width=(max>0?(vp.scrollLeft/max*100):0)+"%";if(cnt)cnt.textContent=("0"+(i+1)).slice(-2)+" / "+("0"+cards.length).slice(-2);}
     function goTo(i){i=Math.max(0,Math.min(maxI(),i));var c=cards[i];vp.scrollTo({left:vp.scrollLeft+(centerX(c)-vpMid()),behavior:"smooth"});}
     function snapNear(){var c=cards[nearest()];vp.scrollTo({left:vp.scrollLeft+(centerX(c)-vpMid()),behavior:"smooth"});}
-    $("reelPrev").addEventListener("click",function(){goTo(nearest()-1);});
-    $("reelNext").addEventListener("click",function(){goTo(nearest()+1);});
+    $("reelPrev").addEventListener("click",function(){pauseAuto();goTo(nearest()-1);resumeAuto();});
+    $("reelNext").addEventListener("click",function(){pauseAuto();goTo(nearest()+1);resumeAuto();});
     var dragging=false,sx=0,sl=0,moved=0,vx=0,lx=0,raf=null;
     function stopInertia(){if(raf){cancelAnimationFrame(raf);raf=null;}}
     vp.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")return;if(e.button!==0)return;dragging=true;moved=0;vx=0;lx=e.clientX;sx=e.clientX;sl=vp.scrollLeft;vp.classList.add("dragging");try{vp.setPointerCapture(e.pointerId);}catch(err){}stopInertia();pauseAuto();});
@@ -15778,7 +15778,7 @@ requestAnimationFrame(updateSsScroll);
       if(paintQueued)return;paintQueued=true;
       requestAnimationFrame(function(){paintQueued=false;paint();});
     },{passive:true});
-    vp.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"){goTo(nearest()-1);}if(e.key==="ArrowRight"){goTo(nearest()+1);}});
+    vp.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"){pauseAuto();goTo(nearest()-1);resumeAuto();}if(e.key==="ArrowRight"){pauseAuto();goTo(nearest()+1);resumeAuto();}});
     var timers={};
     function stopCycle(card){var t=timers[card.dataset.reel];if(t){clearTimeout(t);timers[card.dataset.reel]=null;}var ws=card.querySelectorAll(".reel-cap .w");ws.forEach(function(w){w.classList.remove("on");});}
     function startCycle(card){var cap=card.querySelector(".reel-cap");if(!cap)return;var ws=Array.prototype.slice.call(cap.querySelectorAll(".w"));if(!ws.length)return;var i=0;stopCycle(card);(function tick(){ws.forEach(function(w,j){w.classList.toggle("on",j===i);});i=(i+1)%ws.length;timers[card.dataset.reel]=setTimeout(tick,520);})();}
@@ -15799,13 +15799,18 @@ requestAnimationFrame(updateSsScroll);
     }else{reelVisible=true;}
     var autoT=null,idleT=null;
     function pauseAuto(){if(autoT){clearInterval(autoT);autoT=null;}if(idleT){clearTimeout(idleT);idleT=null;}}
-    function resumeAuto(){if(reduce)return;if(idleT)clearTimeout(idleT);idleT=setTimeout(function(){startAuto();},6000);}
+    function resumeAuto(){if(reduce)return;if(idleT)clearTimeout(idleT);idleT=setTimeout(function(){startAuto();},4000);}
     /* v69 BUG 12: auto-advance SIRF jab carousel waqai screen par ho —
        pehle scrolled-away / doosre route par bhi har 4.5s scroll karta
        rehta tha, phone par lag + khud-ba-khud hilna. */
-    function startAuto(){return;if(autoT||reduce||!reelVisible)return;autoT=setInterval(function(){if(document.hidden||!reelVisible)return;var n=nearest();goTo(n>=maxI()?0:n+1);},4500);}
+    function startAuto(){if(autoT||reduce||!reelVisible)return;autoT=setInterval(function(){if(document.hidden||!reelVisible)return;var n=nearest();goTo(n>=maxI()?0:n+1);},4500);}
     vp.addEventListener("pointerenter",function(){pauseAuto();});
     vp.addEventListener("pointerleave",function(){resumeAuto();});
+    /* v371: ungli lagte hi autoplay rukay, chhorne ke kuch second
+       baad phir chale — user apni marzi se swipe kare. */
+    vp.addEventListener("touchstart",function(){pauseAuto();},{passive:true});
+    vp.addEventListener("touchend",function(){resumeAuto();},{passive:true});
+    vp.addEventListener("touchcancel",function(){resumeAuto();},{passive:true});
     startAuto();
     cards.forEach(function(c){c.addEventListener("click",function(){if(moved>6)return;var st=c.getAttribute("data-style");if(!st)return;try{applyTemplate(tplByName(st));}catch(err){}location.hash="#/studio";});});
     paint();window.addEventListener("resize",paint);
@@ -24681,6 +24686,7 @@ body.route-enter .layout,body.route-enter [data-page-sec]{animation:routeIn .28s
   .qgen-panel .btn{min-height:48px}
 }
 </style>
+<!-- v371 landing card autoplay (Bhai 2026-12-24 00:42): naram 4.5s auto-advance, ungli lagte hi rukay, chhorne ke 4s baad phir chale, screen par na ho to band; shake wala smooth scroll barqarar, Arabic haath nahi, v349 nahi -->
 <!-- v370 landing premium cards (Gradient Shadow/Rainbow/Neon Stack/Editorial/Gold Glow/Dollar Hours asal premium style+mention) + side scroll shake fix (touch native, scale/cycle/auto band); 99 baat nahi chheri, Arabic haath nahi, v349 nahi -->
 <!-- v369 landing proper set: reel card 2-7 par Aesthetic library tasveer, caption beech mein bara, tap hint, hero/final button barabar, how/popular gap theek; 99 styles baat nahi chheri, Arabic haath nahi, v349 nahi -->
 <!-- v368 sample word bilkul khatam: meharban/MEHARBAN/Apni ayat chuno kahin nahi, khaali preview saada minimal, Quran mirror Studio canvas par kabhi nahi (Studio slider wala asal bug), Arabic glyph haath nahi, v349 nahi -->
