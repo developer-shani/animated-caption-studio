@@ -814,6 +814,12 @@ body.multi-on .select-btn{display:grid}
 .mobile-nav button .nav-ic svg{width:22px;height:22px;display:block}
 body[data-route="quran"] .mobile-nav button .nav-ic{height:21px}
 body[data-route="quran"] .mobile-nav button .nav-ic svg{width:20px;height:20px}
+/* v363: active tab minimal — sunehra dabba gaya, sirf chhoti line + roshan icon/naam */
+.mobile-nav .nav-pill{top:0;bottom:auto;height:2px;background:transparent;border:0;box-shadow:none;border-radius:0;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.mobile-nav .nav-pill::after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:2px;border-radius:0 0 2px 2px;background:var(--amber-hi)}
+nav.mobile-nav button span{color:var(--muted);opacity:.85}
+.mobile-nav button.nav-on{color:var(--amber-hi);font-weight:600}
+nav.mobile-nav button.nav-on span{transform:none;color:var(--amber-hi);opacity:1}
 /* ===== Bottom Styles sheet: preview dekhte dekhte style badlo ===== */
 .style-sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;background:#12121b;
   border-top:2px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.55);
