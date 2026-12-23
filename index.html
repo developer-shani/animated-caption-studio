@@ -6433,6 +6433,7 @@ function keyIndex(words){
 }
 var QURAN_ACCENTS=["#FB3238","#FF8604","#F5A9C6"]; /* measured: Jo laal, Keh narangi, Albatta gulabi */
 function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
+  if(state.hasVideo&&state.captionsSource==="demo")return; /* v367 sample asal video/export par kabhi nahi */
   captionAlphaMul=(alphaMul==null?1:alphaMul);
   var t=tRaw-(state.timingOffset||0);
   var W=cv.width,H=cv.height,gs=groups(),grp=null,gi=0;
@@ -18024,7 +18025,9 @@ requestAnimationFrame(updateSsScroll);
     }
     /* v74: khaali preview — koi group/scene nahi to kaala khaali frame
        nahi, saaf placeholder dikhao (preview mirror + export dono) */
-    if(!_alphaExp&&!Q.generating&&(!Q.groups||!Q.groups.length)){
+    if(!_alphaExp&&!Q.generating&&(!Q.groups||!Q.groups.length)
+       &&!(Q.words&&Q.words.length)&&!(Q.audioDur>0)&&!Q.voice48
+       &&!Q.analyzed&&!(Q.scenes&&Q.scenes.length)){ /* v367 sample sirf khaali halat mein; voice/caption aate hi ghayab */
       /* v360: default preview MINIMAL — beech mein sirf sample
          caption (style click foran dikhe, v358) aur ek chhoti
          halki line. Heading/steps/nishan sab hata diye.
@@ -24609,6 +24612,7 @@ body.route-enter .layout,body.route-enter [data-page-sec]{animation:routeIn .28s
   .qgen-panel .btn{min-height:48px}
 }
 </style>
+<!-- v367 sample word sirf khaali halat mein: Quran voice/caption/scene aate hi meharban sample ghayab, Studio demo lafz asal video/export par kabhi nahi, Arabic glyph haath nahi, v349 nahi -->
 <!-- v366 size/position glitch fix: sample word (meharban/MEHARBAN) slider se hile/bare, caption pos kinare (0/100) par screen se kata nahi (Studio+Quran preview/export clamp), Arabic glyph haath nahi, v349 nahi -->
 <!-- v348 Arabic gap tight (.22->.07) + Bold ON/OFF toggle (default ON, yaad rehta hai, preview/offline/cloud) -->
 <!-- v353 Simple Aesthetic Roman Urdu captions (Bhai 2026-12-23: simple, heavy nahi, eyes ke liye easy — alpha 0.7 se, 0.30-0.55s smooth, small left -12/pop .96/slide 10-14, keyword pop .94/zoom 1.04/left -24/rise 12/slide 16, glow .20/16, Studio 0.30s easeOutCubic pop .93 overshoot nahi) + Asli Purana cycle:  asal purane code (v62 reveal variety slide/pop/left cycle, v141 keyword slide/pop/zoom/left/rise cycle, v155 voice-sync exact start alpha 0.6 se, 0.16-0.38s, blur nahi, glow .55/42) wapas, default Asli Purana (mix/motion/slide ek dafa migrate, khud chuni choice waisi), Studio purana pop animState bhi, preview/offline/cloud/transparent ek jaisa, spelling/centre/chunking/layers waisay, Arabic haath nahi -->
