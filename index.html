@@ -3013,7 +3013,17 @@ body[data-route="quran"] #qgenLayers{display:flex}
   body[data-route="quran"] .toolbar .studio-brand .brand-name{font-size:21px!important}
 }
 </style>
-</head>
+<style id="v358-responsive">/* v358 responsive glitch fix */
+.pub-nav nav a{white-space:nowrap}
+@media (min-width:901px) and (max-width:1420px){
+ .pub-nav{padding-left:14px;padding-right:14px;gap:4px}
+ .pub-nav nav a{font-size:11px;letter-spacing:.1em;padding:10px 7px}
+ .pub-nav .brand{margin-right:6px}
+}
+@media (max-width:420px){
+ .qgen-easy-labels,.caption-controls{max-width:100%}
+}
+</style></head>
 <body data-page="home" data-route="home">
 <div id="acsBootVeil"><div class="boot-glow"></div><div class="boot-word"><span>L</span><span>a</span><span>f</span><span>z</span><span>o</span><span class="boot-urdu">لفظو</span></div><div class="boot-line"></div><div class="boot-bar"><i></i></div></div>
 <script>window.acsBootT0=Date.now();</script>
@@ -7190,7 +7200,7 @@ function applyTemplate(tpl,announce){
   loopLastKey="";
   /* v62: Quran route par Studio render na karo — upar wala stage Quran
      preview dikhata hai (qgenDraw mirror); wahan render() demo chhupa dega. */
-  if(document.body.getAttribute("data-route")!=="quran"){try{render(currentTime());}catch(e){}}
+  if(document.body.getAttribute("data-route")!=="quran"){try{render(currentTime());}catch(e){}}else if(window.acsRedrawQuran){try{window.acsRedrawQuran();}catch(e){}} /* v358 quran preview foran */
   /* v76: style badalne par preview ka halka crossfade — sirf tab jab
      style badalne se pehle video paused thi (playback ke doran nahi). */
   if(!_wasPlaying){
@@ -17997,6 +18007,19 @@ requestAnimationFrame(updateSsScroll);
       ctx2.fillStyle="rgba(255,255,255,0.92)";
       ctx2.font="700 56px Archivo, sans-serif";
       ctx2.fillText("Abhi koi scene nahi",W/2,H*0.42-40);
+      /* v358: style/font click preview box mein foran dikhe — scene na ho
+         tab bhi chuna hua style sample lafz mein nazar aaye */
+      try{var _tpl=(window.state&&state.template)||{};
+        ctx2.fillStyle=_tpl.a||"#e2a63d";
+        ctx2.font="700 44px '"+(_tpl.f3||_tpl.f2||_tpl.f||"Archivo")+"', sans-serif";
+        ctx2.fillText("meharban",W/2,H*0.42+190);
+        ctx2.fillStyle=_tpl.c||"#ffffff";
+        ctx2.font="800 92px '"+(_tpl.f||"Archivo")+"', sans-serif";
+        ctx2.fillText("MEHARBAN",W/2,H*0.42+275);
+        ctx2.fillStyle="rgba(255,255,255,0.55)";
+        ctx2.font="400 30px Archivo, sans-serif";
+        ctx2.fillText("Style: "+(_tpl.n||""),W/2,H*0.42+345);
+      }catch(e){}
       ctx2.fillStyle="rgba(255,255,255,0.55)";
       ctx2.font="400 32px Archivo, sans-serif";
       ctx2.fillText("Neeche se Surah aur reciter chuno,",W/2,H*0.42+50);
@@ -21002,6 +21025,9 @@ requestAnimationFrame(updateSsScroll);
   }
   function route(){
     var h=(location.hash||"#/").replace(/^#\/?/,"").split("?")[0];
+    /* v358: page badle to style/palette sheet khuli na reh jaye */
+    try{var _ss=document.getElementById("styleSheet");if(_ss)_ss.hidden=true;
+        var _gs=document.getElementById("gradeSheet");if(_gs)_gs.hidden=true;}catch(e){}
     /* v69 BUG 2: Studio se bahar jane se PEHLE roko — sirf jab WAQAI
        unsaved kaam ho. Navigation abhi hui nahi, is liye STAY/SAVE
        seedha kaam karte hain (purana popstate dialog navigation ke
