@@ -16313,6 +16313,32 @@ requestAnimationFrame(updateSsScroll);
     o.textContent=s[0]+" · "+s[1]+" ("+s[2]+" ayat)";surahSel.appendChild(o);
   });
   surahSel.value="65";
+  /* v378 Bhai order: Masood select ho to sirf wahi suratein show hon
+     jo system mein asal recorded hain (RECITERS.masood.surahAudio),
+     range khud ayat 1 se surah ke aakhir tak lock. Doosra qari =
+     poori 114 list + range wapas normal. List aur voice ek hi
+     surahAudio data se linked hain — jo show hai wahi chalega. */
+  function paintSurahOptions(){
+    var r=RECITERS[Q.reciter];
+    var avail=(r&&r.surahAudio)?Object.keys(r.surahAudio).map(Number):null;
+    var cur=parseInt(surahSel.value,10)||Q.surah||65;
+    surahSel.innerHTML="";
+    SURAH.forEach(function(x){
+      if(avail&&avail.indexOf(x[0])<0)return;
+      var o=document.createElement("option");o.value=x[0];
+      o.textContent=avail?(x[0]+" · "+x[1]+" — poori surah ("+x[2]+" ayat)"):(x[0]+" · "+x[1]+" ("+x[2]+" ayat)");
+      surahSel.appendChild(o);
+    });
+    if(avail&&avail.indexOf(cur)<0)cur=avail[0];
+    surahSel.value=String(cur);
+    var sv=surahByN(cur);Q.surah=sv[0];Q.surahName=sv[1];
+    var f=$("qgenFrom"),t=$("qgenTo");
+    f.max=sv[2];t.max=sv[2];
+    if(avail){Q.from=1;Q.to=sv[2];f.value=1;t.value=sv[2];f.disabled=true;t.disabled=true;}
+    else{f.disabled=false;t.disabled=false;}
+    if(!Q.segments)Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
+  }
+  window.paintSurahOptions=paintSurahOptions;
   function paintMethod(){
     var up=Q.method==="upload";
     $("qgenMethodUpload").classList.toggle("on",up);
@@ -16331,7 +16357,10 @@ requestAnimationFrame(updateSsScroll);
     f.max=s[2];t.max=s[2];
     if(parseInt(f.value,10)>s[2])f.value=s[2];
     if(parseInt(t.value,10)>s[2])t.value=s[2];
-    Q.headerText=Q.surah+":"+Q.from+" · SURAH "+Q.surahName.toUpperCase();
+    /* v378: Masood par surah badle to range khud poori surah */
+    var _r=RECITERS[Q.reciter];
+    if(_r&&_r.surahAudio){Q.from=1;Q.to=s[2];f.value=1;t.value=s[2];}
+    Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
   });
   function paintQgenLangMode(){
     var ar=qgenReciterLang()==="ar";
@@ -16358,21 +16387,21 @@ requestAnimationFrame(updateSsScroll);
   }
   window.paintQgenLangMode=paintQgenLangMode;
   var _paintLang0=paintQgenLangMode;paintQgenLangMode=function(){_paintLang0();try{paintSfx();}catch(e){}try{paintBg();}catch(e){}Q.mixBuf=null;};window.paintQgenLangMode=paintQgenLangMode;
-  $("qgenReciterSel").addEventListener("change",function(){var _old=Q.reciter;Q.reciter=$("qgenReciterSel").value;if(_old!==Q.reciter){Q.voice48=null;Q.audio16=null;Q.audioDur=0;Q.mixBuf=null;Q.analyzed=false;Q.words=[];Q.groups=[];Q.ayahStarts=null;Q.voiceKey="";paintAudioInfo();}sunoStop();paintQgenLangMode();if(Q.reciter==="masood")setStatus("<b>Abdul Rahman Masood</b> — sirf 10 mukammal suratein available hain: Al-Fatihah, As-Sajdah, Al-Hujurat, Al-Mulk, Al-Muzzammil, An-Naba, Al-A'la, Al-Ghashiyah, Al-Adiyat, Al-Ma'un. In mein se ek surah poori (ayat 1 se aakhir tak) select karke <b>Voice lao</b> dabao.");});
+  $("qgenReciterSel").addEventListener("change",function(){var _old=Q.reciter;Q.reciter=$("qgenReciterSel").value;if(_old!==Q.reciter){Q.voice48=null;Q.audio16=null;Q.audioDur=0;Q.mixBuf=null;Q.analyzed=false;Q.words=[];Q.groups=[];Q.ayahStarts=null;Q.voiceKey="";paintAudioInfo();}sunoStop();paintSurahOptions();paintQgenLangMode();if(Q.reciter==="masood")setStatus("<b>Abdul Rahman Masood</b> — neeche sirf wahi 10 mukammal suratein hain jo recorded available hain. <b>Surah "+esc(Q.surahName)+"</b> poori (ayat 1–"+Q.to+") select ho gayi hai — <b>Voice lao</b> dabao, ya list se doosri recorded surah chuno.");});
   function qgenSetLang(ar){
     var _wasAr=qgenReciterLang()==="ar";
     Q.method="reciter";paintMethod();
     if(_wasAr!==ar){Q.voice48=null;Q.audio16=null;Q.audioDur=0;Q.mixBuf=null;Q.analyzed=false;Q.words=[];Q.groups=[];Q.scenes=[];Q.sfx=[];Q.ayahStarts=null;Q.lastBufs=null;try{localStorage.removeItem("lafzo_q_draft");}catch(e){}paintAudioInfo();try{paintAnalysis();}catch(e){}try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}}
     Q.reciter=ar?"sudais":"shamshad";
     $("qgenReciterSel").value=Q.reciter;
-    sunoStop();paintQgenLangMode();
+    sunoStop();paintSurahOptions();paintQgenLangMode();
     try{var tn=ar?"Quran.com V2":"Quran Gulshaan";if(typeof tplByName==="function"&&tplByName(tn))applyTemplate(tplByName(tn),false);}catch(e){}
     setStatus(ar?"<b>Arabic Tilawat</b> — Sudais voice, Arabic style aur Arabic fonts lag gaye. Ab ayat chuno aur Voice lao dabao."
       :"<b>Roman Urdu Tarjuma</b> — Shamshad voice aur Roman Urdu style lag gaya. Ab ayat chuno aur Voice lao dabao.");
   }
   window.qgenSetLang=qgenSetLang;
   /* v341: chat pick ka qari hi generator ka qari/mode — card aur video ek */
-  window.qgenSyncReciter=function(rec){if(!rec||!RECITERS[rec])return;Q.reciter=rec;var _sel=$("qgenReciterSel");if(_sel)_sel.value=rec;paintQgenLangMode();};
+  window.qgenSyncReciter=function(rec){if(!rec||!RECITERS[rec])return;Q.reciter=rec;var _sel=$("qgenReciterSel");if(_sel)_sel.value=rec;paintSurahOptions();paintQgenLangMode();};
   window.qgenClearVoice=function(){Q.voice48=null;Q.audio16=null;Q.audioDur=0;Q.mixBuf=null;Q.analyzed=false;Q.words=[];Q.groups=[];Q.scenes=[];Q.sfx=[];Q.ayahStarts=null;Q.lastBufs=null;try{localStorage.removeItem("lafzo_q_draft");}catch(e){}paintAudioInfo();try{paintAnalysis();}catch(e){}try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}};
   if($("qgenLangAr"))$("qgenLangAr").addEventListener("click",function(){qgenSetLang(true);});
   if($("qgenLangUr"))$("qgenLangUr").addEventListener("click",function(){qgenSetLang(false);});
@@ -16382,11 +16411,15 @@ requestAnimationFrame(updateSsScroll);
   function qgenReciterLang(){return ((RECITERS[Q.reciter]||{}).lang)||"ur";}
   setTimeout(paintQgenLangMode,0);
   function readRange(){
+    /* v378: voice se pehle selection recorded list se linked normalize */
+    var _rr=RECITERS[Q.reciter];
+    if(_rr&&_rr.surahAudio&&!_rr.surahAudio[parseInt(surahSel.value,10)])paintSurahOptions();
     var s=surahByN(parseInt(surahSel.value,10)||65);
     Q.surah=s[0];Q.surahName=s[1];
     var max=s[2];
     Q.from=Math.max(1,Math.min(max,parseInt($("qgenFrom").value,10)||1));
     Q.to=Math.max(Q.from,Math.min(max,parseInt($("qgenTo").value,10)||Q.from));
+    if(_rr&&_rr.surahAudio){Q.from=1;Q.to=max;}
     $("qgenFrom").value=Q.from;$("qgenTo").value=Q.to;
     if(!Q.segments)Q.headerText=Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase();
     return {s:s,from:Q.from,to:Q.to};
@@ -18920,6 +18953,7 @@ requestAnimationFrame(updateSsScroll);
           if($("qgenFrom"))$("qgenFrom").value=d.from;
           if($("qgenTo"))$("qgenTo").value=d.to;
           if($("qgenReciterSel"))$("qgenReciterSel").value=Q.reciter;
+          try{paintSurahOptions();}catch(e){}
           try{paintMethod();}catch(e){}
           if(d.style&&typeof applyStyleSnapshot==="function")applyStyleSnapshot(d.style,false);
           if(typeof d.wordsPerLine==="number"){state.wordsPerLine=d.wordsPerLine;
@@ -19109,13 +19143,19 @@ requestAnimationFrame(updateSsScroll);
   function aiApplyPick(pk){
     /* v309: Masood sirf poori surah — multi-ayat list us par nahi chalegi,
        doosri awaz substitute kabhi nahi. */
-    if(pk.segments&&pk.segments.length&&(pk.reciter||"")==="masood"){
-      var _whole=pk.segments.every(function(x){return x.from===1&&x.to===(surahByN(x.surah)[2]||0);});
-      if(!_whole){
-        setStatus("<b>Abdul Rahman Masood ki awaz sirf 10 mukammal suraton mein hai</b> — ye multi-ayat list un par nahi chalegi. Chat mein <b>Zuban / Qari badlo</b> se Sudais ya Alafasy chuno, ya ek poori surah select karo.");
-        if(typeof qgenFlowFail==="function")qgenFlowFail("Masood ki awaz is multi-ayat list par available nahi — qari badal kar dobara try karo.");
+    if((pk.reciter||"")==="masood"){
+      /* v378: chat bhi sirf recorded surah promise kare — unavailable
+         surah/partial range par saaf mana, available par poori surah */
+      var _avail=Object.keys(RECITERS.masood.surahAudio).map(Number);
+      var _bad=(pk.segments&&pk.segments.length)
+        ?!pk.segments.every(function(x){return _avail.indexOf(x.surah)>=0&&x.from===1&&x.to===(surahByN(x.surah)[2]||0);})
+        :_avail.indexOf(pk.surah)<0;
+      if(_bad){
+        setStatus("<b>Abdul Rahman Masood ki awaz sirf 10 mukammal suraton mein hai</b> — Al-Fatihah, As-Sajdah, Al-Hujurat, Al-Mulk, Al-Muzzammil, An-Naba, Al-A'la, Al-Ghashiyah, Al-Adiyat, Al-Ma'un. Chat mein in mein se ek poori surah bolo, ya <b>Zuban / Qari badlo</b> se Sudais ya Alafasy chuno.");
+        if(typeof qgenFlowFail==="function")qgenFlowFail("Masood ki awaz is selection par available nahi — recorded surah ya doosra qari chuno.");
         return false;
       }
+      if(!(pk.segments&&pk.segments.length)){pk.from=1;pk.to=surahByN(pk.surah)[2];}
     }
     if(pk.bg&&typeof window.acsAesBgApply==="function"){try{window.acsAesBgApply(pk.bg);}catch(e){}}
     Q.method="reciter";paintMethod();
@@ -19124,7 +19164,7 @@ requestAnimationFrame(updateSsScroll);
     Q.from=pk.from;Q.to=pk.to;Q.reciter=pk.reciter||"shamshad";
     surahSel.value=String(pk.surah);
     $("qgenFrom").value=pk.from;$("qgenTo").value=pk.to;
-    $("qgenReciterSel").value=Q.reciter;paintQgenLangMode();
+    $("qgenReciterSel").value=Q.reciter;paintSurahOptions();paintQgenLangMode();
     try{var _tn=qgenReciterLang()==="ar"?"Quran.com V2":null;if(_tn&&typeof tplByName==="function"&&tplByName(_tn))applyTemplate(tplByName(_tn),false);}catch(e){}
     Q.headerText=Q.segments?(pk.topic.toUpperCase()+" · "+Q.segments.map(function(x){return x.surah+":"+x.from+(x.to>x.from?"–"+x.to:"");}).join(" + ")):(Q.surah+":"+Q.from+(Q.to>Q.from?"–"+Q.to:"")+" · SURAH "+Q.surahName.toUpperCase());
     setStatus("<b>"+esc(pk.topic)+" chun liya.</b> Voice la raha hoon…");
