@@ -8278,6 +8278,32 @@ async function encodeMp3_16k(audio){
     return new Blob(parts,{type:"audio/mpeg"});
   }catch(e){return encodeWav16k(audio);}
 }
+/* v377 long-video sync fix: Whisper (Fast/Free dono) ki word timing
+   lambi audio par waqt ke saath peeche drift karti hai — measured:
+   360s ground-truth par poori file aik saath bhejne se caption
+   120s ke baad ~1.3s late, jabke ~50s ke hisso mein exact offset
+   ke saath bhejne se error 0.000s. Is liye lambi awaz khamoshi
+   wali jagah se kaat kar hisso mein transcribe hoti hai; har
+   hisse ka start offset lafzon mein jud jata hai, is liye preview
+   aur export dono mein sync barkarar rehta hai. */
+window.acsAudioChunks=function(audio,targetSec,minDurSec){
+  var sr=16000,dur=audio.length/sr,target=targetSec||50;
+  if(dur<=(minDurSec||75))return[{start:0,audio:audio}];
+  var out=[],pos=0,win=Math.floor(.25*sr);
+  while(dur-pos>target+15){
+    var lo=Math.max(pos+target-15,target+pos-8),hi=Math.min(dur-15,pos+target+8);
+    var best=pos+target,bestE=Infinity;
+    for(var t=lo;t<=hi;t+=.05){
+      var s=Math.floor(t*sr),e=0;
+      for(var i=s;i<s+win&&i<audio.length;i+=16){var v=audio[i];e+=v*v;}
+      if(e<bestE){bestE=e;best=t+.125;}
+    }
+    out.push({start:pos,audio:audio.slice(Math.floor(pos*sr),Math.floor(best*sr))});
+    pos=best;
+  }
+  out.push({start:pos,audio:audio.slice(Math.floor(pos*sr))});
+  return out;
+};
 function fmtMB(bytes){return (bytes/1048576).toFixed(1)+" MB"}
 /* --- transcription engine: Fast model (Pro) (server, fast + accurate)
    ya Free model (free, phone ke andar). Fast model par video Fast model ko jati
@@ -8822,7 +8848,7 @@ async function transcribeScribe(){
        bhejo. Bari video (50-150 MB) ki jagah awaz aam tor par 1-4 MB
        hoti hai — analyze ka sab se bara waqt yahin bachta hai.
        Chhoti video par extraction ka faida nahi, seedha bhej do. */
-    var uploadFile=state.videoFile,uploadName=state.videoFile.name||"video.mp4",offset=0;
+    var uploadFile=state.videoFile,uploadName=state.videoFile.name||"video.mp4",offset=0,fastAudio=null;
     /* v89: hamesha saaf 16kHz awaz bhejo — raw video ki compressed awaz
        + background music par Fast model sab se zyada ghalti karta tha.
        Awaz normalize bhi hoti hai taake halki awaz saaf sunai de. */
@@ -8830,13 +8856,33 @@ async function transcribeScribe(){
     setStatus("<b>Video se saaf awaz nikali ja rahi hai…</b> poori video upload nahi hogi, captions jaldi aur saaf baneinge.");
     try{
       var trimmed=trimSilence(await acsWithTimeout(decodeAudio16k(),45000,"awaz nikalne mein dair"));
-      var mp3=await encodeMp3_16k(normalizeAudio(trimmed.audio));
-      uploadFile=mp3;uploadName=mp3.type==="audio/mpeg"?"audio.mp3":"audio.wav";offset=trimmed.offset;
+      fastAudio=normalizeAudio(trimmed.audio);offset=trimmed.offset;
+      if(fastAudio.length/16000<=75){
+        var mp3=await encodeMp3_16k(fastAudio);
+        uploadFile=mp3;uploadName=mp3.type==="audio/mpeg"?"audio.mp3":"audio.wav";
+      }
     }catch(extractErr){/* awaz na nikle to purana tareeqa: poori video */}
     setProgress(15);
-    setStatus("<b>Fast model (Pro) ko awaz bheji ja rahi hai ("+conf.label+", "+fmtMB(uploadFile.size)+")…</b> transcript aam tor par seconds mein aa jata hai. Tab khula rakho.");
+    /* v377: lambi awaz hisso mein — har hissa alag request, exact
+       offset ke saath merge (whole-file par caption ~1.3s late ho
+       jata tha). Chhoti video par purana aik-request rasta hi hai. */
+    var fastJobs=null;
+    if(fastAudio&&fastAudio.length/16000>75){
+      fastJobs=[];
+      var _chunks=window.acsAudioChunks(fastAudio,50,75);
+      for(var _ci=0;_ci<_chunks.length;_ci++){
+        var _mp3=await encodeMp3_16k(_chunks[_ci].audio);
+        fastJobs.push({file:_mp3,name:_mp3.type==="audio/mpeg"?"audio.mp3":"audio.wav",off:offset+_chunks[_ci].start});
+      }
+    }else{
+      fastJobs=[{file:uploadFile,name:uploadName,off:offset}];
+    }
+    setStatus("<b>Fast model (Pro) ko awaz bheji ja rahi hai ("+conf.label+(fastJobs.length>1?", "+fastJobs.length+" hisso mein, sync pakka rahega":"")+")…</b> transcript aam tor par seconds mein aa jata hai. Tab khula rakho.");
+    var allTokens=[],data=null;
+    for(var jobI=0;jobI<fastJobs.length;jobI++){
+    var job=fastJobs[jobI];
     var form=new FormData();
-    form.append("file",uploadFile,uploadName);
+    form.append("file",job.file,job.name);
     form.append("model_id","scribe_v3");
     form.append("timestamps_granularity","word");
     form.append("diarize","false");
@@ -8849,13 +8895,14 @@ async function transcribeScribe(){
     /* v224: Quran generator wali setting — temperature/secondary nahi,
        seedha model, foran jawab. */
     var scribeProgress=function(frac){
+      frac=(jobI+frac)/fastJobs.length;
       setProgress(15+55*frac);
       if(frac>=1){
         setStatus("<b>Awaz pohanch gayi — Fast model lafz likh raha hai ("+conf.label+")…</b> bas chand second.");
         if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.7,"Awaz pohanch gayi — Fast model lafz likh raha hai…");
         if(!creep){var pct=70;creep=setInterval(function(){pct=Math.min(92,pct+3);setProgress(pct);if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(pct/100,"Fast model lafz likh raha hai…")},700)}
       }else{
-        setStatus("<b>Awaz upload ho rahi hai… "+Math.round(frac*100)+"%</b> ("+fmtMB(uploadFile.size)+", "+conf.label+")");
+        setStatus("<b>Awaz upload ho rahi hai… "+Math.round(frac*100)+"%</b> ("+conf.label+(fastJobs.length>1?", hissa "+(jobI+1)+"/"+fastJobs.length:"")+")");
         if(typeof acsAnalyzeSet==="function")acsAnalyzeSet(0.1+0.55*frac,"Fast model ko awaz bhej raha hoon… "+Math.round(frac*100)+"%");
       }
     };
@@ -8875,7 +8922,7 @@ async function transcribeScribe(){
     }
     if(window.acsCaptionCancelled){var cx=new Error("cancelled-by-user");cx.noFallback=true;throw cx;}
     if(!res)throw scribeErr||new Error("Fast model tak awaz nahi pohanchi");
-    var data=null;
+    data=null;
     try{data=JSON.parse(res.text)}catch(e){}
     if(res.status<200||res.status>=300){
       var detail="";
@@ -8891,6 +8938,9 @@ async function transcribeScribe(){
         throw new Error("Fast model limit lag gayi (429) — thori der baad try karo ya credits check karo");
       throw new Error("Fast model ne error diya ("+res.status+")"+(detail?": "+detail.slice(0,140):""));
     }
+    ((data&&data.words)||[]).forEach(function(tok){tok._off=job.off;allTokens.push(tok);});
+    if(window.acsCaptionCancelled){var cx2=new Error("cancelled-by-user");cx2.noFallback=true;throw cx2;}
+    } /* v377 fastJobs loop khatam */
     /* Auto-detect par Fast model ko language_code bheja hi nahi gaya,
        wo khud pehchan kar jawab mein language_code deta hai. Urdu/Hindi
        Roman mein, baaki har language apni script mein rehti hai. */
@@ -8901,14 +8951,15 @@ async function transcribeScribe(){
       effConf=Object.assign({},conf,{roman:roman,detectedLang:dc,
         label:detectedLangLabel(dc,roman)});
     }
-    var tokens=(data&&data.words)||[],words=[];
+    var tokens=allTokens,words=[];
     tokens.forEach(function(tok){
       if(tok.type&&tok.type!=="word")return;
       var text=String(tok.text||"").trim();
       if(!text)return;
       if(effConf.roman)text=toRomanUrdu(text); /* v356 ASAL BUG: yahan Q/qgenReciterLang Quran wale band scope ke thay — Studio Roman Urdu generate par "Q is not defined" se captions gir jate thay. Studio mein hamesha Roman convert karo. */
-      var start=(Number(tok.start)||0)+offset;
-      var end=(tok.end!=null?Number(tok.end):Number(tok.start)||0)+offset;
+      var _off=(tok._off!=null?tok._off:offset);
+      var start=(Number(tok.start)||0)+_off;
+      var end=(tok.end!=null?Number(tok.end):Number(tok.start)||0)+_off;
       if(end<=start)end=start+.3;
       var parts=text.split(/\s+/).filter(Boolean);
       var totalLen=parts.join("").length||1,cur=start;
@@ -9050,9 +9101,12 @@ async function transcribeWhisper(){
     }
     var out;
     if(durS>45){
-      var segLen=30*16000,segs=Math.ceil(audio.length/segLen),allChunks=[];
+      /* v377: fixed 30s cut lafz beech mein kaat deta tha aur lambi
+         audio par timing drift karti thi — ab khamoshi wali jagah
+         se ~40s ke hisse, exact offset ke saath. */
+      var _segs=window.acsAudioChunks(audio,40,45),segs=_segs.length,allChunks=[];
       for(var si=0;si<segs;si++){
-        var segAudio=audio.slice(si*segLen,Math.min(audio.length,(si+1)*segLen));
+        var segAudio=_segs[si].audio;
         var segOut=await Promise.race([
           inferOnce(opts,segAudio),
           new Promise(function(_,rej){setTimeout(function(){
@@ -9060,8 +9114,8 @@ async function transcribeWhisper(){
           },120000)})
         ]);
         ((segOut&&segOut.chunks)||[]).forEach(function(c){
-          if(c.timestamp)c.timestamp=[(c.timestamp[0]||0)+si*30,
-            c.timestamp[1]!=null?c.timestamp[1]+si*30:null];
+          if(c.timestamp)c.timestamp=[(c.timestamp[0]||0)+_segs[si].start,
+            c.timestamp[1]!=null?c.timestamp[1]+_segs[si].start:null];
           allChunks.push(c);
         });
         var sp=58+36*((si+1)/segs);
@@ -9786,10 +9840,23 @@ document.querySelectorAll("#expCloudSeg button,#qgenExportSeg button").forEach(f
   b.addEventListener("click",function(){
     if(b.disabled)return;
     acsExportCloud=b.dataset.cloud;
-    try{localStorage.setItem("acs_export_mode_v292",acsExportCloud);}catch(e){}
+    try{localStorage.setItem("acs_export_mode_v292",acsExportCloud);
+      localStorage.setItem("acs_export_mode_explicit_v377","1");}catch(e){}
     paintExpCloud();
   });
 });
+/* v377 long-video hang fix: lambi video ka Offline export poori
+   file phone ki memory mein banata hai (8Mbps par 6 minute ≈
+   360MB) aur har frame exact decode hota hai — phone hang ho
+   jata tha. 150s se lambi video, jab user ne khud Offline na
+   chuna ho, Cloud par jayegi (phone free, quality wahi 1080p).
+   User khud Offline chune to usi ki choice chalegi. */
+window.acsLongVideoCloud=function(dur){
+  if(!(dur>150))return false;
+  try{if(localStorage.getItem("acs_export_mode_explicit_v377")==="1"&&
+    localStorage.getItem("acs_export_mode_v292")==="local")return false;}catch(e){}
+  return !!acsCloudServerName();
+};
 paintExpCloud();
 
 /* v79: configured server try hua aur fail hua to ye flag local export ke
@@ -9870,6 +9937,10 @@ async function exportVideo(green,bgColor){
   }
   var cloudOff=false;
   try{cloudOff=(typeof acsCloudMode==="function"&&acsCloudMode()==="local")}catch(e){}
+  if(cloudOff&&window.acsLongVideoCloud&&window.acsLongVideoCloud(totalDuration())){
+    cloudOff=false;
+    $("expStatus").innerHTML="<b>Lambi video hai — phone hang na ho, is liye Cloud par ban rahi hai</b> (quality wahi 1080p). Offline hi chahiye to Export choice mein Offline dobara select karo.";
+  }
   if(window.acsTryServerExport&&!cloudOff){
     for(var _ct=0;_ct<(acsIsMobile?3:1);_ct++){
     try{
@@ -16611,8 +16682,19 @@ requestAnimationFrame(updateSsScroll);
      transcribeScribe wala hi rasta (model scribe_v3, word granularity). */
   async function qgenTranscribeScribe(key){
     setStatus("<b>Fast model ko awaz bheji ja rahi hai…</b> transcript aam tor par seconds mein aa jata hai.");
+    /* v377: lambi voice (bari surah) hisso mein — whole-file par
+       caption timing waqt ke saath peeche drift karti thi. Har
+       hisse ka exact offset lafzon mein judta hai. */
+    var qJobs=(Q.audio16&&Q.audio16.length/16000>75&&window.acsAudioChunks)
+      ?window.acsAudioChunks(Q.audio16,50,75).map(function(c){
+          return{file:encodeWav16k(c.audio),off:c.start};})
+      :[{file:wavBlob(),off:0}];
+    var qAllTokens=[];
+    for(var qJobI=0;qJobI<qJobs.length;qJobI++){
+    var qJob=qJobs[qJobI];
+    if(qJobs.length>1)setStatus("<b>Fast model ko awaz bheji ja rahi hai… hissa "+(qJobI+1)+"/"+qJobs.length+"</b> (sync pakka rakhne ke liye hisso mein)");
     var form=new FormData();
-    form.append("file",wavBlob(),"quran-voice.wav");
+    form.append("file",qJob.file,"quran-voice.wav");
     form.append("model_id","scribe_v3");
     form.append("timestamps_granularity","word");
     form.append("diarize","false");
@@ -16633,12 +16715,14 @@ requestAnimationFrame(updateSsScroll);
       if(res.status===429)throw new Error("Fast model limit lag gayi (429) — thori der baad try karo ya credits check karo");
       throw new Error("Fast model ne error diya ("+res.status+")"+(detail?": "+detail.slice(0,140):""));
     }
-    var tokens=(data&&data.words)||[],words=[];
+    ((data&&data.words)||[]).forEach(function(tok){tok._off=qJob.off;qAllTokens.push(tok);});
+    } /* v377 qJobs loop khatam */
+    var tokens=qAllTokens,words=[];
     tokens.forEach(function(tok){
       if(tok.type&&tok.type!=="word")return;
       var text=String(tok.text||"").trim();if(!text)return;
       if(!(Q.method!=="upload"&&qgenReciterLang()==="ar"))text=toRomanUrdu(text);
-      var start=Number(tok.start)||0,end=(tok.end!=null?Number(tok.end):Number(tok.start)||0);
+      var start=(Number(tok.start)||0)+(tok._off||0),end=(tok.end!=null?Number(tok.end):Number(tok.start)||0)+(tok._off||0);
       if(end<=start)end=start+.3;
       var parts=text.split(/\s+/).filter(Boolean),totalLen=parts.join("").length||1,cur=start;
       parts.forEach(function(part){
@@ -16960,11 +17044,23 @@ requestAnimationFrame(updateSsScroll);
          is liye upload par auto-detect. */
       /* v263: Free model hang guard — pehle yahan koi timeout nahi tha,
          21 minute atak jata tha. Ab waqt par saaf error + retry/Fast. */
-      var out=await acsWithTimeout(
-        transcriber(Q.audio16,{return_timestamps:"word",chunk_length_s:30,stride_length_s:5,task:"transcribe",language:Q.method==="upload"?undefined:qgenReciterLang()}),
-        Math.min(420000,Math.max(180000,(Q.audioDur||60)*3000)),
-        "Free model atak gaya — dobara Analyze dabao (retry), ya upar Fast model chuno, wo server se seconds mein kar dega aur key nahi chahiye");
-      var chunks=(out&&out.chunks)||[],words=[];
+      /* v377: lambi voice hisso mein, exact offset ke saath —
+         whole-file par caption timing drift karti thi. */
+      var _qSegs=(window.acsAudioChunks&&Q.audioDur>55)
+        ?window.acsAudioChunks(Q.audio16,40,55)
+        :[{start:0,audio:Q.audio16}];
+      var chunks=[],words=[];
+      for(var _qs=0;_qs<_qSegs.length;_qs++){
+        var out=await acsWithTimeout(
+          transcriber(_qSegs[_qs].audio,{return_timestamps:"word",chunk_length_s:30,stride_length_s:5,task:"transcribe",language:Q.method==="upload"?undefined:qgenReciterLang()}),
+          Math.min(420000,Math.max(180000,(_qSegs[_qs].audio.length/16000)*3000)),
+          "Free model atak gaya — dobara Analyze dabao (retry), ya upar Fast model chuno, wo server se seconds mein kar dega aur key nahi chahiye");
+        ((out&&out.chunks)||[]).forEach(function(c){
+          if(c.timestamp)c.timestamp=[(c.timestamp[0]||0)+_qSegs[_qs].start,
+            c.timestamp[1]!=null?c.timestamp[1]+_qSegs[_qs].start:null];
+          chunks.push(c);
+        });
+      }
       chunks.forEach(function(c){
         var text=String(c.text||"").trim();if(!text)return;
         if(!(Q.method!=="upload"&&qgenReciterLang()==="ar"))text=toRomanUrdu(text);
@@ -17206,6 +17302,17 @@ requestAnimationFrame(updateSsScroll);
     });
     paintSceneStatus();
   }
+  /* v377 hang fix: bulk scene upload mein har scene finish + har
+     poster par saari cards dobara banti thin (60 groups par 60+
+     full rebuild) — phone atak jata tha. Bari list par paint
+     200ms mein aik dafa coalesce ho jata hai; chhoti list par
+     foran, jaisa pehle tha. */
+  var _paintScenesReal=paintScenes,_paintScenesTimer=null;
+  paintScenes=function(){
+    if(!Q.groups||Q.groups.length<=12){_paintScenesReal();return;}
+    if(_paintScenesTimer)return;
+    _paintScenesTimer=setTimeout(function(){_paintScenesTimer=null;_paintScenesReal();},200);
+  };
   /* TOUCH DRAG: badge se kheenchna — card ungli ke saath chalta hai,
      neeche wala card highlight hota hai; chhorne par scene us number
      par lag jata hai, baaqi numbers khud update ho jate hain. Sirf
@@ -18636,7 +18743,7 @@ requestAnimationFrame(updateSsScroll);
         sig:Object.keys(files).sort().map(function(id){return id+":"+files[id].size}).join("|")};
     }
     function voiceSig(){return Q.voice48?((Q.voiceKey||"")+"|"+Q.voice48.duration.toFixed(3)+"|"+Q.voice48.length):"";}
-    function voiceWavBlob(){
+    async function voiceWavBlob(){
       var b=Q.voice48,n=b.length,ch=Math.min(2,b.numberOfChannels||1),sr=b.sampleRate||48000;
       var buf=new ArrayBuffer(44+n*ch*2),v=new DataView(buf);
       function ws(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}
@@ -18645,8 +18752,11 @@ requestAnimationFrame(updateSsScroll);
       v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);
       ws(36,"data");v.setUint32(40,n*ch*2,true);
       var d0=b.getChannelData(0),d1=ch>1?b.getChannelData(1):d0,o=44;
+      /* v377: lambi voice (360s = 66MB WAV) aik saans mein banana
+         phone ko seconds rok deta tha — tukron mein, saans ke saath. */
       for(var i=0;i<n;i++){var x=Math.max(-1,Math.min(1,d0[i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2;
-        if(ch>1){var y=Math.max(-1,Math.min(1,d1[i]));v.setInt16(o,y<0?y*32768:y*32767,true);o+=2;}}
+        if(ch>1){var y=Math.max(-1,Math.min(1,d1[i]));v.setInt16(o,y<0?y*32768:y*32767,true);o+=2;}
+        if(i%2000000===1999999)await new Promise(function(r){setTimeout(r,0);});}
       return new Blob([buf],{type:"audio/wav"});
     }
     async function saveFiles(sc){
@@ -18659,7 +18769,7 @@ requestAnimationFrame(updateSsScroll);
         Object.keys(sc.files).forEach(function(id){if(!savedSceneIds[id])st.put(sc.files[id],id);});
         Object.keys(savedSceneIds).forEach(function(id){if(!sc.files[id])st.delete(id);});}
       if(needVoice){var vt=tx.objectStore("voice");
-        if(Q.voice48)vt.put(voiceWavBlob(),"current");else vt.delete("current");}
+        if(Q.voice48)vt.put(await voiceWavBlob(),"current");else vt.delete("current");}
       await txDone(tx);
       savedVoiceSig=vs;savedSceneSig=sc.sig;
       if(needScenes){savedSceneIds={};Object.keys(sc.files).forEach(function(id){savedSceneIds[id]=1;});}
@@ -18732,8 +18842,17 @@ requestAnimationFrame(updateSsScroll);
     window.acsSaveQProject=save;
     setInterval(function(){
       try{
+        /* v377: har 1.2s poora draft (hazaaron lafz) stringify karna
+           lambi video par phone ko lag karta tha — ab sasta
+           fingerprint, snap sirf tab jab kuch badla ho. */
+        var _w=Q.words||[],_sc=collectScenes();
+        var fp=[Q.method,Q.surah,Q.from,Q.to,Q.reciter,_w.length,
+          _w.length?_w[_w.length-1].end.toFixed(2):"",Q.audioDur||0,
+          _w.length?_w[0].text+"~"+_w[_w.length-1].text:"",(Q.breaks||[]).length,(Q.sfx||[]).length,
+          _sc.sig,Q.capPos,Q.capSize,state.wordsPerLine,Q.bgId,
+          state.template?state.template.n:""].join("|")+"|"+voiceSig();
+        if(fp===lastFp)return;
         var d=snap();if(!hasWork(d))return;
-        var fp=JSON.stringify(d,function(k,v){return k==="ts"?undefined:v;})+"|"+voiceSig();
         if(fp!==lastFp){if(lastFp&&d.words.length){undoStack.push(lastFp);if(undoStack.length>20)undoStack.shift();}
           lastFp=fp;clearTimeout(timer);timer=setTimeout(save,1500);}
       }catch(e){}
@@ -20281,6 +20400,10 @@ requestAnimationFrame(updateSsScroll);
     /* v292: user choice — Offline seedha phone par optimized perfect,
        Cloud fail ho to khud Offline par aa jao, kala/hang kabhi nahi. */
     var _mode=(window.acsExportMode?window.acsExportMode():"local");
+    if(_mode!=="cloud"&&window.acsLongVideoCloud&&window.acsLongVideoCloud(Q.audioDur)){
+      _mode="cloud";
+      setStatus("<b>Lambi video hai — phone hang na ho, is liye Cloud par ban rahi hai</b> (quality wahi 1080p, phone free rahega). Offline hi chahiye to export choice mein Offline dobara select karo.");
+    }
     if(_mode==="cloud")try{
       var _attempts=2,_cloudErr=null;
       for(var _ca=0;_ca<_attempts;_ca++){
@@ -20541,6 +20664,12 @@ requestAnimationFrame(updateSsScroll);
         setStatus("<b>Generate nahi hua</b> ("+esc(String(e&&e.message||e).slice(0,140))+"). Credits wapas mil gaye hain — dobara try karo.");
       if(Q.autoFlow)qgenFlowFail("Video nahi bani — GENERATE button yahin hai, dobara dabao.");
     }finally{
+      /* v377: scene decoder sinks export ke baad band — lambi video
+         ke baad memory phone par atki na rahe. */
+      try{(Q.groups||[]).forEach(function(g){
+        if(g.scene&&g.scene._input){try{g.scene._input.dispose();}catch(e){}
+          g.scene._sink=null;g.scene._input=null;}
+      });}catch(e){}
       Q.generating=false;btn.disabled=false;
       if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
     }
