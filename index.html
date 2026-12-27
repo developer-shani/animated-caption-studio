@@ -9315,10 +9315,14 @@ function acsFmtDur(sec){
 function acsExpEtaPaint(){
   var eta=$("expOverlayEta");if(!eta)return;
   var p=acsExpLastP;
-  if(p>0.03&&acsExpT0){
-    var el=(Date.now()-acsExpT0)/1000,rem=el*(1-p)/p;
+  if(acsExpT0){
+    var el=(Date.now()-acsExpT0)/1000;
+    if(p<0.2){eta.textContent="Guzra waqt "+acsFmtDur(el)+" \u00B7 net ki speed naap rahe hain…";return;}
+    var rem=el*(1-p)/p;
     acsExpRemSmooth=(acsExpRemSmooth==null)?rem:(acsExpRemSmooth*0.6+rem*0.4);
-    eta.textContent="Guzra waqt "+acsFmtDur(el)+" \u00B7 Baaki takreeban "+acsFmtDur(acsExpRemSmooth);
+    eta.textContent=acsExpRemSmooth>600
+      ?"Guzra waqt "+acsFmtDur(el)+" \u00B7 net slow hai — screen band karke baad mein Cloud Tasks se download kar lena"
+      :"Guzra waqt "+acsFmtDur(el)+" \u00B7 Baaki takreeban "+acsFmtDur(acsExpRemSmooth);
   }
 }
 /* v144: export ke dauraan back dab jaye to export na ruke — pehle poochho */
@@ -9337,7 +9341,7 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
-/* v389: Cloud background tasks — Cloud export shuru honay ke baad screen band/tab band/offline ho jaye to server par video banti rehti hai; job id device mein save, wapas aane par Cloud Tasks mein progress/tayyar video 24 ghante tak download, fail par credits refund ek dafa, dobara download par dobara credits nahi. v388: Gmail/Google users Admin mein saaf show — provider+naam+signup date har login par save/backfill, Admin list naye pehle, Gmail ginti card. Pehle Google doc mein naam/createdAt khaali rehta tha is liye naye Gmail users Admin mein nazar nahi aate thay. v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
+/* v390: Cloud speed/stuck fix — awaz AAC compress karke upload (WAV se ~8x chhoti), stuck upload khud retry, tayyar video browser download manager se (blob download 85-96% par nahi atkegi), render timeout par task Cloud Tasks mein rehta hai refund/offline-ask nahi, ETA asal hisaab, ek saaf screen hidayat. v389: Cloud background tasks — Cloud export shuru honay ke baad screen band/tab band/offline ho jaye to server par video banti rehti hai; job id device mein save, wapas aane par Cloud Tasks mein progress/tayyar video 24 ghante tak download, fail par credits refund ek dafa, dobara download par dobara credits nahi. v388: Gmail/Google users Admin mein saaf show — provider+naam+signup date har login par save/backfill, Admin list naye pehle, Gmail ginti card. Pehle Google doc mein naam/createdAt khaali rehta tha is liye naye Gmail users Admin mein nazar nahi aate thay. v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
    overlay par wajah bata kar user se poochho, haan par hi Offline.
    Mode line pehle second se saaf: Cloud server par / Offline phone par. */
 var acsCloudAskResolve=null;
@@ -9795,7 +9799,7 @@ async function acsTryOneServerEndpoint(ep, payload, green, upFile) {
   // 2. Video upload (green mein nahi chahiye)
   if (j1.uploadUrl) {
     acsServerSetProgress(2, "Server par upload ho raha hai…");
-    for (var _upTry = 0; ; _upTry++) { /* v384 upload network retry x1 */
+    for (var _upTry = 0; ; _upTry++) { /* v390 stuck upload retry x3 */
       try {
         await new Promise(function (resolve, reject) {
           var xhr = new XMLHttpRequest();
@@ -9811,13 +9815,20 @@ async function acsTryOneServerEndpoint(ep, payload, green, upFile) {
           };
           xhr.onerror = function () { reject(new Error("upload network error")); };
           xhr.ontimeout = function () { reject(new Error("upload timeout")); };
+          var _lm=Date.now(),_op=xhr.upload.onprogress;
+          xhr.upload.onprogress=function(ev){_lm=Date.now();if(_op)_op(ev);};
+          var _w=setInterval(function(){if(Date.now()-_lm>45000){clearInterval(_w);try{xhr.abort();}catch(e){}
+            reject(new Error("upload network error (stuck)"));}},5000);
+          var _ol=xhr.onload,_oe=xhr.onerror;
+          xhr.onload=function(){clearInterval(_w);_ol();};
+          xhr.onerror=function(){clearInterval(_w);_oe();};
           xhr.send(upFile);
         });
         break;
       } catch (_upErr) {
-        if (_upTry >= 1 || !/upload network error|upload timeout/.test(String(_upErr && _upErr.message || ""))) throw _upErr;
-        acsServerSetProgress(2, "Upload dobara try ho raha hai…");
-        await new Promise(function (r) { setTimeout(r, 1500); });
+        if (_upTry >= 3 || !/upload network error|upload timeout/.test(String(_upErr && _upErr.message || ""))) throw _upErr;
+        acsServerSetProgress(2, "Upload ruk gaya tha — dobara try ho raha hai ("+(_upTry+2)+"/4)…");
+        await new Promise(function (r) { setTimeout(r, 2000*(_upTry+1)); });
       }
     }
   }
@@ -21172,6 +21183,110 @@ requestAnimationFrame(updateSsScroll);
     }
     return new Blob([buf],{type:"audio/wav"});
   }
+
+  /* v390: awaz compress karke bhejo. Pehle 24k stereo WAV tha = 96KB/s,
+     60s video ki awaz 5.8MB — slow net (7KB/s) par sirf awaz 14 minute.
+     AAC 96kbps = 12KB/s, 60s = 0.72MB, ~8x chhoti, quality theek. */
+  async function qgenMixCompressedBlob(mix){
+    try{
+      if(window.AudioEncoder&&window.AudioData){
+        var rate=mix.sampleRate||48000;
+        var cfgs=[{codec:"mp4a.40.2",sampleRate:rate,numberOfChannels:2,bitrate:96000}];
+        for(var ci=0;ci<cfgs.length;ci++){
+          var cfg=cfgs[ci],sup=null;
+          try{sup=await AudioEncoder.isConfigSupported(cfg);}catch(e){}
+          if(!sup||!sup.supported)continue;
+          var chunks=[],encErr=null;
+          var enc=new AudioEncoder({
+            output:function(chunk){
+              var buf=new Uint8Array(chunk.byteLength);chunk.copyTo(buf);
+              if(cfg.codec.indexOf("mp4a")===0){
+                /* ADTS header taake ffmpeg seedha parh le */
+                var srIdx=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000].indexOf(rate);
+                if(srIdx<0)srIdx=3;
+                var frameLen=buf.length+7,h=new Uint8Array(7);
+                h[0]=0xFF;h[1]=0xF1;h[2]=((1)<<6)|(srIdx<<2)|(2>>2);
+                h[3]=((2&3)<<6)|(frameLen>>11);h[4]=(frameLen>>3)&0xFF;
+                h[5]=((frameLen&7)<<5)|0x1F;h[6]=0xFC;
+                var all=new Uint8Array(frameLen);all.set(h,0);all.set(buf,7);chunks.push(all);
+              }else chunks.push(buf);
+            },
+            error:function(e){encErr=e||new Error("audio encoder error");}
+          });
+          enc.configure(sup.config||cfg);
+          var c0=mix.getChannelData(0),c1=mix.numberOfChannels>1?mix.getChannelData(1):c0;
+          var total=Math.floor(mix.duration*rate),step=1024;
+          for(var i=0;i<total;i+=step){
+            var n=Math.min(step,total-i),data=new Float32Array(n*2);
+            /* mix sampleRate aur encoder rate ek hi hai (opus 48k par bhi mix 48k) */
+            data.set(c0.subarray(i,i+n),0);data.set(c1.subarray(i,i+n),n);
+            var ad=new AudioData({format:"f32-planar",sampleRate:rate,numberOfFrames:n,numberOfChannels:2,
+              timestamp:Math.round(i/rate*1000000),data:data});
+            enc.encode(ad);ad.close();
+            if(encErr)throw encErr;
+          }
+          await enc.flush();enc.close();
+          if(encErr)throw encErr;
+          if(chunks.length){
+            var blob=new Blob(chunks,{type:cfg.codec.indexOf("mp4a")===0?"audio/aac":"audio/ogg"});
+            if(blob.size>1000)return blob;
+          }
+        }
+      }
+    /* AAC encoder na ho (iPhone/headless) to Opus WebM container mein —
+       raw opus packets ffmpeg nahi parhta, container lazmi hai */
+    try{
+      if(window.AudioEncoder&&window.AudioData){
+        var ocfg={codec:"opus",sampleRate:48000,numberOfChannels:2,bitrate:64000};
+        var osup=await AudioEncoder.isConfigSupported(ocfg);
+        if(osup&&osup.supported){
+          await ensureMuxer();
+          var MB=window.Mediabunny;
+          var muxer=new MB.Output({format:new MB.WebMOutputFormat(),target:new MB.BufferTarget()});
+          var aSrc=new MB.EncodedAudioPacketSource("opus");
+          muxer.addAudioTrack(aSrc);
+          await muxer.start();
+          var oErr=null;
+          var oenc=new AudioEncoder({
+            output:function(chunk,meta){aSrc.add(MB.EncodedPacket.fromEncodedChunk(chunk),meta);},
+            error:function(e){oErr=e||new Error("opus encoder error");}
+          });
+          oenc.configure(osup.config||ocfg);
+          var oc0=mix.getChannelData(0),oc1=mix.numberOfChannels>1?mix.getChannelData(1):oc0;
+          var orate=mix.sampleRate||48000,ototal=Math.floor(mix.duration*orate);
+          for(var oi=0;oi<ototal;oi+=1024){
+            var on=Math.min(1024,ototal-oi),odata=new Float32Array(on*2);
+            odata.set(oc0.subarray(oi,oi+on),0);odata.set(oc1.subarray(oi,oi+on),on);
+            var oad=new AudioData({format:"f32-planar",sampleRate:orate,numberOfFrames:on,numberOfChannels:2,
+              timestamp:Math.round(oi/orate*1000000),data:odata});
+            oenc.encode(oad);oad.close();
+            if(oErr)throw oErr;
+          }
+          await oenc.flush();oenc.close();
+          if(oErr)throw oErr;
+          await muxer.finalize();
+          var oblob=new Blob([muxer.target.buffer],{type:"audio/webm"});
+          if(oblob.size>1000)return oblob;
+        }
+      }
+    }catch(e){/* opus bhi na ho to mono WAV */}
+    }catch(e){/* compress na ho to neeche chhota mono WAV */}
+    /* fallback: mono 22050 WAV = 44KB/s (pehle 96KB/s se aadha se bhi kam) */
+    var rate2=22050,n2=Math.floor(mix.duration*rate2);
+    var a0=mix.getChannelData(0),a1=mix.numberOfChannels>1?mix.getChannelData(1):a0;
+    var ratio=mix.sampleRate/rate2,buf2=new ArrayBuffer(44+n2*2),v=new DataView(buf2);
+    function ws(o,str){for(var i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));}
+    ws(0,"RIFF");v.setUint32(4,36+n2*2,true);ws(8,"WAVE");ws(12,"fmt ");
+    v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,rate2,true);v.setUint32(28,rate2*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+    ws(36,"data");v.setUint32(40,n2*2,true);
+    for(var j=0;j<n2;j++){
+      var k=Math.min(a0.length-1,Math.floor(j*ratio));
+      var m=Math.max(-1,Math.min(1,(a0[k]+a1[k])/2));
+      v.setInt16(44+j*2,m<0?m*32768:m*32767,true);
+    }
+    return new Blob([buf2],{type:"audio/wav"});
+  }
   async function qgenCloudGenerate(){
     var cfg=window.ACS_SERVER_EXPORT||{};
     var eps=(typeof acsServerEndpoints==="function")?acsServerEndpoints():[];
@@ -21235,7 +21350,7 @@ requestAnimationFrame(updateSsScroll);
     }
     setProg(0.03,"Cloud par bhejne ki tayyari — awaz mix ho rahi hai…");
     var mix=await qgenMix();
-    var audioBlob=qgenMixWavBlob(mix);
+    var audioBlob=await qgenMixCompressedBlob(mix); /* v390 */
     var tpl=(typeof state!=="undefined"&&state.template)||{};
     var qcs=(Q.capSize==null?78:Q.capSize)/100;
     var overlay=[];
@@ -21289,7 +21404,7 @@ requestAnimationFrame(updateSsScroll);
     var totalBytes=uploads.reduce(function(a,u){return a+(u.blob.size||0);},0)||1,sentBytes=0;
     for(var ui=0;ui<uploads.length;ui++){
       if(window.acsExportCancelled)throw new Error("cancelled-by-user");
-      for(var _uqTry=0;;_uqTry++){ /* v384 upload network retry x1 */
+      for(var _uqTry=0;;_uqTry++){ /* v390 stuck upload retry x3 */
       try{
       await new Promise(function(resolve,reject){
         var xhr=new XMLHttpRequest();
@@ -21300,7 +21415,7 @@ requestAnimationFrame(updateSsScroll);
         xhr.upload.onprogress=function(ev){
           if(ev.lengthComputable){
             var p=0.05+0.3*((baseSent+ev.loaded)/totalBytes);
-            setProg(p,"Cloud par upload ho raha hai — "+uploads[ui].label+" ("+Math.round(p*100)+"%)… screen on rakhna zaroori nahi, tab band na karo");
+            setProg(p,"Cloud par upload ho raha hai — "+uploads[ui].label+" ("+Math.round(p*100)+"%)… sirf upload tak tab khula rakho, us ke baad screen band kar sakte ho");
           }
         };
         xhr.onload=function(){
@@ -21309,13 +21424,24 @@ requestAnimationFrame(updateSsScroll);
         };
         xhr.onerror=function(){reject(new Error("upload network error ("+uploads[ui].label+")"));};
         xhr.ontimeout=function(){reject(new Error("upload timeout ("+uploads[ui].label+")"));};
+        /* v390 stuck detection: 45s progress na barhe to abort + retry */
+        var _lastLoaded=0,_lastMove=Date.now();
+        var _origProg=xhr.upload.onprogress;
+        xhr.upload.onprogress=function(ev){_lastLoaded=ev.loaded;_lastMove=Date.now();if(_origProg)_origProg(ev);};
+        var _watch=setInterval(function(){
+          if(Date.now()-_lastMove>45000){clearInterval(_watch);try{xhr.abort();}catch(e){}
+            reject(new Error("upload network error (stuck "+uploads[ui].label+")"));}
+        },5000);
+        var _origLoad=xhr.onload,_origErr=xhr.onerror;
+        xhr.onload=function(){clearInterval(_watch);_origLoad();};
+        xhr.onerror=function(){clearInterval(_watch);_origErr();};
         xhr.send(uploads[ui].blob);
       });
       break;
       }catch(_uqErr){
-        if(_uqTry>=1||!/upload network error|upload timeout/.test(String(_uqErr&&_uqErr.message||"")))throw _uqErr;
-        setProg(0.06,"Cloud upload dobara try ho raha hai — "+uploads[ui].label+"…");
-        await acsSleep(1500);
+        if(_uqTry>=3||!/upload network error|upload timeout/.test(String(_uqErr&&_uqErr.message||"")))throw _uqErr;
+        setProg(0.06,"Upload ruk gaya tha — dobara try ho raha hai ("+(_uqTry+2)+"/4) — "+uploads[ui].label+"…");
+        await acsSleep(2000*(_uqTry+1));
       }
       }
     }
@@ -21328,14 +21454,15 @@ requestAnimationFrame(updateSsScroll);
     while(Date.now()-t0<(cfg.maxWaitMs||600000)){
       if(window.acsExportCancelled)throw new Error("cancelled-by-user");
       var r2=await srvFetch(base+"/quran-export/"+j1.jobId,{method:"GET"});
+      if(r2.status===404){acsCloudTaskUpdate(j1.jobId,{status:"error"});throw new Error("server restart ho gaya tha, job ruk gayi");}
       if(!r2.ok)throw new Error("cloud status HTTP "+r2.status);
       var j2=await r2.json();
       if(j2.status==="done"&&j2.downloadUrl){
         acsCloudTaskUpdate(j1.jobId,{status:"done",progress:1}); /* v389 */
-        setProg(0.96,"Cloud se video download ho rahi hai…");
-        var r3=await srvFetch(base+j2.downloadUrl,{method:"GET"},180000);
-        if(!r3.ok)throw new Error("download HTTP "+r3.status);
-        return await r3.blob();
+        setProg(0.98,"Video tayyar hai — download shuru ho raha hai…");
+        /* v390: blob fetch slow net par 96% par atak jata tha; direct
+           download browser manager sambhalta hai, screen band bhi ho sakti hai */
+        return {__cloudDirect:base+j2.downloadUrl+(cfg.key?("?k="+encodeURIComponent(cfg.key)):""),jobId:j1.jobId};
       }
       if(j2.status==="error"){acsCloudTaskUpdate(j1.jobId,{status:"error"});throw new Error("cloud render error: "+(j2.error||"?"));} /* v389 */
       acsCloudTaskUpdate(j1.jobId,{status:j2.status||"rendering",progress:j2.progress||0}); /* v389 */
@@ -21343,7 +21470,7 @@ requestAnimationFrame(updateSsScroll);
       setProg(p2,"Cloud par video ban rahi hai ("+Math.round(p2*100)+"%) — ab screen band kar sakte ho, wapas aa kar Cloud Tasks se download kar lena");
       await acsSleep(cfg.pollMs||2000);
     }
-    throw new Error("cloud render timeout");
+    var _bgErr=new Error("cloud-background");_bgErr.qgenBackground=true;throw _bgErr; /* v390 */
   }
   $("qgenGenerate").addEventListener("click",async function(){
     if(Q.generating)return;
@@ -21391,13 +21518,25 @@ requestAnimationFrame(updateSsScroll);
     if(window.acsExpModePaint)window.acsExpModePaint(_mode); /* v384 */
     var _cloudFailErr=null;
     if(_mode==="cloud")try{
-      var _attempts=2,_cloudErr=null;
+      var _attempts=1,_cloudErr=null; /* v390 khamosh restart nahi — fail ho to wajah bata kar poochho */
       for(var _ca=0;_ca<_attempts;_ca++){
         try{
           var _blob=await qgenCloudGenerate();
           var _isTransp=!!(window.__acsQuranTransparent&&window.__acsQuranTransparent(Q));
           var _name=_isTransp?("quran-captions-transparent-overlay-"+Q.surah+"-"+Q.from+(Q.to>Q.from?"-"+Q.to:"")+".webm")
             :("quran-reel-"+Q.surah+"-"+Q.from+(Q.to>Q.from?"-"+Q.to:"")+".mp4");
+          if(_blob&&_blob.__cloudDirect){ /* v390 direct download */
+            if(window.acsCloudTaskSettleSession)window.acsCloudTaskSettleSession();
+            acsCloudTaskUpdate(_blob.jobId,{downloaded:true});
+            var _dl=document.createElement("a");_dl.href=_blob.__cloudDirect;_dl.download=_name;
+            document.body.appendChild(_dl);_dl.click();_dl.remove();
+            setProg(1,"Ho gaya — "+_name+". Download shuru ho gaya hai, Cloud Tasks se 24 ghante tak dobara bhi le sakte ho.");
+            setStatus("<b>Video ban gayi — "+esc(_name)+".</b> Download shuru ho gaya hai — Files app → Downloads mein milegi. Na aaye to <b>Cloud Tasks</b> se download kar lo.");
+            if(Q.autoFlow){Q.autoFlow=false;qgenFlowStep(6);}
+            Q.generating=false;btn.disabled=false;
+            if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
+            return;
+          }
           /* v306: chhupa anchor download Android rok deta tha — ab
              Studio wala save panel, bara button user ke tap se */
           if(window.acsCloudTaskSettleSession)window.acsCloudTaskSettleSession(); /* v389 */
@@ -21413,6 +21552,15 @@ requestAnimationFrame(updateSsScroll);
           if(window.acsExportCancelled||/cancelled-by-user/.test(String(_ce&&_ce.message||""))){
             _refund();
             setProg(0,"");setStatus("<b>Export cancel kar diya.</b> Credits wapas mil gaye hain. Dobara karna ho to GENERATE dabao.");
+            Q.generating=false;btn.disabled=false;
+            if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
+            return;
+          }
+          if(_ce&&_ce.qgenBackground){
+            /* v390: video server par ban rahi hai — refund nahi, Offline
+               nahi poochho, Cloud Tasks mein milegi */
+            if(window.acsCloudTaskSettleSession)window.acsCloudTaskSettleSession();
+            setProg(0,"");setStatus("<b>Video Cloud par ban rahi hai.</b> Screen band kar sakte ho — wapas aa kar <b>Cloud Tasks</b> se download kar lena, 24 ghante tak milegi.");
             Q.generating=false;btn.disabled=false;
             if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
             return;
@@ -21467,6 +21615,7 @@ requestAnimationFrame(updateSsScroll);
         try{
           setStatus("<b>Phone par transparent nahi bana — Cloud par bana rahe hain…</b>");
           var _blobTC=await qgenCloudGenerate();
+          if(_blobTC&&_blobTC.__cloudDirect){var _dl2=document.createElement("a");_dl2.href=_blobTC.__cloudDirect;document.body.appendChild(_dl2);_dl2.click();_dl2.remove();_blobTC=new Blob([],{type:"video/webm"});} /* v390 */
           var _nameTC="quran-captions-transparent-overlay-"+Q.surah+"-"+Q.from+(Q.to>Q.from?"-"+Q.to:"")+".webm";
           if(window.acsPresentExport)window.acsPresentExport(_blobTC,_nameTC,"Transparent captions overlay (cloud)",{recordExport:true});
           setProg(1,"Ho gaya — "+_nameTC+" ("+(_blobTC.size/1048576).toFixed(1)+" MB).");
