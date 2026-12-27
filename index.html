@@ -9337,7 +9337,7 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
-/* v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
+/* v388: Gmail/Google users Admin mein saaf show — provider+naam+signup date har login par save/backfill, Admin list naye pehle, Gmail ginti card. Pehle Google doc mein naam/createdAt khaali rehta tha is liye naye Gmail users Admin mein nazar nahi aate thay. v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
    overlay par wajah bata kar user se poochho, haan par hi Offline.
    Mode line pehle second se saaf: Cloud server par / Offline phone par. */
 var acsCloudAskResolve=null;
@@ -22846,7 +22846,9 @@ requestAnimationFrame(updateSsScroll);
   function syncProfile(extra){
     if(!db||!currentUser)return Promise.resolve(false);
     var g=growth();
-    var data={uid:currentUser.uid,email:currentUser.email||"",
+    var _prov=(currentUser.providerData||[]).some(function(p){return p.providerId==="google.com"})?"google":"email";
+    var data={uid:currentUser.uid,email:currentUser.email||"",provider:_prov,
+      name:(profile&&profile.name)||currentUser.displayName||"",
       credits:window.acsBanned?0:Number(g.credits||0),videos:Number(g.videos||0),exports:Number(g.exports||0),
       planCredits:Number(g.planCredits||0),creditMonth:g.creditMonth||"",lifetimeMonth:g.lifetimeMonth||"",
       planUntil:Number(g.planUntil||0),pro:Number(g.planUntil||0)>Date.now(),
@@ -22909,7 +22911,11 @@ requestAnimationFrame(updateSsScroll);
     needsProfile=false; /* v312: WhatsApp baad mein, pehli video pehle */
     paintAuthButtons();
     if(needsProfile&&$("authModal").classList.contains("open"))showTab("signup");
-    return syncProfile({name:merged.name,whatsapp:merged.wa,signupGrantV52:merged.signupGrantV52,credits:merged.credits});
+    var _extra={name:merged.name||currentUser.displayName||"",whatsapp:merged.wa,signupGrantV52:merged.signupGrantV52,credits:merged.credits};
+    /* v388: purana doc naam/date ke baghair ho to Auth se bhar do */
+    if(!profile.createdAt&&currentUser.metadata&&currentUser.metadata.creationTime)
+      _extra.createdAt=Date.parse(currentUser.metadata.creationTime)||Date.now();
+    return syncProfile(_extra);
   }
 
   function afterLogin(isNew,name,wa){
@@ -22927,6 +22933,7 @@ requestAnimationFrame(updateSsScroll);
       if(refCode===String(g.code||"").toUpperCase())refCode="";
       var doc={uid:currentUser.uid,email:currentUser.email||"",
         name:name||currentUser.displayName||g.name||"",
+        provider:(currentUser.providerData||[]).some(function(p){return p.providerId==="google.com"})?"google":"email",
         whatsapp:wa||g.wa||"",createdAt:Date.now(),
         /* signup grant: 25 credits free + referral code bonus 5.
            v92: shak score 3+ par grant roka, admin review flag. */
@@ -23522,12 +23529,13 @@ requestAnimationFrame(updateSsScroll);
     var box=$("admUsersSummary");if(!box)return;
     if(!users.length){box.hidden=true;box.innerHTML="";return}
     var today=pktDay(Date.now());
-    var naye=0,free=0,paid=0,basic=0,pro=0,life=0,credits=0,videos=0,ownerVideos=0;
+    var naye=0,free=0,paid=0,basic=0,pro=0,life=0,credits=0,videos=0,ownerVideos=0,gmail=0;
     users.forEach(function(u){
       if(String(u.email||"").toLowerCase()===OWNER_EMAIL){ownerVideos+=Number(u.videos||0);return;}
       var t=Number(u.createdAt||0);
       if(!t&&u.createdAt&&u.createdAt.toDate)t=u.createdAt.toDate().getTime();
       if(t&&pktDay(t)===today)naye++;
+      if(u.provider==="google")gmail++;
       if(u.pro||Number(u.planUntil||0)>Date.now()){
         paid++;
         var pl=String(u.plan||"");
@@ -23540,6 +23548,7 @@ requestAnimationFrame(updateSsScroll);
     box.innerHTML=
       card(users.length,"Total users")+
       card(naye,"Aaj ke naye users")+
+      card(gmail,"Gmail (Google) users")+
       card(free,"Free users")+
       card(paid,"Paid users · Creator "+basic+", Lifetime "+life+(pro?", purane paid "+pro:""))+
       card(credits.toLocaleString(),"Users ke credits")+
@@ -23643,6 +23652,8 @@ requestAnimationFrame(updateSsScroll);
     Promise.all([usersP,refsP,ordersP,guestP]).then(function(res){
       admGuestVideos=(res[3]===null?0:res[3]);
       var users=[];res[0].forEach(function(d){users.push(d.data())});
+      /* v388: naye users sab se ooper — Gmail signup foran dikhe */
+      users.sort(function(a,b){return Number(b.createdAt||b.lastLoginAt||0)-Number(a.createdAt||a.lastLoginAt||0)});
       var refByCode={},totalRefs=0;
       if(res[1])res[1].forEach(function(d){
         var r=d.data();totalRefs++;
@@ -23693,7 +23704,7 @@ requestAnimationFrame(updateSsScroll);
           var badge=u.banned?' <b style="color:#e0521f">BAN</b>'
             :(sus.score>=2?' <b style="color:#e0521f" title="'+esc(sus.reasons.join(", "))+'">Shak hai: '+esc(sus.reasons.join(", "))+'</b>':"");
           return '<tr>'+
-            '<td data-label="Name">'+esc(u.name||"—")+badge+'</td>'+
+            '<td data-label="Name">'+esc(u.name||"—")+(u.provider==="google"?' <b style="color:#f4c96a">Gmail</b>':u.provider==="email"?' <span style="opacity:.65">Email</span>':"")+badge+'</td>'+
             '<td data-label="Email">'+esc(u.email||"—")+'</td>'+
             '<td data-label="WhatsApp">'+(wa?esc(wa)+(digits?' <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/'+digits+'">Chat</a>':""):"—")+'</td>'+
             '<td data-label="Credits">'+(owner?"UNLIMITED":'<div class="adm-credits-box"><span class="adm-cred-num">'+esc(u.credits||0)+'</span><button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="25" type="button" style="min-height:40px">+25</button><button class="btn adm-credit" data-uid="'+esc(u.uid||"")+'" data-add="100" type="button" style="min-height:40px">+100</button><input class="adm-credit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact credits" style="width:130px;min-height:40px"><button class="btn adm-credit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:40px">SET</button><span class="adm-qcred-line"><b>Quran Credits: '+esc(u.quranCredits||0)+'</b>'+(u.quranTeam?' (Quran Team)':'')+'</span><button class="btn adm-qcredit" data-uid="'+esc(u.uid||"")+'" data-add="500" type="button" style="min-height:40px">+500 Quran</button><input class="adm-qcredit-set" data-uid="'+esc(u.uid||"")+'" type="number" min="0" placeholder="Exact Quran credits" style="width:150px;min-height:40px"><button class="btn adm-qcredit-set-btn" data-uid="'+esc(u.uid||"")+'" type="button" style="min-height:40px">SET</button></div>')+'</td>'+
