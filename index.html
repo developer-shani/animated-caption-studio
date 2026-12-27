@@ -21730,7 +21730,7 @@ requestAnimationFrame(updateSsScroll);
     if(!(e.target&&e.target.closest&&e.target.closest("#transcribeBtn")))return;
     if(typeof state!=="undefined"&&!state.hasVideo)return;
     if(window.acsIsOwner){G.videos++;saveG();return}
-    if(!window.acsLoggedIn)return; /* login gate auth script sambhalta hai */
+    if(!window.acsLoggedIn){if(window.acsLogGuestVideo)window.acsLogGuestVideo("studio");return;} /* login gate auth script sambhalta hai */
     var cost=VIDEO_CREDITS;
     monthlyRefill();
     if(G.credits>=cost){
@@ -21749,8 +21749,8 @@ requestAnimationFrame(updateSsScroll);
      Fail/cancel par refund usi balance mein wapas. */
   window.acsChargeQuranVideo=function(){
     var cost=VIDEO_CREDITS;
-    if(window.acsIsOwner)return {ok:true,pool:"owner",cost:0};
-    if(!window.acsLoggedIn)return {ok:true,pool:"guest",cost:0};
+    if(window.acsIsOwner){G.videos++;saveG();return {ok:true,pool:"owner",cost:0};}
+    if(!window.acsLoggedIn){if(window.acsLogGuestVideo)window.acsLogGuestVideo("quran");return {ok:true,pool:"guest",cost:0};}
     monthlyRefill();
     if(G.quranTeam){
       if(Math.max(0,Number(G.quranCredits||0))>=cost){
@@ -21769,6 +21769,7 @@ requestAnimationFrame(updateSsScroll);
     return {ok:false,pool:"normal",cost:cost,msg:""};
   };
   window.acsRefundQuranVideo=function(charge){
+    if(charge&&charge.ok&&charge.pool==="owner"){if(Number(G.videos||0)>0)G.videos--;saveG();return;}
     if(!charge||!charge.ok||!charge.cost)return;
     if(charge.pool==="quran")G.quranCredits=Number(G.quranCredits||0)+charge.cost;
     else if(charge.pool==="normal")G.credits=Number(G.credits||0)+charge.cost;
@@ -23312,13 +23313,29 @@ requestAnimationFrame(updateSsScroll);
     try{return new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Karachi"})}catch(e){
       var d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   }
+  /* v382: guest (bina login) video ka record — maujooda acs_bug_reports
+     collection, type "Video Made:" (bug list se filter hota hai).
+     Logged-in/owner videos un ke acs_users doc ke videos mein ginti hain. */
+  window.acsLogGuestVideo=function(kind){
+    try{
+      if(!db)return;
+      var now=Date.now();
+      db.collection("acs_bug_reports").add({
+        type:"Video Made: guest "+String(kind||"video").slice(0,20),
+        detail:"Guest video bani ("+String(kind||"video")+") — total system count ke liye record.",
+        name:"",contact:"",uid:"",email:"",ts:now,date:pktDay(now),
+        status:"new",page:String(location.hash||"").slice(0,200),
+        ua:String(navigator.userAgent||"").slice(0,300)}).catch(function(){});
+    }catch(e){}
+  };
+  var admGuestVideos=null;
   function paintUsersSummary(users){
     var box=$("admUsersSummary");if(!box)return;
     if(!users.length){box.hidden=true;box.innerHTML="";return}
     var today=pktDay(Date.now());
-    var naye=0,free=0,paid=0,basic=0,pro=0,life=0,credits=0,videos=0;
+    var naye=0,free=0,paid=0,basic=0,pro=0,life=0,credits=0,videos=0,ownerVideos=0;
     users.forEach(function(u){
-      if(String(u.email||"").toLowerCase()===OWNER_EMAIL)return;
+      if(String(u.email||"").toLowerCase()===OWNER_EMAIL){ownerVideos+=Number(u.videos||0);return;}
       var t=Number(u.createdAt||0);
       if(!t&&u.createdAt&&u.createdAt.toDate)t=u.createdAt.toDate().getTime();
       if(t&&pktDay(t)===today)naye++;
@@ -23337,7 +23354,11 @@ requestAnimationFrame(updateSsScroll);
       card(free,"Free users")+
       card(paid,"Paid users · Creator "+basic+", Lifetime "+life+(pro?", purane paid "+pro:""))+
       card(credits.toLocaleString(),"Users ke credits")+
-      card(videos.toLocaleString(),"Videos bani (users)");
+      card(videos.toLocaleString(),"Videos bani (users)")+
+      card((videos+ownerVideos+(admGuestVideos||0)).toLocaleString(),
+        "Total videos (system) — users "+videos.toLocaleString()+
+        " + owner "+ownerVideos.toLocaleString()+
+        (admGuestVideos===null?" + guest load ho raha hai":" + guest "+admGuestVideos.toLocaleString()));
     box.hidden=false;
   }
   /* visitors summary — acs_visits docs se ginti. date field (PKT) asal hai,
@@ -23427,7 +23448,11 @@ requestAnimationFrame(updateSsScroll);
     var usersP=db.collection("acs_users").limit(500).get();
     var refsP=db.collection("acs_referrals").get().catch(function(){return null});
     var ordersP=db.collection("acs_orders").get().catch(function(){return null});
-    Promise.all([usersP,refsP,ordersP]).then(function(res){
+    var guestP=db.collection("acs_bug_reports")
+      .where("type",">=","Video Made:").where("type","<","Video Made;")
+      .get().then(function(snap){return snap.size}).catch(function(){return null});
+    Promise.all([usersP,refsP,ordersP,guestP]).then(function(res){
+      admGuestVideos=(res[3]===null?0:res[3]);
       var users=[];res[0].forEach(function(d){users.push(d.data())});
       var refByCode={},totalRefs=0;
       if(res[1])res[1].forEach(function(d){
@@ -23663,7 +23688,7 @@ requestAnimationFrame(updateSsScroll);
     if(!db){st.innerHTML="<b>Firestore connect nahi hua.</b>";return}
     st.innerHTML="Bug reports load ho rahi hain…";
     db.collection("acs_bug_reports").orderBy("ts","desc").limit(200).get().then(function(snap){
-      var rows=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;var t=String(r.type||"");if(t.indexOf("Feedback:")!==0&&t.indexOf("Quran Redeem")!==0&&String(r.detail||"").indexOf("500 Quran Credits redeem")!==0&&r.page!=="#/redeem")rows.push(r)});
+      var rows=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;var t=String(r.type||"");if(t.indexOf("Feedback:")!==0&&t.indexOf("Video Made:")!==0&&t.indexOf("Quran Redeem")!==0&&String(r.detail||"").indexOf("500 Quran Credits redeem")!==0&&r.page!=="#/redeem")rows.push(r)});
       var open=rows.filter(function(r){return r.status!=="fixed"}).length;
       st.innerHTML="<b>"+rows.length+" bug reports</b> — "+open+" fix baqi, "+(rows.length-open)+" fix ho gaye.";
       if(!rows.length){box.innerHTML='<p class="note">Abhi koi bug report nahi aayi.</p>';return}
