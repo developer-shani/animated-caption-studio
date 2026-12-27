@@ -5522,6 +5522,13 @@ function setAspect(a){
   if(a==="9:16"){cv.width=hd?1080:720;cv.height=hd?1920:1280}
   else if(a==="16:9"){cv.width=hd?1920:1280;cv.height=hd?1080:720}
   else{cv.width=hd?1080:720;cv.height=hd?1080:720}
+  /* v387: Quran canvas bhi ratio ke mutabiq — pehle hamesha 1080x1920
+     rehta tha, preview 16:9 stage mein stretch hota tha aur export
+     ratio badalne par bhi 9:16 hi banta tha. Ab canvas = ratio dims,
+     qgenDraw W/H canvas se leta hai, sab centre align rehta hai. */
+  var _qc=document.getElementById("qgenCanvas");
+  if(_qc&&(_qc.width!==cv.width||_qc.height!==cv.height)){_qc.width=cv.width;_qc.height=cv.height;}
+  if(typeof window.acsRedrawQuran==="function")try{window.acsRedrawQuran();}catch(e){}
 }
 function hexRgb(hex){
   var m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return null;
@@ -9330,7 +9337,7 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
-/* v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
+/* v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
    overlay par wajah bata kar user se poochho, haan par hi Offline.
    Mode line pehle second se saaf: Cloud server par / Offline phone par. */
 var acsCloudAskResolve=null;
@@ -18002,13 +18009,14 @@ requestAnimationFrame(updateSsScroll);
       if(arabic){
         /* v267: Arabic mein saaf background — poster text wala scene NAHI.
            Gradient canvas ko asal file bana kar lagao taake cloud bhi chale. */
-        var c=document.createElement("canvas");c.width=1080;c.height=1920;
+        var _bw=(typeof state!=="undefined"&&state.aspect==="16:9")?1920:1080,_bh=(typeof state!=="undefined"&&state.aspect==="16:9")?1080:((typeof state!=="undefined"&&state.aspect==="1:1")?1080:1920); /* v387 */
+        var c=document.createElement("canvas");c.width=_bw;c.height=_bh;
         var x=c.getContext("2d");
-        x.fillStyle="#000";x.fillRect(0,0,1080,1920); /* v336 full black */
+        x.fillStyle="#000";x.fillRect(0,0,_bw,_bh); /* v336 full black */
         if(window.__acsAesBgImg&&window.__acsAesBgImg.complete&&window.__acsAesBgImg.naturalWidth){
-          var _ai4=window.__acsAesBgImg,_as4=Math.max(1080/_ai4.naturalWidth,1920/_ai4.naturalHeight);
-          x.drawImage(_ai4,(1080-_ai4.naturalWidth*_as4)/2,(1920-_ai4.naturalHeight*_as4)/2,_ai4.naturalWidth*_as4,_ai4.naturalHeight*_as4);
-          x.fillStyle="rgba(0,0,0,0.38)";x.fillRect(0,0,1080,1920);
+          var _ai4=window.__acsAesBgImg,_as4=Math.max(_bw/_ai4.naturalWidth,_bh/_ai4.naturalHeight);
+          x.drawImage(_ai4,(_bw-_ai4.naturalWidth*_as4)/2,(_bh-_ai4.naturalHeight*_as4)/2,_ai4.naturalWidth*_as4,_ai4.naturalHeight*_as4);
+          x.fillStyle="rgba(0,0,0,0.38)";x.fillRect(0,0,_bw,_bh);
         }
         var blob=await new Promise(function(r){c.toBlob(r,"image/jpeg",0.9);});
         var f=new File([blob],"arabic-clean-bg.jpg",{type:"image/jpeg"});
@@ -18822,7 +18830,8 @@ requestAnimationFrame(updateSsScroll);
     var startY=cy+arPx*0.85+34+(tr.pos||0)/100*H;
     var minY=cy+arPx*0.62+16;
     if(startY<minY)startY=minY;
-    var avail=H-150-startY;
+    var _botRes=Math.max(90,Math.min(150,H*0.078)); /* v387 watermark jagah ratio hisaab */
+    var avail=H-_botRes-startY;
     /* scale: user size se shuru, sirf readable floor tak shrink.
        Floor par bhi fit na ho to paging barha do, size aur nahi. */
     var scale=userScale,lay=layout(scale);
@@ -18859,7 +18868,7 @@ requestAnimationFrame(updateSsScroll);
     if(!fits(scale,lpb)&&startY>minY){
       /* jagah kam hai (pos down extreme): block ko Arabic ke
          qareeb le aao taake readable size barqarar rahe */
-      startY=minY;avail=H-150-startY;
+      startY=minY;avail=H-_botRes-startY;
     }
     lay=layout(scale);
     maxLines=Math.max.apply(null,lay.map(function(b){return b.lines.length;}));
@@ -18881,7 +18890,7 @@ requestAnimationFrame(updateSsScroll);
     var page=Math.min(pages-1,Math.floor(frac*pages));
     var show=pageSlice(lay,pages,page);
     var totalH=stackH(show,scale);
-    if(startY+totalH>H-150)startY=Math.max(minY,H-150-totalH);
+    if(startY+totalH>H-_botRes)startY=Math.max(minY,H-_botRes-totalH);
     ctx2.save();
     ctx2.globalAlpha=Math.max(0,Math.min(1,alpha==null?1:alpha));
     ctx2.textAlign="center";ctx2.textBaseline="middle";
@@ -18903,7 +18912,7 @@ requestAnimationFrame(updateSsScroll);
   }
   function qgenDraw(t,_overrides){
     var cvs=$("qgenCanvas"),ctx2=cvs.getContext("2d");
-    var W=1080,H=1920;
+    var W=cvs.width||1080,H=cvs.height||1920; /* v387 ratio dims */
     try{ctx2.setTransform(1,0,0,1,0,0);ctx2.globalAlpha=1;ctx2.filter="none";}catch(e){}
     ctx2.clearRect(0,0,W,H);
     var _alphaExp=!!window.__acsAlphaExport; /* v341 transparent export: background bilkul nahi */
@@ -18988,8 +18997,8 @@ requestAnimationFrame(updateSsScroll);
     if(Q.wm.ayahNo){
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       ctx2.fillStyle="rgba(255,255,255,0.5)";
-      ctx2.font="700 26px Archivo, sans-serif";
-      ctx2.fillText(Q.headerText,W/2,150);
+      ctx2.font="700 "+Math.round(26*Math.min(1.3,Math.max(1,W/1080)))+"px Archivo, sans-serif";
+      ctx2.fillText(Q.headerText,W/2,Math.max(44,Math.min(150,H*0.078))); /* v387 header upar, ratio hisaab */
     }
     /* v368: sample word bilkul khatam — khaali halat mein bhi
        meharban/MEHARBAN/Apni ayat chuno nahi (Bhai: "ye show nahi
@@ -19148,7 +19157,7 @@ requestAnimationFrame(updateSsScroll);
        ayat number on ho to header se neeche, warna header ki jagah) */
     var wm=Q.wm;
     if(wm.on!==false){
-      var baseY=wm.pos==="top"?(wm.ayahNo?150:96):(wm.pos==="middle"?Math.round(H/2):H-72),wy=Math.max(40,Math.min(H-40,baseY+(wm.dy||0)));
+      var _wmTop=Math.max(44,Math.min(150,H*0.078)),baseY=wm.pos==="top"?(wm.ayahNo?_wmTop:Math.max(40,H*0.05)):(wm.pos==="middle"?Math.round(H/2):H-Math.max(44,Math.min(72,H*0.0375))),wy=Math.max(40,Math.min(H-40,baseY+(wm.dy||0))); /* v387 */
       ctx2.textAlign="center";ctx2.textBaseline="middle";
       /* v273 watermark footer wala style: Cormorant Garamond italic cream */
       ctx2.fillStyle="rgba(242,233,216,"+wm.opacity+")";
@@ -20982,13 +20991,14 @@ requestAnimationFrame(updateSsScroll);
     var _transpQ=!!window.__acsQuranTransparent&&window.__acsQuranTransparent(Q);
     /* v284: scene gayab ho to kala background kabhi nahi — saaf background khud lagao */
     if(!_transpQ&&Q.groups.some(function(g){return !g.scene||!g.scene.file;})){
-      try{var _c=document.createElement("canvas");_c.width=1080;_c.height=1920;var _x=_c.getContext("2d");
+      try{var _bw2=(typeof state!=="undefined"&&state.aspect==="16:9")?1920:1080,_bh2=(typeof state!=="undefined"&&state.aspect==="16:9")?1080:((typeof state!=="undefined"&&state.aspect==="1:1")?1080:1920); /* v387 */
+      var _c=document.createElement("canvas");_c.width=_bw2;_c.height=_bh2;var _x=_c.getContext("2d");
       /* v336: scene na ho to FULL BLACK; Aesthetic select ho to wahi image */
-      _x.fillStyle="#000";_x.fillRect(0,0,1080,1920);
+      _x.fillStyle="#000";_x.fillRect(0,0,_bw2,_bh2);
       if(window.__acsAesBgImg&&window.__acsAesBgImg.complete&&window.__acsAesBgImg.naturalWidth){
-        var _ai2=window.__acsAesBgImg,_as2=Math.max(1080/_ai2.naturalWidth,1920/_ai2.naturalHeight);
-        _x.drawImage(_ai2,(1080-_ai2.naturalWidth*_as2)/2,(1920-_ai2.naturalHeight*_as2)/2,_ai2.naturalWidth*_as2,_ai2.naturalHeight*_as2);
-        _x.fillStyle="rgba(0,0,0,0.38)";_x.fillRect(0,0,1080,1920);
+        var _ai2=window.__acsAesBgImg,_as2=Math.max(_bw2/_ai2.naturalWidth,_bh2/_ai2.naturalHeight);
+        _x.drawImage(_ai2,(_bw2-_ai2.naturalWidth*_as2)/2,(_bh2-_ai2.naturalHeight*_as2)/2,_ai2.naturalWidth*_as2,_ai2.naturalHeight*_as2);
+        _x.fillStyle="rgba(0,0,0,0.38)";_x.fillRect(0,0,_bw2,_bh2);
       }
       var _blob=await new Promise(function(r){_c.toBlob(r,"image/jpeg",0.9);});
       var _f=new File([_blob],"lafzo-clean-bg.jpg",{type:"image/jpeg"});var _url=URL.createObjectURL(_f);var _im=new Image();_im.src=_url;
@@ -21037,11 +21047,12 @@ requestAnimationFrame(updateSsScroll);
     var tpl=(typeof state!=="undefined"&&state.template)||{};
     var qcs=(Q.capSize==null?78:Q.capSize)/100;
     var overlay=[];
-    if(Q.wm&&Q.wm.ayahNo&&Q.headerText)overlay.push({text:Q.headerText,y:150,size:26,opacity:0.5});
+    var _qW=(typeof state!=="undefined"&&state.aspect==="16:9")?1920:1080,_qH=(typeof state!=="undefined"&&state.aspect==="16:9")?1080:((typeof state!=="undefined"&&state.aspect==="1:1")?1080:1920); /* v387 ratio dims cloud ko */
+    if(Q.wm&&Q.wm.ayahNo&&Q.headerText)overlay.push({text:Q.headerText,y:Math.max(44,Math.min(150,_qH*0.078)),size:Math.round(26*Math.min(1.3,Math.max(1,_qW/1080))),opacity:0.5});
     if(Q.wm&&Q.wm.on!==false){
-      var baseY=Q.wm.pos==="top"?(Q.wm.ayahNo?150:96):(Q.wm.pos==="middle"?960:1848);
+      var baseY=Q.wm.pos==="top"?(Q.wm.ayahNo?Math.max(44,Math.min(150,_qH*0.078)):Math.max(40,_qH*0.05)):(Q.wm.pos==="middle"?Math.round(_qH/2):_qH-Math.max(44,Math.min(72,_qH*0.0375)));
       overlay.push({text:Q.wm.text||"Lafzo Quran App",
-        y:Math.max(40,Math.min(1880,baseY+(Q.wm.dy||0))),
+        y:Math.max(40,Math.min(_qH-40,baseY+(Q.wm.dy||0))),
         size:Math.round(38*(Q.wm.size||1)),opacity:Q.wm.opacity==null?0.85:Q.wm.opacity,
         font:"Cormorant Garamond",italic:true,weight:600,color:"#f2e9d8"});
     }
@@ -21065,7 +21076,7 @@ requestAnimationFrame(updateSsScroll);
         arabic:!!tpl.arabic||qgenReciterLang()==="ar"||qgenIsArabic(),arColor:Q.arColor==="gold"?"gold":"white",arBold:Q.arBold!==false, /* v348 */
         translation:(window.acsTranslationPayload?window.acsTranslationPayload():null), /* v380 */
         quranCycle:!(typeof state!=="undefined"&&state.quranCycle===false)},
-      settings:{aspect:"9:16",quality:"1080",transparent:_transpQ,grade:(window.acsGradePayload?window.acsGradePayload():null)} /* v328+v341 */
+      settings:{aspect:(typeof state!=="undefined"&&state.aspect)||"9:16",quality:"1080",transparent:_transpQ /* v387 ratio cloud ko bhi */,grade:(window.acsGradePayload?window.acsGradePayload():null)} /* v328+v341 */
     };
     function srvFetch(url,opts,timeoutMs){
       return acsServerFetch(url,opts,timeoutMs);
@@ -21280,18 +21291,19 @@ requestAnimationFrame(updateSsScroll);
       if(window.acsEnsureExportFonts){try{await window.acsEnsureExportFonts();}catch(e){}}
       /* v292: scene gayab ho to kala kabhi nahi, saaf background */
       if(Q.groups.some(function(g){return !g.scene;})){
-        try{var _c2=document.createElement("canvas");_c2.width=1080;_c2.height=1920;var _x2=_c2.getContext("2d");
-        _x2.fillStyle="#000";_x2.fillRect(0,0,1080,1920); /* v336 offline bhi full black */
+        try{var _bw3=(typeof state!=="undefined"&&state.aspect==="16:9")?1920:1080,_bh3=(typeof state!=="undefined"&&state.aspect==="16:9")?1080:((typeof state!=="undefined"&&state.aspect==="1:1")?1080:1920); /* v387 */
+        var _c2=document.createElement("canvas");_c2.width=_bw3;_c2.height=_bh3;var _x2=_c2.getContext("2d");
+        _x2.fillStyle="#000";_x2.fillRect(0,0,_bw3,_bh3); /* v336 offline bhi full black */
         if(window.__acsAesBgImg&&window.__acsAesBgImg.complete&&window.__acsAesBgImg.naturalWidth){
-          var _ai5=window.__acsAesBgImg,_as5=Math.max(1080/_ai5.naturalWidth,1920/_ai5.naturalHeight);
-          _x2.drawImage(_ai5,(1080-_ai5.naturalWidth*_as5)/2,(1920-_ai5.naturalHeight*_as5)/2,_ai5.naturalWidth*_as5,_ai5.naturalHeight*_as5);
-          _x2.fillStyle="rgba(0,0,0,0.38)";_x2.fillRect(0,0,1080,1920);
+          var _ai5=window.__acsAesBgImg,_as5=Math.max(_bw3/_ai5.naturalWidth,_bh3/_ai5.naturalHeight);
+          _x2.drawImage(_ai5,(_bw3-_ai5.naturalWidth*_as5)/2,(_bh3-_ai5.naturalHeight*_as5)/2,_ai5.naturalWidth*_as5,_ai5.naturalHeight*_as5);
+          _x2.fillStyle="rgba(0,0,0,0.38)";_x2.fillRect(0,0,_bw3,_bh3);
         }
         var _shared2={kind:"img",el:_c2,url:"",file:null,name:"Lafzo full black background"};
         Q.groups.forEach(function(g){if(!g.scene)g.scene=_shared2;});}catch(e){}
       }
       var mix=await qgenMix();
-      var W=1080,H=1920,fps=30,dur=Q.audioDur;
+      var W=(typeof state!=="undefined"&&state.aspect==="16:9")?1920:1080,H=(typeof state!=="undefined"&&state.aspect==="16:9")?1080:((typeof state!=="undefined"&&state.aspect==="1:1")?1080:1920),fps=30,dur=Q.audioDur; /* v387 offline ratio dims */
       var vCfg=null;
       var codecs=["avc1.64002a","avc1.640028","avc1.4d402a","avc1.42002a","avc1.42E01E"];
       var hwModes=["prefer-hardware","no-preference","prefer-software"];
@@ -21307,7 +21319,7 @@ requestAnimationFrame(updateSsScroll);
         }
       }
       }
-      if(!vCfg)throw new Error("phone ka H.264 encoder 1080×1920 support nahi karta");
+      if(!vCfg)throw new Error("phone ka H.264 encoder "+W+"×"+H+" support nahi karta");
       var aCfg=null;
       if(window.AudioEncoder&&window.AudioData){
         var acand={codec:"mp4a.40.2",sampleRate:48000,numberOfChannels:2,bitrate:192000};
