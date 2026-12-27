@@ -16233,6 +16233,10 @@ requestAnimationFrame(updateSsScroll);
     try{if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}
     try{if(typeof drawFrame==="function")drawFrame();}catch(e){}
   });paintArBold();})();
+  /* v383: translation adjustment permanent save — nayi video/naya
+     project/refresh/surah change par wohi setting, draft restore
+     permanent setting ko overwrite nahi karta. Font preview/offline/
+     cloud ek jaisa (Urdu Nastaliq 500, Roman/English Archivo 600). */
   /* v380 Translation customize: Arabic ke neeche Urdu script +
      Roman Urdu + English, teeno alag on/off, size/words/up-down
      apne controls. Default sirf Arabic. Teeno Wahiduddin Khan copyright-free,
@@ -16292,6 +16296,14 @@ requestAnimationFrame(updateSsScroll);
   /* export se pehle: selected range ki translation pakki lao */
   window.acsEnsureTranslations=async function(){
     if(!qgenTrAny())return true;
+    /* v383: export se pehle translation fonts pakka load — preview
+       wala font hi offline export mein aaye, fallback nahi */
+    try{if(document.fonts&&document.fonts.load){
+      var _tf=[];
+      if(Q.translation.urdu)_tf.push(document.fonts.load('500 62px "Noto Nastaliq Urdu"',"محبت"));
+      if(Q.translation.roman||Q.translation.english)_tf.push(document.fonts.load('600 54px Archivo',"Abc 123"));
+      await Promise.all(_tf);
+    }}catch(e){}
     var surahs={};
     (Q.words||[]).forEach(function(w){if(w&&w.surah)surahs[w.surah]=1;});
     if(!Object.keys(surahs).length&&Q.surah)surahs[Q.surah]=1;
@@ -16397,10 +16409,14 @@ requestAnimationFrame(updateSsScroll);
         else if(window.acsRedrawQuran)window.acsRedrawQuran();}catch(e){}
     });
     el.addEventListener("change",function(){
+      qgenTrSave(); /* v383 permanent save pakka */
       try{if(window.acsSaveQProject)window.acsSaveQProject();}catch(e){}
     });
   });
   paintTranslation();
+  /* v383: app band/refresh par bhi aakhri adjustment save rahe */
+  window.addEventListener("pagehide",qgenTrSave);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")qgenTrSave();});
   window.acsPaintArColor=paintArColor;
   document.querySelectorAll("#qgenArColorBox [data-arcolor]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -18657,7 +18673,7 @@ requestAnimationFrame(updateSsScroll);
       blocks.forEach(function(b){
         var px=(b.urdu?62:54)*sc;
         var fam=b.urdu?'"Noto Nastaliq Urdu",serif':'Archivo,sans-serif';
-        var wt="600";
+        var wt=b.urdu?"500":"600"; /* v383 cloud jaisa font weight */
         var lh=px*(b.urdu?1.95:1.38);
         ctx2.font=wt+" "+px+"px "+fam;
         var ws=b.txt.split(/\s+/).filter(Boolean),lines=[],cur="",curN=0;
@@ -19397,9 +19413,12 @@ requestAnimationFrame(updateSsScroll);
               var qwv=$("qgenWordsVal");if(qwv)qwv.textContent=qw.value+" lafz";}}
           if(d.qLayers&&typeof state!=="undefined"){state.qLayers={main:d.qLayers.main!==false,small:d.qLayers.small!==false,urdu:d.qLayers.urdu!==false};try{lsSet("lafzo_q_layers",JSON.stringify(state.qLayers));}catch(e){}try{if(window.acsPaintQLayers)window.acsPaintQLayers();}catch(e){}}
           if(typeof window.acsSetCap==="function")window.acsSetCap(typeof d.capPos==="number"?d.capPos:(typeof d.posY==="number"?d.posY*100:null),typeof d.capSize==="number"?d.capSize:null);
-          if(d.translation){Q.translation=Object.assign({},Q.translation,d.translation);
-            try{lsSet("lafzo_qgen_translation",JSON.stringify(Q.translation));}catch(e){}
-            try{if(window.acsPaintTranslation)window.acsPaintTranslation();}catch(e){}}
+          /* v383: permanent translation setting draft se overwrite
+             nahi hoti — user ki aakhri adjustment hi rehti hai.
+             Permanent na ho (pehli dafa) to draft se seed kar lo. */
+          if(d.translation&&!lsGet("lafzo_qgen_translation")){Q.translation=Object.assign({},Q.translation,d.translation);
+            try{lsSet("lafzo_qgen_translation",JSON.stringify(Q.translation));}catch(e){}}
+          try{if(window.acsPaintTranslation)window.acsPaintTranslation();}catch(e){}
           if(typeof paintQgenLangMode==="function")paintQgenLangMode();
           /* voice IndexedDB se — dobara fetch nahi */
           var voiceOk=false;
