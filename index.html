@@ -9330,9 +9330,67 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
+/* v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
+   overlay par wajah bata kar user se poochho, haan par hi Offline.
+   Mode line pehle second se saaf: Cloud server par / Offline phone par. */
+var acsCloudAskResolve=null;
+function acsCloudFriendlyWhy(err){
+  var m=String((err&&err.message)||err||"");
+  if(/purani lagi|Scene \d|no-video-file|video file/i.test(m))return "Wajah: scene/video file phone se nahi mili — background dobara upload karna hoga.";
+  if(/upload network|upload timeout|Failed to fetch|NetworkError|network|net::/i.test(m))return "Wajah: net ka masla lagta hai — server tak upload nahi pahuncha. Net check karo.";
+  if(/upload.*HTTP (\d+)/i.test(m))return "Wajah: upload server ne qabool nahi kiya ("+m.match(/HTTP \d+/i)[0]+").";
+  if(/server set nahi|disabled|no-endpoints/i.test(m))return "Wajah: Cloud server is waqt set/jawab nahi de raha.";
+  if(/render error/i.test(m))return "Wajah: server par render mein masla aaya.";
+  if(/timeout/i.test(m))return "Wajah: server ne zyada waqt le liya, jawab nahi aaya.";
+  if(/download/i.test(m))return "Wajah: video server par bani magar download nahi ho saki.";
+  if(/job|status HTTP|cloud.*HTTP|server/i.test(m))return "Wajah: Cloud server jawab nahi de raha ("+m.slice(0,60)+").";
+  return "Wajah: "+(m?m.slice(0,90):"cloud jawab nahi de raha");
+}
+window.acsCloudFriendlyWhy=acsCloudFriendlyWhy;
+function acsExpModePaint(mode){
+  var el=$("expModeLine");if(!el)return;
+  el.hidden=false;
+  el.textContent=mode==="cloud"?"Cloud — server par ban rahi hai":"Offline — phone par ban rahi hai";
+}
+window.acsExpModePaint=acsExpModePaint;
+function acsExpAskOffline(err){
+  return new Promise(function(resolve){
+    var o=$("expOverlay");if(o)o.hidden=false;
+    acsExpModePaint("cloud");
+    var box=$("expCloudAsk"),why=$("expCloudAskWhy"),title=$("expCloudAskTitle"),
+        q=$("expCloudAskQ"),btns=$("expCloudAskBtns");
+    if(!box){resolve(false);return;}
+    window.__acsCloudAskYes=false;
+    if(title)title.textContent="Cloud nahi chal raha";
+    if(why)why.textContent=acsCloudFriendlyWhy(err);
+    if(q)q.hidden=false;
+    if(btns)btns.hidden=false;
+    box.hidden=false;
+    var sub=$("expOverlaySub");if(sub)sub.textContent="Cloud ruk gaya hai — tumhara faisla chahiye";
+    acsCloudAskResolve=function(yes){
+      acsCloudAskResolve=null;
+      if(yes){
+        window.__acsCloudAskYes=true;
+        if(title)title.textContent="Cloud nahi chala — tumhari haan par Offline phone par ban rahi hai";
+        if(q)q.hidden=true;
+        if(btns)btns.hidden=true;
+        acsExpModePaint("local");
+      }else{
+        box.hidden=true;
+      }
+      resolve(!!yes);
+    };
+    var y=$("expCloudAskYes"),n=$("expCloudAskNo");
+    if(y)y.onclick=function(){if(acsCloudAskResolve)acsCloudAskResolve(true);};
+    if(n)n.onclick=function(){if(acsCloudAskResolve)acsCloudAskResolve(false);};
+  });
+}
+window.acsExpAskOffline=acsExpAskOffline;
 function acsOverlayMode(mode,kicker,hint){
   var o=$("expOverlay");if(!o)return;
   o.setAttribute("data-mode",mode);
+  if(mode!=="export"){var _ml=$("expModeLine");if(_ml)_ml.hidden=true;
+    var _ca=$("expCloudAsk");if(_ca)_ca.hidden=true;}
   var k=$("expKicker");if(k)k.textContent=kicker;
   var h=$("expOverlayHint");if(h)h.textContent=hint;
   var cb=$("expCancelBtn");
@@ -9356,11 +9414,14 @@ function acsExpStagesPaint(p){
     el.className=i<cur?"done":(i===cur?"on":"");
   });
 }
-function acsExpOverlayShow(){
+function acsExpOverlayShow(mode){
   window.acsExportCancelled=false;var o=$("expOverlay");
   if(o){
     o.hidden=false;acsExpT0=Date.now();acsExpLastP=0;acsExpRemSmooth=null;
     acsOverlayMode("export","LAFZO \u00B7 VIDEO EXPORT HO RAHI HAI","Screen on rakho, tab band na karo — video khud download ho jayegi");
+    if(window.__acsCloudAskYes){acsExpModePaint("local");}
+    else{var _ca2=$("expCloudAsk");if(_ca2)_ca2.hidden=true;
+      acsExpModePaint(mode||(window.acsExportMode?window.acsExportMode():"cloud"));}
     var _cb2=$("expCancelBtn");if(_cb2)_cb2.textContent="Export cancel karo";
     acsExpThumbPaint();acsExpStagesPaint(0);
     try{history.pushState({acsExport:1},"",location.href);}catch(e){}
@@ -9388,6 +9449,7 @@ document.addEventListener("click",function(e){
       return;
     }
     window.acsExportCancelled=true;
+    if(acsCloudAskResolve)acsCloudAskResolve(false);
     acsExpOverlayHide();
     var st=$("expStatus");if(st)st.innerHTML="<b>Export cancel kar diya.</b> Dobara karna ho to Export dabao.";
     if(typeof setStatus==="function")try{setStatus("<b>Export cancel kar diya.</b>");}catch(err){}
@@ -9409,7 +9471,9 @@ function acsExpOverlaySet(p,label){
     else if(label){eta.textContent="Screen on rakho \u2014 video khud download ho jayegi";}
   }
 }
-function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;if(acsExpTick){clearInterval(acsExpTick);acsExpTick=null;}acsSnakeStop();}
+function acsExpOverlayHide(){var o=$("expOverlay");if(o)o.hidden=true;window.__acsCloudAskYes=false;
+  var _ca3=$("expCloudAsk");if(_ca3)_ca3.hidden=true;var _ml3=$("expModeLine");if(_ml3)_ml3.hidden=true;
+  if(acsExpTick){clearInterval(acsExpTick);acsExpTick=null;}acsSnakeStop();}
 /* v132: Snake mini-game export/analyze overlay mein */
 var acsSnakeTimer=null,acsSnake=null;
 function acsSnakeHigh(){try{return parseInt(lsGet("lafzo_snake_high")||"0",10)||0;}catch(e){return 0;}}
@@ -9698,6 +9762,7 @@ function acsServerFetch(url, opts, timeoutMs) {
 
 function acsServerSetProgress(pct, label) {
   try {
+    if(typeof acsExpOverlaySet==="function")acsExpOverlaySet(Math.max(0.02,Math.min(0.99,pct/100)),label);
     var bar = $("expProgBar"), st = $("expStatus"), box = $("expProg");
     if (box) box.classList.add("show");
     if (bar) bar.style.width = Math.max(2, Math.min(99, Math.round(pct))) + "%";
@@ -9721,22 +9786,31 @@ async function acsTryOneServerEndpoint(ep, payload, green, upFile) {
   // 2. Video upload (green mein nahi chahiye)
   if (j1.uploadUrl) {
     acsServerSetProgress(2, "Server par upload ho raha hai…");
-    await new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      xhr.open("PUT", base + j1.uploadUrl, true);
-      if (cfg.key) xhr.setRequestHeader("x-lafzo-key", cfg.key);
-      xhr.timeout = cfg.uploadTimeoutMs || 600000;
-      xhr.upload.onprogress = function (ev) {
-        if (ev.lengthComputable) acsServerSetProgress(ev.loaded / ev.total * 30, "Server par upload ho raha hai…");
-      };
-      xhr.onload = function () {
-        if (xhr.status >= 200 && xhr.status < 300) resolve();
-        else reject(new Error("upload HTTP " + xhr.status));
-      };
-      xhr.onerror = function () { reject(new Error("upload network error")); };
-      xhr.ontimeout = function () { reject(new Error("upload timeout")); };
-      xhr.send(upFile);
-    });
+    for (var _upTry = 0; ; _upTry++) { /* v384 upload network retry x1 */
+      try {
+        await new Promise(function (resolve, reject) {
+          var xhr = new XMLHttpRequest();
+          xhr.open("PUT", base + j1.uploadUrl, true);
+          if (cfg.key) xhr.setRequestHeader("x-lafzo-key", cfg.key);
+          xhr.timeout = cfg.uploadTimeoutMs || 600000;
+          xhr.upload.onprogress = function (ev) {
+            if (ev.lengthComputable) acsServerSetProgress(ev.loaded / ev.total * 30, "Server par upload ho raha hai…");
+          };
+          xhr.onload = function () {
+            if (xhr.status >= 200 && xhr.status < 300) resolve();
+            else reject(new Error("upload HTTP " + xhr.status));
+          };
+          xhr.onerror = function () { reject(new Error("upload network error")); };
+          xhr.ontimeout = function () { reject(new Error("upload timeout")); };
+          xhr.send(upFile);
+        });
+        break;
+      } catch (_upErr) {
+        if (_upTry >= 1 || !/upload network error|upload timeout/.test(String(_upErr && _upErr.message || ""))) throw _upErr;
+        acsServerSetProgress(2, "Upload dobara try ho raha hai…");
+        await new Promise(function (r) { setTimeout(r, 1500); });
+      }
+    }
   }
   // 3. Poll karo jab tak done / error / maxWait
   var t0 = Date.now();
@@ -9825,8 +9899,14 @@ async function acsTryServerExport(opts) {
    jab phone H.264 encoder support kare (upload wait nahi), warna Cloud.
    Choice yaad rehti hai, Studio + Quran dono par ek hi choice. */
 var acsExportCloud=(function(){
-  try{var m=localStorage.getItem("acs_export_mode_v292");if(m==="local"||m==="cloud")return m;}catch(e){}
-  return (window.VideoEncoder&&window.VideoFrame)?"local":"cloud";
+  /* v384 Bhai order: mobile ho ya desktop, default Cloud — har video
+     pehle server se. Sirf woh choice yaad rakho jo user ne KHUD select
+     ki thi (explicit flag); purani default se aayi Offline Cloud par
+     reset ho jayegi. */
+  try{if(localStorage.getItem("acs_export_mode_explicit_v377")==="1"){
+    var m=localStorage.getItem("acs_export_mode_v292");
+    if(m==="local"||m==="cloud")return m;}}catch(e){}
+  return "cloud";
 })();
 var acsIsMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<=820;
 function acsCloudMode(){return acsExportCloud}
@@ -9910,13 +9990,23 @@ async function exportVideo(green,bgColor){
   if(_transparent){
     var _cloudOff2=false;
     try{_cloudOff2=(typeof acsCloudMode==="function"&&acsCloudMode()==="local")}catch(e){}
-    if(window.acsTryServerExport&&!_cloudOff2){
-      try{
-        var _srvT=await window.acsTryServerExport({green:false,transparent:true});
-        if(_srvT&&_srvT.done)return;
-        if(_srvT&&_srvT.cancelled){$("expStatus").innerHTML="<b>Export cancel kar diya.</b>";return;}
-      }catch(e){}
-      $("expStatus").innerHTML="<b>Cloud nahi chala — phone par transparent captions bana rahe hain…</b>";
+    state.exporting=true;acsExpOverlayShow(_cloudOff2?"local":"cloud"); /* v384 mode pehle second se */
+    if(!_cloudOff2){
+      var _srvTErr=null;
+      if(window.acsTryServerExport){
+        try{
+          var _srvT=await window.acsTryServerExport({green:false,transparent:true});
+          if(_srvT&&_srvT.done){state.exporting=false;acsExpOverlayHide();return;}
+          if(_srvT&&_srvT.cancelled){state.exporting=false;acsExpOverlayHide();$("expStatus").innerHTML="<b>Export cancel kar diya.</b>";return;}
+          _srvTErr=(_srvT&&_srvT.error)||new Error((_srvT&&_srvT.reason)||"cloud jawab nahi de raha");
+        }catch(e){_srvTErr=e;}
+      }else _srvTErr=new Error("cloud server set nahi hai");
+      /* v384: chupke se Offline nahi — poochho */
+      var _yesT=await window.acsExpAskOffline(_srvTErr);
+      if(!_yesT){state.exporting=false;acsExpOverlayHide();
+        $("expStatus").innerHTML="<b>Cloud nahi chala, is liye export roki gayi hai.</b> Project mehfooz hai. Net theek karke dobara export dabao — Cloud se hi banegi, ya export choice mein Offline khud select kar lo.";
+        return;}
+      $("expStatus").innerHTML="<b>Cloud nahi chala — tumhari haan par phone par transparent captions bana rahe hain…</b>";
     }
     try{
       if(window.acsEnsureExportFonts){try{await window.acsEnsureExportFonts()}catch(e){}}
@@ -9958,21 +10048,32 @@ async function exportVideo(green,bgColor){
     cloudOff=false;
     $("expStatus").innerHTML="<b>Lambi video hai — phone hang na ho, is liye Cloud par ban rahi hai</b> (quality wahi 1080p). Offline hi chahiye to Export choice mein Offline dobara select karo.";
   }
-  if(window.acsTryServerExport&&!cloudOff){
+  state.exporting=true;acsExpOverlayShow(cloudOff?"local":"cloud"); /* v384 mode pehle second se */
+  if(!cloudOff){
+    var _srvErr=null;
+    if(window.acsTryServerExport){
     for(var _ct=0;_ct<(acsIsMobile?3:1);_ct++){
     try{
       var srv=await window.acsTryServerExport({green:green});
-      if(srv&&srv.done)return;
-      if(srv&&srv.cancelled){$("expStatus").innerHTML="<b>Export cancel kar diya.</b>";return;}
-      if(srv&&srv.error)acsSrvFailed=true;
-      if(srv&&srv.skipped)break;
-    }catch(e){ acsSrvFailed=true; }
-    if(acsIsMobile&&_ct<2){$("expStatus").innerHTML="<b>Cloud dobara try ho raha hai…</b>";await acsSleep(2000);}
+      if(srv&&srv.done){state.exporting=false;acsExpOverlayHide();return;}
+      if(srv&&srv.cancelled){state.exporting=false;acsExpOverlayHide();$("expStatus").innerHTML="<b>Export cancel kar diya.</b>";return;}
+      if(srv&&srv.error){acsSrvFailed=true;_srvErr=srv.error;}
+      if(srv&&srv.skipped){_srvErr=new Error(srv.reason||"cloud jawab nahi de raha");break;}
+    }catch(e){ acsSrvFailed=true;_srvErr=e; }
+    if(acsIsMobile&&_ct<2&&acsSrvFailed){$("expStatus").innerHTML="<b>Cloud dobara try ho raha hai…</b>";
+      acsExpOverlaySet(0.04,"Cloud dobara try ho raha hai…");await acsSleep(2000);}
     }
-    if(acsSrvFailed)$("expStatus").innerHTML="<b>Cloud nahi chala — Offline phone export shuru ho raha hai…</b>";
+    }else _srvErr=new Error("cloud server set nahi hai");
+    /* v384: chupke se Offline nahi — wajah bata kar poochho */
+    var _yesS=await window.acsExpAskOffline(_srvErr);
+    if(!_yesS){state.exporting=false;acsExpOverlayHide();
+      $("expStatus").innerHTML="<b>Cloud nahi chala, is liye export roki gayi hai.</b> Project mehfooz hai. Net theek karke dobara export dabao — Cloud se hi banegi, ya export choice mein Offline khud select kar lo.";
+      return;}
+    $("expStatus").innerHTML="<b>Cloud nahi chala — tumhari haan par Offline phone export shuru ho raha hai…</b>";
   }
   if(window.acsEnsureExportFonts){try{await window.acsEnsureExportFonts()}catch(e){}}
   if(!window.VideoEncoder&&(!window.MediaRecorder||!cv.captureStream)){
+    state.exporting=false;acsExpOverlayHide();
     $("expStatus").textContent="Ye browser video export support nahi karta — Chrome mein kholo.";return;
   }
   if(typeof runSelfCheck==="function")runSelfCheck(false);
@@ -20950,6 +21051,8 @@ requestAnimationFrame(updateSsScroll);
     var totalBytes=uploads.reduce(function(a,u){return a+(u.blob.size||0);},0)||1,sentBytes=0;
     for(var ui=0;ui<uploads.length;ui++){
       if(window.acsExportCancelled)throw new Error("cancelled-by-user");
+      for(var _uqTry=0;;_uqTry++){ /* v384 upload network retry x1 */
+      try{
       await new Promise(function(resolve,reject){
         var xhr=new XMLHttpRequest();
         xhr.open("PUT",uploads[ui].url,true);
@@ -20970,6 +21073,13 @@ requestAnimationFrame(updateSsScroll);
         xhr.ontimeout=function(){reject(new Error("upload timeout ("+uploads[ui].label+")"));};
         xhr.send(uploads[ui].blob);
       });
+      break;
+      }catch(_uqErr){
+        if(_uqTry>=1||!/upload network error|upload timeout/.test(String(_uqErr&&_uqErr.message||"")))throw _uqErr;
+        setProg(0.06,"Cloud upload dobara try ho raha hai — "+uploads[ui].label+"…");
+        await acsSleep(1500);
+      }
+      }
     }
     setProg(0.36,"Cloud rendering shuru ho rahi hai…");
     var rs=await srvFetch(base+"/quran-export/"+j1.jobId+"/start",{method:"POST",
@@ -21035,6 +21145,8 @@ requestAnimationFrame(updateSsScroll);
       _mode="cloud";
       setStatus("<b>Lambi video hai — phone hang na ho, is liye Cloud par ban rahi hai</b> (quality wahi 1080p, phone free rahega). Offline hi chahiye to export choice mein Offline dobara select karo.");
     }
+    if(window.acsExpModePaint)window.acsExpModePaint(_mode); /* v384 */
+    var _cloudFailErr=null;
     if(_mode==="cloud")try{
       var _attempts=2,_cloudErr=null;
       for(var _ca=0;_ca<_attempts;_ca++){
@@ -21053,7 +21165,7 @@ requestAnimationFrame(updateSsScroll);
           if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
           return;
         }catch(_ce){
-          _cloudErr=_ce;
+          _cloudErr=_ce;_cloudFailErr=_ce;
           if(window.acsExportCancelled||/cancelled-by-user/.test(String(_ce&&_ce.message||""))){
             _refund();
             setProg(0,"");setStatus("<b>Export cancel kar diya.</b> Credits wapas mil gaye hain. Dobara karna ho to GENERATE dabao.");
@@ -21065,9 +21177,22 @@ requestAnimationFrame(updateSsScroll);
           if(_ca<_attempts-1){setProg(0.04,"Cloud dobara try ho raha hai ("+(_ca+2)+"/"+_attempts+")…");await acsSleep(2000);}
         }
       }
-      setStatus("<b>Cloud nahi chala — Offline phone par perfect quality mein bana rahe hain…</b>");
     }catch(_outer){
-      setStatus("<b>Cloud nahi chala — Offline phone par bana rahe hain…</b>");
+      _cloudFailErr=_outer;
+    }
+    if(_mode==="cloud"){
+      /* v384 Bhai order: Cloud fail/net off ho to chupke se Offline
+         nahi — wajah bata kar poochho, haan par hi Offline. */
+      var _yesQ=await window.acsExpAskOffline(_cloudFailErr);
+      if(!_yesQ){
+        _refund();setProg(0,"");
+        setStatus("<b>Cloud nahi chala, is liye video roki gayi hai.</b> Project mehfooz hai, credits wapas mil gaye hain. Net theek karke dobara GENERATE dabao — Cloud se hi banegi, ya export choice mein Offline khud select kar lo.");
+        if(Q.autoFlow){Q.autoFlow=false;qgenFlowFail("Cloud nahi chala — video roki gayi hai, dobara GENERATE dabao.");}
+        Q.generating=false;btn.disabled=false;
+        if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
+        return;
+      }
+      setStatus("<b>Cloud nahi chala — tumhari haan par Offline phone par perfect quality mein bana rahe hain…</b>");
     }
     /* v341: background nahi laga to offline bhi sirf transparent captions */
     if(window.__acsQuranTransparent&&window.__acsQuranTransparent(Q)){
@@ -23867,6 +23992,7 @@ requestAnimationFrame(updateSsScroll);
 <div class="exp-overlay" id="expOverlay" hidden aria-live="polite">
   <div class="exp-overlay-card">
     <div class="exp-kicker" id="expKicker">LAFZO &middot; VIDEO BAN RAHI HAI</div>
+    <div id="expModeLine" hidden style="margin:8px auto 0;padding:7px 14px;border-radius:999px;border:1px solid rgba(244,201,106,.45);background:rgba(244,201,106,.10);color:#f4c96a;font-size:14px;font-weight:800;text-align:center;width:fit-content;max-width:92%">Cloud — server par ban rahi hai</div>
     <div class="v342-capwords" aria-hidden="true"><span>Lafz</span><span>ba</span><span>lafz</span><span>captions</span><span>ban</span><span>rahe</span><span>hain</span></div>
     <div class="v342-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="exp-ring-wrap">
@@ -23881,6 +24007,15 @@ requestAnimationFrame(updateSsScroll);
     <div class="exp-overlay-eta" id="expOverlayEta">Tayyar ho raha hai…</div>
     <div class="exp-overlay-stage" id="expOverlaySub" style="font-size:16px;font-weight:700;color:#f4c96a;margin-top:6px">Tayyar ho raha hai…</div>
     <div class="exp-overlay-sub" id="expOverlayHint">Screen on rakho, tab band na karo</div>
+    <div id="expCloudAsk" hidden style="margin:14px 0 4px;padding:16px;border:1px solid rgba(255,150,90,.55);border-radius:16px;background:rgba(255,140,70,.10);text-align:center">
+      <div id="expCloudAskTitle" style="font-size:17px;font-weight:900;color:#ffb27a">Cloud nahi chal raha</div>
+      <div id="expCloudAskWhy" style="font-size:14px;opacity:.92;margin:7px 0 4px;line-height:1.45"></div>
+      <div id="expCloudAskQ" style="font-size:15px;font-weight:700;margin:8px 0 12px">Offline export kar dun? Video phone par banegi, screen on rakhni hogi.</div>
+      <div id="expCloudAskBtns">
+        <button type="button" id="expCloudAskYes" style="min-height:50px;padding:0 20px;border:0;border-radius:12px;background:linear-gradient(160deg,#f4c96a,#e2a63d);color:#1a1206;font-weight:900;font-size:15px;cursor:pointer">Haan, Offline export karo</button>
+        <button type="button" id="expCloudAskNo" style="min-height:50px;padding:0 20px;margin-left:8px;border-radius:12px;background:transparent;border:1px solid rgba(255,170,140,.65);color:#ffb27a;font-weight:800;font-size:15px;cursor:pointer">Nahi, ruk jao</button>
+      </div>
+    </div>
     <div class="v342-stages" id="expStages"><span data-st="0">Tayyari</span><span data-st="1">Awaz + render</span><span data-st="2">File tayyar</span></div>
     <div id="expBackAsk" hidden style="margin:12px 0;padding:14px;border:1px solid rgba(244,201,106,.4);border-radius:14px;background:rgba(244,201,106,.08);text-align:center">
       <b>Export chal rahi hai</b>
