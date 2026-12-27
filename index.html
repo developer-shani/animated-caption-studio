@@ -9330,7 +9330,7 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
-/* v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
+/* v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
    overlay par wajah bata kar user se poochho, haan par hi Offline.
    Mode line pehle second se saaf: Cloud server par / Offline phone par. */
 var acsCloudAskResolve=null;
@@ -18785,16 +18785,27 @@ requestAnimationFrame(updateSsScroll);
           }else{cur=cand;curN++;}
         });
         if(cur)lines.push(cur);
-        out.push({lines:lines,px:px,lh:lh,fam:fam,wt:wt,urdu:b.urdu});
+        out.push({lines:lines,ws:ws,px:px,lh:lh,fam:fam,wt:wt,urdu:b.urdu});
       });
       return out;
     }
     function pageSlice(lay,pages,page){
+      /* v385: har translation lafzon ke barabar hisso mein banti hai —
+         dono saath aage barhti hain, koi line do page ruki nahi rehti */
       return lay.map(function(b){
-        var n=b.lines.length;
-        var s=Math.floor(page*n/pages),e=Math.floor((page+1)*n/pages);
-        if(e<=s&&n)e=Math.min(n,s+1);
-        return {lines:b.lines.slice(s,e),px:b.px,lh:b.lh,fam:b.fam,wt:b.wt,urdu:b.urdu};
+        if(pages<=1)return {lines:b.lines,px:b.px,lh:b.lh,fam:b.fam,wt:b.wt,urdu:b.urdu};
+        var nw=b.ws.length;
+        var s=Math.floor(page*nw/pages),e=Math.floor((page+1)*nw/pages);
+        if(e<=s&&nw)e=Math.min(nw,s+1);
+        ctx2.font=b.wt+" "+b.px+"px "+b.fam;
+        var lines=[],cur="",curN=0;
+        b.ws.slice(s,e).forEach(function(w){
+          var cand=cur?cur+" "+w:w;
+          if(cur&&(curN>=perLine||ctx2.measureText(cand).width>maxW)){lines.push(cur);cur=w;curN=1;}
+          else{cur=cand;curN++;}
+        });
+        if(cur)lines.push(cur);
+        return {lines:lines,px:b.px,lh:b.lh,fam:b.fam,wt:b.wt,urdu:b.urdu};
       });
     }
     function stackH(bs,sc){
@@ -18811,9 +18822,25 @@ requestAnimationFrame(updateSsScroll);
     var scale=userScale,lay=layout(scale);
     var maxLines=Math.max.apply(null,lay.map(function(b){return b.lines.length;}));
     var lpb=blocks.length>=3?2:(blocks.length===2?3:5);
+    /* v385 Bhai order (13:17 photo): Arabic chand lafz dikh raha tha,
+       translation 2+2 lambi lines ek saath bhari thi. Page sirf lines
+       se nahi, ayat ke lafzon se bhi bandho — lambi ayat mein har page
+       takreeban 14 lafz (2 translations hon to), recitation progress
+       ke saath chhota hissa aage barhe. Chhoti ayat (88:1 jaisi)
+       ek hi page par poori rahegi. */
+    var maxWords=Math.max.apply(null,blocks.map(function(b){return b.txt.split(/\s+/).filter(Boolean).length;}));
+    var chunkWords=blocks.length>=2?14:22;
+    if(blocks.length>=2&&maxWords>chunkWords)lpb=1; /* lambi ayat: har translation ki sirf 1 line ek waqt mein */
+    function pageCount(l2,lp){
+      /* page ginti lafzon se: chhoti ayat ek page, lambi ayat har
+         page ~9 lafz (2+ translations) — Cloud par bhi yehi hisaab,
+         is liye preview/export mein wohi hisse aate hain */
+      if(maxWords<=chunkWords)return 1;
+      return Math.ceil(maxWords/(blocks.length>=2?9:16));
+    }
     function fits(sc,lp){
-      var l2=layout(sc),ml=Math.max.apply(null,l2.map(function(b){return b.lines.length;}));
-      var pg=Math.max(1,Math.ceil(ml/lp));
+      var l2=layout(sc);
+      var pg=pageCount(l2,lp);
       for(var pgi=0;pgi<pg;pgi++){
         if(stackH(pageSlice(l2,pg,pgi),sc)>avail)return false;
       }
@@ -18830,7 +18857,7 @@ requestAnimationFrame(updateSsScroll);
     }
     lay=layout(scale);
     maxLines=Math.max.apply(null,lay.map(function(b){return b.lines.length;}));
-    var pages=Math.max(1,Math.ceil(maxLines/lpb));
+    var pages=pageCount(lay,lpb);
     /* recitation progress: is ayat ke lafzon mein maujooda jagah */
     var frac=0;
     var sameIdx=[];
