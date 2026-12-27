@@ -3615,7 +3615,6 @@ body[data-route="quran"] #qgenLayers{display:flex}
               <button type="button" class="btn" data-trcolor="gold" style="flex:1;min-height:44px">Sunehra</button>
             </div>
             <div id="qgenTrErr" style="display:none;color:#ffb4a2;font-size:13px;font-weight:600"></div>
-            <div style="opacity:.55;font-size:11px;line-height:1.5">Urdu: Muhammad Junagarhi v1.1.3 · English: Saheeh International (Noor International Center) v1.1.2 · QuranEnc.com · Roman Urdu: Wahiduddin Khan (copyright-free)</div>
           </div>
           <div class="qgen-steps-bar" id="qgenStepsBar" aria-label="Steps"><span>1 Auto</span><span>2 Ayat select</span><span>3 Ek click</span><span>4 Video tayyar</span></div>
           <!-- v64: AI Chat — Quran tab ke neeche inline box (owner-only) -->
@@ -16236,8 +16235,8 @@ requestAnimationFrame(updateSsScroll);
   });paintArBold();})();
   /* v380 Translation customize: Arabic ke neeche Urdu script +
      Roman Urdu + English, teeno alag on/off, size/words/up-down
-     apne controls. Default sirf Arabic. Credit sirf settings
-     section ki chhoti line mein, video/export par kabhi nahi. */
+     apne controls. Default sirf Arabic. Teeno Wahiduddin Khan copyright-free,
+     credit website/video/export kahin nahi. */
   Q.translation={urdu:false,roman:false,english:false,size:100,words:6,pos:0,color:"white"};
   try{var _tr0=JSON.parse(lsGet("lafzo_qgen_translation")||"null");
     if(_tr0)Q.translation={urdu:!!_tr0.urdu,roman:!!_tr0.roman,english:!!_tr0.english,
@@ -16259,25 +16258,19 @@ requestAnimationFrame(updateSsScroll);
     if(Q._trCache[surah])return Promise.resolve(true);
     if(Q._trPend[surah])return Q._trPend[surah];
     var t=Q.translation,jobs=[];
-    function grab(key,lang){
-      return fetch("https://quranenc.com/api/v1/translation/sura/"+key+"/"+surah)
+    function grab(dir,lang){
+      return fetch(dir+"/"+surah+".json")
         .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
         .then(function(j){
-          var out={};
-          ((j&&j.result)||[]).forEach(function(v){out[+v.aya]=qgenTrClean(v.translation);});
+          var out={};Object.keys(j||{}).forEach(function(k){out[+k]=qgenTrClean(j[k]);});
           if(!Object.keys(out).length)throw new Error("khali jawab");
           return {lang:lang,data:out};
         });
     }
-    if(t.urdu)jobs.push(grab("urdu_junagarhi","urdu"));
-    if(t.english)jobs.push(grab("english_saheeh","english"));
-    if(t.roman)jobs.push(fetch("roman-urdu/"+surah+".json")
-      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
-      .then(function(j){
-        var out={};Object.keys(j||{}).forEach(function(k){out[+k]=qgenTrClean(j[k]);});
-        if(!Object.keys(out).length)throw new Error("khali jawab");
-        return {lang:"roman",data:out};
-      }));
+    /* v381: teeno Wahiduddin Khan copyright-free, credit kahin nahi */
+    if(t.urdu)jobs.push(grab("urdu-wahiduddin","urdu"));
+    if(t.roman)jobs.push(grab("roman-urdu","roman"));
+    if(t.english)jobs.push(grab("english-wahiduddin","english"));
     if(!jobs.length)return Promise.resolve(true);
     Q._trPend[surah]=Promise.allSettled(jobs).then(function(res){
       delete Q._trPend[surah];
@@ -18627,10 +18620,14 @@ requestAnimationFrame(updateSsScroll);
     try{qgenDrawTranslations(ctx2,t,W,H,cy,px,lineAlphaAr,act,words);}catch(e){}
   }
 
-  /* v380: Arabic ke neeche translation block. Maujooda ayat ke
+  /* v381: Arabic ke neeche translation block. Maujooda ayat ke
      lafz (surah/ayah annotation) se text, Bismillah par sirf
-     Bismillah ki translation. Lambi ayat + teeno on hon to
-     auto-shrink, block screen ke andar clamp. */
+     Bismillah ki translation. Line wrapping screen ki 90% safe
+     width par hoti hai (tang column nahi); words-per-line har
+     line ki zyada se zyada had hai. Lambi ayat + teeno on hon
+     to text chhota karke unreadable nahi karte: minimum readable
+     size floor hai aur translation recitation ki progress ke
+     hisab se hisson (pages) mein aage barhti hai. */
   function qgenDrawTranslations(ctx2,t,W,H,cy,arPx,alpha,act,words){
     var tr=Q.translation;
     if(!tr||!(tr.urdu||tr.roman||tr.english))return;
@@ -18652,57 +18649,104 @@ requestAnimationFrame(updateSsScroll);
     if(tr.roman&&cache.roman&&cache.roman[ay])blocks.push({txt:cache.roman[ay],urdu:false});
     if(tr.english&&cache.english&&cache.english[ay])blocks.push({txt:cache.english[ay],urdu:false});
     if(!blocks.length)return;
-    var scale=(tr.size||100)/100;
+    var userScale=(tr.size||100)/100;
     var perLine=Math.max(3,Math.min(12,Math.round(tr.words||6)));
+    var maxW=W*0.90;
     function layout(sc){
-      var out=[],totalH=0;
-      blocks.forEach(function(b,bi){
-        var px=(b.urdu?46:40)*sc;
+      var out=[];
+      blocks.forEach(function(b){
+        var px=(b.urdu?62:54)*sc;
         var fam=b.urdu?'"Noto Nastaliq Urdu",serif':'Archivo,sans-serif';
-        var wt=b.urdu?"600":"600";
+        var wt="600";
         var lh=px*(b.urdu?1.95:1.38);
-        var ws=b.txt.split(/\s+/).filter(Boolean),lines=[];
-        for(var i=0;i<ws.length;i+=perLine)lines.push(ws.slice(i,i+perLine).join(" "));
-        /* line width fit: sab se lambi line 88% width ke andar */
         ctx2.font=wt+" "+px+"px "+fam;
-        var maxW=0;
-        lines.forEach(function(L){maxW=Math.max(maxW,ctx2.measureText(L).width);});
-        if(maxW>W*0.88){var f=(W*0.88)/maxW;px*=f;lh*=f;}
+        var ws=b.txt.split(/\s+/).filter(Boolean),lines=[],cur="",curN=0;
+        ws.forEach(function(w){
+          var cand=cur?cur+" "+w:w;
+          if(cur&&(curN>=perLine||ctx2.measureText(cand).width>maxW)){
+            lines.push(cur);cur=w;curN=1;
+          }else{cur=cand;curN++;}
+        });
+        if(cur)lines.push(cur);
         out.push({lines:lines,px:px,lh:lh,fam:fam,wt:wt,urdu:b.urdu});
-        totalH+=lines.length*lh+(bi<blocks.length-1?18*sc:0);
       });
-      return {blocks:out,totalH:totalH};
+      return out;
+    }
+    function pageSlice(lay,pages,page){
+      return lay.map(function(b){
+        var n=b.lines.length;
+        var s=Math.floor(page*n/pages),e=Math.floor((page+1)*n/pages);
+        if(e<=s&&n)e=Math.min(n,s+1);
+        return {lines:b.lines.slice(s,e),px:b.px,lh:b.lh,fam:b.fam,wt:b.wt,urdu:b.urdu};
+      });
+    }
+    function stackH(bs,sc){
+      var h=0;
+      bs.forEach(function(b,bi){h+=b.lines.length*b.lh+(bi?20*sc:0);});
+      return h;
     }
     var startY=cy+arPx*0.85+34+(tr.pos||0)/100*H;
-    /* clamp: block screen ke andar, Arabic se overlap nahi */
     var minY=cy+arPx*0.62+16;
     if(startY<minY)startY=minY;
-    var lay=layout(scale),guard=0;
-    /* lambi ayat: pehle desired jagah mein fit karo, phir minY
-       tak upar le ja kar bhi shrink karo — overflow kabhi nahi */
-    while(lay.totalH>(H-150-startY)&&scale>0.15&&guard<60){
-      scale*=0.94;lay=layout(scale);guard++;
+    var avail=H-150-startY;
+    /* scale: user size se shuru, sirf readable floor tak shrink.
+       Floor par bhi fit na ho to paging barha do, size aur nahi. */
+    var scale=userScale,lay=layout(scale);
+    var maxLines=Math.max.apply(null,lay.map(function(b){return b.lines.length;}));
+    var lpb=blocks.length>=3?2:(blocks.length===2?3:5);
+    function fits(sc,lp){
+      var l2=layout(sc),ml=Math.max.apply(null,l2.map(function(b){return b.lines.length;}));
+      var pg=Math.max(1,Math.ceil(ml/lp));
+      for(var pgi=0;pgi<pg;pgi++){
+        if(stackH(pageSlice(l2,pg,pgi),sc)>avail)return false;
+      }
+      return true;
     }
-    if(startY+lay.totalH>H-150)startY=Math.max(minY,H-150-lay.totalH);
+    var guard=0;
+    while(!fits(scale,lpb)&&scale>0.55&&guard<40){scale*=0.95;guard++;}
     guard=0;
-    while(lay.totalH>(H-150-startY)&&scale>0.12&&guard<60){
-      scale*=0.94;lay=layout(scale);guard++;
-      startY=Math.max(minY,H-150-lay.totalH);
+    while(!fits(scale,lpb)&&lpb>1&&guard<6){lpb--;guard++;}
+    if(!fits(scale,lpb)&&startY>minY){
+      /* jagah kam hai (pos down extreme): block ko Arabic ke
+         qareeb le aao taake readable size barqarar rahe */
+      startY=minY;avail=H-150-startY;
     }
+    lay=layout(scale);
+    maxLines=Math.max.apply(null,lay.map(function(b){return b.lines.length;}));
+    var pages=Math.max(1,Math.ceil(maxLines/lpb));
+    /* recitation progress: is ayat ke lafzon mein maujooda jagah */
+    var frac=0;
+    var sameIdx=[];
+    words.forEach(function(w,i){
+      if((w.surah||su)===su&&(w.ayah||ay)===ay&&!!w.bis===!!aw.bis)sameIdx.push(i);
+    });
+    if(sameIdx.length){
+      var pos=sameIdx.indexOf(act);
+      if(pos>=0)frac=(pos+0.5)/sameIdx.length;
+      else{
+        var a0=words[sameIdx[0]],a1=words[sameIdx[sameIdx.length-1]];
+        if(a1.end>a0.start)frac=Math.max(0,Math.min(1,(t-a0.start)/(a1.end-a0.start)));
+      }
+    }
+    var page=Math.min(pages-1,Math.floor(frac*pages));
+    var show=pageSlice(lay,pages,page);
+    var totalH=stackH(show,scale);
+    if(startY+totalH>H-150)startY=Math.max(minY,H-150-totalH);
     ctx2.save();
     ctx2.globalAlpha=Math.max(0,Math.min(1,alpha==null?1:alpha));
     ctx2.textAlign="center";ctx2.textBaseline="middle";
     ctx2.fillStyle=tr.color==="gold"?"#F4C96A":"#F2E9D8";
     ctx2.shadowColor="rgba(0,0,0,0.9)";ctx2.shadowBlur=8;ctx2.shadowOffsetY=2;
     var y=startY;
-    lay.blocks.forEach(function(b,bi){
+    show.forEach(function(b,bi){
+      if(!b.lines.length)return;
+      if(bi)y+=20*scale;
       ctx2.font=b.wt+" "+b.px+"px "+b.fam;
       try{ctx2.direction=b.urdu?"rtl":"ltr";}catch(e){}
       b.lines.forEach(function(L){
         ctx2.fillText(L,W/2,y+b.lh/2);
         y+=b.lh;
       });
-      if(bi<lay.blocks.length-1)y+=18*scale;
     });
     try{ctx2.direction="ltr";}catch(e){}
     ctx2.restore();
