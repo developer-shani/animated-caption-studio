@@ -3596,8 +3596,8 @@ body[data-route="quran"] #qgenLayers{display:flex}
               <button type="button" class="btn" data-arcolor="gold">Sunehra</button>
             </div>
             <label style="display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px;cursor:pointer">Bold
-              <input type="checkbox" id="qgenArBold" checked aria-label="Arabic caption bold on off" style="width:26px;height:26px;accent-color:#f4c96a;cursor:pointer">
-              <span id="qgenArBoldState" style="opacity:.8;font-weight:600">ON</span>
+              <input type="checkbox" id="qgenArBold" aria-label="Arabic caption bold on off" style="width:26px;height:26px;accent-color:#f4c96a;cursor:pointer">
+              <span id="qgenArBoldState" style="opacity:.8;font-weight:600">OFF</span>
             </label>
           </div>
           <div id="qgenTrBox" style="display:none;gap:8px">
@@ -3607,9 +3607,9 @@ body[data-route="quran"] #qgenLayers{display:flex}
               <button type="button" class="btn" data-tr="roman" style="flex:1;min-height:48px">Roman Urdu</button>
               <button type="button" class="btn" data-tr="english" style="flex:1;min-height:48px">English</button>
             </div>
-            <label style="display:grid;gap:4px;font-weight:700">Translation size <b id="qgenTrSizeVal">100%</b><input type="range" id="qgenTrSize" min="60" max="140" step="5" value="100" aria-label="Translation size kam zyada" style="width:100%;min-height:44px"></label>
-            <label style="display:grid;gap:4px;font-weight:700">Words per line <b id="qgenTrWordsVal">6 lafz</b><input type="range" id="qgenTrWords" min="3" max="12" step="1" value="6" aria-label="Translation words per line kam zyada" style="width:100%;min-height:44px"></label>
-            <label style="display:grid;gap:4px;font-weight:700">Translation position &#8599;&#8595; <b id="qgenTrPosVal">0</b><input type="range" id="qgenTrPos" min="-20" max="30" step="1" value="0" aria-label="Translation position upar neeche" style="width:100%;min-height:44px"></label>
+            <label style="display:grid;gap:4px;font-weight:700">Translation size <b id="qgenTrSizeVal">70%</b><input type="range" id="qgenTrSize" min="60" max="140" step="5" value="70" aria-label="Translation size kam zyada" style="width:100%;min-height:44px"></label>
+            <label style="display:grid;gap:4px;font-weight:700">Words per line <b id="qgenTrWordsVal">10 lafz</b><input type="range" id="qgenTrWords" min="3" max="12" step="1" value="10" aria-label="Translation words per line kam zyada" style="width:100%;min-height:44px"></label>
+            <label style="display:grid;gap:4px;font-weight:700">Translation position &#8599;&#8595; <b id="qgenTrPosVal">+2</b><input type="range" id="qgenTrPos" min="-20" max="30" step="1" value="2" aria-label="Translation position upar neeche" style="width:100%;min-height:44px"></label>
             <div class="qgen-row" role="group" aria-label="Translation rang" style="gap:6px">
               <button type="button" class="btn" data-trcolor="white" style="flex:1;min-height:44px">White</button>
               <button type="button" class="btn" data-trcolor="gold" style="flex:1;min-height:44px">Sunehra</button>
@@ -6830,7 +6830,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
         var csA=chunkArg?chunkArg[0]:csQ;
         return lineA.map(function(w,i){
           var on=(csA+i)===actQ&&t>=w.start&&t<=(w.end||w.start+1);
-          var goldQ=false;try{goldQ=localStorage.getItem("lafzo_q_ar_color")==="gold";}catch(e){}
+          var goldQ=true;try{goldQ=localStorage.getItem("lafzo_q_ar_color")!=="white";}catch(e){}
           var gw={text:w.code,start:effQ[csA+i],end:w.end};
           /* v310: Sunehra rang bhi naram ghule — safed se sunehra
              0.35s mein, peechla lafz waisa hi wapas safed. Size wahi. */
@@ -6842,7 +6842,7 @@ function drawCaptions(tRaw,forceGrp,yOff,scaleMul,alphaMul){
             colQ="rgb(255,"+Math.round(255-38*mixQ)+","+Math.round(255-133*mixQ)+")";
           }
           return makeItem(gw,pxv,"QCF2"+w.page,false,400,
-            colQ,{noKaraoke:true,bold:(window.acsArBold?window.acsArBold():true),glow:true,crisp:true,perfectShadow:!goldQ,
+            colQ,{noKaraoke:true,bold:(window.acsArBold?window.acsArBold():false),glow:true,crisp:true,perfectShadow:!goldQ,
             glowColor:"rgba(0,0,0,.72)"}); /* v288 White full white, highlight bhi white */
         });
       }
@@ -9330,7 +9330,7 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
-/* v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
+/* v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
    overlay par wajah bata kar user se poochho, haan par hi Offline.
    Mode line pehle second se saaf: Cloud server par / Offline phone par. */
 var acsCloudAskResolve=null;
@@ -9735,8 +9735,8 @@ function acsServerJobPayload(green) {
       qk: tpl.qk, qkw: tpl.qkw, qkx: tpl.qkx, qs: tpl.qs, qt: tpl.qt, qb: tpl.qb,
       qcyc: tpl.qcyc, qcap: tpl.qcap, art: !!tpl.art, qx: tpl.qx, sw: tpl.sw, quranCycle: state.quranCycle !== false,
       arabic: !!tpl.arabic || (state.words||[]).some(function(w){return /[\u0600-\u06FF]/.test(w.text||"");}),
-      arColor: (function(){try{return localStorage.getItem("lafzo_q_ar_color")==="gold"?"gold":"white";}catch(e){return "white";}})(),
-      arBold: (function(){try{return localStorage.getItem("lafzo_q_ar_bold")!=="0";}catch(e){return true;}})(), /* v348 */
+      arColor: (function(){try{return localStorage.getItem("lafzo_q_ar_color")==="white"?"white":"gold";}catch(e){return "gold";}})(),
+      arBold: (function(){try{return localStorage.getItem("lafzo_q_ar_bold")==="1";}catch(e){return false;}})(), /* v386 default Bold OFF */
       translation: (window.acsTranslationPayload?window.acsTranslationPayload():null) /* v380 */
     },
     settings: {
@@ -16297,9 +16297,9 @@ requestAnimationFrame(updateSsScroll);
   });
   var wr=$("qgenWmReset");if(wr)wr.addEventListener("click",function(){Q.wm=Object.assign({},WM_DEF);wmSave();wmPaint();wmApply();});
   wmPaint();
-  /* v270 Arabic caption rang: 2 choices, default White */
-  Q.arColor="white";
-  try{if(lsGet("lafzo_q_ar_color")==="gold")Q.arColor="gold";}catch(e){}
+  /* v386 Arabic caption rang default Sunehra (Bhai order); user ne khud White chuna ho to wohi rahe */
+  Q.arColor="gold";
+  try{if(lsGet("lafzo_q_ar_color")==="white")Q.arColor="white";}catch(e){}
   function paintArColor(){
     var box=$("qgenArColorBox");
     if(box){
@@ -16317,10 +16317,10 @@ requestAnimationFrame(updateSsScroll);
       });
     }
   }
-  /* v348 Arabic Bold ON/OFF (default ON, choice yaad) */
-  Q.arBold=true;
-  try{if(lsGet("lafzo_q_ar_bold")==="0")Q.arBold=false;}catch(e){}
-  window.acsArBold=function(){try{return localStorage.getItem("lafzo_q_ar_bold")!=="0";}catch(e){return true;}};
+  /* v386 Arabic Bold default OFF (Bhai order); user ne khud ON kiya ho to wohi rahe */
+  Q.arBold=false;
+  try{if(lsGet("lafzo_q_ar_bold")==="1")Q.arBold=true;}catch(e){}
+  window.acsArBold=function(){try{return localStorage.getItem("lafzo_q_ar_bold")==="1";}catch(e){return false;}};
   function paintArBold(){
     var t=$("qgenArBold"),st=$("qgenArBoldState");
     var on=window.acsArBold();Q.arBold=on;
@@ -16342,13 +16342,19 @@ requestAnimationFrame(updateSsScroll);
      Roman Urdu + English, teeno alag on/off, size/words/up-down
      apne controls. Default sirf Arabic. Teeno Wahiduddin Khan copyright-free,
      credit website/video/export kahin nahi. */
-  Q.translation={urdu:false,roman:false,english:false,size:100,words:6,pos:0,color:"white"};
+  /* v386 default (Bhai screenshot 2026-12-27): Urdu+English ON, Roman OFF,
+     size 70%, words 10, pos +2, rang White */
+  Q.translation={urdu:true,roman:false,english:true,size:70,words:10,pos:2,color:"white"};
   try{var _tr0=JSON.parse(lsGet("lafzo_qgen_translation")||"null");
-    if(_tr0)Q.translation={urdu:!!_tr0.urdu,roman:!!_tr0.roman,english:!!_tr0.english,
-      size:Math.max(60,Math.min(140,+_tr0.size||100)),
-      words:Math.max(3,Math.min(12,+_tr0.words||6)),
-      pos:Math.max(-20,Math.min(30,+_tr0.pos||0)),
-      color:_tr0.color==="gold"?"gold":"white"};}catch(e){}
+    /* purani default bilkul waisi ki waisi save ho (user ne khud na badli ho)
+       to aik dafa nayi default par le aao; flag ke baad user jo set kare wohi rahe */
+    var _trOldDef=_tr0&&!_tr0.urdu&&!_tr0.roman&&!_tr0.english&&(+_tr0.size===100)&&(+_tr0.words===6)&&(+_tr0.pos===0)&&_tr0.color!=="gold";
+    if(_tr0&&!(_trOldDef&&!lsGet("lafzo_qgen_translation_def386")))Q.translation={urdu:!!_tr0.urdu,roman:!!_tr0.roman,english:!!_tr0.english,
+      size:Math.max(60,Math.min(140,+_tr0.size||70)),
+      words:Math.max(3,Math.min(12,+_tr0.words||10)),
+      pos:Math.max(-20,Math.min(30,(_tr0.pos==null?2:+_tr0.pos))),
+      color:_tr0.color==="gold"?"gold":"white"};
+    try{lsSet("lafzo_qgen_translation_def386","1");}catch(e2){}}catch(e){}
   Q._trCache={};Q._trPend={};Q._trErr="";
   function qgenTrSave(){try{lsSet("lafzo_qgen_translation",JSON.stringify(Q.translation));}catch(e){}}
   function qgenTrAny(){var t=Q.translation;return !!(t&&(t.urdu||t.roman||t.english));}
@@ -19544,7 +19550,7 @@ requestAnimationFrame(updateSsScroll);
           /* v383: permanent translation setting draft se overwrite
              nahi hoti — user ki aakhri adjustment hi rehti hai.
              Permanent na ho (pehli dafa) to draft se seed kar lo. */
-          if(d.translation&&!lsGet("lafzo_qgen_translation")){Q.translation=Object.assign({},Q.translation,d.translation);
+          if(d.translation&&!lsGet("lafzo_qgen_translation")&&!(!d.translation.urdu&&!d.translation.roman&&!d.translation.english&&(+d.translation.size===100)&&(+d.translation.words===6)&&(+d.translation.pos===0))){Q.translation=Object.assign({},Q.translation,d.translation);
             try{lsSet("lafzo_qgen_translation",JSON.stringify(Q.translation));}catch(e){}}
           try{if(window.acsPaintTranslation)window.acsPaintTranslation();}catch(e){}
           if(typeof paintQgenLangMode==="function")paintQgenLangMode();
