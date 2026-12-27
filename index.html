@@ -9337,7 +9337,7 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
-/* v388: Gmail/Google users Admin mein saaf show — provider+naam+signup date har login par save/backfill, Admin list naye pehle, Gmail ginti card. Pehle Google doc mein naam/createdAt khaali rehta tha is liye naye Gmail users Admin mein nazar nahi aate thay. v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
+/* v389: Cloud background tasks — Cloud export shuru honay ke baad screen band/tab band/offline ho jaye to server par video banti rehti hai; job id device mein save, wapas aane par Cloud Tasks mein progress/tayyar video 24 ghante tak download, fail par credits refund ek dafa, dobara download par dobara credits nahi. v388: Gmail/Google users Admin mein saaf show — provider+naam+signup date har login par save/backfill, Admin list naye pehle, Gmail ginti card. Pehle Google doc mein naam/createdAt khaali rehta tha is liye naye Gmail users Admin mein nazar nahi aate thay. v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
    overlay par wajah bata kar user se poochho, haan par hi Offline.
    Mode line pehle second se saaf: Cloud server par / Offline phone par. */
 var acsCloudAskResolve=null;
@@ -9425,7 +9425,7 @@ function acsExpOverlayShow(mode){
   window.acsExportCancelled=false;var o=$("expOverlay");
   if(o){
     o.hidden=false;acsExpT0=Date.now();acsExpLastP=0;acsExpRemSmooth=null;
-    acsOverlayMode("export","LAFZO \u00B7 VIDEO EXPORT HO RAHI HAI","Screen on rakho, tab band na karo — video khud download ho jayegi");
+    acsOverlayMode("export","LAFZO \u00B7 VIDEO EXPORT HO RAHI HAI",(mode==="cloud"||(window.acsExportMode&&window.acsExportMode()==="cloud"))?"Upload mukammal honay ke baad screen band kar sakte ho — video Cloud par banti rahegi, Cloud Tasks se download kar lena":"Screen on rakho, tab band na karo — video khud download ho jayegi"); /* v389 */
     if(window.__acsCloudAskYes){acsExpModePaint("local");}
     else{var _ca2=$("expCloudAsk");if(_ca2)_ca2.hidden=true;
       acsExpModePaint(mode||(window.acsExportMode?window.acsExportMode():"cloud"));}
@@ -9790,6 +9790,8 @@ async function acsTryOneServerEndpoint(ep, payload, green, upFile) {
   if (!r1.ok) throw new Error("job create HTTP " + r1.status);
   var j1 = await r1.json();
   if (!j1.jobId) throw new Error("jobId nahi mila");
+  acsCloudTaskAdd("studio",j1.jobId,"Studio video — captions wali",null); /* v389 */
+  if(!j1.uploadUrl)acsCloudTaskUpdate(j1.jobId,{status:"queued"});
   // 2. Video upload (green mein nahi chahiye)
   if (j1.uploadUrl) {
     acsServerSetProgress(2, "Server par upload ho raha hai…");
@@ -9827,12 +9829,14 @@ async function acsTryOneServerEndpoint(ep, payload, green, upFile) {
     if (!r2.ok) throw new Error("status HTTP " + r2.status);
     var j2 = await r2.json();
     if (j2.status === "done" && j2.downloadUrl) {
+      acsCloudTaskUpdate(j1.jobId,{status:"done",progress:1}); /* v389 */
       acsServerSetProgress(96, "Server se download ho raha hai…");
       var r3 = await acsServerFetch(base + j2.downloadUrl, { method: "GET" }, 120000);
       if (!r3.ok) throw new Error("download HTTP " + r3.status);
       return { blob: await r3.blob() };
     }
-    if (j2.status === "error") throw new Error("server render error: " + (j2.error || "?"));
+    if (j2.status === "error"){acsCloudTaskUpdate(j1.jobId,{status:"error"});throw new Error("server render error: " + (j2.error || "?"));} /* v389 */
+    acsCloudTaskUpdate(j1.jobId,{status:j2.status||"rendering",progress:j2.progress||0}); /* v389 */
     acsServerSetProgress(30 + Math.round((j2.progress || 0) * 65), "Server par render ho raha hai…");
     await new Promise(function (r) { setTimeout(r, cfg.pollMs || 2000); });
   }
@@ -9896,6 +9900,194 @@ async function acsTryServerExport(opts) {
   } catch (e) {}
   return { done: false, error: lastErr };
 }
+
+
+/* ===== v389 Cloud background tasks =====
+   Cloud job bante hi task device mein save ho jata hai. Upload mukammal
+   honay ke baad render server par chalta hai — screen band, tab band ya
+   offline honay se nahi rukta. Wapas aane par Cloud Tasks mein progress
+   ya tayyar video (24 ghante tak) milti hai. */
+var ACS_CLOUD_TASKS_KEY="lafzo_cloud_tasks_v389";
+var acsCloudSessionTaskIds=[];
+function acsCloudTasksLoad(){
+  try{var a=JSON.parse(localStorage.getItem(ACS_CLOUD_TASKS_KEY)||"[]");
+    if(!Array.isArray(a))return[];
+    var now=Date.now();
+    return a.filter(function(t){return t&&t.id&&now-(t.createdAt||0)<24*3600*1000;});
+  }catch(e){return[];}
+}
+function acsCloudTasksSave(a){
+  try{localStorage.setItem(ACS_CLOUD_TASKS_KEY,JSON.stringify(a.slice(0,20)));}catch(e){}
+  acsCloudTasksRender();
+}
+function acsCloudTaskAdd(kind,jobId,name,charge){
+  var a=acsCloudTasksLoad().filter(function(t){return t.id!==jobId;});
+  a.unshift({id:jobId,kind:kind,name:name||"Lafzo video",createdAt:Date.now(),
+    status:"uploading",progress:0,charge:charge||null,settled:false,refunded:false,downloaded:false});
+  acsCloudSessionTaskIds.push(jobId);
+  acsCloudTasksSave(a);
+  return jobId;
+}
+function acsCloudTaskUpdate(jobId,patch){
+  if(!jobId)return;
+  var a=acsCloudTasksLoad(),ch=false;
+  a.forEach(function(t){if(t.id===jobId){Object.assign(t,patch||{});ch=true;}});
+  if(ch)acsCloudTasksSave(a);
+  if(patch&&(patch.status==="queued"||patch.status==="rendering")){
+    var h=$("expOverlayHint");
+    if(h)h.textContent="Ab screen band kar sakte ho — video Cloud par banti rahegi. Wapas aa kar Cloud Tasks se download kar lena (24 ghante tak milegi).";
+  }
+}
+function acsCloudTaskSettleSession(){
+  var a=acsCloudTasksLoad();
+  a.forEach(function(t){if(acsCloudSessionTaskIds.indexOf(t.id)>=0)t.settled=true;});
+  acsCloudTasksSave(a);
+}
+window.acsCloudTaskAdd=acsCloudTaskAdd;
+window.acsCloudTaskUpdate=acsCloudTaskUpdate;
+window.acsCloudTaskSettleSession=acsCloudTaskSettleSession;
+function acsCloudTaskStatusText(t){
+  if(t.status==="done")return "Tayyar hai — download kar lo";
+  if(t.status==="rendering")return "Ban rahi hai — "+Math.round((t.progress||0)*100)+"%";
+  if(t.status==="queued")return "Cloud par line mein hai — ban jayegi";
+  if(t.status==="uploading")return "Upload ho raha hai — ye mukammal honay tak tab khula rakho";
+  if(t.status==="upload-incomplete")return "Upload adhoora reh gaya tha — dobara GENERATE karo";
+  if(t.status==="expired")return "Waqt khatam ho gaya — dobara GENERATE karo";
+  if(t.status==="error")return "Fail ho gayi — dobara GENERATE karo";
+  return t.status||"";
+}
+function acsCloudTasksRender(){
+  var a=acsCloudTasksLoad();
+  document.querySelectorAll(".acs-cloud-tasks-list").forEach(function(list){
+    if(!a.length){list.innerHTML="<p class='note' style='margin:6px 0'>Abhi koi Cloud task nahi hai. Cloud par video banao — screen band kar do, video server par banti rahegi, yahan se download kar lena.</p>";return;}
+    list.innerHTML=a.map(function(t){
+      var when=new Date(t.createdAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+      var btn=t.status==="done"
+        ?"<button type='button' class='btn primary' data-ct-dl='"+t.id+"' style='min-height:44px'>⬇ Download karo</button>"
+        :"";
+      var del="<button type='button' class='btn' data-ct-del='"+t.id+"' style='min-height:44px'>Hatao</button>";
+      return "<div style='display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(244,201,106,.18)'>"+
+        "<div style='min-width:150px;flex:1'><b style='display:block'>"+escHtml(t.name)+"</b>"+
+        "<span style='opacity:.8;font-size:13px'>"+acsCloudTaskStatusText(t)+" · "+when+"</span></div>"+
+        "<div style='display:flex;gap:6px;flex:none'>"+btn+del+"</div></div>";
+    }).join("");
+  });
+  var pill=$("acsCloudTasksPill");
+  if(pill){
+    var active=a.filter(function(t){return ["uploading","queued","rendering"].indexOf(t.status)>=0;}).length;
+    var ready=a.filter(function(t){return t.status==="done"&&!t.downloaded;}).length;
+    pill.hidden=!a.length;
+    pill.textContent=ready?("☁ Cloud Tasks — "+ready+" video tayyar hai"):("☁ Cloud Tasks"+(active?" — "+active+" ban rahi hai":""));
+  }
+}
+function acsCloudTaskRefundIfNeeded(t){
+  if(t.settled||t.refunded||!t.charge||t.downloaded)return;
+  if(["error","expired","upload-incomplete"].indexOf(t.status)<0)return;
+  t.refunded=true;t.settled=true;
+  if(window.acsRefundQuranVideo)window.acsRefundQuranVideo(t.charge);
+}
+async function acsCloudTasksPoll(){
+  var a=acsCloudTasksLoad();if(!a.length)return;
+  var eps=acsServerEndpoints();if(!eps.length)return;
+  var base=eps[0].url.replace(/\/$/,""),changed=false;
+  for(var i=0;i<a.length;i++){
+    var t=a[i];
+    if(["done","error","expired","upload-incomplete"].indexOf(t.status)>=0)continue;
+    /* is session mein chal raha task asal flow khud update karta hai;
+       uploading wala agar is session ka nahi to upload adhoora tha */
+    if(t.status==="uploading"&&acsCloudSessionTaskIds.indexOf(t.id)<0){
+      t.status="upload-incomplete";acsCloudTaskRefundIfNeeded(t);changed=true;continue;
+    }
+    try{
+      var path=(t.kind==="quran"?"/quran-export/":"/export/")+t.id;
+      var r=await acsServerFetch(base+path,{method:"GET"});
+      if(r.status===404){t.status="expired";acsCloudTaskRefundIfNeeded(t);changed=true;continue;}
+      if(!r.ok)continue;
+      var j=await r.json();
+      var prev=t.status;
+      if(j.status==="done"){t.status="done";t.progress=1;}
+      else if(j.status==="error"){t.status="error";acsCloudTaskRefundIfNeeded(t);}
+      else if(j.status==="awaiting_uploads"||j.status==="awaiting_video"){
+        if(acsCloudSessionTaskIds.indexOf(t.id)<0){t.status="upload-incomplete";acsCloudTaskRefundIfNeeded(t);}
+      }
+      else{t.status=j.status;t.progress=j.progress||0;}
+      if(t.status!==prev||j.status==="rendering")changed=true;
+      if(prev!=="done"&&t.status==="done"&&window.Notification&&Notification.permission==="granted"){
+        try{new Notification("Lafzo video tayyar hai",{body:t.name+" — Cloud Tasks se download kar lo."});}catch(e){}
+      }
+    }catch(e){/* offline hai — task mehfooz hai, net aane par phir check hoga */}
+  }
+  if(changed)acsCloudTasksSave(a); /* v389 bina change redraw nahi — button detach na ho */
+}
+async function acsCloudTaskDownload(id){
+  var a=acsCloudTasksLoad(),t=null;
+  a.forEach(function(x){if(x.id===id)t=x;});
+  if(!t)return;
+  var eps=acsServerEndpoints();if(!eps.length)return;
+  var base=eps[0].url.replace(/\/$/,"");
+  var path=(t.kind==="quran"?"/quran-export/":"/export/")+t.id+"/download";
+  var r=await acsServerFetch(base+path,{method:"GET"},180000);
+  if(!r.ok){t.status="expired";acsCloudTaskRefundIfNeeded(t);acsCloudTasksSave(a);return;}
+  var blob=await r.blob();
+  t.downloaded=true;acsCloudTasksSave(a);
+  var name=/\.(mp4|webm)$/i.test(t.name)?t.name:(t.name+".mp4");
+  if(window.acsPresentExport)window.acsPresentExport(blob,name,"Cloud task video",{recordExport:true});
+  else{
+    var u=URL.createObjectURL(blob),l=document.createElement("a");
+    l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();
+    setTimeout(function(){URL.revokeObjectURL(u);},4000);
+  }
+}
+function acsCloudTasksInit(){
+  if($("acsCloudTasksModal"))return;
+  var style=document.createElement("style");
+  style.textContent="#acsCloudTasksPill{position:fixed;left:12px;bottom:86px;z-index:9990;border:1px solid rgba(244,201,106,.55);background:rgba(20,16,12,.94);color:#f4c96a;border-radius:999px;padding:11px 16px;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}"+
+    "#acsCloudTasksModal{position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}"+
+    "#acsCloudTasksModal[hidden]{display:none}"+
+    ".acs-ct-sheet{background:#171310;color:#f5ead2;width:min(560px,100%);max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;border-top:1px solid rgba(244,201,106,.35)}";
+  document.head.appendChild(style);
+  var pill=document.createElement("button");
+  pill.id="acsCloudTasksPill";pill.type="button";pill.hidden=true;
+  pill.addEventListener("click",function(){$("acsCloudTasksModal").hidden=false;acsCloudTasksPoll();});
+  document.body.appendChild(pill);
+  var modal=document.createElement("div");
+  modal.id="acsCloudTasksModal";modal.hidden=true;
+  modal.innerHTML="<div class='acs-ct-sheet'><div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"+
+    "<h3 style='margin:0'>Cloud Tasks</h3><button type='button' class='btn' id='acsCloudTasksClose'>Band karo</button></div>"+
+    "<p class='note'>Cloud par video shuru karke screen band kar sakte ho — video server par banti rahegi. Tayyar video yahan <b>24 ghante</b> tak milegi, dobara download par dobara credits nahi katega.</p>"+
+    "<div class='acs-cloud-tasks-list'></div>"+
+    "<button type='button' class='btn' id='acsCloudNotifyBtn' style='margin-top:10px'>Video tayyar honay par batao</button></div>";
+  document.body.appendChild(modal);
+  modal.addEventListener("click",function(e){if(e.target===modal)modal.hidden=true;});
+  $("acsCloudTasksClose").addEventListener("click",function(){modal.hidden=true;});
+  $("acsCloudNotifyBtn").addEventListener("click",async function(){
+    if(!window.Notification){this.textContent="Is browser mein notification nahi hai — yahan aa kar dekh lena";return;}
+    var p=await Notification.requestPermission();
+    this.textContent=p==="granted"?"Theek hai — tayyar honay par bata dunga":"Notification band hai — Cloud Tasks mein aa kar dekh lena";
+  });
+  document.addEventListener("click",function(e){
+    var dl=e.target.closest&&e.target.closest("[data-ct-dl]");
+    if(dl){dl.disabled=true;dl.textContent="Download ho raha hai…";
+      acsCloudTaskDownload(dl.getAttribute("data-ct-dl")).catch(function(){dl.disabled=false;dl.textContent="⬇ Download karo";});return;}
+    var del=e.target.closest&&e.target.closest("[data-ct-del]");
+    if(del){acsCloudTasksSave(acsCloudTasksLoad().filter(function(t){return t.id!==del.getAttribute("data-ct-del");}));}
+  });
+  /* Export History ke ooper bhi wahi list */
+  var hist=$("exportHistory");
+  if(hist){
+    var sec=document.createElement("div");
+    sec.className="exp-history";
+    sec.innerHTML="<h3>Cloud Tasks</h3><p class='sub' style='margin:0 0 10px'>Cloud video shuru karke screen band kar sakte ho — tayyar video yahan 24 ghante tak download ke liye milegi.</p><div class='acs-cloud-tasks-list'></div>";
+    hist.parentNode.insertBefore(sec,hist);
+  }
+  acsCloudTasksRender();
+  acsCloudTasksPoll();
+  setInterval(acsCloudTasksPoll,5000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)acsCloudTasksPoll();});
+  window.addEventListener("online",acsCloudTasksPoll);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",acsCloudTasksInit);
+else acsCloudTasksInit();
 
 /* Cloud export option (Export panel) — user ko dikhe ke export server par
    ho rahi hai. Mode: "cloud" (default, jab server configured ho) ya "local"
@@ -21087,6 +21279,8 @@ requestAnimationFrame(updateSsScroll);
     if(!r1.ok)throw new Error("cloud job nahi bana (HTTP "+r1.status+")");
     var j1=await r1.json();
     if(!j1.jobId)throw new Error("cloud jobId nahi mila");
+    acsCloudTaskAdd("quran",j1.jobId,"Quran reel "+Q.surah+":"+Q.from+(Q.to>Q.from?"-"+Q.to:""),window.__acsCurrentQuranCharge||null); /* v389 */
+    window.__acsCurrentCloudJobId=j1.jobId;
     /* uploads: audio + scenes, progress ke saath */
     var uploads=[{url:base+"/quran-export/"+j1.jobId+"/audio",blob:audioBlob,label:"awaz"}];
     sceneFiles.forEach(function(f,i){
@@ -21129,6 +21323,7 @@ requestAnimationFrame(updateSsScroll);
     var rs=await srvFetch(base+"/quran-export/"+j1.jobId+"/start",{method:"POST",
       headers:{"Content-Type":"application/json"},body:"{}"});
     if(!rs.ok)throw new Error("cloud render shuru nahi hua (HTTP "+rs.status+")");
+    acsCloudTaskUpdate(j1.jobId,{status:"queued"}); /* v389 ab screen band kar sakte ho */
     var t0=Date.now();
     while(Date.now()-t0<(cfg.maxWaitMs||600000)){
       if(window.acsExportCancelled)throw new Error("cancelled-by-user");
@@ -21136,14 +21331,16 @@ requestAnimationFrame(updateSsScroll);
       if(!r2.ok)throw new Error("cloud status HTTP "+r2.status);
       var j2=await r2.json();
       if(j2.status==="done"&&j2.downloadUrl){
+        acsCloudTaskUpdate(j1.jobId,{status:"done",progress:1}); /* v389 */
         setProg(0.96,"Cloud se video download ho rahi hai…");
         var r3=await srvFetch(base+j2.downloadUrl,{method:"GET"},180000);
         if(!r3.ok)throw new Error("download HTTP "+r3.status);
         return await r3.blob();
       }
-      if(j2.status==="error")throw new Error("cloud render error: "+(j2.error||"?"));
+      if(j2.status==="error"){acsCloudTaskUpdate(j1.jobId,{status:"error"});throw new Error("cloud render error: "+(j2.error||"?"));} /* v389 */
+      acsCloudTaskUpdate(j1.jobId,{status:j2.status||"rendering",progress:j2.progress||0}); /* v389 */
       var p2=0.36+0.58*(j2.progress||0);
-      setProg(p2,"Cloud par video ban rahi hai ("+Math.round(p2*100)+"%) — phone free hai, screen on rakhna zaroori nahi, tab band na karo");
+      setProg(p2,"Cloud par video ban rahi hai ("+Math.round(p2*100)+"%) — ab screen band kar sakte ho, wapas aa kar Cloud Tasks se download kar lena");
       await acsSleep(cfg.pollMs||2000);
     }
     throw new Error("cloud render timeout");
@@ -21176,7 +21373,9 @@ requestAnimationFrame(updateSsScroll);
       return;
     }
     var _refunded=false;
+    window.__acsCurrentQuranCharge=_charge; /* v389 task ke saath charge */
     function _refund(){if(!_refunded){_refunded=true;
+      if(window.acsCloudTaskSettleSession)window.acsCloudTaskSettleSession(); /* v389 refund yahin ho gaya, task dobara nahi karega */
       if(window.acsRefundQuranVideo)window.acsRefundQuranVideo(_charge);}}
     Q.generating=true;
     var btn=$("qgenGenerate");btn.disabled=true;
@@ -21201,6 +21400,7 @@ requestAnimationFrame(updateSsScroll);
             :("quran-reel-"+Q.surah+"-"+Q.from+(Q.to>Q.from?"-"+Q.to:"")+".mp4");
           /* v306: chhupa anchor download Android rok deta tha — ab
              Studio wala save panel, bara button user ke tap se */
+          if(window.acsCloudTaskSettleSession)window.acsCloudTaskSettleSession(); /* v389 */
           if(window.acsPresentExport)window.acsPresentExport(_blob,_name,_isTransp?"Transparent captions overlay (cloud)":"Quran reel (cloud)",{recordExport:true});
           setProg(1,"Ho gaya — "+_name+" ("+(_blob.size/1048576).toFixed(1)+" MB). Download khud shuru ho gaya hai.");
           setStatus("<b>Video ban gayi — "+esc(_name)+".</b> Download <b>khud shuru ho gaya hai</b> — Files app → Downloads mein milegi. Na aaye to neeche wala bara button dabao.");
@@ -21236,6 +21436,7 @@ requestAnimationFrame(updateSsScroll);
         if(typeof acsExpOverlayHide==="function")acsExpOverlayHide();
         return;
       }
+      if(window.acsCloudTaskSettleSession)window.acsCloudTaskSettleSession(); /* v389 */
       setStatus("<b>Cloud nahi chala — tumhari haan par Offline phone par perfect quality mein bana rahe hain…</b>");
     }
     /* v341: background nahi laga to offline bhi sirf transparent captions */
