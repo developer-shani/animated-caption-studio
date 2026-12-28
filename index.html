@@ -9341,7 +9341,7 @@ document.addEventListener("click",function(e){
     var c=document.getElementById("expCancelBtn");if(c)c.click();
   }
 });
-/* v390: Cloud speed/stuck fix — awaz AAC compress karke upload (WAV se ~8x chhoti), stuck upload khud retry, tayyar video browser download manager se (blob download 85-96% par nahi atkegi), render timeout par task Cloud Tasks mein rehta hai refund/offline-ask nahi, ETA asal hisaab, ek saaf screen hidayat. v389: Cloud background tasks — Cloud export shuru honay ke baad screen band/tab band/offline ho jaye to server par video banti rehti hai; job id device mein save, wapas aane par Cloud Tasks mein progress/tayyar video 24 ghante tak download, fail par credits refund ek dafa, dobara download par dobara credits nahi. v388: Gmail/Google users Admin mein saaf show — provider+naam+signup date har login par save/backfill, Admin list naye pehle, Gmail ginti card. Pehle Google doc mein naam/createdAt khaali rehta tha is liye naye Gmail users Admin mein nazar nahi aate thay. v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
+/* v391: credits sync fix — admin/server se diye gaye credits phone ki purani local value se overwrite nahi honge; credits delta se sync hote hain, grant mehfooz rehta hai. v390: Cloud speed/stuck fix — awaz AAC compress karke upload (WAV se ~8x chhoti), stuck upload khud retry, tayyar video browser download manager se (blob download 85-96% par nahi atkegi), render timeout par task Cloud Tasks mein rehta hai refund/offline-ask nahi, ETA asal hisaab, ek saaf screen hidayat. v389: Cloud background tasks — Cloud export shuru honay ke baad screen band/tab band/offline ho jaye to server par video banti rehti hai; job id device mein save, wapas aane par Cloud Tasks mein progress/tayyar video 24 ghante tak download, fail par credits refund ek dafa, dobara download par dobara credits nahi. v388: Gmail/Google users Admin mein saaf show — provider+naam+signup date har login par save/backfill, Admin list naye pehle, Gmail ginti card. Pehle Google doc mein naam/createdAt khaali rehta tha is liye naye Gmail users Admin mein nazar nahi aate thay. v387: ratio change par sab perfect align — Quran canvas/preview/offline/cloud ratio ke mutabiq (16:9=1920x1080, 1:1=1080x1080), Arabic+translation centre, header upar watermark neeche. Pehle Quran hamesha 1080x1920 tha aur preview stretch hota tha. v386: Bhai ki setting default — Arabic Sunehra, Bold OFF, translation Urdu+English ON, size 70%, words 10, pos +2, rang White. Saved user setting overwrite nahi hoti; sirf bilkul purani default wali saved setting aik dafa nayi default par aati hai. v385: translation lines ayat ke hisaab se — lambi ayat chhote pages mein recitation sync, chhoti ayat poori ek saath. v384: Cloud default hai. Cloud fail ho to chupke se Offline NAHI —
    overlay par wajah bata kar user se poochho, haan par hi Offline.
    Mode line pehle second se saaf: Cloud server par / Offline phone par. */
 var acsCloudAskResolve=null;
@@ -23193,6 +23193,14 @@ requestAnimationFrame(updateSsScroll);
   window.acsIsVerified=isVerifiedUser;
   window.acsAuthUser=function(){return currentUser};
   function userDocRef(){return db.collection("acs_users").doc(currentUser.uid)}
+  /* v391: credits ka baseline — server par aakhri maloom balance.
+     Pehle syncProfile local G.credits seedha Firestore par overwrite
+     kar deta tha: admin ne server par credits barhaye (Saim Falak
+     100,000) aur phone par khuli purani session ne agli save par
+     purani local value (0) likh kar grant uda diya. Ab sirf DELTA
+     (local - baseline) server balance par lagta hai, is liye server
+     grant kabhi overwrite nahi hota aur katauti bhi sahi lagti hai. */
+  var acsSyncBase={credits:null,quranCredits:null};
   function syncProfile(extra){
     if(!db||!currentUser)return Promise.resolve(false);
     var g=growth();
@@ -23208,12 +23216,49 @@ requestAnimationFrame(updateSsScroll);
       verified:isVerifiedUser(),deviceId:window.acsDeviceId?window.acsDeviceId():"",
       lastLoginAt:Date.now()};
     if(g.quranTeam){data.quranCredits=Math.max(0,Number(g.quranCredits||0));data.quranTeam=true}
-    if(extra)Object.keys(extra).forEach(function(k){data[k]=extra[k]});
+    if(extra)Object.keys(extra).forEach(function(k){if(k!=="credits"&&k!=="quranCredits")data[k]=extra[k]});
     if(data.code){
       db.collection("acs_codes").doc(data.code)
         .set({uid:currentUser.uid,code:data.code},{merge:true}).catch(function(){});
     }
-    return userDocRef().set(data,{merge:true}).then(function(){return true}).catch(function(){return false});
+    var ref=userDocRef();
+    var localCredits=Number(g.credits||0),localQuran=Number(g.quranCredits||0);
+    var dCredits=acsSyncBase.credits==null?0:localCredits-acsSyncBase.credits;
+    var dQuran=acsSyncBase.quranCredits==null?0:localQuran-acsSyncBase.quranCredits;
+    return db.runTransaction(function(tx){
+      return tx.get(ref).then(function(snap){
+        var cur=snap.exists?(snap.data()||{}):{};
+        /* delta server balance par; baseline na ho (profile abhi load
+           nahi hua) to server value ko haath nahi lagate */
+        data.credits=window.acsBanned?0:Math.max(0,Number(cur.credits||0)+dCredits);
+        if(g.quranTeam||cur.quranTeam){
+          data.quranCredits=Math.max(0,Number(cur.quranCredits||0)+dQuran);
+          data.quranTeam=true;
+        }
+        /* counts monotonic: purani local value server count kam nahi karegi */
+        data.videos=Math.max(Number(cur.videos||0),Number(g.videos||0));
+        data.exports=Math.max(Number(cur.exports||0),Number(g.exports||0));
+        data.planUntil=Math.max(Number(cur.planUntil||0),Number(g.planUntil||0));
+        data.pro=data.planUntil>Date.now();
+        if(Number(cur.planUntil||0)>Number(g.planUntil||0)&&cur.plan)data.plan=cur.plan;
+        var ca=cur.affiliate||{},ga=g.affiliate||{};
+        data.affiliate={refs:Math.max(Number(ca.refs||0),Number(ga.refs||0)),
+          sales:Math.max(Number(ca.sales||0),Number(ga.sales||0)),
+          pending:Math.max(Number(ca.pending||0),Number(ga.pending||0)),
+          approved:Math.max(Number(ca.approved||0),Number(ga.approved||0))};
+        tx.set(ref,data,{merge:true});
+        return data;
+      });
+    }).then(function(written){
+      acsSyncBase.credits=written.credits;
+      if(written.quranCredits!=null)acsSyncBase.quranCredits=written.quranCredits;
+      /* server grant local se zyada ho to screen par bhi dikhao */
+      var patch={};
+      if(Number(growth().credits||0)!==written.credits)patch.credits=written.credits;
+      if(written.quranCredits!=null&&Number(growth().quranCredits||0)!==written.quranCredits)patch.quranCredits=written.quranCredits;
+      if(Object.keys(patch).length&&window.acsApplyGrowth)window.acsApplyGrowth(patch);
+      return true;
+    }).catch(function(){return false});
   }
   var syncTimer=null;
   window.acsOnGrowthSave=function(){
@@ -23253,6 +23298,8 @@ requestAnimationFrame(updateSsScroll);
       launchGrantV52:!!(profile.launchGrantV52||g.launchGrantV52||launch),
       signupGrantV52:!!(profile.signupGrantV52||g.signupGrantV52||signupNow),
       signedUp:true};
+    acsSyncBase.credits=Number(profile.credits||0);
+    acsSyncBase.quranCredits=Number(profile.quranCredits||0);
     if(window.acsApplyGrowth)window.acsApplyGrowth(merged);
     if(pendingSignup&&(pendingSignup.name||pendingSignup.wa)){
       if(!profile.name)profile.name=pendingSignup.name;
